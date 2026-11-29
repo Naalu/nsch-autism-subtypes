@@ -218,15 +218,18 @@
 			<p class="prose after-figure">
 				The same measure on four scales, the best-fitting number: real children {direct.real.toFixed(1)}; sets from four bell-shaped
 				scales {range(direct.bell, 1)}; sets drawn from a blurred copy of the real children's own four-scale spread
-				{range(direct.smooth, 1)} ({direct.bell.length + direct.smooth.length} sets, none reaching the real value:
-				{[...direct.bell, ...direct.smooth].filter((x) => x >= direct.real).length}).
+				{range(direct.smooth, 1)}. {direct.bell.filter((x) => x >= direct.real).length} of {direct.bell.length} bell-shaped sets and
+				{direct.smooth.filter((x) => x >= direct.real).length} of {direct.smooth.length} blurred sets reach the real value. Blurring the
+				real spread keeps its overall shape (lopsided, heavy at the low end) and removes clumps narrower than about one standard
+				deviation, so on four scales the leftover is small enough that a smooth spread of the right shape sometimes matches it.
 			</p>
 		{/if}
 		<SpreadPanels spread={extras.spread} />
 		<p class="prose after-figure">
-			What would overturn the claim that scales explain most of it: sets with no types that pile up as much as the real children.
-			None of ours did, so something is left over. What would overturn the claim that it is small: real children piling up as much as
-			sets with four types. They pile up roughly half as much.
+			What would overturn the claim that scales explain most of it: real children piling up as much as sets with four types. They
+			pile up roughly half as much. Whether anything is left over is less certain. On the two drawn scales no set with no types reaches
+			the real children; on four scales, a few sets drawn from a blurred copy of their own spread do. We read this as a small leftover
+			that these data cannot pin down.
 		</p>
 		<h3 id="mixture">Scales with groups on top</h3>
 		<p class="prose">

@@ -78,7 +78,6 @@
 		{ label: 'Simulated, four types', values: typesLumpy, color: WORLD.types, square: true }
 	]);
 	const direct = $derived(sim.direct);
-	const directNoTypes = $derived(direct ? [...direct.bell, ...direct.smooth] : []);
 
 	const share = (key: string) => percent(data.numbers[key].value);
 	const unsure = $derived(percent(data.numbers.share_best_fit_below_80.value));
@@ -272,8 +271,8 @@
 		<SpreadPanels spread={extras.spread} show={['four_scales', 'real', 'four_types']} />
 		<p class="prose after-figure">
 			We measured how much each set piles up. The real children are far from the sets built from four types, which pile up nearly
-			twice as much. They are close to the sets with no types, but a little above every one of them. So scales explain most of the
-			pattern, not all of it.
+			twice as much. They are close to the sets with no types, and a little above every set we made from smooth scales. So scales explain
+			most of the pattern, and perhaps not all of it.
 		</p>
 		<KindStrip
 			rows={kinds}
@@ -284,12 +283,14 @@
 			axis="How much the children pile up (higher: more clumped)"
 		/>
 		<p class="prose after-figure">
-			We cannot say what the leftover is. It could be one or two small clusters of children inside a mostly smooth spread; models
+			We cannot say whether the leftover is real, or what it is. It could be one or two small clusters of children inside a mostly smooth spread; models
 			that combine scales with a few groups fit these answers slightly better than scales alone, and that mix may be the honest
 			description.<Note label="The numbers"
 				>On the two scales drawn here: no-type sets {range(noTypesLumpy)}, real children {Math.round(realLumpy)}, four-type sets
-				{range(typesLumpy)}.{#if direct}&nbsp;Measured directly on four scales: no-type sets {range(directNoTypes)}, real children
-					{Math.round(direct.real)}.{/if}
+				{range(typesLumpy)}.{#if direct}&nbsp;Measured directly on four scales: real children {Math.round(direct.real)}; sets from smooth
+					bell-shaped scales {range(direct.bell)}, none reaching it; sets drawn from a blurred copy of the real children's own spread
+					{range(direct.smooth)}, of which {direct.smooth.filter((x) => x >= direct.real).length} of {direct.smooth.length} reach
+					it. So the leftover is small and not certain.{/if}
 				A model with scales and groups together is on <a href={evidence('mixture')}>Evidence</a>.</Note
 			>
 			It could also come from how diagnoses are given: who is evaluated, by whom, and how many diagnoses one visit produces depend on
