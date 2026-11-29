@@ -23,7 +23,7 @@
 		},
 		{
 			question: 'Do the groups hold together when the children are resampled?',
-			result: `The least stable group keeps an overlap of ${v('least_stable_jaccard_k4')} with itself. Pass mark ${OVERLAP}.`,
+			result: `The least stable group keeps an overlap of ${v('least_stable_jaccard_k4')} with itself. Pass mark ${OVERLAP}. We chose four using this test, so it is not an independent check.`,
 			verdict: 'Passes',
 			studies: '38%'
 		},
@@ -35,7 +35,7 @@
 		},
 		{
 			question: 'Does a second sorting method find the same groups?',
-			result: `k-means, a different method, on the same children: agreement ${v('ari_kmeans')}. Pass mark ${AGREE}. The two methods find similar groups and disagree about where the borders fall. Step 4 shows that this check fails even when the types are real.`,
+			result: `k-means, a different method, on the same children: agreement ${v('ari_kmeans')}. Pass mark ${AGREE}. The two methods find similar groups and disagree about where the borders fall.`,
 			verdict: 'Fails',
 			studies: '13%'
 		},

@@ -1,0 +1,134 @@
+<!--
+	The estimated spread of children over the two scales, with no bell curve assumed, for
+	simulated children with two scales, simulated children with four scales, the real
+	children and simulated children built from four types. One ink scale across all panels:
+	a darker square holds a larger share of that set's children. The real panel names its
+	densest spots by the diagnoses most children there would have reported.
+-->
+<script lang="ts">
+	import type { Extras } from '#lib/data.ts';
+	import { CONDITION_SHORT, WORLD, percent } from '#lib/groups.ts';
+
+	let { spread }: { spread: Extras['spread'] } = $props();
+
+	const LIMIT = 2.6;
+	const PANELS = [
+		{ key: 'two_scales', title: 'Simulated: two scales, no types', color: WORLD.scales },
+		{ key: 'four_scales', title: 'Simulated: four scales, no types', color: WORLD.scales },
+		{ key: 'real', title: 'The real children', color: '#1c2230' },
+		{ key: 'four_types', title: 'Simulated: four types', color: WORLD.types }
+	] as const;
+
+	const top = $derived(Math.max(...PANELS.flatMap((p) => spread[p.key].points.map((pt) => pt[2]))));
+	const px = (v: number) => ((v + LIMIT) / (2 * LIMIT)) * 100;
+	const inside = (pt: [number, number, number]) => Math.abs(pt[0]) <= LIMIT && Math.abs(pt[1]) <= LIMIT;
+	const size = $derived((spread.real.step / (2 * LIMIT)) * 100);
+	const spotName = (common: string[]) =>
+		common.length === 0
+			? 'few reported diagnoses'
+			: `${common.length > 4 ? 'both kinds: ' : ''}${common.slice(0, common.length > 4 ? 5 : 4).map((flag) => CONDITION_SHORT[flag] ?? flag).join(', ')}${common.length > 5 ? ' and more' : ''}`;
+</script>
+
+<div class="panels">
+	{#each PANELS as panel}
+		{@const set = spread[panel.key]}
+		<figure class:real={panel.key === 'real'}>
+			<figcaption>
+				<span class="title" style:color={panel.key === 'real' ? 'var(--ink)' : 'var(--ink-2)'}>{panel.title}</span>
+				<span class="number">{Math.round(set.gain)}</span>
+				<span class="unit">lumpiness</span>
+			</figcaption>
+			<svg viewBox="0 0 100 100" role="img" aria-label="{panel.title}: lumpiness {Math.round(set.gain)}; {percent(set.densest20)} of children in the 20 densest spots">
+				<rect width="100" height="100" fill="#fff" />
+				{#each set.points.filter(inside) as [x, y, w]}
+					<rect x={px(x) - size / 2} y={100 - px(y) - size / 2} width={size} height={size} fill={panel.color} fill-opacity={Math.min(1, Math.sqrt(w / top))} />
+				{/each}
+				{#if panel.key === 'real'}
+					{#each spread.spots as spot, i}
+						<circle cx={px(spot.x)} cy={100 - px(spot.y)} r="5.2" fill="none" stroke="#1c2230" stroke-width="0.45" />
+						<text x={px(spot.x)} y={100 - px(spot.y) - 6.5} text-anchor="middle" class="mark">{i + 1}</text>
+					{/each}
+				{/if}
+			</svg>
+		</figure>
+	{/each}
+</div>
+<ol class="spots">
+	{#each spread.spots as spot}
+		<li><strong>{percent(spot.share)}</strong> of the real children. Most there would report: {spotName(spot.common)}</li>
+	{/each}
+</ol>
+<p class="note">
+	Each square is a place on the two scales (developmental and language across, mental health and behavior up; more reported
+	diagnoses toward the right and top). Darker squares hold more of that set's children, on one ink scale for all four panels.
+	Lumpiness is how much better this free-form spread fits than a bell curve, in the units of the models' fit; it means something
+	only next to the simulated sets. One set of each simulated kind is drawn; the chart below has every set.
+</p>
+
+<style>
+	.panels {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: clamp(0.5rem, 1.5vw, 1.25rem);
+	}
+	figure {
+		margin: 0;
+	}
+	figcaption {
+		display: grid;
+		grid-template-columns: auto 1fr;
+		align-items: baseline;
+		gap: 0 0.4rem;
+		margin-bottom: 0.4rem;
+	}
+	.title {
+		grid-column: 1 / -1;
+		font-size: var(--step--1);
+		font-weight: 600;
+		min-height: 2.6em;
+	}
+	.number {
+		font-size: var(--step-2);
+		font-weight: 600;
+		line-height: 1;
+	}
+	.unit {
+		font-size: var(--step--1);
+		color: var(--ink-2);
+	}
+	svg {
+		display: block;
+		width: 100%;
+		border: 1px solid var(--rule);
+	}
+	.real svg {
+		border-color: var(--ink);
+	}
+	.mark {
+		font-size: 6px;
+		font-weight: 600;
+		fill: #1c2230;
+	}
+	.spots {
+		margin: 0.9rem 0 0;
+		padding-left: 1.3rem;
+		font-size: var(--step--1);
+		columns: 2;
+		column-gap: 2rem;
+		max-width: 46rem;
+	}
+	.note {
+		margin-top: 0.75rem;
+		max-width: 48rem;
+		font-size: var(--step--1);
+		color: var(--ink-2);
+	}
+	@media (max-width: 44rem) {
+		.panels {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+		.spots {
+			columns: 1;
+		}
+	}
+</style>

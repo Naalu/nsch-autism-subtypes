@@ -60,10 +60,10 @@
 			<li><svg viewBox="0 0 14 14" aria-hidden="true"><rect x="5.5" y="0" width="3" height="14" class="real" /></svg>The real children</li>
 			{#if simulated}
 				<li>
-					<svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill={WORLD.scales} /></svg>Made up, no groups ({sets} sets)
+					<svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill={WORLD.scales} /></svg>Simulated, no types ({sets} sets)
 				</li>
 				<li>
-					<svg viewBox="0 0 14 14" aria-hidden="true"><rect x="3" y="3" width="8" height="8" fill={WORLD.types} /></svg>Made up, real types ({sets} sets)
+					<svg viewBox="0 0 14 14" aria-hidden="true"><rect x="3" y="3" width="8" height="8" fill={WORLD.types} /></svg>Simulated, four types ({sets} sets)
 				</li>
 			{/if}
 			{#if passLine}

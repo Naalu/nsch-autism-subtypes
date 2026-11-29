@@ -117,7 +117,43 @@ export interface Context {
 }
 
 /** The files make site-data writes; SvelteKit checks each against static/data at compile time. */
+export interface SortedSet {
+	tile: number;
+	limit: number;
+	n: number;
+	/** [column, row, children, most common group] */
+	tiles: [number, number, number, number][];
+	shares: number[];
+}
+export interface SpreadPanel {
+	/** [across, up, share of children] */
+	points: [number, number, number][];
+	gain: number;
+	densest20: number;
+	step: number;
+}
+export interface DesignShare {
+	share: number;
+	low: number;
+	high: number;
+	n: number;
+	label?: string;
+}
+export interface Extras {
+	sorted: Record<'real' | 'no_types' | 'four_types', SortedSet>;
+	spread: Record<'real' | 'two_scales' | 'four_scales' | 'four_types', SpreadPanel> & {
+		spots: { x: number; y: number; share: number; common: string[]; expected_count: number }[];
+	};
+	lumpiness: { real: number } & Record<string, number[] | number>;
+	thresholds: { mark: number; real: boolean; no_types: number; four_types: number }[];
+	pass_counts: Record<'no_types' | 'four_types', Record<string, [number, number]>>;
+	pass_mark: number;
+	outcomes: Record<string, { by_group: DesignShare[]; by_count: DesignShare[] }>;
+	age: { by_group: { mean_age: number; share_12_17: number; share_boys: number }[]; all: { mean_age: number; share_12_17: number; share_boys: number } };
+}
+
 export type DataFile =
+	| 'extras.json'
 	| 'children.json'
 	| 'profiles.json'
 	| 'model.json'
