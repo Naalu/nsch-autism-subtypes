@@ -149,7 +149,7 @@ export interface Extras {
 	pass_counts: Record<'no_types' | 'four_types', Record<string, [number, number]>>;
 	pass_mark: number;
 	outcomes: Record<string, { by_group: DesignShare[]; by_count: DesignShare[] }>;
-	age: { by_group: { mean_age: number; share_12_17: number; share_boys: number }[]; all: { mean_age: number; share_12_17: number; share_boys: number } };
+	group_ages: { by_group: { mean_age: number; share_12_17: number; share_boys: number }[]; all: { mean_age: number; share_12_17: number; share_boys: number } };
 }
 
 export type DataFile =

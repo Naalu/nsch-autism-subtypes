@@ -26,7 +26,7 @@ in pictures, and the descriptive numbers that use the survey's weights:
     Weighted outcome rates by group with design-based 95% intervals
     (strata: survey year, state and the survey's stratum; one sampled child
     per household), and the same rates by number of reported diagnoses.
-``age``
+``group_ages``
     Mean age, share aged 12 to 17 and share of boys, by group.
 
 Usage::
@@ -228,7 +228,7 @@ def main() -> None:
             "pass_counts": pass_counts,
             "pass_mark": PASS_MARK,
             "outcomes": outcomes,
-            "age": {"by_group": age, "all": age_all},
+            "group_ages": {"by_group": age, "all": age_all},
         },
         args.out / "extras.json",
     )

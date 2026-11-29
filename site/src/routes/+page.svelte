@@ -73,7 +73,7 @@
 			})
 		)
 	);
-	const age = $derived(extras.age);
+	const age = $derived(extras.group_ages);
 	const names = $derived(data.model.classes.map((c) => c.short_name));
 
 	let map = $state<{ children: Children; profiles: Profiles } | null>(null);
