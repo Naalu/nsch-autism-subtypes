@@ -36,6 +36,18 @@ whose best class has probability below 0.8 is recorded, next to the same
 share for the bell-curve continuum and for data simulated from K real
 classes. That gives the real children's share a reference.
 
+Measuring on the best-fitting number of scales
+----------------------------------------------
+Everything above scores lumpiness on two scales, because that is the picture
+the site draws. Four scales fit the real answers best, so ``--direct 4``
+asks the question there instead: fit the four-scale model, estimate the
+free-form distribution over all four scales (on a coarser grid, 11 points a
+side), and compare the real children with sets simulated from four bell-curve
+scales and from the real children's own four-scale distribution after
+blurring (``--direct-width``, default 1 standard deviation, a little more
+than one grid step). It writes ``lumpiness_direct_scales4.csv`` and
+``.json`` and does nothing else.
+
 Outputs, under ``--results``::
 
     smooth_nulls.csv     one row per (data, replicate): improvement, uncertain_share
@@ -68,6 +80,38 @@ def blur(nodes: np.ndarray, weights: np.ndarray, width: float) -> np.ndarray:
     return blurred / blurred.sum()
 
 
+def blur_axes(nodes: np.ndarray, weights: np.ndarray, width: float) -> np.ndarray:
+    """The same round Gaussian blur as ``blur``, applied one axis at a time so a grid in several dimensions fits in memory."""
+    axis_points = np.unique(nodes[:, 0])
+    kernel = np.exp(-0.5 * (axis_points[:, None] - axis_points[None, :]) ** 2 / width**2)
+    n_dims = nodes.shape[1]
+    cube = weights.reshape((len(axis_points),) * n_dims)
+    for axis in range(n_dims):
+        cube = np.moveaxis(np.tensordot(kernel, cube, axes=([1], [axis])), 0, axis)
+    return (cube / cube.sum()).reshape(-1)
+
+
+def direct(X: np.ndarray, n_dims: int, width: float, replicates: int, seed: int, n_points: int = 11) -> pd.DataFrame:
+    """Lumpiness measured on ``n_dims`` scales: the real children, bell-curve sets and blurred sets with no groups."""
+    n = X.shape[0]
+    trait = fit_latent_trait(X, n_dims=n_dims, seed=seed)
+    real = fit_latent_density(trait, X, n_points=n_points)
+    log(f"   real children: lumpiness {real.improvement:.1f} on {n_dims} scales")
+    rows = [{"data": "real", "replicate": 0, "improvement": real.improvement}]
+    blurred = blur_axes(real.nodes, real.weights, width)
+    for r in range(replicates):
+        kinds = {
+            "bell": simulate_latent_trait(trait, n, seed=seed + 2000 + r),
+            "smooth": simulate_from_grid(trait, real.nodes, blurred, n, seed=seed + 4000 + r),
+        }
+        for name, fake in kinds.items():
+            refit = fit_latent_trait(fake, n_dims=n_dims, seed=seed)
+            gain = fit_latent_density(refit, fake, n_points=n_points).improvement
+            rows.append({"data": name, "replicate": r, "improvement": gain})
+            log(f"   {name} {r}: lumpiness {gain:.1f}")
+    return pd.DataFrame(rows)
+
+
 def simulate_from_grid(trait, nodes: np.ndarray, weights: np.ndarray, n: int, seed: int) -> np.ndarray:
     """Draw n children: a position from a distribution on a grid (with jitter inside the cell), then answers from the trait model."""
     rng = np.random.default_rng(seed)
@@ -94,7 +138,26 @@ def main() -> None:
     parser.add_argument("--replicates", type=int, default=25, help="simulated datasets per kind")
     parser.add_argument("--widths", type=float, nargs="+", default=[0.25, 0.5, 1.0], help="blur widths, in standard deviations of a scale")
     parser.add_argument("--n-starts", type=int, default=5, help="starting points for each class fit")
+    parser.add_argument("--direct", type=int, default=None, help="measure lumpiness on this many scales directly and stop (see the module docstring)")
+    parser.add_argument("--direct-width", type=float, default=1.0, help="blur width for --direct, in standard deviations of a scale")
     args = parser.parse_args()
+
+    if args.direct:
+        table, flags = load_analysis(MAIN_YEARS)
+        out = direct(to_flag_matrix(table, flags), args.direct, args.direct_width, args.replicates, args.seed)
+        stem = f"lumpiness_direct_scales{args.direct}"
+        out.to_csv(args.results / f"{stem}.csv", index=False)
+        real = float(out.loc[out["data"] == "real", "improvement"].iloc[0])
+        summary = {}
+        for name, group in out[out["data"] != "real"].groupby("data"):
+            values = group["improvement"]
+            reach = int((values >= real).sum())
+            summary[name] = {"min": float(values.min()), "median": float(values.median()), "max": float(values.max()), "reach_real": reach}
+            log(f"{name}: {values.min():.1f} to {values.max():.1f}; {summary[name]['reach_real']} of {len(values)} reach the real {real:.1f}")
+        settings = {"scales": args.direct, "width": args.direct_width, "replicates": args.replicates}
+        save_json({**settings, "real": real, "summary": summary}, args.results / f"{stem}.json")
+        log(f"wrote {stem}.csv and {stem}.json to {args.results}")
+        return
 
     fit_lca = backend_or_exit(args.backend, "lca")["lca"]
     table, flags = load_analysis(MAIN_YEARS)

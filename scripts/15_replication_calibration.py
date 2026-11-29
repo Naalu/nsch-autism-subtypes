@@ -36,6 +36,21 @@ below the continuum's range says the real partition reproduces less well
 than a smooth cloud would; above the class model's range would be
 surprising and worth a second look.
 
+Answers that depend on age and survey year
+------------------------------------------
+By default a simulated child's answers do not depend on the child's age or
+survey year, although the real answers do (older children have more
+mental-health diagnoses, for one). The checks split children by year and by
+age, so a simulation without that dependence makes those splits easier to
+pass than they are for real children. ``--depend-on age`` fits the no-classes
+model separately to ages 6 to 11 and 12 to 17 and draws each child's answers
+from the model for the child's own band; ``--depend-on age-year`` does the
+same within each band for 2016 to 2021 and 2022 onwards (the 2025 children
+use the later model). There are still no classes anywhere: only the way
+diagnoses vary with age and year is carried over (Hennig and Lin 2015: the
+reference model should hold every feature of the data that is not
+clustering).
+
 Outputs, under ``--results``::
 
     replication_calibration.csv      one row per (data, replicate, check): ari, n
@@ -44,6 +59,7 @@ Outputs, under ``--results``::
 Usage::
 
     python scripts/15_replication_calibration.py --results results_k4 --k 4
+    python scripts/15_replication_calibration.py --results results_k4 --k 4 --scales 4 --depend-on age-year --replicates 100
     python scripts/15_replication_calibration.py --results results_k4 --k 4 --replicates 2 --n-starts 5 --kmeans-starts 20 --kmeans-seeds 1   # quicker
 """
 
@@ -124,6 +140,25 @@ def run_checks(
     return out
 
 
+def strata(table: pd.DataFrame, depend_on: str) -> np.ndarray:
+    """An integer cell for every child: 0 for all with ``none``; age band with ``age``; age band and era with ``age-year``."""
+    cell = np.zeros(len(table), dtype=int)
+    if depend_on in ("age", "age-year"):
+        cell += table["age"].between(*BANDS[1]).to_numpy().astype(int)
+    if depend_on == "age-year":
+        cell += 2 * (table["year"] >= HELD_OUT_YEARS[0]).to_numpy().astype(int)
+    return cell
+
+
+def simulate_by_cell(models: dict, cells: np.ndarray, n_flags: int, seed: int) -> np.ndarray:
+    """Draw every child's answers from the no-classes model fitted to the child's own cell."""
+    out = np.zeros((len(cells), n_flags), dtype=np.uint8)
+    for cell, model in models.items():
+        rows = np.flatnonzero(cells == cell)
+        out[rows] = simulate_latent_trait(model, len(rows), seed=seed + 7919 * cell)
+    return out
+
+
 def real_values(results_dir: Path) -> dict[str, float | None]:
     """The real checks' ARIs from the step outputs in ``results_dir``; None where a step has not run."""
     values = {}
@@ -149,6 +184,13 @@ def main() -> None:
         help="continuous scales in the no-classes simulation (default 2). With another number only the no-classes "
         "sets are simulated and the outputs are named replication_calibration_scales<N>.*, so the main files are untouched",
     )
+    parser.add_argument(
+        "--depend-on",
+        choices=("none", "age", "age-year"),
+        default="none",
+        help="let simulated no-classes answers depend on the child's age band, or on age band and survey era (see the module docstring). "
+        "With anything but none only the no-classes sets are simulated and the output name gains the choice",
+    )
     parser.add_argument("--n-starts", type=int, default=20)
     parser.add_argument("--kmeans-starts", type=int, default=200, help="k-means starts per seed, as in step 4")
     parser.add_argument("--kmeans-seeds", type=int, default=5, help="k-means seeds per dataset; the lowest-inertia solution is scored, as in step 4")
@@ -162,17 +204,22 @@ def main() -> None:
     class_model = load_lca_fit(args.results, k, table, flags)
     log(f"{X.shape[0]} children 2016-2024 and {X_2025.shape[0]} in 2025; K={k}; {args.replicates} replicates per kind")
 
-    log(f"fitting the {args.scales}-dimensional latent trait model to the real data")
-    trait = fit_latent_trait(X, n_dims=args.scales, seed=args.seed)
-    main_run = args.scales == 2
-    stem = "replication_calibration" if main_run else f"replication_calibration_scales{args.scales}"
+    cells, cells_2025 = strata(table, args.depend_on), strata(table_2025, args.depend_on)
+    log(f"fitting the {args.scales}-dimensional latent trait model to the real data, in {len(np.unique(cells))} cell(s) of children")
+    traits = {int(cell): fit_latent_trait(X[cells == cell], n_dims=args.scales, seed=args.seed) for cell in np.unique(cells)}
+    for cell in traits:
+        log(f"   cell {cell}: {int((cells == cell).sum())} children, {int((cells_2025 == cell).sum())} in 2025")
+    main_run = args.scales == 2 and args.depend_on == "none"
+    stem = "replication_calibration"
+    if not main_run:
+        stem += f"_scales{args.scales}" + ("" if args.depend_on == "none" else f"_{args.depend_on}")
 
     rows = []
     for r in range(args.replicates):
         simulated = {
             "continuum": (
-                simulate_latent_trait(trait, X.shape[0], seed=args.seed + 500 + r),
-                simulate_latent_trait(trait, X_2025.shape[0], seed=args.seed + 600 + r),
+                simulate_by_cell(traits, cells, X.shape[1], seed=args.seed + 500 + r),
+                simulate_by_cell(traits, cells_2025, X.shape[1], seed=args.seed + 600 + r),
             ),
         }
         if main_run:
@@ -222,6 +269,7 @@ def main() -> None:
             "settings": {
                 "replicates": args.replicates,
                 "scales": args.scales,
+                "depend_on": args.depend_on,
                 "n_starts": args.n_starts,
                 "kmeans_starts": args.kmeans_starts,
                 "kmeans_seeds": args.kmeans_seeds,
