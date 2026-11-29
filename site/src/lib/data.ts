@@ -111,6 +111,8 @@ export type Clouds = Record<'real' | 'continuum' | 'classes', Cloud>;
 
 /** The parts of context.json the story uses. */
 export interface Context {
+	/** How many children each step of the sample selection keeps. */
+	funnel: Record<string, number>;
 	children_per_year: Record<string, number>;
 	/** The story's opening example: one set of answers, how many children share it, and the four-group fit. */
 	example: { answers: string; count: number; class_probabilities: number[] };
@@ -150,12 +152,29 @@ export interface Extras {
 	pass_mark: number;
 	outcomes: Record<string, Record<'by_group' | 'by_count' | 'by_developmental' | 'by_mental_health', DesignShare[]>>;
 	scales_bic: Record<string, number>;
-	/** In how many resamples the followed row of answers was put in each group, in site order. */
-	followed: { resamples: number; by_group: number[] };
+	/** In how many resamples the followed row of answers was put in each group, in site order, and the group in each resample. */
+	followed: { resamples: number; by_group: number[]; sequence: number[] };
 	group_ages: { by_group: { mean_age: number; share_12_17: number; share_boys: number }[]; all: { mean_age: number; share_12_17: number; share_boys: number } };
 }
 
+/** simulations.json: every simulated set's replication scores, by kind, and lumpiness measured on four scales. */
+export interface SimulationKind {
+	description: string;
+	sets: number;
+	/** For each check, every set's agreement in the order the sets were simulated. */
+	scores: Record<string, number[]>;
+}
+export interface Simulations {
+	pass_mark: number;
+	checks: string[];
+	real: Record<string, number>;
+	kinds: Record<string, SimulationKind>;
+	main: string;
+	direct: { scales: number; real: number; bell: number[]; smooth: number[] } | null;
+}
+
 export type DataFile =
+	| 'simulations.json'
 	| 'extras.json'
 	| 'children.json'
 	| 'profiles.json'

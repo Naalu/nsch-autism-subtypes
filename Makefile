@@ -63,6 +63,7 @@ mixture:
 
 site-data:
 	$(PY) scripts/build_site_data.py --results $(FIT_RESULTS)
+	$(PY) scripts/build_site_simulations.py
 
 figures:
 	$(PY) scripts/make_results_figures.py --results $(FIT_RESULTS)

@@ -9,15 +9,18 @@
 	import type { Extras } from '#lib/data.ts';
 	import { CONDITION_SHORT, INK, percent } from '#lib/groups.ts';
 
-	let { spread }: { spread: Extras['spread'] } = $props();
+	type Key = 'two_scales' | 'four_scales' | 'real' | 'four_types';
+	/** Which panels to draw, in order; all four by default. */
+	let { spread, show = ['two_scales', 'four_scales', 'real', 'four_types'] }: { spread: Extras['spread']; show?: Key[] } = $props();
 
 	const LIMIT = 2.6;
-	const PANELS = [
+	const ALL = [
 		{ key: 'two_scales', title: 'Simulated: two scales, no types', color: INK },
 		{ key: 'four_scales', title: 'Simulated: four scales, no types', color: INK },
 		{ key: 'real', title: 'The real children', color: INK },
 		{ key: 'four_types', title: 'Simulated: four types', color: INK }
 	] as const;
+	const PANELS = $derived(show.map((key) => ALL.find((p) => p.key === key)!));
 
 	const top = $derived(Math.max(...PANELS.flatMap((p) => spread[p.key].points.map((pt) => pt[2]))));
 	const px = (v: number) => ((v + LIMIT) / (2 * LIMIT)) * 100;
@@ -29,7 +32,7 @@
 			: `${common.length > 4 ? 'both kinds: ' : ''}${common.slice(0, common.length > 4 ? 5 : 4).map((flag) => CONDITION_SHORT[flag] ?? flag).join(', ')}${common.length > 5 ? ' and more' : ''}`;
 </script>
 
-<div class="panels">
+<div class="panels" style:--count={PANELS.length}>
 	{#each PANELS as panel}
 		{@const set = spread[panel.key]}
 		<figure class:real={panel.key === 'real'}>
@@ -60,16 +63,16 @@
 </ol>
 <p class="note">
 	Each square is a place on the two scales (developmental and language across, mental health and behavior up; more reported
-	diagnoses toward the right and top). Darker squares hold more of that set's children, on one ink scale for all four panels.
-	An estimate like this always shows some piling up, even for a smooth spread, and 18 yes-or-no answers cannot resolve fine
-	detail, so a single panel proves little. Read the panels against each other, and read the numbers on the story page, which
-	cover every simulated set.
+	diagnoses toward the right and top). Darker squares hold more of that set's children, on one ink scale for every panel. Each
+	simulated panel is one set. An estimate like this always shows some piling up, even for a smooth spread, and 18 yes-or-no
+	answers cannot resolve fine detail, so a single panel proves little: read the panels against each other, and against the
+	measure for every simulated set below.
 </p>
 
 <style>
 	.panels {
 		display: grid;
-		grid-template-columns: repeat(4, minmax(0, 1fr));
+		grid-template-columns: repeat(var(--count, 4), minmax(0, 1fr));
 		gap: clamp(0.5rem, 1.5vw, 1.25rem);
 	}
 	figure {

@@ -1,7 +1,7 @@
 /**
  * Small pure helpers that turn the evidence files into what the story's figures draw.
  */
-import type { CheckResult, Evidence, Years } from './data.ts';
+import type { CheckResult, Evidence, Simulations, Years } from './data.ts';
 
 /** The replication checks the story shows, in order, with plain-language labels. */
 export const CHECKS = [
@@ -32,6 +32,28 @@ export function checkRows(replication: Evidence['replication']): CheckRow[] {
 		if (!real) throw new Error(`evidence.json has no real result for "${key}"`);
 		return { key, label, real: real.ari, noGroups: of('continuum', key), fourGroups: of('4 classes', key) };
 	});
+}
+
+/** Chart rows for the four replication checks: the real value, one kind of no-type set and the four-type sets. */
+export function simulationRows(sim: Simulations, kind: string = sim.main): CheckRow[] {
+	return sim.checks.map((key) => ({
+		key,
+		label: CHECKS.find((c) => c.key === key)?.label ?? key,
+		real: sim.real[key],
+		noGroups: [...sim.kinds[kind].scores[key]].sort((a, b) => a - b),
+		fourGroups: [...sim.kinds.four_types.scores[key]].sort((a, b) => a - b)
+	}));
+}
+
+/** For each set of a kind, its lowest agreement across the checks: the set passes every check when this reaches the mark. */
+export function lowestBySet(sim: Simulations, kind: string): number[] {
+	const scores = sim.kinds[kind].scores;
+	return scores[sim.checks[0]].map((_, i) => Math.min(...sim.checks.map((c) => scores[c][i])));
+}
+
+/** How many sets of a kind score below the real children on each check. */
+export function realBeats(sim: Simulations, kind: string): Record<string, number> {
+	return Object.fromEntries(sim.checks.map((c) => [c, sim.kinds[kind].scores[c].filter((v) => v < sim.real[c]).length]));
 }
 
 /**

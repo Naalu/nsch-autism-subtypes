@@ -34,7 +34,7 @@ in pictures, and the descriptive numbers that use the survey's weights:
 ``followed``
     For the one row of answers the story follows (ADHD and anxiety only), the
     number of bootstrap resamples in which a fresh four-group sorting puts that
-    row in each group.
+    row in each group, and the group in each resample in order (for the replay).
 
 Usage::
 
@@ -149,12 +149,15 @@ def followed_row(X: np.ndarray, flags: list[str], four, fit_lca, seed: int) -> d
     to_site = site_order(four.condition_rates, flags)
     rng = np.random.default_rng(seed + 3000)
     by_group = np.zeros(4, dtype=int)
+    sequence = []
     for b in range(FOLLOWED_RESAMPLES):
         fit = fit_lca(X[rng.integers(0, len(X), len(X))], 4, n_starts=5, seed=seed + b)
         perm = match_classes(four.condition_rates, fit.condition_rates)  # the resample's class for each original class
         probabilities = class_probabilities(row, fit.class_sizes, fit.condition_rates)[0][perm]
-        by_group[to_site[int(probabilities.argmax())]] += 1
-    return {"resamples": FOLLOWED_RESAMPLES, "by_group": by_group.tolist()}
+        group = to_site[int(probabilities.argmax())]
+        by_group[group] += 1
+        sequence.append(group)
+    return {"resamples": FOLLOWED_RESAMPLES, "by_group": by_group.tolist(), "sequence": sequence}
 
 
 def main() -> None:

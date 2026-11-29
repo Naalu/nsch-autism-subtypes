@@ -25,11 +25,11 @@ test('the opening is in the HTML before any script runs', async ({ browser }) =>
 	const context = await browser.newContext({ javaScriptEnabled: false });
 	const page = await context.newPage();
 	await page.goto('./');
-	await expect(page.getByRole('heading', { level: 1 })).toContainText('passed most of the standard checks for subtypes');
-	await expect(page.getByText(/So did \d+ of 100 sets of simulated\s+children with no types/)).toBeVisible();
+	await expect(page.getByRole('heading', { level: 1 })).toContainText('Our autism subtypes passed the usual tests');
+	await expect(page.getByText(/said the same about \d+ of 100 sets of computer-made children/)).toBeVisible();
 	await expect(page.getByRole('img', { name: /^Set [ABC]: children not yet sorted/ })).toHaveCount(3);
-	await expect(page.getByText(/which \d+ children happen to share/)).toBeVisible();
-	await expect(page.getByText('Nothing here can tell you which group, if any, a particular child is in')).toBeVisible();
+	await expect(page.getByText(/have\s+exactly those answers/)).toBeVisible();
+	await expect(page.getByText('nothing here can tell you which group your child is in')).toBeVisible();
 	await context.close();
 });
 
@@ -98,34 +98,33 @@ test('methods: the year figure steps through the survey years', async ({ page })
 
 test('guessing which set was built from types names all three and moves focus to the answer', async ({ page }) => {
 	await page.goto('./');
-	const opening = page.locator('section.opening');
-	await expect(opening.getByText('The real children', { exact: true })).toHaveCount(0);
-	await opening.getByRole('button', { name: 'Sort each into four groups' }).click();
-	await expect(opening.getByRole('img', { name: /^Set [ABC]: children sorted into four groups/ })).toHaveCount(3);
-	await opening.getByRole('button', { name: 'B', exact: true }).click();
-	const status = opening.getByRole('status');
+	const looking = page.locator('#looking');
+	await expect(looking.getByText('The real children', { exact: true })).toHaveCount(0);
+	await looking.getByRole('button', { name: 'Sort each into four groups' }).click();
+	await expect(looking.getByRole('img', { name: /^Set [ABC]: children sorted into four groups/ })).toHaveCount(3);
+	await looking.getByRole('button', { name: 'B', exact: true }).click();
+	const status = looking.getByRole('status');
 	await expect(status).toContainText('It was C. B is the real children');
 	await expect(status).toBeFocused();
-	await expect(opening.getByText('The real children', { exact: true })).toHaveCount(1);
-	const results = await new AxeBuilder({ page }).include('section.opening').analyze();
+	await expect(looking.getByText('The real children', { exact: true })).toHaveCount(1);
+	const results = await new AxeBuilder({ page }).include('.sorted').analyze();
 	expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
 });
 
-test('the evidence steps are in the HTML with their numbers', async ({ browser }) => {
+test('the story steps are in the HTML with their numbers', async ({ browser }) => {
 	const context = await browser.newContext({ javaScriptEnabled: false });
 	const page = await context.newPage();
 	await page.goto('./');
-	const checks = page.locator('section[aria-labelledby="checks-h"]');
-	await expect(checks.locator('details.fold tbody tr')).toHaveCount(7);
-	await expect(checks).toContainText(/so do \d+ of the 100 sets with no\s+types/);
-	await expect(checks.getByRole('img')).toHaveCount(4);
-	await expect(checks).toContainText(/No types: \d+ of 100 sets\s+pass/);
-	await expect(checks).toContainText(/group in \d+ of the redraws/);
-	const difference = page.locator('section[aria-labelledby="difference-h"]');
-	await expect(difference.getByRole('img')).toHaveCount(2);
-	await expect(difference).toContainText('Four scales fit best');
-	await expect(page.getByText('We found no good evidence that these children come in types.')).toBeVisible();
-	await expect(page.getByRole('link', { name: 'draw your own two cuts on the map' })).toBeVisible();
+	const child = page.locator('#child');
+	await expect(child).toContainText(/group \d+ times and in the .+ group\s+\d+ times/);
+	await expect(child.getByRole('img', { name: /re-runs, the same answers were put in/ })).toHaveCount(1);
+	const tests = page.locator('#tests');
+	await expect(tests).toContainText(/and so do \d+ of the 100 sets with no types/);
+	await expect(tests).toContainText(/No types: \d+ of 100 sets\s+pass/);
+	const apart = page.locator('#apart');
+	await expect(apart.getByRole('img')).not.toHaveCount(0);
+	await expect(page.getByText('On these data, passing the usual tests did not show')).toBeVisible();
+	await expect(page.getByRole('link', { name: 'study in Nature Genetics' })).toHaveAttribute('href', /s41588-025-02224-z/);
 	await context.close();
 });
 
@@ -141,12 +140,13 @@ test('on a phone nothing on the story scrolls sideways', async ({ page, isMobile
 
 test('every page is reachable under the subpath', async ({ page }) => {
 	for (const [link, heading] of [
+		['Evidence', 'Evidence'],
 		['Explore', 'Explore'],
 		['Methods and paper', 'Methods and paper'],
-		['Story', 'Our four groups of autistic children']
+		['Story', 'Our autism subtypes passed']
 	]) {
 		await page.goto('./');
-		await page.getByRole('navigation').getByRole('link', { name: link, exact: true }).click();
+		await page.getByRole('navigation', { name: 'Pages' }).getByRole('link', { name: link, exact: true }).click();
 		await expect(page.getByRole('heading', { level: 1 })).toContainText(heading);
 	}
 });
@@ -155,16 +155,23 @@ test('the guide lists the five steps, jumps to one and marks where the reader is
 	await page.goto('./');
 	const guide = page.getByRole('navigation', { name: 'Steps of the story' });
 	await expect(guide.getByRole('link')).toHaveCount(5);
-	await guide.getByRole('link', { name: /They pass/ }).click();
-	await expect(page.locator('#checks')).toBeInViewport();
-	await expect(guide.locator('[aria-current="step"]')).toContainText('They pass');
+	await guide.getByRole('link', { name: /The tests pass both/ }).click();
+	await expect(page.locator('#tests')).toBeInViewport();
+	await expect(guide.locator('[aria-current="step"]')).toContainText('The tests pass both');
 });
 
-test('a term in the story links to its glossary entry', async ({ page }) => {
+test('a note opens in place under its sentence, and the replay counts every re-run', async ({ page }) => {
 	await page.goto('./');
-	await page.getByRole('link', { name: 'agreement', exact: true }).click();
-	await expect(page.getByRole('heading', { level: 1 })).toContainText('Methods and paper');
-	await expect(page.locator('#g-agreement')).toBeInViewport();
+	const tests = page.locator('#tests');
+	const mark = tests.getByRole('button', { name: 'About the score and the pass mark' });
+	await expect(mark).toHaveAttribute('aria-expanded', 'false');
+	await mark.click();
+	await expect(mark).toHaveAttribute('aria-expanded', 'true');
+	await expect(tests.getByRole('note')).toContainText('adjusted Rand index');
+	await expect(tests.getByRole('link', { name: 'Steinley 2004' })).toBeVisible();
+	const flip = page.locator('figure.flip');
+	await flip.getByRole('button', { name: /Replay/ }).click();
+	await expect(flip.locator('.of')).toHaveText('of 200 re-runs', { timeout: 10000 });
 });
 
 test('the story has no detectable accessibility violations', async ({ page }) => {
@@ -211,21 +218,21 @@ test('explore: placing a set of answers matches the story example', async ({ pag
 	await expect(section).toContainText(/children have exactly these answers|None of the 8,891 children/);
 });
 
-test('methods: every check is in the HTML with real and simulated values', async ({ browser }) => {
+test('evidence: every kind of simulated set is in the HTML with its pass counts', async ({ browser }) => {
 	const context = await browser.newContext({ javaScriptEnabled: false });
 	const page = await context.newPage();
-	await page.goto('methods/');
-	const rows = page.locator('section[aria-labelledby="checks"] .table-wrap tbody tr');
-	await expect(rows).toHaveCount(10);
-	await expect(page.locator('#reuse')).toContainText('simulated null');
-	await expect(page.locator('#made-up')).toBeVisible();
-	await expect(rows.first()).toContainText('0.71');
-	await expect(page.locator('main').getByRole('link', { name: 'paper', exact: true })).toHaveAttribute('href', /\/paper$/);
+	await page.goto('evidence/');
+	const rows = page.locator('#replication ~ .table-wrap tbody tr, section[aria-labelledby="replication"] .table-wrap tbody tr');
+	await expect(rows.first()).toContainText('0.709');
+	await expect(page.locator('section[aria-labelledby="replication"]')).toContainText(/\d+ of 100/);
+	await expect(page.locator('#recipe')).toBeVisible();
+	await expect(page.locator('.refs li')).not.toHaveCount(0);
+	await expect(page.locator('section[aria-labelledby="checklist"] tbody tr')).toHaveCount(7);
 	await context.close();
 });
 
-test('explore and methods have no detectable accessibility violations', async ({ page }) => {
-	for (const path of ['explore/', 'methods/']) {
+test('evidence, explore and methods have no detectable accessibility violations', async ({ page }) => {
+	for (const path of ['evidence/', 'explore/', 'methods/']) {
 		await page.goto(path);
 		await page.waitForLoadState('networkidle');
 		const results = await new AxeBuilder({ page }).analyze();
@@ -235,14 +242,14 @@ test('explore and methods have no detectable accessibility violations', async ({
 
 test('moving the pass mark recounts who passes', async ({ page }) => {
 	await page.goto('./');
-	const chart = page.locator('figure.checks');
+	const chart = page.locator('#tests figure.checks');
 	const tally = chart.locator('.tally');
+	const noTypes = async () => Number((await tally.locator('p').nth(1).locator('.big').innerText()).split(' ')[0]);
 	await expect(tally).toContainText('4 of 4');
-	await expect(tally).toContainText(/67 of 100/);
+	const atOurMark = await noTypes();
 	await chart.getByRole('slider').fill('0.8');
 	await expect(tally).toContainText('0 of 4');
-	await expect(tally).toContainText(/7 of 100/);
-	await expect(tally).toContainText(/75 of 100/);
+	expect(await noTypes()).toBeLessThan(atOurMark);
 	await chart.getByRole('button', { name: /Back to our mark/ }).click();
 	await expect(tally).toContainText('4 of 4');
 });

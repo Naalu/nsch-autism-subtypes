@@ -1,0 +1,453 @@
+<script lang="ts">
+	import Checklist from '#lib/components/Checklist.svelte';
+	import ChecksChart from '#lib/components/ChecksChart.svelte';
+	import FitBars from '#lib/components/FitBars.svelte';
+	import GainBars from '#lib/components/GainBars.svelte';
+	import KindStrip from '#lib/components/KindStrip.svelte';
+	import OutcomePanels from '#lib/components/OutcomePanels.svelte';
+	import ReplicationStrip from '#lib/components/ReplicationStrip.svelte';
+	import SpreadPanels from '#lib/components/SpreadPanels.svelte';
+	import { improvementOverCount, lowestBySet, mixtureRows, realBeats, simulationRows } from '#lib/evidence.ts';
+	import { percent, WORLD } from '#lib/groups.ts';
+	import { resolve } from '$app/paths';
+
+	let { data } = $props();
+
+	const REPO = 'https://github.com/Naalu/nsch-autism-subtypes';
+	const sim = $derived(data.simulations);
+	const extras = $derived(data.extras);
+	const MARK = $derived(sim.pass_mark);
+	const v = (key: string) => data.numbers[key].value;
+	const count = (x: number) => Math.round(x).toLocaleString('en-US');
+	const range = (xs: number[], digits = 0) => `${Math.min(...xs).toFixed(digits)} to ${Math.max(...xs).toFixed(digits)}`;
+
+	// Replication: every kind of no-type set, chosen by the reader; the story's kind first.
+	const noTypeKinds = $derived(Object.keys(sim.kinds).filter((k) => k !== 'four_types'));
+	let picked = $state<string | null>(null);
+	const kind = $derived(picked ?? sim.main);
+	const rows = $derived(simulationRows(sim, kind));
+	const lowest = $derived({ none: lowestBySet(sim, kind), types: lowestBySet(sim, 'four_types') });
+	const passing = (k: string, check: string) => sim.kinds[k].scores[check].filter((x) => x >= MARK).length;
+	const passingAll = (k: string) => lowestBySet(sim, k).filter((x) => x >= MARK).length;
+	const table = $derived(
+		Object.keys(sim.kinds).map((k) => ({ key: k, kind: sim.kinds[k], beats: k === 'four_types' ? null : realBeats(sim, k) }))
+	);
+
+	// Lumpiness on the two drawn scales, every kind, and measured directly on four scales.
+	const lumpy = (key: string) => (extras.lumpiness[key] as number[] | undefined) ?? [];
+	const shape = (k: string) => data.evidence.shape.filter((r) => r.data === k).map((r) => r.improvement);
+	const kinds = $derived(
+		[
+			{ label: 'No types: two scales', values: shape('continuum'), color: WORLD.scales },
+			{ label: 'No types: three scales', values: lumpy('three_scales'), color: WORLD.scales },
+			{ label: 'No types: four scales', values: lumpy('four_scales'), color: WORLD.scales },
+			{ label: 'No types: smoothed real spread', values: lumpy('smooth'), color: WORLD.scales },
+			{ label: 'Four types', values: shape('classes'), color: WORLD.types, square: true }
+		].filter((k) => k.values.length > 0)
+	);
+	const direct = $derived(sim.direct);
+	const mixture = $derived(mixtureRows(data.evidence.mixture));
+
+	// Outcomes predicted for 2025.
+	const gains = $derived(
+		Object.fromEntries(
+			['severity', 'forgone_care', 'er_visits'].map((o) => {
+				const found = improvementOverCount(data.outcomes.heldout_2025, o);
+				const of = (m: string) => found.find((r) => r.model === m)!.percent;
+				return [o, { label: of('class'), scores: of('factor scores'), all: of('all 18 flags') }];
+			})
+		)
+	);
+	const gainRows = $derived(
+		[
+			{ label: 'Parent chose "severe" for the child\'s autism', key: 'severity' },
+			{ label: 'Needed health care and did not get it', key: 'forgone_care' },
+			{ label: 'Visited an emergency room in the past year', key: 'er_visits' }
+		].map((r) => ({ label: r.label, group: gains[r.key].label, scales: gains[r.key].scores, all: gains[r.key].all }))
+	);
+	const bic = $derived(extras.scales_bic);
+	const bestClassBic = $derived(Math.min(...data.evidence.model_comparison.filter((m) => m.family === 'latent class').map((m) => m.bic)));
+</script>
+
+<svelte:head>
+	<title>Evidence: Subtypes or scales?</title>
+</svelte:head>
+
+<article class="wide">
+	<header class="intro">
+		<h1>Evidence</h1>
+		<p class="prose">
+			Each claim on the <a href={resolve('/')}>story</a>, with the full figure, how it was computed, what would overturn it, and the
+			work it builds on. Definitions are in the <a href="{resolve('methods/')}#glossary">glossary</a>; the
+			<a href="{REPO}/tree/main/paper">paper</a> has the complete account.
+		</p>
+		<nav aria-label="On this page" class="toc">
+			<a href="#simulations">The simulated children</a>
+			<a href="#replication">Replication</a>
+			<a href="#checklist">The checklist</a>
+			<a href="#clumping">Clumping</a>
+			<a href="#fit">Fit</a>
+			<a href="#outcomes">Outcomes</a>
+			<a href="#literature">Related work</a>
+			<a href="#recipe">The recipe</a>
+			<a href="#limits">Limits</a>
+		</nav>
+	</header>
+
+	<section aria-labelledby="simulations">
+		<h2 id="simulations">The simulated children</h2>
+		<p class="prose">
+			A pass on a validity test means something only if data without types would fail it. Following Hennig and Lin (2015), we
+			simulate data from a fitted model that keeps every feature of the real answers that is not clustering, then run every test on
+			it exactly as on the real data. Each simulated set has one row per real child and keeps that child's age and survey year, so
+			every split falls where it does for the real children.
+		</p>
+		<ul class="prose">
+			{#each Object.entries(sim.kinds) as [key, k]}
+				<li>
+					<strong>{k.description}</strong> ({k.sets} sets).
+					{#if key === 'no_types_age_year'}
+						A four-scale latent trait model fitted separately within each age band (6 to 11, 12 to 17) and survey era (2016 to
+						2021, 2022 onward); each child's answers are drawn from the model for their own band and era. The story leads with this
+						kind because it is the most realistic.
+					{:else if key === 'no_types_four_scales'}
+						The best-fitting latent trait model, fitted to all children; answers do not depend on age or year.
+					{:else if key === 'no_types_two_scales'}
+						The two-scale latent trait model the pictures are drawn on.
+					{:else}
+						Our four-group latent class model treated as true: a group is drawn for each child with the fitted shares, then answers
+						with that group's fitted rates. The simulated types are exactly as distinct as the fitted groups.
+					{/if}
+				</li>
+			{/each}
+		</ul>
+		<p class="prose">
+			Positions on the scales are drawn from a standard normal distribution, so these sets are smooth by construction. Sets drawn
+			from smoother versions of the real children's own spread are in the clumping section below. Seeds are fixed in the scripts.
+		</p>
+	</section>
+
+	<section aria-labelledby="replication">
+		<h2 id="replication">Replication</h2>
+		<p class="prose">
+			Four tests, each the adjusted Rand index between two four-group sortings of the same children: groups built on 2016 to 2021
+			against groups built on 2022 to 2024, labeling the 2022 to 2024 children; the 2016 to 2024 groups against groups built on the
+			2025 survey alone; and the children aged 6 to 11, then 12 to 17, sorted on their own against the groups built on everyone.
+			The pass mark of {MARK} was fixed before any model was fit. It is the lower bound of "moderate" agreement in Steinley's (2004)
+			heuristics, which were derived for agreement with a known true partition; we apply them to agreement between two fitted
+			partitions.
+		</p>
+		<div class="kind-pick" role="group" aria-label="Which simulated sets with no types to show">
+			<span>Sets with no types:</span>
+			{#each noTypeKinds as k}
+				<button type="button" aria-pressed={kind === k} onclick={() => (picked = k)}>{sim.kinds[k].description.replace('No types: ', '')}</button>
+			{/each}
+		</div>
+		<ChecksChart {rows} {lowest} fixed={MARK} />
+		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+		<div class="table-wrap" role="region" aria-label="Pass counts by kind of simulated set; scrolls sideways on small screens" tabindex="0">
+			<table>
+				<caption>Sets passing each test at {MARK}, and (in brackets) how many sets the real children score above</caption>
+				<thead>
+					<tr>
+						<th scope="col">Simulated sets</th>
+						{#each sim.checks as check}<th scope="col">{check}</th>{/each}
+						<th scope="col">All four</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<th scope="row">Real children (score)</th>
+						{#each sim.checks as check}<td class="num">{sim.real[check].toFixed(3)}</td>{/each}
+						<td class="num">pass</td>
+					</tr>
+					{#each table as row}
+						<tr>
+							<th scope="row">{row.kind.description}</th>
+							{#each sim.checks as check}
+								<td class="num">{passing(row.key, check)}{#if row.beats}&nbsp;<span class="beats">({row.beats[check]})</span>{/if}</td>
+							{/each}
+							<td class="num">{passingAll(row.key)} of {row.kind.sets}</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		</div>
+		<p class="prose">
+			What would overturn the claim: if a realistic simulation with no types failed these tests at the rate the real children pass
+			them. Making the simulation more realistic did the opposite. What the scores do show: the real children replicate less well
+			than every set built from four types on most tests, and toward the low end of the sets with no types on the held-out years
+			and the two age bands.
+		</p>
+	</section>
+
+	<section aria-labelledby="checklist">
+		<h2 id="checklist">The rest of the checklist</h2>
+		<p class="prose">
+			Agelink van Rentergem and colleagues (2021) reviewed 156 autism subtyping studies and grouped the ways they validate subtypes
+			into seven strategies. They present the list as considerations, not a quality score. Our groups on each, with how often the
+			reviewed studies used it:
+		</p>
+		<Checklist numbers={data.numbers} />
+		<p class="note">
+			The second method (k-means) disagrees with the four groups ({v('ari_kmeans').toFixed(2)}), but sets built from four true types
+			fail it too, so it does not separate the two. Resampling stability (least stable group, mean Jaccard
+			{v('least_stable_jaccard_k4').toFixed(2)}, against Hennig's 0.75) was also passed by a set with no types. The checks on
+			outcomes and on diagnoses ever given could not be simulated.
+		</p>
+	</section>
+
+	<section aria-labelledby="clumping">
+		<h2 id="clumping">Clumping</h2>
+		<p class="prose">
+			If children come in types, their positions on the scales pile up at a few places. We estimate the spread of positions with no
+			assumed shape (a nonparametric maximum likelihood estimate of the latent distribution on a grid, with the item parameters held
+			as fitted) and record how much that estimate improves the log-likelihood over a standard normal. Markon and Krueger (2006)
+			proposed a related way to tell discrete from continuous latent variables. The estimate is lumpy even for smooth data, so the
+			number means something only beside the same number for simulated sets.
+		</p>
+		<KindStrip
+			rows={kinds}
+			real={extras.lumpiness.real}
+			max={260}
+			ticks={[0, 50, 100, 150, 200, 250]}
+			realLabel="Real children:"
+			axis="Log-likelihood gain over a bell curve, on the two drawn scales"
+		/>
+		{#if direct}
+			<p class="prose after-figure">
+				The same measure on four scales, the best-fitting number: real children {direct.real.toFixed(1)}; sets from four bell-shaped
+				scales {range(direct.bell, 1)}; sets drawn from a blurred copy of the real children's own four-scale spread
+				{range(direct.smooth, 1)} ({direct.bell.length + direct.smooth.length} sets, none reaching the real value:
+				{[...direct.bell, ...direct.smooth].filter((x) => x >= direct.real).length}).
+			</p>
+		{/if}
+		<SpreadPanels spread={extras.spread} />
+		<p class="prose after-figure">
+			What would overturn the claim that scales explain most of it: sets with no types that pile up as much as the real children.
+			None of ours did, so something is left over. What would overturn the claim that it is small: real children piling up as much as
+			sets with four types. They pile up roughly half as much.
+		</p>
+		<h3 id="mixture">Scales with groups on top</h3>
+		<p class="prose">
+			A factor mixture model has both: the two scales, with groups on them (Lubke and Neale 2006 show how comparing class, factor
+			and mixture models can tell the kinds apart). On the real children a second group improves the log-likelihood by
+			{mixture.gain.real.toFixed(1)}, more than any set with no types and far less than sets with four types. Third and fourth groups
+			do not improve the penalized fit. A hybrid of this kind, mostly scales with a small amount of grouping, is one honest reading of
+			the leftover.
+		</p>
+		<ReplicationStrip
+			rows={[mixture.gain]}
+			domain={[0.3, 400]}
+			log
+			ticks={[1, 10, 100]}
+			format={(x) => (x < 10 ? x.toFixed(1) : Math.round(x).toString())}
+			tickFormat={(x) => x.toString()}
+			note="Log-likelihood gain from adding one group to the two scales, on a logarithmic axis: each gridline is ten times the one before."
+		/>
+	</section>
+
+	<section aria-labelledby="fit">
+		<h2 id="fit">Fit: scales against groups</h2>
+		<p class="prose">
+			The Bayesian information criterion (lower is better) for latent trait models with two to five scales and latent class models
+			with one to eight groups, on the same 18 answers. Four scales fit best ({count(bic['4'])}); the best number of groups scores
+			{count(bestClassBic)}. Kass and Raftery (1995) describe a difference above 10 as very strong evidence; the gap is
+			{count(bestClassBic - bic['4'])}. Eight groups, the best of the group models, is also the largest number we fitted.
+		</p>
+		<FitBars evidence={data.evidence} scales={bic} />
+		<p class="prose after-figure">
+			A latent class model with enough groups can mimic a latent trait model, so fit alone cannot rule groups out; it says that, among
+			the models compared, scales describe these answers with fewer parameters.
+		</p>
+	</section>
+
+	<section aria-labelledby="outcomes">
+		<h2 id="outcomes">Outcomes the models never saw</h2>
+		<p class="prose">
+			Three answers were kept out of every model: whether the parent rates the child's autism as severe, whether the child went without
+			needed health care in the past year, and whether the child visited an emergency room. Rates use the survey's weights, with 95%
+			intervals that account for the survey's design (strata by year, state and the survey's stratum; one child per household).
+		</p>
+		<OutcomePanels outcomes={extras.outcomes} model={data.model} />
+		<p class="prose after-figure">
+			The parent's severity rating rises with developmental and language diagnoses; going without care and emergency visits rise with
+			mental-health and behavioral diagnoses. The group differences are these two gradients, cut into four. Groups found by clustering
+			always differ on variables related to the ones they were built from (Gao, Bien and Witten 2024), so group differences are weak
+			evidence that groups are real.
+		</p>
+		<h3>Prediction on the 2025 survey</h3>
+		<div class="narrow">
+			<GainBars rows={gainRows} />
+		</div>
+		<p class="prose after-figure">
+			Each answer was predicted for the 2025 children from models fit on 2016 to 2024 and scored by log loss against a model that knows
+			only how many diagnoses a child has. The group label adds little or loses ground; the two scale positions do somewhat better. None
+			of these predicts well.
+		</p>
+	</section>
+
+	<section aria-labelledby="literature">
+		<h2 id="literature">Related work</h2>
+		<p class="prose">
+			That replication and stability can be high when there are no clusters is not new. Ben-David, von Luxburg and Pál (2006) showed
+			that for large samples a clustering is stable whenever its objective has a single best solution, whether or not the data have
+			cluster structure; von Luxburg (2010) reviews the consequences. Hennig (2007), the source of the 0.75 stability mark, warns that
+			stable clusters need not be valid. Latent class models are known to find classes in data that vary continuously, especially in
+			large samples (Bauer and Curran 2003; Lubke and Neale 2006). The remedy we use, simulating from a fitted model with no clusters
+			to calibrate a validation index, follows Hennig and Lin (2015), and is close to the null references of the gap statistic
+			(Tibshirani, Walther and Hastie 2001) and of Dinga and colleagues (2019), who found that reported depression "biotypes" did not
+			exceed what a single Gaussian distribution produces.
+		</p>
+		<p class="prose">
+			In autism, subtyping studies seldom replicate their groups at all: 9% of the 156 studies reviewed by Agelink van Rentergem and
+			colleagues (2021) used independent replication, and 2 of the 19 reviewed by Wolfers and colleagues (2019) reported one. A
+			meta-analysis of taxometric studies found dimensional results about five times as often as categorical ones, and found that
+			studies calibrated against simulated comparison data were more likely to find dimensions (Haslam and colleagues 2020); autism
+			versus no autism was among the few constructs with good support for a category, which is a different question from types within
+			autism. Factor mixture models in autism have found hybrids of dimensions and classes (Georgiades and colleagues 2013). What we
+			add is narrow: the replication tests autism subtyping relies on, calibrated against realistic data with no types, on a large
+			national survey, with the result that most such data pass.
+		</p>
+		<ol class="refs">
+			<li>Agelink van Rentergem JA, et al. (2021). Validation strategies for subtypes in psychiatry: a systematic review of research on autism spectrum disorder. <em>Clinical Psychology Review</em> 87:102033. <a href="https://doi.org/10.1016/j.cpr.2021.102033">doi</a></li>
+			<li>Bauer DJ, Curran PJ (2003). Distributional assumptions of growth mixture models. <em>Psychological Methods</em> 8:338–363. <a href="https://doi.org/10.1037/1082-989X.8.3.338">doi</a></li>
+			<li>Ben-David S, von Luxburg U, Pál D (2006). A sober look at clustering stability. <em>COLT</em>. <a href="https://doi.org/10.1007/11776420_4">doi</a></li>
+			<li>Dinga R, et al. (2019). Evaluating the evidence for biotypes of depression. <em>NeuroImage: Clinical</em> 22:101796. <a href="https://doi.org/10.1016/j.nicl.2019.101796">doi</a></li>
+			<li>Gao LL, Bien J, Witten D (2024). Selective inference for hierarchical clustering. <em>JASA</em> 119:332–342. <a href="https://doi.org/10.1080/01621459.2022.2116331">doi</a></li>
+			<li>Georgiades S, et al. (2013). Investigating phenotypic heterogeneity in children with autism spectrum disorder: a factor mixture modeling approach. <em>J Child Psychol Psychiatry</em> 54:206–215. <a href="https://doi.org/10.1111/j.1469-7610.2012.02588.x">doi</a></li>
+			<li>Haslam N, et al. (2020). Dimensions over categories: a meta-analysis of taxometric research. <em>Psychological Medicine</em> 50:1418–1432. <a href="https://doi.org/10.1017/S003329172000183X">doi</a></li>
+			<li>Hennig C (2007). Cluster-wise assessment of cluster stability. <em>Computational Statistics and Data Analysis</em> 52:258–271.</li>
+			<li>Hennig C, Lin CJ (2015). Flexible parametric bootstrap for testing homogeneity against clustering and assessing the number of clusters. <em>Statistics and Computing</em> 25:821–833. <a href="https://doi.org/10.1007/s11222-015-9566-5">doi</a></li>
+			<li>Kass RE, Raftery AE (1995). Bayes factors. <em>JASA</em> 90:773–795.</li>
+			<li>Litman A, et al. (2025). Decomposition of phenotypic heterogeneity in autism reveals underlying genetic programs. <em>Nature Genetics</em> 57:1611–1619. <a href="https://doi.org/10.1038/s41588-025-02224-z">doi</a></li>
+			<li>Lubke GH, Neale MC (2006). Distinguishing between latent classes and continuous factors. <em>Multivariate Behavioral Research</em> 41:499–532.</li>
+			<li>Markon KE, Krueger RF (2006). Information-theoretic latent distribution modeling. <em>Psychological Methods</em> 11:228–243. <a href="https://doi.org/10.1037/1082-989X.11.3.228">doi</a></li>
+			<li>Steinley D (2004). Properties of the Hubert-Arabie adjusted Rand index. <em>Psychological Methods</em> 9:386–396. <a href="https://doi.org/10.1037/1082-989X.9.3.386">doi</a></li>
+			<li>Tibshirani R, Walther G, Hastie T (2001). Estimating the number of clusters in a data set via the gap statistic. <em>JRSS B</em> 63:411–423. <a href="https://doi.org/10.1111/1467-9868.00293">doi</a></li>
+			<li>von Luxburg U (2010). Clustering stability: an overview. <em>Foundations and Trends in Machine Learning</em> 2:235–274.</li>
+			<li>Wolfers T, et al. (2019). From pattern classification to stratification. <em>Neuroscience and Biobehavioral Reviews</em> 104:240–254. <a href="https://doi.org/10.1016/j.neubiorev.2019.07.010">doi</a></li>
+		</ol>
+	</section>
+
+	<section aria-labelledby="recipe">
+		<h2 id="recipe">The recipe: check your checks</h2>
+		<ol class="prose">
+			<li>Fit your clustering model and a continuous alternative with no clusters (here, latent class and latent trait models).</li>
+			<li>Simulate many datasets of the real size from each fitted model, keeping the real covariates your checks split on and letting answers depend on them where the real ones do.</li>
+			<li>Run every validation check on every simulated dataset exactly as on the real data.</li>
+			<li>Report the real value beside both simulated ranges. A check supports clusters only if the ranges separate and the real value falls with the clustered one.</li>
+		</ol>
+		<p class="prose">
+			Code: <code>scripts/15_replication_calibration.py</code> (the replication tests, with <code>--scales</code> and
+			<code>--depend-on</code>), <code>scripts/14_shape_and_stability.py</code> and <code>scripts/18_smooth_nulls.py</code>
+			(clumping), in the <a href={REPO}>repository</a> under the MIT license.
+		</p>
+	</section>
+
+	<section aria-labelledby="limits">
+		<h2 id="limits">Limits</h2>
+		<ul class="prose">
+			<li>The answers are diagnoses a parent reports, in a survey that sees each child once. They depend on access to evaluation as well as on the child, and they cannot show change over time.</li>
+			<li>Only children with all 18 answers are fit: {count(v('children'))} of {count(data.context.funnel.n_main_2016_2024)} in 2016 to 2024, and {count(v('children_2025'))} of {count(data.context.funnel.n_2025)} in 2025.</li>
+			<li>Models are fit without survey weights and describe the surveyed children; weights enter the group shares and the outcome rates.</li>
+			<li>Replication here is across years and ages of one survey with one questionnaire, which is easier to pass than replication in an independent sample.</li>
+			<li>Simulated comparisons rest on 100 sets for replication, 50 to 100 for clumping, and fewer for the factor mixture; ranges are a guide, not intervals.</li>
+			<li>Latent class analysis assumes diagnoses are unrelated within a group; where that fails it adds groups to absorb the association, one way a smooth spread comes out as groups.</li>
+			<li>No autistic people or families took part in designing this, and it has not been peer reviewed.</li>
+		</ul>
+	</section>
+</article>
+
+<style>
+	.intro {
+		padding-block: clamp(2rem, 5vw, 3rem) 1rem;
+	}
+	.toc {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem 1.1rem;
+		margin-top: 1rem;
+		font-size: var(--step--1);
+	}
+	section {
+		padding-block: 2rem 0.5rem;
+		scroll-margin-top: 3.5rem;
+	}
+	h3 {
+		margin-top: 2rem;
+	}
+	.kind-pick {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem;
+		margin-block: 1rem 0.25rem;
+		font-size: var(--step--1);
+	}
+	.kind-pick button {
+		font: inherit;
+		color: var(--ink);
+		background: #fff;
+		border: 1px solid var(--rule);
+		border-radius: 999px;
+		padding: 0.25rem 0.8rem;
+		cursor: pointer;
+	}
+	.kind-pick button[aria-pressed='true'] {
+		background: var(--ink);
+		border-color: var(--ink);
+		color: #fff;
+	}
+	.table-wrap {
+		overflow-x: auto;
+		margin-block: 1rem;
+	}
+	table {
+		border-collapse: collapse;
+		font-size: var(--step--1);
+		min-width: 40rem;
+	}
+	caption {
+		text-align: left;
+		color: var(--ink-2);
+		padding-bottom: 0.4rem;
+	}
+	th,
+	td {
+		text-align: left;
+		padding: 0.35rem 0.75rem 0.35rem 0;
+		border-bottom: 1px solid var(--rule);
+		vertical-align: top;
+		font-weight: 400;
+	}
+	thead th {
+		font-weight: 600;
+	}
+	.num {
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+	}
+	.beats {
+		color: var(--ink-2);
+	}
+	.note {
+		font-size: var(--step--1);
+		color: var(--ink-2);
+		max-width: 46rem;
+	}
+	.after-figure {
+		margin-top: 1.25rem;
+	}
+	.narrow {
+		max-width: 30rem;
+	}
+	.refs {
+		font-size: var(--step--1);
+		max-width: 48rem;
+		padding-left: 1.25rem;
+	}
+	.refs li + li {
+		margin-top: 0.35rem;
+	}
+</style>

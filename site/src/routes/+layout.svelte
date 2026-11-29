@@ -13,6 +13,7 @@
 
 	const pages = [
 		{ route: '/', href: resolve('/'), label: 'Story' },
+		{ route: '/evidence', href: resolve('evidence/'), label: 'Evidence' },
 		{ route: '/explore', href: resolve('explore/'), label: 'Explore' },
 		{ route: '/methods', href: resolve('methods/'), label: 'Methods and paper' }
 	] as const;

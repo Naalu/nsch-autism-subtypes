@@ -1,0 +1,105 @@
+"""Write ``simulations.json``: every simulated set's replication scores and lumpiness, for the site.
+
+The story and the Evidence page compare the real children with sets of
+simulated children. Steps 15 and 18 write one table per kind of simulation;
+this script reads those tables from ``reports/tables`` (no model is fit here,
+so it runs in a second) and writes them in one file the pages read:
+
+``checks``
+    The four replication checks in the order the site shows them.
+``real``
+    The real children's agreement on each check.
+``kinds``
+    For each kind of simulated set, a short description and, for each check,
+    the agreement of every set in the order they were simulated (so a set can
+    be followed across checks). Kinds whose table is missing are left out.
+``main``
+    The kind the story leads with: the most realistic simulation with no types
+    that is present (four scales, answers depending on age and survey era),
+    falling back to simpler ones.
+``direct``
+    Lumpiness measured on four scales directly (step 18 ``--direct 4``): the
+    real value and every bell-shaped and blurred set with no groups.
+
+Usage::
+
+    python scripts/build_site_simulations.py
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pandas as pd
+
+from _common import REPO, log, make_parser, save_json
+from nsch_subtypes.site_data import assert_no_identifiers, rounded
+from nsch_subtypes.validate import ARI_PASS
+
+CHECKS = ("held-out years", "2025 forward test", "age 6-11 refit", "age 12-17 refit")
+
+# (key, table, the table's name for the simulated sets, description). The first no-types kind present is the story's main one.
+KINDS = (
+    ("no_types_age_year", "replication_calibration_scales4_age-year.csv", "continuum", "No types: four scales, answers change with age and survey era"),
+    ("no_types_four_scales", "replication_calibration_scales4.csv", "continuum", "No types: four scales"),
+    ("no_types_two_scales", "replication_calibration.csv", "continuum", "No types: two scales"),
+    ("four_types", "replication_calibration.csv", "4 classes", "Four types"),
+)
+
+
+def scores_by_check(table: pd.DataFrame, name: str) -> dict[str, list[float]]:
+    """Every simulated set's agreement on each check, ordered by set."""
+    rows = table[table["data"] == name].sort_values("replicate")
+    return {check: rows.loc[rows["check"] == check, "ari"].tolist() for check in CHECKS}
+
+
+def main() -> None:
+    parser = make_parser("Write simulations.json for the site from the simulation tables")
+    parser.add_argument("--tables", type=Path, default=REPO / "reports" / "tables", help="the committed summary tables")
+    parser.add_argument("--out", type=Path, default=REPO / "site" / "static" / "data", help="where simulations.json goes")
+    args = parser.parse_args()
+
+    base = pd.read_csv(args.tables / "replication_calibration.csv")
+    real = base[base["data"] == "real"].set_index("check")["ari"]
+
+    kinds = {}
+    for key, file, name, description in KINDS:
+        path = args.tables / file
+        if not path.exists():
+            log(f"   {file} not found; leaving out '{key}'")
+            continue
+        scores = scores_by_check(pd.read_csv(path), name)
+        sets = len(scores[CHECKS[0]])
+        passing = sum(all(scores[c][i] >= ARI_PASS for c in CHECKS) for i in range(sets))
+        log(f"   {key}: {sets} sets, {passing} pass all four at {ARI_PASS}")
+        kinds[key] = {"description": description, "sets": sets, "scores": scores}
+    main_kind = next(key for key in kinds if key.startswith("no_types"))
+
+    direct = None
+    path = args.tables / "lumpiness_direct_scales4.csv"
+    if path.exists():
+        table = pd.read_csv(path)
+        direct = {
+            "scales": 4,
+            "real": float(table.loc[table["data"] == "real", "improvement"].iloc[0]),
+            **{kind: table.loc[table["data"] == kind, "improvement"].tolist() for kind in ("bell", "smooth")},
+        }
+
+    payload = rounded(
+        {
+            "pass_mark": ARI_PASS,
+            "checks": list(CHECKS),
+            "real": {check: float(real[check]) for check in CHECKS},
+            "kinds": kinds,
+            "main": main_kind,
+            "direct": direct,
+        }
+    )
+    assert_no_identifiers(payload)
+    args.out.mkdir(parents=True, exist_ok=True)
+    save_json(payload, args.out / "simulations.json")
+    log(f"wrote simulations.json to {args.out}; the story leads with '{main_kind}'")
+
+
+if __name__ == "__main__":
+    main()

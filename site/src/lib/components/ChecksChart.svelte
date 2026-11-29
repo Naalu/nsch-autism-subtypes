@@ -40,7 +40,7 @@
 
 <figure class="checks" use:inview>
 	<div class="tally" aria-live="polite">
-		<p><span class="big">{realPasses} of {rows.length}</span> checks passed by the <strong>real children</strong></p>
+		<p><span class="big">{realPasses} of {rows.length}</span> tests passed by the <strong>real children</strong></p>
 		<p>
 			<span class="big">{passing(lowest.none)} of {sets}</span> sets of <strong>simulated children with no types</strong> pass all
 			{rows.length}
@@ -135,7 +135,7 @@
 		</div>
 	{/each}
 	<p class="caption">
-		Each row is one check: sort the same children with two models and score how alike the two sortings are. Everything in the
+		Each row is one test: sort the same children with two models and score how alike the two sortings are. Everything in the
 		shaded stretch, left of the pass mark, fails. The axis starts at 0.4.
 	</p>
 
