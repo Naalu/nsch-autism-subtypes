@@ -172,7 +172,8 @@ def main() -> None:
     nulls = args.results / "smooth_nulls.csv"
     if nulls.exists():
         by_kind = pd.read_csv(nulls).groupby("data")["improvement"]
-        for name, key in [("continuum", "two_scales"), ("three scales", "three_scales"), ("four scales", "four_scales"), ("smooth 0.5", "smooth"), ("classes", "four_types")]:
+        kinds = {"continuum": "two_scales", "three scales": "three_scales", "four scales": "four_scales", "smooth 0.5": "smooth", "classes": "four_types"}
+        for name, key in kinds.items():
             if name in by_kind.groups:
                 lumpiness[key] = by_kind.get_group(name).round(1).tolist()
     lumpiness_real = float(real_density.improvement)

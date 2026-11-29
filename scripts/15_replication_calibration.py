@@ -142,6 +142,13 @@ def main() -> None:
     parser = make_parser("The replication checks on data simulated from a continuum and from the class model")
     parser.add_argument("--k", type=int, default=None, help="number of classes (default: step 13's choice)")
     parser.add_argument("--replicates", type=int, default=5, help="simulated datasets per kind")
+    parser.add_argument(
+        "--scales",
+        type=int,
+        default=2,
+        help="continuous scales in the no-classes simulation (default 2). With another number only the no-classes "
+        "sets are simulated and the outputs are named replication_calibration_scales<N>.*, so the main files are untouched",
+    )
     parser.add_argument("--n-starts", type=int, default=20)
     parser.add_argument("--kmeans-starts", type=int, default=200, help="k-means starts per seed, as in step 4")
     parser.add_argument("--kmeans-seeds", type=int, default=5, help="k-means seeds per dataset; the lowest-inertia solution is scored, as in step 4")
@@ -155,8 +162,10 @@ def main() -> None:
     class_model = load_lca_fit(args.results, k, table, flags)
     log(f"{X.shape[0]} children 2016-2024 and {X_2025.shape[0]} in 2025; K={k}; {args.replicates} replicates per kind")
 
-    log("fitting the two-dimensional latent trait model to the real data")
-    trait = fit_latent_trait(X, n_dims=2, seed=args.seed)
+    log(f"fitting the {args.scales}-dimensional latent trait model to the real data")
+    trait = fit_latent_trait(X, n_dims=args.scales, seed=args.seed)
+    main_run = args.scales == 2
+    stem = "replication_calibration" if main_run else f"replication_calibration_scales{args.scales}"
 
     rows = []
     for r in range(args.replicates):
@@ -165,11 +174,12 @@ def main() -> None:
                 simulate_latent_trait(trait, X.shape[0], seed=args.seed + 500 + r),
                 simulate_latent_trait(trait, X_2025.shape[0], seed=args.seed + 600 + r),
             ),
-            f"{k} classes": (
+        }
+        if main_run:
+            simulated[f"{k} classes"] = (
                 simulate_classes(class_model.class_sizes, class_model.condition_rates, X.shape[0], seed=args.seed + 700 + r),
                 simulate_classes(class_model.class_sizes, class_model.condition_rates, X_2025.shape[0], seed=args.seed + 800 + r),
-            ),
-        }
+            )
         for name, (fake, fake_2025) in simulated.items():
             scores = run_checks(fake, fake_2025, table, k, backend, args.n_starts, args.kmeans_starts, args.kmeans_seeds, args.seed)
             for check, (ari, n) in scores.items():
@@ -182,7 +192,7 @@ def main() -> None:
         if value is not None:
             rows.append({"data": "real", "replicate": 0, "check": check, "ari": value, "n": None})
     table_out = pd.DataFrame(rows)
-    table_out.to_csv(args.results / "replication_calibration.csv", index=False)
+    table_out.to_csv(args.results / f"{stem}.csv", index=False)
 
     ranges = {}
     for (name, check), group in results.groupby(["data", "check"], sort=False):
@@ -211,6 +221,7 @@ def main() -> None:
             "pass_line": ARI_PASS,
             "settings": {
                 "replicates": args.replicates,
+                "scales": args.scales,
                 "n_starts": args.n_starts,
                 "kmeans_starts": args.kmeans_starts,
                 "kmeans_seeds": args.kmeans_seeds,
@@ -218,9 +229,9 @@ def main() -> None:
             },
             "backend": args.backend,
         },
-        args.results / "replication_calibration.json",
+        args.results / f"{stem}.json",
     )
-    log(f"wrote replication_calibration.csv and .json to {args.results}")
+    log(f"wrote {stem}.csv and .json to {args.results}")
 
 
 if __name__ == "__main__":
