@@ -9,7 +9,7 @@
 	import { quadtree } from 'd3-quadtree';
 	import type { Children, Model, Profiles } from '#lib/data.ts';
 	import { abbreviate, describeProfile, diagnosesText, mostLikely, sharedText, summarize } from '#lib/describe.ts';
-	import { CONDITION_SHORT, CONFIDENT, FAINT, GROUP_COLORS, INK, inSentence, percent } from '#lib/groups.ts';
+	import { CONDITION_SHORT, CONFIDENT, FAINT, GROUP_COLORS, INK, inSentence, percent, SLOT_COLORS } from '#lib/groups.ts';
 	import { linear } from '#lib/scale.ts';
 
 	interface Props {
@@ -18,9 +18,11 @@
 		model: Model;
 		/** "group", or the flag of one diagnosis. */
 		colorBy?: string;
+		/** How many groups to color by when colorBy is "group"; 4 is the model the story uses. */
+		k?: number;
 		label: string;
 	}
-	let { children, profiles, model, colorBy = 'group', label }: Props = $props();
+	let { children, profiles, model, colorBy = 'group', k = 4, label }: Props = $props();
 
 	const id = $props.id();
 	const LIMIT = 4;
@@ -46,6 +48,9 @@
 	const compact = $derived(size < 440);
 	const conditionIndex = $derived(model.conditions.findIndex((c) => c.flag === colorBy));
 	const conditionName = $derived(conditionIndex < 0 ? '' : inSentence(CONDITION_SHORT[colorBy]));
+	/** At a number of groups other than four, each group's color slot and share, in label order. */
+	const atK = $derived(model.by_k.find((b) => b.k === k));
+	const otherK = $derived(conditionIndex < 0 && k !== 4 && atK !== undefined);
 
 	/** Fill, opacity and drawing order for every child. Dots that matter are drawn last. */
 	const style = $derived.by(() => {
@@ -55,7 +60,11 @@
 		const emphasis = new Uint8Array(n);
 		for (let i = 0; i < n; i++) {
 			const p = children.profile[i];
-			if (conditionIndex < 0) {
+			if (otherK && atK) {
+				fill[i] = SLOT_COLORS[atK.color_slot[profiles.label_by_k[String(k)][p]]];
+				alpha[i] = 0.7;
+				emphasis[i] = 1;
+			} else if (conditionIndex < 0) {
 				const { group, probability } = mostLikely(p, profiles);
 				const sure = probability >= CONFIDENT;
 				fill[i] = GROUP_COLORS[group];
@@ -259,7 +268,7 @@
 				<canvas bind:this={canvas} style:width="{size}px" style:height="{size}px"></canvas>
 				<canvas class="overlay" bind:this={overlay} style:width="{size}px" style:height="{size}px"></canvas>
 
-				{#if conditionIndex < 0 && !compact}
+				{#if conditionIndex < 0 && !compact && !otherK}
 					{#each corners as g}
 						<p class="corner" class:right={g.right} class:top={g.top}>
 							<span class="key" style:background={g.color}></span><span class="name">{g.short_name}</span>
@@ -290,7 +299,17 @@
 		</div>
 	</div>
 	<p id="{id}-readout" class="visually-hidden" aria-live="polite">{readout}</p>
-	{#if conditionIndex < 0 && compact}
+	{#if otherK && atK}
+		<ul class="legend">
+			{#each atK.shares.map((share, label) => ({ share, slot: atK.color_slot[label] })).sort((a, b) => a.slot - b.slot) as g}
+				<li>
+					<span class="key" style:background={SLOT_COLORS[g.slot]}></span>{g.slot < 4 ? model.classes[g.slot].short_name : `new group ${g.slot - 3}`}&nbsp;<span
+						class="share num">{percent(g.share)}</span
+					>
+				</li>
+			{/each}
+		</ul>
+	{:else if conditionIndex < 0 && compact}
 		<ul class="legend">
 			{#each corners as g}
 				<li><span class="key" style:background={g.color}></span>{g.short_name}&nbsp;<span class="share num">{percent(g.weighted_share)}</span></li>

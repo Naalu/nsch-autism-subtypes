@@ -150,3 +150,61 @@ test('the story has no detectable accessibility violations', async ({ page }) =>
 	const results = await new AxeBuilder({ page }).analyze();
 	expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
 });
+
+test('explore: the number of groups recolors the map with a legend', async ({ page }) => {
+	await page.goto('explore/');
+	const map = page.getByRole('application');
+	await expect(map).toBeVisible();
+	const slider = page.getByRole('slider', { name: /Number of groups/ });
+	await slider.fill('5');
+	await expect(page.getByText(/5 groups\. Each takes the color/)).toBeVisible();
+	await expect(page.locator('figure.map .legend li')).toHaveCount(5);
+	await expect(page.getByText(/below the usual bar of 0\.75/)).toBeVisible();
+});
+
+test('explore: the best cuts score at least as well as any other pair', async ({ page }) => {
+	await page.goto('explore/');
+	const section = page.locator('section[aria-labelledby="cuts-heading"]');
+	const score = section.locator('.score strong');
+	await expect(score).toBeVisible();
+	const before = parseFloat(await score.innerText());
+	await section.getByRole('button', { name: 'Show the best cuts' }).click();
+	const after = parseFloat(await score.innerText());
+	expect(after).toBeGreaterThanOrEqual(before);
+	await expect(section.locator('.best strong')).toHaveText(`${after}%`);
+});
+
+test('explore: placing a set of answers matches the story example', async ({ page }) => {
+	await page.goto('explore/');
+	const section = page.locator('section[aria-labelledby="place-heading"]');
+	await expect(section.getByText('It is not a test')).toBeVisible();
+	await expect(section).toContainText('147 of the 8,891 children have exactly these answers.');
+	await section.getByRole('button', { name: 'None of the 18' }).click();
+	await expect(section).toContainText(/of the 8,891 children have exactly these answers/);
+	await section.getByRole('checkbox', { name: 'Epilepsy' }).check();
+	await section.getByRole('checkbox', { name: 'Vision problems' }).check();
+	await section.getByRole('checkbox', { name: 'Hearing problems' }).check();
+	await section.getByRole('checkbox', { name: 'Asthma' }).check();
+	await section.getByRole('checkbox', { name: 'Heart condition' }).check();
+	await expect(section).toContainText(/children have exactly these answers|None of the 8,891 children/);
+});
+
+test('methods: every check is in the HTML with real and simulated values', async ({ browser }) => {
+	const context = await browser.newContext({ javaScriptEnabled: false });
+	const page = await context.newPage();
+	await page.goto('methods/');
+	const rows = page.locator('section[aria-labelledby="checks"] tbody tr');
+	await expect(rows).toHaveCount(10);
+	await expect(rows.first()).toContainText('0.71');
+	await expect(page.locator('main').getByRole('link', { name: 'paper', exact: true })).toHaveAttribute('href', /\/paper$/);
+	await context.close();
+});
+
+test('explore and methods have no detectable accessibility violations', async ({ page }) => {
+	for (const path of ['explore/', 'methods/']) {
+		await page.goto(path);
+		await page.waitForLoadState('networkidle');
+		const results = await new AxeBuilder({ page }).analyze();
+		expect(results.violations.map((v) => `${path} ${v.id}: ${v.help}`)).toEqual([]);
+	}
+});

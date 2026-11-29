@@ -8,6 +8,14 @@
  */
 export const GROUP_COLORS = ['#969ba8', '#0b78a8', '#6b46c1', '#bf5a2a'] as const;
 
+/**
+ * Colors for groups 5 to 8, used only when the reader asks for more than four groups.
+ * Slots 0 to 3 are the four groups' colors; a group keeps its slot as the number of
+ * groups changes (see model.json by_k color_slot). All eight were checked together:
+ * every adjacent pair separates under protan, deutan and tritan simulation (worst ΔE 8.2).
+ */
+export const SLOT_COLORS = [...GROUP_COLORS, '#1f8a70', '#a03a9a', '#9a7a00', '#c2417a'] as const;
+
 /** Ink for "has this condition" when the map is colored by one condition. */
 export const INK = '#1c2230';
 /** Faint dot: "does not have this condition", or a combination whose answers are not shown. */

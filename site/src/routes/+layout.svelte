@@ -41,7 +41,7 @@
 		reviewed. The figures describe parents' survey answers; they cannot tell you which group, if any, a particular child is in.
 	</p>
 	<p>
-		Data: National Survey of Children's Health, 2016 to 2024, public-use files.
+		Data: National Survey of Children's Health, 2016 to 2025, public-use files.
 		<a href="https://github.com/Naalu/nsch-autism-subtypes">Code, paper and every number on this site</a>.
 	</p>
 </footer>

@@ -49,7 +49,7 @@ export interface Model {
 	conditions: Condition[];
 	axes: { x: { name: string; markers: string[] }; y: { name: string; markers: string[] } };
 	classes: Group[];
-	by_k: { k: number; color_slot: number[]; shares: number[]; centers: [number, number][] }[];
+	by_k: { k: number; color_slot: number[]; shares: number[]; centers: [number, number][]; least_stable_jaccard: number | null }[];
 }
 
 export type Numbers = Record<string, { value: number; source: string }>;

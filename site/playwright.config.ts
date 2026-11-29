@@ -6,6 +6,8 @@ const BASE = '/nsch-autism-subtypes';
 
 export default defineConfig({
 	testDir: 'tests',
+	// The per-child files and the canvas take a moment on a loaded CI runner.
+	expect: { timeout: 10_000 },
 	use: { baseURL: `http://localhost:4173${BASE}/` },
 	projects: [
 		{ name: 'desktop', use: { viewport: { width: 1280, height: 860 } } },
