@@ -25,7 +25,7 @@ test('the opening is in the HTML before any script runs', async ({ browser }) =>
 	const context = await browser.newContext({ javaScriptEnabled: false });
 	const page = await context.newPage();
 	await page.goto('./');
-	await expect(page.getByRole('heading', { level: 1 })).toContainText('So did most simulated children with no types at all');
+	await expect(page.getByRole('heading', { level: 1 })).toContainText('passed most of the standard checks for subtypes');
 	await expect(page.getByText(/So did \d+ of 100 sets of simulated\s+children with no types/)).toBeVisible();
 	await expect(page.getByRole('img', { name: /^Set [ABC]: children sorted into four groups/ })).toHaveCount(3);
 	await expect(page.getByText(/which \d+ children happen to share/)).toBeVisible();
@@ -121,10 +121,9 @@ test('the evidence steps are in the HTML with their numbers', async ({ browser }
 	await expect(simulated.getByRole('img')).toHaveCount(4);
 	await expect(simulated).toContainText(/No types: \d+ of 100 sets pass/);
 	const difference = page.locator('section[aria-labelledby="difference-h"]');
-	await expect(difference.getByRole('img')).toHaveCount(5);
-	await expect(difference).toContainText('four scales fit best');
+	await expect(difference.getByRole('img')).toHaveCount(2);
+	await expect(difference).toContainText('Four scales fit best');
 	await expect(page.getByText('We found no good evidence that these children come in types.')).toBeVisible();
-	await expect(page.locator('#meaning').getByRole('img', { name: /^Set [ABC], / })).toHaveCount(3);
 	await expect(page.getByRole('link', { name: 'draw your own two cuts on the map' })).toBeVisible();
 	await context.close();
 });
@@ -154,9 +153,9 @@ test('the guide lists the six steps, jumps to one and marks where the reader is'
 	await page.goto('./');
 	const guide = page.getByRole('navigation', { name: 'Steps of the story' });
 	await expect(guide.getByRole('link')).toHaveCount(6);
-	await guide.getByRole('link', { name: /They pass/ }).click();
+	await guide.getByRole('link', { name: /They mostly pass/ }).click();
 	await expect(page.locator('#tests')).toBeInViewport();
-	await expect(guide.locator('[aria-current="step"]')).toContainText('They pass');
+	await expect(guide.locator('[aria-current="step"]')).toContainText('They mostly pass');
 });
 
 test('a term in the story links to its glossary entry', async ({ page }) => {

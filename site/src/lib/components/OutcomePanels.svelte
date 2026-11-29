@@ -1,7 +1,7 @@
 <!--
-	Three outcomes the sorting never saw, as weighted shares with design-based 95% intervals:
-	on the left by group, on the right by nothing more than the number of reported diagnoses.
-	Side by side so the reader can see that the groups' differences follow the count.
+	Three answers the sorting never saw, as weighted shares with design-based 95% intervals:
+	by group, and by thirds of each of the two scales. Side by side so the reader can see
+	which scale each answer follows, and that the groups' differences are the scales'.
 -->
 <script lang="ts">
 	import type { Extras, Model } from '#lib/data.ts';
@@ -19,15 +19,20 @@
 	const scale = (left: number) => linear([0, 0.4], [left, W - 30]);
 	const TICKS = [0, 0.1, 0.2, 0.3, 0.4];
 	const LANE = 13;
+	const PANELS = [
+		{ id: 'by_group', title: 'By group' },
+		{ id: 'by_developmental', title: 'By place on the developmental and language scale' },
+		{ id: 'by_mental_health', title: 'By place on the mental-health and behavioral scale' }
+	] as const;
 </script>
 
 <div class="panels">
-	{#each [{ id: 'by_group', title: 'By group' }, { id: 'by_count', title: 'By number of reported diagnoses' }] as panel}
+	{#each PANELS as panel}
 		<figure>
 			<figcaption>{panel.title}</figcaption>
 			{#each ROWS as row}
-				{@const shares = outcomes[row.key][panel.id as 'by_group' | 'by_count']}
-				{@const x = scale(panel.id === 'by_count' ? 54 : 6)}
+				{@const shares = outcomes[row.key][panel.id]}
+				{@const x = scale(panel.id === 'by_group' ? 6 : 66)}
 				<p class="label">{row.label}</p>
 				<svg viewBox="0 0 {W} {shares.length * LANE + 16}" role="img" aria-label="{row.label}, {panel.title.toLowerCase()}: {shares.map((s, i) => `${panel.id === 'by_group' ? model.classes[i].short_name : s.label} ${percent(s.share)}`).join(', ')}">
 					{#each TICKS as t}
@@ -39,7 +44,7 @@
 						<line x1={x(s.low)} x2={x(s.high)} y1={i * LANE + LANE / 2} y2={i * LANE + LANE / 2} stroke={color} stroke-width="2" stroke-opacity="0.55" />
 						<circle cx={x(s.share)} cy={i * LANE + LANE / 2} r="4" fill={color} stroke="#fff" stroke-width="1" />
 						<text x={x(s.high) + 5} y={i * LANE + LANE / 2 + 3.5} class="value">{percent(s.share)}</text>
-						{#if panel.id === 'by_count'}<text x="0" y={i * LANE + LANE / 2 + 3.5} class="value">{s.label}</text>{/if}
+						{#if panel.id !== 'by_group'}<text x="0" y={i * LANE + LANE / 2 + 3.5} class="value">{s.label}</text>{/if}
 					{/each}
 				</svg>
 			{/each}
@@ -59,9 +64,8 @@
 <style>
 	.panels {
 		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 1.5rem 2.5rem;
-		max-width: 56rem;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 1.5rem 2rem;
 	}
 	figure {
 		margin: 0;
@@ -69,10 +73,14 @@
 	figcaption {
 		font-weight: 600;
 		margin-bottom: 0.25rem;
+		min-height: 2.9em;
+		line-height: 1.3;
 	}
 	.label {
 		margin: 0.7rem 0 0.2rem;
 		font-size: var(--step--1);
+		min-height: 2.6em;
+		line-height: 1.3;
 	}
 	svg {
 		display: block;
@@ -109,7 +117,7 @@
 		font-size: var(--step--1);
 		color: var(--ink-2);
 	}
-	@media (max-width: 44rem) {
+	@media (max-width: 56rem) {
 		.panels {
 			grid-template-columns: minmax(0, 1fr);
 		}

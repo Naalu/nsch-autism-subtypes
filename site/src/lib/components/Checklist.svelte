@@ -69,7 +69,7 @@
 				<th scope="col">The checklist asks</th>
 				<th scope="col">What we got</th>
 				<th scope="col">Verdict</th>
-				<th scope="col">Studies that ran this check</th>
+				<th scope="col">Share of the 156 reviewed studies that ran it</th>
 			</tr>
 		</thead>
 		<tbody>
@@ -78,7 +78,7 @@
 					<th scope="row">{item.question}</th>
 					<td>{item.result}</td>
 					<td class="verdict" data-verdict={item.verdict}><span class="mark" aria-hidden="true"></span>{item.verdict}</td>
-					<td class="num studies"><span class="phone-label">Studies that ran this check: </span>{item.studies}</td>
+					<td class="num studies"><span class="phone-label">Share of the 156 reviewed studies that ran it: </span>{item.studies}</td>
 				</tr>
 			{/each}
 		</tbody>

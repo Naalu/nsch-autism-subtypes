@@ -25,7 +25,10 @@ in pictures, and the descriptive numbers that use the survey's weights:
 ``outcomes``
     Weighted outcome rates by group with design-based 95% intervals
     (strata: survey year, state and the survey's stratum; one sampled child
-    per household), and the same rates by number of reported diagnoses.
+    per household), the same rates by number of reported diagnoses, and by
+    thirds of each child's average position on each of the two scales.
+``scales_bic``
+    Penalized misfit (BIC) of the latent trait model with two to five scales.
 ``group_ages``
     Mean age, share aged 12 to 17 and share of boys, by group.
 
@@ -146,6 +149,8 @@ def main() -> None:
     four = load_lca_fit(args.results, 4, table, flags)
     trait = fit_latent_trait(X, n_dims=2, seed=args.seed)
     trait4 = fit_latent_trait(X, n_dims=4, seed=args.seed)
+    log("fitting three and five scales for the fit comparison (five takes about ten minutes)")
+    scales_bic = {2: trait.bic(), 3: fit_latent_trait(X, n_dims=3, seed=args.seed).bic(), 4: trait4.bic(), 5: fit_latent_trait(X, n_dims=5, seed=args.seed).bic()}
 
     no_types = simulate_latent_trait(trait, n, seed=args.seed + 500)
     four_scales = simulate_latent_trait(trait4, n, seed=args.seed + 2000)
@@ -203,11 +208,18 @@ def main() -> None:
     frame["y_er_visits"] = np.where(frame["er_visits"].isna(), np.nan, (frame["er_visits"] != "none").astype(float))
     count = X.sum(axis=1)
     bands = [("0 or 1", count <= 1), ("2 or 3", (count >= 2) & (count <= 3)), ("4 or 5", (count >= 4) & (count <= 5)), ("6 or more", count >= 6)]
+    # Each child's average position on the two scales, cut into thirds, to show which scale an outcome follows.
+    where = trait.scores @ axis_alignment(trait.slopes, flags)
+    thirds = {}
+    for axis, key in enumerate(["by_developmental", "by_mental_health"]):
+        low, high = np.quantile(where[:, axis], [1 / 3, 2 / 3])
+        thirds[key] = [("lowest third", where[:, axis] <= low), ("middle third", (where[:, axis] > low) & (where[:, axis] <= high)), ("highest third", where[:, axis] > high)]
     outcomes = {}
     for outcome in ["severity", "forgone_care", "er_visits"]:
         outcomes[outcome] = {
             "by_group": [design_mean(frame, f"y_{outcome}", group == g) for g in range(4)],
             "by_count": [{"label": name, **design_mean(frame, f"y_{outcome}", mask)} for name, mask in bands],
+            **{key: [{"label": name, **design_mean(frame, f"y_{outcome}", mask)} for name, mask in cuts] for key, cuts in thirds.items()},
         }
     age = [
         {
@@ -227,6 +239,7 @@ def main() -> None:
             "thresholds": thresholds,
             "pass_counts": pass_counts,
             "pass_mark": PASS_MARK,
+            "scales_bic": {str(d): float(b) for d, b in scales_bic.items()},
             "outcomes": outcomes,
             "group_ages": {"by_group": age, "all": age_all},
         },

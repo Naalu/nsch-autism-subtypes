@@ -2,6 +2,7 @@
 	import FitByK from '#lib/components/FitByK.svelte';
 	import OutcomeCheck from '#lib/components/OutcomeCheck.svelte';
 	import ReplicationStrip from '#lib/components/ReplicationStrip.svelte';
+	import SpreadPanels from '#lib/components/SpreadPanels.svelte';
 	import YearMaps from '#lib/components/YearMaps.svelte';
 	import { checkRows, mixtureRows, shapeRow } from '#lib/evidence.ts';
 	import { percent } from '#lib/groups.ts';
@@ -234,6 +235,14 @@
 			tickFormat={(v) => v.toString()}
 			note="Log-likelihood gain from adding one group to the two scales, on a logarithmic axis: each gridline is ten times the one before."
 		/>
+		<h3 id="spread">Where children pile up, with no bell curve assumed</h3>
+		<p class="prose">
+			The lumpiness number on the story page comes from an estimate of where children sit on the two scales that lets the answers
+			decide the shape (a nonparametric maximum-likelihood estimate of the latent distribution, with the model's other parameters
+			held fixed). Lumpiness is the log-likelihood this estimate gains over a standard normal distribution. One set of each
+			simulated kind is drawn beside the real children.
+		</p>
+		<SpreadPanels spread={data.extras.spread} />
 		<h3 id="reuse">Reuse this: check your checks on a simulated null</h3>
 		<ol class="prose">
 			<li>Fit your clustering model (here, latent class analysis) and a continuous alternative with no clusters (here, a latent trait model).</li>

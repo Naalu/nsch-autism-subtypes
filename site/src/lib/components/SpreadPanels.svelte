@@ -7,16 +7,16 @@
 -->
 <script lang="ts">
 	import type { Extras } from '#lib/data.ts';
-	import { CONDITION_SHORT, WORLD, percent } from '#lib/groups.ts';
+	import { CONDITION_SHORT, INK, percent } from '#lib/groups.ts';
 
 	let { spread }: { spread: Extras['spread'] } = $props();
 
 	const LIMIT = 2.6;
 	const PANELS = [
-		{ key: 'two_scales', title: 'Simulated: two scales, no types', color: WORLD.scales },
-		{ key: 'four_scales', title: 'Simulated: four scales, no types', color: WORLD.scales },
-		{ key: 'real', title: 'The real children', color: '#1c2230' },
-		{ key: 'four_types', title: 'Simulated: four types', color: WORLD.types }
+		{ key: 'two_scales', title: 'Simulated: two scales, no types', color: INK },
+		{ key: 'four_scales', title: 'Simulated: four scales, no types', color: INK },
+		{ key: 'real', title: 'The real children', color: INK },
+		{ key: 'four_types', title: 'Simulated: four types', color: INK }
 	] as const;
 
 	const top = $derived(Math.max(...PANELS.flatMap((p) => spread[p.key].points.map((pt) => pt[2]))));
@@ -61,8 +61,9 @@
 <p class="note">
 	Each square is a place on the two scales (developmental and language across, mental health and behavior up; more reported
 	diagnoses toward the right and top). Darker squares hold more of that set's children, on one ink scale for all four panels.
-	Lumpiness is how much better this free-form spread fits than a bell curve, in the units of the models' fit; it means something
-	only next to the simulated sets. One set of each simulated kind is drawn; the chart below has every set.
+	An estimate like this always shows some piling up, even for a smooth spread, and 18 yes-or-no answers cannot resolve fine
+	detail, so a single panel proves little. Read the panels against each other, and read the numbers on the story page, which
+	cover every simulated set.
 </p>
 
 <style>

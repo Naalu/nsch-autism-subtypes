@@ -26,6 +26,8 @@
 		passLine?: { value: number; label: string };
 		/** A short reading printed under a row's label, keyed by the row's key. */
 		notes?: Record<string, string>;
+		/** Shade the full range of each simulated kind behind its marks. */
+		bands?: boolean;
 	}
 	let {
 		rows,
@@ -38,7 +40,8 @@
 		legend = true,
 		simulated = true,
 		passLine,
-		notes = {}
+		notes = {},
+		bands = true
 	}: Props = $props();
 
 	const W = 420;
@@ -100,9 +103,11 @@
 				{#if passLine}
 					<line x1={x(passLine.value)} x2={x(passLine.value)} y1="2" y2={H - 2} class="pass" />
 				{/if}
-				{#if simulated}
+				{#if simulated && bands}
 					<rect x={span(row.noGroups).from} y="20" width={span(row.noGroups).width} height="12" rx="2" fill={WORLD.scales} fill-opacity="0.16" class="band" />
 					<rect x={span(row.fourGroups).from} y="33" width={span(row.fourGroups).width} height="11" rx="2" fill={WORLD.types} fill-opacity="0.2" class="band" />
+				{/if}
+				{#if simulated}
 					{#each row.noGroups as v, i}
 						<circle
 							cx={x(row.real)}

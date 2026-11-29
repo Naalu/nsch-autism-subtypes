@@ -148,7 +148,8 @@ export interface Extras {
 	thresholds: { mark: number; real: boolean; no_types: number; four_types: number }[];
 	pass_counts: Record<'no_types' | 'four_types', Record<string, [number, number]>>;
 	pass_mark: number;
-	outcomes: Record<string, { by_group: DesignShare[]; by_count: DesignShare[] }>;
+	outcomes: Record<string, Record<'by_group' | 'by_count' | 'by_developmental' | 'by_mental_health', DesignShare[]>>;
+	scales_bic: Record<string, number>;
 	group_ages: { by_group: { mean_age: number; share_12_17: number; share_boys: number }[]; all: { mean_age: number; share_12_17: number; share_boys: number } };
 }
 
