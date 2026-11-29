@@ -25,10 +25,10 @@ test('the opening is in the HTML before any script runs', async ({ browser }) =>
 	const context = await browser.newContext({ javaScriptEnabled: false });
 	const page = await context.newPage();
 	await page.goto('./');
-	await expect(page.getByRole('heading', { level: 1 })).toContainText('So do made-up children with no groups');
+	await expect(page.getByRole('heading', { level: 1 })).toContainText("The tests meant to show the types are real can't tell");
 	await expect(page.getByRole('heading', { name: 'What we found' })).toBeVisible();
 	await expect(page.getByText(/which \d+ children happen to share/)).toBeVisible();
-	await expect(page.getByText('Five lifelong conditions')).toBeVisible();
+	await expect(page.getByText('Five conditions (cerebral palsy')).toBeVisible();
 	await expect(page.getByText('Nothing here can tell you which group, if any, a particular child is in')).toBeVisible();
 	await context.close();
 });
@@ -117,11 +117,13 @@ test('the evidence steps are in the HTML with their numbers', async ({ browser }
 	await expect(tests.getByRole('region', { name: /The checklist/ }).locator('tbody tr')).toHaveCount(7);
 	await expect(tests.getByRole('region', { name: /The checklist/ })).toContainText('Fails');
 	const madeUp = page.locator('section[aria-labelledby="made-up-h"]');
-	await expect(madeUp).toContainText('The real children score below the made-up types on every one of these checks');
+	await expect(madeUp).toContainText('Children with no groups pass too.');
+	await expect(madeUp.getByRole('img')).toHaveCount(5);
+	await expect(madeUp).toContainText('Even made-up real types fail this one.');
 	const difference = page.locator('section[aria-labelledby="difference-h"]');
-	await expect(difference.getByRole('heading', { level: 3 })).toHaveCount(3);
-	await expect(difference).toContainText('on one side or the other with confidence');
-	await expect(page.getByText('It is not four types.')).toBeVisible();
+	await expect(difference.getByRole('img')).toHaveCount(1);
+	await expect(difference).toContainText('at most one soft division');
+	await expect(page.getByText('It is not four cleanly separate types.')).toBeVisible();
 	await expect(page.getByRole('link', { name: 'draw your own two cuts on the map' })).toBeVisible();
 	await context.close();
 });
@@ -139,7 +141,7 @@ test('every page is reachable under the subpath', async ({ page }) => {
 	for (const [link, heading] of [
 		['Explore', 'Explore'],
 		['Methods and paper', 'Methods and paper'],
-		['Story', 'Four groups of autistic children']
+		['Story', 'Autistic children keep getting sorted']
 	]) {
 		await page.goto('./');
 		await page.getByRole('navigation').getByRole('link', { name: link, exact: true }).click();
@@ -211,8 +213,10 @@ test('methods: every check is in the HTML with real and simulated values', async
 	const context = await browser.newContext({ javaScriptEnabled: false });
 	const page = await context.newPage();
 	await page.goto('methods/');
-	const rows = page.locator('section[aria-labelledby="checks"] tbody tr');
+	const rows = page.locator('section[aria-labelledby="checks"] .table-wrap tbody tr');
 	await expect(rows).toHaveCount(10);
+	await expect(page.locator('#reuse')).toContainText('simulated null');
+	await expect(page.locator('#made-up')).toBeVisible();
 	await expect(rows.first()).toContainText('0.71');
 	await expect(page.locator('main').getByRole('link', { name: 'paper', exact: true })).toHaveAttribute('href', /\/paper$/);
 	await context.close();

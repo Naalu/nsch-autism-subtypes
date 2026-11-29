@@ -1,6 +1,7 @@
 <script lang="ts">
 	import FitByK from '#lib/components/FitByK.svelte';
 	import OutcomeCheck from '#lib/components/OutcomeCheck.svelte';
+	import ReplicationStrip from '#lib/components/ReplicationStrip.svelte';
 	import YearMaps from '#lib/components/YearMaps.svelte';
 	import { checkRows, mixtureRows, shapeRow } from '#lib/evidence.ts';
 	import { percent } from '#lib/groups.ts';
@@ -55,6 +56,10 @@
 			{ check: placed.label, statistic: 'Share', real: percent(placed.real), none: span(placed.noGroups, (x) => percent(x)), four: span(placed.fourGroups, (x) => percent(x)) }
 		];
 	});
+
+	const sets = $derived(checkRows(data.evidence.replication)[0].noGroups.length);
+	const mixture = $derived(mixtureRows(data.evidence.mixture));
+	const mixtureSets = $derived(mixture.gain.noGroups.length);
 
 	const bic = $derived.by(() => {
 		const of = (family: string, size: number) => data.evidence.model_comparison.find((m) => m.family === family && m.size === size)?.bic ?? NaN;
@@ -153,6 +158,11 @@
 			the four groups lie along the first two, which can also be drawn on a page. The comparison with groups comes out the same
 			either way: any number of scales from two up fits better than any number of groups up to eight.
 		</p>
+		<FitByK evidence={data.evidence} part="fit" />
+		<p class="note">
+			A gap of 10 or more in this score is conventionally treated as strong evidence for the lower model. Two scales beat the best
+			number of groups by {count(bic.bestClass - bic.two)} and four groups by {count(bic.k4 - bic.two)}.
+		</p>
 		<h3>How four groups was chosen</h3>
 		<p class="prose">
 			Four is the largest number at which every group keeps a mean overlap of at least 0.75 with itself across 200 resamples.
@@ -164,8 +174,19 @@
 		<h2 id="checks">Every check, real against made up</h2>
 		<p class="prose">
 			The checks and their pass lines were written down before any model was fit, in the repository's first commit. Every check was
-			then rerun on five survey-sized datasets simulated from the fitted two-scale model, which has no groups, and five simulated from
-			the fitted four-class model, so each real result can be read against what each kind of data produces.
+			then rerun on survey-sized datasets simulated from the fitted two-scale model, which has no groups, and from the fitted
+			four-class model, so each real result can be read against what each kind of data produces. The agreement checks and the
+			lumpiness measure use {sets} simulated sets of each kind; the two factor-mixture rows use {mixtureSets}. Ranges are the lowest
+			and highest value across sets. The pass mark is 0.65 for the adjusted Rand index and 0.75 for bootstrap Jaccard.
+		</p>
+		<h3 id="made-up">How the made-up children were generated</h3>
+		<p class="prose">
+			Each simulated set has one row per real child. For the no-groups sets, a position on the two scales is drawn for each child
+			from a standard normal distribution, and the 18 answers are drawn from the fitted latent trait model at that position. For
+			the real-types sets, a class is drawn for each child with the fitted class shares, and the 18 answers are drawn independently
+			with that class's fitted rates. Each row keeps the real child's survey year and age, so the held-out-year, 2025 and age-band
+			splits are the real splits, and every check then runs exactly as it does on the real data, including a fresh four-class fit.
+			The simulated types are therefore as distinct as the fitted classes, not more. Seeds are fixed in the scripts.
 		</p>
 		<!-- The table scrolls sideways on a phone; a scrollable region must be reachable by keyboard. -->
 		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
@@ -176,8 +197,8 @@
 						<th scope="col">Check</th>
 						<th scope="col">Statistic</th>
 						<th scope="col">Real children</th>
-						<th scope="col">No groups (5 sets)</th>
-						<th scope="col">Four groups (5 sets)</th>
+						<th scope="col">Made up, no groups</th>
+						<th scope="col">Made up, real types</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -193,7 +214,38 @@
 				</tbody>
 			</table>
 		</div>
-		<p class="note">The resampling comparison for data with no groups is from one simulated set.</p>
+		<p class="note">
+			The resampling comparison for data with no groups is from one simulated set. The k-means check does not separate the two
+			kinds of data: sets with real types also score below its pass mark. The share placed with confidence varies so widely
+			across no-groups sets that it is weak evidence either way.
+		</p>
+		<h3>Groups on top of the scales</h3>
+		<p class="prose">
+			A factor mixture model has both: the two scales, with two or more groups on them. On the real children a second group
+			improves the log-likelihood by {mixture.gain.real.toFixed(1)}, more than in any no-groups set and far less than in sets
+			with real types. Third and fourth groups do not improve the penalized fit.
+		</p>
+		<ReplicationStrip
+			rows={[mixture.gain]}
+			domain={[0.3, 400]}
+			log
+			ticks={[1, 10, 100]}
+			format={(v) => (v < 10 ? v.toFixed(1) : Math.round(v).toString())}
+			tickFormat={(v) => v.toString()}
+			note="Log-likelihood gain from adding one group to the two scales, on a logarithmic axis: each gridline is ten times the one before."
+		/>
+		<h3 id="reuse">Reuse this: check your checks on a simulated null</h3>
+		<ol class="prose">
+			<li>Fit your clustering model (here, latent class analysis) and a continuous alternative with no clusters (here, a latent trait model).</li>
+			<li>Simulate many datasets of the same size from each fitted model (a parametric bootstrap), keeping the real covariates your checks split on.</li>
+			<li>Run every validation check on every simulated dataset exactly as on the real data.</li>
+			<li>A check supports clusters only if the two simulated ranges separate and the real value falls with the clustered one.</li>
+		</ol>
+		<p class="prose">
+			The code is <code>scripts/15_replication_calibration.py</code> for the agreement checks and
+			<code>scripts/14_shape_and_stability.py</code> for lumpiness and stability, both in the <a href={REPO}>repository</a> under the
+			MIT license. The main analysis is frozen at the tag <code>analysis-freeze</code>; the simulated comparisons were rerun afterwards with more sets and the same seeds scheme.
+		</p>
 	</section>
 
 	<section aria-labelledby="years">
@@ -223,7 +275,9 @@
 			<li>The answers are diagnoses a parent reports, in a survey that sees each child once. They cannot show change over time.</li>
 			<li>Only children with all 18 answers are fit: {count(v('children'))} of {count(data.context.funnel.n_main_2016_2024)} in 2016 to 2024, and {count(v('children_2025'))} of {count(data.context.funnel.n_2025)} in 2025.</li>
 			<li>Models are fit without survey weights, so they describe the surveyed children; weights enter only for the group shares.</li>
-			<li>Each made-up comparison rests on five simulated sets, and the resampling comparison on one. The ranges are rough guides.</li>
+			<li>The made-up comparisons rest on {sets} simulated sets for the agreement checks and lumpiness, {mixtureSets} for the factor mixture, and one for resampling. A lowest-to-highest range is a rough guide, not an interval.</li>
+			<li>Group shares use survey weights; outcome rates, counts of children and every model are unweighted and describe the children surveyed. Intervals treat children as a simple random sample and ignore the survey's strata.</li>
+			<li>The words for conditions and for severity are the survey's. "Autistic children" is used deliberately; many autistic people prefer it.</li>
 			<li>Latent class analysis assumes diagnoses are unrelated within a group. Where that fails, it adds groups to absorb the leftover association, which is one way a smooth spread comes out as several groups.</li>
 			<li>This is a class project and has not been peer reviewed.</li>
 		</ul>
@@ -341,6 +395,11 @@ cd site && npm ci && npm run dev</code></pre>
 	}
 	h3 {
 		margin-top: 1.75rem;
+		scroll-margin-top: 1rem;
+	}
+	ol {
+		padding-left: 1.2rem;
+		max-width: 40rem;
 	}
 	.note {
 		font-size: var(--step--1);

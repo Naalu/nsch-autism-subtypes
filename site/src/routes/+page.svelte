@@ -3,7 +3,6 @@
 	import ChildMap from '#lib/components/ChildMap.svelte';
 	import Checklist from '#lib/components/Checklist.svelte';
 	import CloudGuess from '#lib/components/CloudGuess.svelte';
-	import FitByK from '#lib/components/FitByK.svelte';
 	import OutcomeCheck from '#lib/components/OutcomeCheck.svelte';
 	import ReplicationStrip from '#lib/components/ReplicationStrip.svelte';
 	import StoryGuide from '#lib/components/StoryGuide.svelte';
@@ -12,13 +11,13 @@
 	import ProbabilityBar from '#lib/components/ProbabilityBar.svelte';
 	import ProfileRow from '#lib/components/ProfileRow.svelte';
 	import { loadData, type Children, type Clouds, type Profiles } from '#lib/data.ts';
-	import { againstRange, checkRows, mixtureRows, position, shapeRow } from '#lib/evidence.ts';
+	import { checkRows, improvementOverCount, mixtureRows, position, shapeRow } from '#lib/evidence.ts';
 	import { resolve } from '$app/paths';
 	import { percent, WORLD } from '#lib/groups.ts';
 
 	let { data } = $props();
 
-	const TITLE = 'Four groups of autistic children pass the usual tests. So do made-up children with no groups.';
+	const TITLE = "Autistic children keep getting sorted into types by their other diagnoses. The tests meant to show the types are real can't tell.";
 	const REPO = 'https://github.com/Naalu/nsch-autism-subtypes';
 	const AGREE = 0.65;
 
@@ -51,11 +50,38 @@
 	const k4 = $derived(data.evidence.checks_by_k.find((row) => row.K === 4)!);
 	/** Checks where the real children fall inside the no-groups range, and where they fall outside it. */
 	const inside = $derived(rows.filter((r) => position(r.real, r.noGroups) === 'within'));
-	const outside = $derived(rows.filter((r) => position(r.real, r.noGroups) !== 'within'));
 	const belowFour = $derived(rows.filter((r) => position(r.real, r.fourGroups) === 'below'));
 	const two = (v: number) => v.toFixed(2);
-	const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 	const sets = $derived(rows[0].noGroups.length);
+	const range = (xs: number[], f: (v: number) => string = two) => `${f(Math.min(...xs))} to ${f(Math.max(...xs))}`;
+	const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
+
+	/** The second-method check is read apart: sets made up from real types fail it too. */
+	const KMEANS = 'second method (k-means)';
+	const kmeans = $derived(rows.find((r) => r.key === KMEANS)!);
+	const others = $derived(rows.filter((r) => r.key !== KMEANS));
+	const typesFailKmeans = $derived(kmeans.fourGroups.every((v) => v < AGREE));
+	/** How often a set with no groups clears the pass mark, over the checks that types can pass. */
+	const noGroupsPass = $derived(
+		others.flatMap((r) => r.noGroups).filter((v) => v >= AGREE).length / others.flatMap((r) => r.noGroups).length
+	);
+	const lumps = $derived({
+		none: Math.round(shape.real / median(shape.noGroups)),
+		types: shape.real / median(shape.fourGroups)
+	});
+	const heldout = $derived(
+		data.evidence.mixture.heldout.filter((h) => h.version === 'shared spread' && h.groups === 2).map((h) => h.gain_over_one_group)
+	);
+	const gains = $derived(
+		Object.fromEntries(
+			['severity', 'forgone_care', 'er_visits'].map((o) => {
+				const rows = improvementOverCount(data.outcomes.heldout_2025, o);
+				const of = (m: string) => rows.find((r) => r.model === m)!.percent;
+				return [o, { label: of('class'), scores: of('factor scores'), all: of('all 18 flags') }];
+			})
+		)
+	);
+	const signed = (v: number) => `${v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}%`;
 
 	let map = $state<{ children: Children; profiles: Profiles } | null>(null);
 	let clouds = $state<Clouds | null>(null);
@@ -90,26 +116,31 @@
 <article>
 	<section class="opening wide">
 		<h1>{TITLE}</h1>
+		<p class="byline">
+			By Chris Reger and Haley Berger, for a graduate course in unsupervised learning at Northern Arizona University.
+			<a href={resolve('methods/')}>Methods and glossary</a>, <a href="{REPO}/tree/main/paper">paper</a>, <a href={REPO}>code</a>.
+		</p>
 		<p class="lede prose">
-			Studies keep sorting autistic children into <a href={LITMAN}>subtypes</a> by their other diagnoses, and subtypes are proposed
-			as a way to guide research and, in time, care. But <a href={AGELINK}>few studies check</a> that their subtypes hold up. We sorted
-			{n} children from a national survey into four groups, ran the field's own checklist on them, and then ran the same checks on
-			made-up children who have no groups at all.
+			In 2025 a widely covered study described <a href={LITMAN}>four subtypes of autism</a>. Subtypes are proposed as a way to
+			guide research and, in time, care: which children are studied together, and eventually what support a child is offered. If
+			the types are not real kinds of children, both can go wrong. Yet a <a href={AGELINK}>2021 review</a> found that few
+			subtyping studies check whether their subtypes hold up.
+		</p>
+		<p class="lede prose">
+			We did not test the 2025 study. We tried the same kind of sorting on different data, the other diagnoses that parents of
+			{n} autistic children reported in a national survey, and then tested the tests. We ran the field's checklist on our four
+			groups, and ran it again on computer-generated survey answers built to contain no groups at all.
 		</p>
 		<div class="found">
 			<h2 class="found-title">What we found</h2>
 			<ul class="prose">
-				<li>The four groups pass most of the checklist. So do the made-up children with no groups, so passing does not show that
-					autistic children come in four types.</li>
+				<li>Our four groups pass most of the checklist. Computer-generated children with no groups clear the same pass mark
+					{percent(noGroupsPass)} of the time, so passing does not show that autistic children come in four types.</li>
 				<li>The children are better described as spread along two scales, one of developmental and language diagnoses and one of
-					mental-health and behavioral diagnoses. The four groups are roughly the four corners of that spread.</li>
+					mental-health and behavioral diagnoses. The four groups are roughly the four corners of that spread, and
+					{percent(data.numbers.share_best_fit_below_80.value)} of children have answers that no group fits with confidence.</li>
 				<li>The spread is lumpier than two smooth scales alone would give, so scales are not the whole story either.</li>
 			</ul>
-			<p class="how">
-				Groups from latent class analysis, scales from a latent trait model, compared by agreement between sortings (adjusted Rand
-				index) and penalized fit (BIC). <a href={resolve('methods/')}>Methods and glossary</a>, <a href="{REPO}/tree/main/paper">paper</a>,
-				<a href={REPO}>code</a>.
-			</p>
 		</div>
 	</section>
 
@@ -124,24 +155,26 @@
 		</p>
 		<TwoPictures />
 		<p class="prose">
-			On this page a <strong>group</strong> is what a sorting method produces, and a <strong>type</strong> is a kind of child that
-			exists whether or not anyone sorts. Later, the real children are compared with made-up children drawn from each picture.
+			These are idealized sketches; real data is never this tidy. On this page a <strong>group</strong> is what a sorting method
+			produces, and a <strong>type</strong> is a kind of child that exists whether or not anyone sorts. Later, the real children
+			are compared with computer-generated children drawn from each picture.
 		</p>
 		<h3>The data: 18 yes-or-no answers per child</h3>
 		<p class="prose">
 			The National Survey of Children's Health asks parents which of 18 conditions a doctor or other provider has diagnosed in their
-			child. Nearly all autistic children in the survey ({percent(data.numbers.share_with_any_condition.value)}) have at least one. One
-			child's answers look like this row, which {example.count} children happen to share:
+			child. Nearly all autistic children in the survey ({percent(data.numbers.share_with_any_condition.value)}) have at least one
+			reported. One child's answers look like this row, which {example.count} children happen to share:
 		</p>
 		<div class="example">
 			<ProfileRow answers={example.answers} conditions={data.model.conditions} />
 		</div>
 		<p class="aside">
-			For each condition the survey asks whether a provider has ever said the child has it and, for most, whether the child has it
-			now; a diagnosis counts here when both answers are yes. Five lifelong conditions (cerebral palsy, blood disorders, Down
-			syndrome, hearing problems and vision problems) have no "now" question, so the first answer counts. These are diagnoses a
-			parent reports: a child with fewer of them may have been diagnosed less often, which depends on things like access to
-			specialists as well as on the child.
+			The condition names are the survey's own wording, shortened; "behavior problems" is the survey's "behavioral or conduct
+			problems". For each condition the survey asks whether a provider has ever said the child has it and, for most, whether the
+			child has it now; a diagnosis counts here when both answers are yes. Five conditions (cerebral palsy, blood disorders, Down
+			syndrome, hearing problems and vision problems) have no "now" question, so the first answer counts. Every answer is a
+			parent's report. A child with fewer reported diagnoses may have been diagnosed less often, which depends on things like
+			access to specialists as well as on the child. No autistic person answered for themselves.
 		</p>
 	</section>
 
@@ -149,28 +182,30 @@
 		<p class="role">Step 2 of 6. What the sorting method produces when asked for four.</p>
 		<h2 id="groups-h">The four groups</h2>
 		<p class="prose">
-			We sorted the children with <a href="{resolve('methods/')}#g-lca"><strong>latent class analysis</strong></a>, a standard method for yes-or-no answers. It supposes a set
-			number of hidden groups, each with its own rate for every diagnosis, and works out those rates together with each child's
-			probability of belonging to each group, adjusting both until they stop changing. We chose it because it is built for yes-or-no
-			data, because it gives probabilities instead of forcing every child into one group, and because subtype studies commonly use
-			it. It has to be told how many groups to find. We used four: the largest number at which every group still holds together
-			when the children are resampled.
+			We sorted the children with <a href="{resolve('methods/')}#g-lca"><strong>latent class analysis</strong></a>, a standard method
+			for yes-or-no answers. It looks for a set number of groups such that, within each group, children share roughly the same
+			chance of each diagnosis, and it gives every child a probability of belonging to each group instead of forcing a choice.
+			Subtype studies commonly use it. It has to be told how many groups to find. We used four, the largest number at which every
+			group stayed intact under the stability test described in step 3.
 		</p>
 		<p class="look">What to look for: each group is named for the diagnoses that are common in it.</p>
 		<GroupRates model={data.model} />
 		<p class="prose after-figure">
-			"Fewer reported diagnoses" does not mean none, or mild: about four in ten children in that group have ADHD.
+			"Fewer reported diagnoses" does not mean none, or mild: about four in ten children in that group have a reported ADHD
+			diagnosis.
 		</p>
 
 		<h3>Where the children sit</h3>
 		<p class="prose">
-			Each dot below is one child, placed by two scores built from their answers. One score rises with developmental delay, learning
-			disability, speech or language disorder and intellectual disability; the other with anxiety, depression, ADHD and behavior
-			problems.
+			Each dot below is one child, placed by two scores built from their answers by a second model that has scales and no groups
+			(<a href="{resolve('methods/')}#g-trait">how</a>). One score rises with reported developmental delay, learning disability,
+			speech or language disorder and intellectual disability. The other rises with reported anxiety, depression, ADHD and behavior
+			problems; the model, not us, put ADHD there.
 		</p>
 		<p class="look">
-			What to look for: each color fills one corner, and the colors run into each other where they meet. The map shows where the
-			groups sit. It cannot show whether there are gaps between them; step 4 explains why.
+			What to look for: each color fills one corner, and the colors run into each other where they meet. Use the map to see where
+			the groups sit and how they blend. Do not use it to judge whether there are gaps between them: the method that places the
+			dots spreads any data into one cloud, as step 4 shows.
 		</p>
 		{#if failure}
 			<p role="alert">The map could not load. {failure} Reloading the page usually fixes this.</p>
@@ -183,29 +218,39 @@
 					<button type="button" aria-pressed={colorBy === view.value} onclick={() => (colorBy = view.value)}>{view.label}</button>
 				{/each}
 			</div>
-			<p class="hint">Color by ADHD and the dark dots climb; color by speech or language disorder and they run to the right.</p>
+			<p class="hint">
+				{#if colorBy === 'group'}
+					Try ADHD: the children with that diagnosis sit toward the top. Try speech or language disorder: they sit toward the right.
+				{:else}
+					Dark dots are children with this diagnosis reported; pale dots are children without it.
+				{/if}
+			</p>
 			<ChildMap children={map.children} profiles={map.profiles} model={data.model} {colorBy} label="Map of {n} autistic children" />
 			<p class="caption">
-				Further along a scale means more reported diagnoses of that kind. It is not a measure of severity or of the child. Each
-				position is an estimate, so children with identical answers land near each other, not on one spot.
+				Further along a scale means more reported diagnoses of that kind. It is not a measure of severity, of ability or of the
+				child, and it is not a normed score. Each dot is one plausible position for a child's answers, so children with identical
+				answers land near each other, not on one spot.
 				{#if colorBy === 'group'}
 					Faded dots are children whose best-fitting group has less than 80% probability. The percentages are each group's estimated
-					share of US children aged 6 to 17 whose parent reports a current autism diagnosis.
+					share of US children aged 6 to 17 whose parent reports a current autism diagnosis, using the survey's weights and pooling
+					2016 to 2024.
 				{/if}
 			</p>
 		{/if}
 
-		<h3>Some answers do not fit a group</h3>
+		<h3>Some answers fall between two groups</h3>
 		<p class="prose">
-			Take the row from step 1: ADHD and anxiety, shared by {example.count} children. The model cannot decide which group fits these
-			answers. Its best fit is {first.name}, at {percent(first.p)}, with {second.name} close behind at {percent(second.p)}.
+			Take the row from step 1: ADHD and anxiety, shared by {example.count} children. The model cannot decide which group these
+			answers belong to. Its best guess is {first.name}, at {percent(first.p)}, with {second.name} close behind at
+			{percent(second.p)}.
 		</p>
 		<div class="bar">
 			<ProbabilityBar probabilities={example.class_probabilities} groups={data.model.classes} />
 		</div>
 		<p class="prose">
-			That split is about the model's uncertainty over a set of answers. It says nothing about any one of those children. Across
-			all {n} children, {percent(data.numbers.share_best_fit_below_80.value)} have answers that no group fits with 80% probability.
+			The split describes the model's uncertainty about a set of answers. It does not describe any one of those children. Across
+			all {n} children, {percent(data.numbers.share_best_fit_below_80.value)} have answers that the model cannot place in any group
+			with 80% probability.
 		</p>
 	</section>
 
@@ -219,18 +264,21 @@
 		</p>
 		<ul class="prose terms">
 			<li>
-				<a href="{resolve('methods/')}#g-agreement"><strong>Agreement</strong></a> compares two sortings of the same children. 0 means no better than chance and 1 means identical;
-				by a common rule of thumb, {AGREE} and up is moderate and 0.8 and up is good. Our pass mark is {AGREE}.
+				<a href="{resolve('methods/')}#g-agreement"><strong>Agreement</strong></a> compares two sortings of the same children. Each
+				check fits a second model on other children (later survey years, say), has both models sort those children, and scores how
+				alike the two sortings are. 0 means no better than chance and 1 means identical; by a common rule of thumb, {AGREE} and up
+				is moderate and 0.8 and up is good. Our pass mark is {AGREE}.
 			</li>
 			<li>
-				<a href="{resolve('methods/')}#g-resampling"><strong>Resampling</strong></a> means drawing a new sample of the same size from our children at random, so some children are
-				drawn twice and some are left out, then sorting again. We did this 200 times. A group holds together if mostly the same
-				children land in it each time; our pass mark is an overlap of 0.75.
+				<a href="{resolve('methods/')}#g-resampling"><strong>Resampling</strong></a> is the stability test. Draw a new sample of the
+				same size from our children at random, so some are drawn twice and some are left out, and sort again. We did this 200
+				times. A group stays intact if mostly the same children land in it each time; our pass mark is an overlap of 0.75.
 			</li>
 		</ul>
+		<p class="look">
+			What to look for: the verdict column. The last column shows how few studies run each check at all.
+		</p>
 		<Checklist numbers={data.numbers} />
-		<p class="look">What to look for: each bar is one check's agreement, and the dashed line is the pass mark.</p>
-		<ReplicationStrip {rows} simulated={false} passLine={{ value: AGREE, label: `Pass mark, ${AGREE}` }} />
 		<p class="prose">
 			The groups pass most of the checklist and fail one item. By the usual standard, this is where a subtype study ends: four
 			groups in a national sample that come back in later survey years and in a new survey.
@@ -241,17 +289,30 @@
 		<p class="role">Step 4 of 6. Whether passing those tests means anything.</p>
 		<h2 id="made-up-h">The same tests on made-up children</h2>
 		<p class="prose">
-			Passing means something only if children without types would fail. So we made up two kinds of children, each set the size of
-			the survey: <svg class="key" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill={WORLD.scales} /></svg><strong>sets made up from the two scales, with no groups</strong>, and
-			<svg class="key" viewBox="0 0 14 14" aria-hidden="true"><rect x="3" y="3" width="8" height="8" fill={WORLD.types} /></svg><strong>sets made up from the four groups as if they were truly separate types</strong>. First, a
-			look at one set of each beside the real children, drawn the way the map above is drawn.
+			Passing means something only if children without types would fail. To find out, we had a computer generate survey answers
+			for children who do not exist. Every real child was given a new set of 18 answers drawn at random from a model, keeping the
+			child's real survey year and age so each check splits the made-up children exactly as it splits the real ones. We did this
+			{sets} times from each of two models:
 		</p>
+		<ul class="prose terms">
+			<li>
+				<svg class="key" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill={WORLD.scales} /></svg><strong
+					>No groups.</strong
+				> Answers drawn from the two scales fitted to the real children. There are no groups anywhere in these sets.
+			</li>
+			<li>
+				<svg class="key" viewBox="0 0 14 14" aria-hidden="true"><rect x="3" y="3" width="8" height="8" fill={WORLD.types} /></svg
+				><strong>Real types.</strong> Answers drawn from our four fitted groups, treating them as four real types. These types are
+				only as distinct as our groups are, which is less tidy than the sketch in step 1.
+			</li>
+		</ul>
+		<p class="prose">First, a look at one set of each beside the real children, drawn the way the map in step 2 is drawn.</p>
 		{#if clouds}
 			<CloudGuess {clouds}>
 				{#snippet after()}
 					<p class="prose after-guess">
-						The drawing assumes the scores follow a bell curve, and that assumption pulls any data into one round cloud. That is why
-						the map in step 2 cannot show gaps, and why the comparison below uses numbers.
+						All three look alike because of how the dots are placed: the scales model assumes scores follow a bell curve, and that
+						pulls any data toward one round cloud. A picture like this cannot show gaps, so the comparison below uses numbers.
 					</p>
 				{/snippet}
 			</CloudGuess>
@@ -261,17 +322,31 @@
 
 		<h3>Now the checks</h3>
 		<p class="look">
-			What to look for: if the real children came in types, the black bars would sit among the amber squares. If passing meant
-			something, the blue circles would fall left of the dashed pass mark while the black bars stayed right of it.
+			What to look for: the blue circles are children with no groups. Most sit right of the dashed pass mark, in the same stretch
+			as the black bars for the real children. The shaded bands show the full range of each kind.
 		</p>
-		<ReplicationStrip {rows} passLine={{ value: AGREE, label: `Pass mark, ${AGREE}` }} />
+		<ReplicationStrip
+			{rows}
+			passLine={{ value: AGREE, label: `Pass mark, ${AGREE}` }}
+			notes={typesFailKmeans ? { [KMEANS]: 'Even made-up real types fail this one.' } : {}}
+			note="Agreement between two sortings of the same children: 0 is no better than chance, 1 is identical. The axis starts at 0.4."
+		/>
 		<p class="prose">
-			Neither is what the chart shows. The real children score below the made-up types on {belowFour.length === rows.length
-				? 'every one of these checks'
-				: `${belowFour.length} of ${rows.length} checks`}, and made-up children with no groups pass about as well as the real ones:
-			the spread of their {sets} sets takes in the real score on {inside.length} of the {rows.length} checks{#if outside.length}{' '}(the exceptions point both ways: {outside.map((r) => `${lower(r.label)}, ${againstRange(r.real, r.noGroups)}`).join('; ')}){/if}.
-			Resampling is the one check where the real children do better than data with no groups: their least stable group holds
-			together at {two(k4['least stable class (Jaccard)'])}, against {two(noGroupsJaccard)}.
+			Children with no groups pass too. On the four checks above the k-means row, sets with no groups clear the pass mark
+			{percent(noGroupsPass)} of the time, and on {inside.length === rows.length ? `all ${rows.length}` : `${inside.length} of the ${rows.length}`}
+			checks the real children's score falls inside the range those sets produce. Made-up real types usually score higher than
+			the real children do: on {belowFour.length} of the {rows.length} checks the real score is below every one of them.
+		</p>
+		{#if typesFailKmeans}
+			<p class="prose">
+				The check our groups failed in step 3 turns out to say nothing either way. Made-up real types fail it as well, scoring
+				{range(kmeans.fourGroups)} against a pass mark of {AGREE}.
+			</p>
+		{/if}
+		<p class="prose">
+			Resampling is the one check where the real children did better than children with no groups: their least stable group stays
+			intact at {two(k4['least stable class (Jaccard)'])}, against {two(noGroupsJaccard)} for the one no-groups set we resampled.
+			Both clear the pass mark of 0.75.
 		</p>
 		<p class="prose">
 			So passing the checklist does not show that the children come in four types. Children with no groups at all pass most of it.
@@ -279,112 +354,119 @@
 	</section>
 
 	<section class="wide step" id="difference" aria-labelledby="difference-h">
-		<p class="role">Step 5 of 6. Three measurements on which the two pictures give different answers.</p>
+		<p class="role">Step 5 of 6. A measurement on which the two pictures give different answers.</p>
 		<h2 id="difference-h">What can tell them apart</h2>
-
-		<h3>How lumpy is the spread?</h3>
+		<p class="prose">
+			The checklist cannot separate the two pictures, so we looked for a measurement that can. Separate types make a lumpy
+			spread: clumps with thinner stretches between them. Smooth scales make one even cloud. Lumpiness can be measured without
+			drawing anything.
+		</p>
 		<p class="look">
-			What to look for: separate types make a lumpy spread and smooth scales do not. The closer the black bar is to the amber
-			squares, the more the real children look like types.
+			What to look for: the blue circles show how lumpy children with no groups look, and the amber squares how lumpy real types
+			look. The two do not overlap, so this measurement can tell them apart. The black bar is the real children.
 		</p>
 		<ReplicationStrip
-			rows={[shape]}
-			domain={[0, 220]}
+			rows={[{ ...shape, label: 'Lumpiness of the spread' }]}
+			domain={[0, 250]}
 			ticks={[0, 50, 100, 150, 200]}
 			format={(v) => Math.round(v).toString()}
 			tickFormat={(v) => v.toString()}
-			note="Lumpiness: how much better a free-form spread fits the children than a smooth bell curve does. 0 means no lumps."
+			note="How much better a free-form spread fits the children than a smooth bell curve does. 0 is a perfect bell curve; the units are those of the models' fit and matter only relative to the made-up sets."
 		/>
 		<p class="prose">
-			In between. The real children are lumpier than two smooth scales would give, and about half as lumpy as four separate types.
+			In between. The real children are about {lumps.none} times as lumpy as children with no groups, and about
+			{lumps.types > 0.4 && lumps.types < 0.6 ? 'half' : percent(lumps.types)} as lumpy as real types. Neither picture is the
+			whole truth.
 		</p>
-
-		<h3>Does adding groups to the scales help?</h3>
-		<p class="look">
-			What to look for: a model can have both scales and groups. If the children came in types, adding a group to the scales should
-			improve the fit as much as it does for the amber squares.
-		</p>
-		<ReplicationStrip
-			rows={[mixture.gain]}
-			domain={[0.3, 400]}
-			log
-			ticks={[1, 10, 100]}
-			format={(v) => (v < 10 ? v.toFixed(1) : Math.round(v).toString())}
-			tickFormat={(v) => v.toString()}
-			legend={false}
-			note="Improvement in fit from adding one group to the two scales. Each gridline is ten times the one before."
-		/>
-		<p class="prose">
-			A little: more than it would for pure scales, and roughly fifteen times less than for separate types. The one extra group it
-			finds holds {percent(mixtureShares[1])} of the children, who sit lower on the mental-health scale. It is a soft division: the
-			model can place only {percent(mixture.placed.real)} of children on one side or the other with confidence, against
-			{percent(Math.min(...mixture.placed.fourGroups))} or more for made-up types, and on children held back from the fit the
-			improvement mostly disappears.
-		</p>
-
-		<h3>Does any number of groups fit as well as scales?</h3>
-		<p class="look">
-			What to look for: if the children came in four types, the line would bottom out at four. If groups described the children as
-			well as scales do, it would reach the dashed lines.
-		</p>
-		<FitByK evidence={data.evidence} part="fit" />
-		<p class="prose after-figure">
-			It does neither. The fit keeps improving as groups are added, by less each time, and with eight groups it is still worse than
-			two scales. A third, smaller scale of medical and sensory conditions fits better again. And past four groups, the groups stop
-			holding together when the children are resampled.
-		</p>
+		<h3>Two more comparisons, in brief</h3>
+		<ul class="prose terms">
+			<li>
+				<strong>Does adding a group to the scales help?</strong> A little. A model with both scales and two groups fits slightly
+				better than scales alone, far short of what real types would give, and on children held back from the fit the improvement
+				is small ({heldout.map((h) => h.toFixed(1)).join(' and ')} in the same units, on later years and on 2025). We call this
+				at most one soft division.
+			</li>
+			<li>
+				<strong>Does any number of groups fit as well as scales?</strong> No. Allowing for model size, two scales fit the answers
+				better than any number of groups from one to eight, and a third, smaller scale of medical and sensory conditions fits
+				better again.
+			</li>
+		</ul>
+		<p class="prose">The charts and numbers for both are on the <a href="{resolve('methods/')}#models">Methods page</a>.</p>
 	</section>
 
 	<section class="wide step" id="meaning" aria-labelledby="meaning-h">
-		<p class="role">Step 6 of 6. The answer, what the groups are still good for, and what this cannot say.</p>
+		<p class="role">Step 6 of 6. The answer, what the groups add, and what this cannot say.</p>
 		<h2 id="meaning-h">What it means</h2>
 		<p class="prose">
-			Among US autistic children aged 6 to 17, the diagnoses parents report are spread mostly along two scales, one developmental
-			and language, one mental health and behavior. The spread is lumpier than two smooth scales alone, with at most one soft
-			division on top. It is not four types. The four groups are a summary of where children sit on the scales.
+			Among the autistic children aged 6 to 17 in this survey, the diagnoses parents report are spread mostly along two scales,
+			one developmental and language, one mental health and behavior. The spread is lumpier than two smooth scales alone, with at
+			most one soft division on top. It is not four cleanly separate types. The four groups are a summary of where children sit
+			on the scales.
 		</p>
 
-		<h3>What the groups are still good for</h3>
-		<p class="prose">
-			As a summary they are useful. The groups differ in ways the sorting never saw: parents rate autism as severe for about one in
-			five children in two of the groups and a few percent in the other two, and going without needed care and emergency visits both
-			rise with the mental-health scale. But a child's two scale scores predict these outcomes as well as the group does, and the
-			group label alone does no better than counting a child's diagnoses.
+		<h3>What the groups add, and what they do not</h3>
+		<p class="look">
+			What to look for: each dot is the share of one group with that outcome, as the parent reported it. The groups differ, most
+			of all on the parent's rating of severity.
 		</p>
 		<OutcomeCheck outcomes={data.outcomes} model={data.model} part="rates" />
+		<p class="prose after-figure">
+			None of these three answers was used in the sorting, and the groups differ on all of them. Going without needed care is a
+			failure of access, and it and emergency visits are both more common where more mental-health and behavioral diagnoses are
+			reported.
+		</p>
+		<p class="prose">
+			How can groups differ this much while the label adds little? Because the groups are built from the diagnoses. Once you know
+			how many diagnoses a child has, the group label improves a prediction of the parent's severity rating by
+			{signed(gains.severity.label)}; the two scale scores improve it by {signed(gains.severity.scores)}. For the other two
+			outcomes the label does no better than the count. Nothing here predicts these outcomes well: all 18 answers together beat
+			the simple count by less than 5%.
+		</p>
 
 		<h3>What to take from this</h3>
 		<div class="readers">
 			<div>
-				<h4>If you are a parent or an autistic person</h4>
+				<h4>If you are autistic, or the parent of an autistic child</h4>
 				<p>
-					A group here is a summary of a set of answers. It is not a kind of child, and nothing on this site can tell you which group
-					a child is in. This is also not the "four types of autism" in the news in 2025: that study used different data and asked a
-					different question. The rates above are averages over thousands of children and predict nothing for any one child.
+					A group here is a summary of a set of survey answers. It is not a kind of person, and nothing on this site can tell you
+					which group anyone is in. The rates above are averages over thousands of children and predict nothing for any one child.
+					Every answer came from a parent; autistic people's own accounts are not in these data.
 				</p>
 			</div>
 			<div>
 				<h4>If you work with autistic children</h4>
 				<p>
-					A child's own list of diagnoses says more than a group label built from it: in these data the label added almost nothing
-					once the diagnoses were known. Fewer reported diagnoses can mean less access to diagnosis as well as fewer needs.
+					When a family brings a "type of autism" to a meeting, the child's own diagnoses, strengths and needs say more than the
+					type does. In these data a group label added almost nothing once the diagnoses were known. Fewer reported diagnoses can
+					mean less access to diagnosis as well as fewer conditions, so a short list is not evidence that a child needs less.
 				</p>
 			</div>
 			<div>
-				<h4>If you do or read this kind of research</h4>
+				<h4>If you read autism news</h4>
 				<p>
-					Groups that replicate are not evidence of types: a sorting method will cut a smooth spread into stable pieces. Before
-					believing a set of subtypes, run the same checks on data made up with no groups in it.
+					When a study reports types, ask whether its checks would also pass on data with no types in it. That says nothing against
+					the 2025 study of four subtypes, which used different data (detailed trait measures and genetics) and which we did not
+					test. It is a question worth asking of any such study.
+				</p>
+			</div>
+			<div>
+				<h4>If you do this kind of research</h4>
+				<p>
+					For groups built from co-occurring diagnoses, replication and stability were not evidence of types here: a sorting method
+					cuts a smooth spread into stable pieces. Run each validation check on data simulated with no groups before reading a pass
+					as support. A <a href="{resolve('methods/')}#reuse">short recipe</a> is on the Methods page.
 				</p>
 			</div>
 		</div>
 
 		<h3>What this cannot say</h3>
 		<p class="prose">
-			These are diagnoses a parent reports in one survey, which depend on access to specialists as well as on the child. They say
-			nothing about autistic traits themselves, about severity, or about any child's needs. The made-up comparisons rest on {sets}
-			sets of each kind, and neither made-up picture matches the real children exactly. Studies that find subtypes in other data,
-			such as genetics or detailed trait measures, are asking a different question of different evidence.
+			These are diagnoses a parent reports in one survey, which depend on access to specialists as well as on the child. They are
+			not a measure of autistic traits or of how much support a child needs, and the only severity measure is one question put to
+			parents. The models are fit without survey weights, so they describe the children surveyed. The made-up comparisons rest on
+			{sets} sets of each kind, and neither made-up picture matches the real children exactly. This is a class project and has
+			not been peer reviewed.
 		</p>
 		<p class="prose handoff">
 			Try it yourself: <a href={resolve('explore/')}>draw your own two cuts on the map</a> and see how close they come to the four
@@ -398,7 +480,9 @@
 		padding-block: clamp(2rem, 5vw, 3.5rem) 1.5rem;
 	}
 	.opening h1 {
-		max-width: 56rem;
+		max-width: 60rem;
+		font-size: clamp(1.7rem, 3.6vw, 2.6rem);
+		line-height: 1.15;
 	}
 	.lede {
 		font-size: var(--step-1);
@@ -428,10 +512,14 @@
 	.found li + li {
 		margin-top: 0.5rem;
 	}
-	.how {
-		margin: 1rem 0 0;
+	.byline {
+		margin: 0.75rem 0 1.25rem;
 		font-size: var(--step--1);
 		color: var(--ink-2);
+		max-width: 46rem;
+	}
+	.lede + .lede {
+		margin-top: 0.9rem;
 	}
 	.step {
 		padding-block: 3rem 1rem;
@@ -516,7 +604,7 @@
 	}
 	.readers {
 		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
+		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 1.25rem;
 		margin-top: 1rem;
 	}
@@ -531,7 +619,6 @@
 	}
 	.readers p {
 		margin: 0;
-		font-size: var(--step--1);
 	}
 	@media (max-width: 52rem) {
 		.readers {

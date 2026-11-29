@@ -24,6 +24,8 @@
 		simulated?: boolean;
 		/** A score the check had to reach, drawn as a dashed line with this label. */
 		passLine?: { value: number; label: string };
+		/** A short reading printed under a row's label, keyed by the row's key. */
+		notes?: Record<string, string>;
 	}
 	let {
 		rows,
@@ -35,7 +37,8 @@
 		note = 'Agreement between two sortings of the same children: 0 is no better than chance, 1 is identical.',
 		legend = true,
 		simulated = true,
-		passLine
+		passLine,
+		notes = {}
 	}: Props = $props();
 
 	const W = 420;
@@ -46,6 +49,9 @@
 	const fmt = (v: number) => format(v);
 	const nearEnd = (v: number) => x(v) > W * 0.85;
 	const sets = $derived(rows[0]?.noGroups.length ?? 0);
+	/** With many sets the marks shrink and fade, and a band behind them carries the range. */
+	const dense = $derived(sets > 8);
+	const span = (xs: number[]) => ({ from: x(Math.min(...xs)), width: Math.max(x(Math.max(...xs)) - x(Math.min(...xs)), 1) });
 </script>
 
 <figure class="strip" use:inview>
@@ -54,12 +60,10 @@
 			<li><svg viewBox="0 0 14 14" aria-hidden="true"><rect x="5.5" y="0" width="3" height="14" class="real" /></svg>The real children</li>
 			{#if simulated}
 				<li>
-					<svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill={WORLD.scales} /></svg>Made up from two scales,
-					no groups ({sets} sets)
+					<svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill={WORLD.scales} /></svg>Made up, no groups ({sets} sets)
 				</li>
 				<li>
-					<svg viewBox="0 0 14 14" aria-hidden="true"><rect x="3" y="3" width="8" height="8" fill={WORLD.types} /></svg>Made up from four
-					separate types ({sets} sets)
+					<svg viewBox="0 0 14 14" aria-hidden="true"><rect x="3" y="3" width="8" height="8" fill={WORLD.types} /></svg>Made up, real types ({sets} sets)
 				</li>
 			{/if}
 			{#if passLine}
@@ -79,7 +83,10 @@
 
 	{#each rows as row}
 		<div class="row">
-			<p class="label">{row.label}</p>
+			<p class="label">
+				{row.label}
+				{#if notes[row.key]}<span class="row-note">{notes[row.key]}</span>{/if}
+			</p>
 			<svg
 				viewBox="0 0 {W} {H}"
 				role="img"
@@ -94,13 +101,15 @@
 					<line x1={x(passLine.value)} x2={x(passLine.value)} y1="2" y2={H - 2} class="pass" />
 				{/if}
 				{#if simulated}
+					<rect x={span(row.noGroups).from} y="20" width={span(row.noGroups).width} height="12" rx="2" fill={WORLD.scales} fill-opacity="0.16" class="band" />
+					<rect x={span(row.fourGroups).from} y="33" width={span(row.fourGroups).width} height="11" rx="2" fill={WORLD.types} fill-opacity="0.2" class="band" />
 					{#each row.noGroups as v, i}
 						<circle
 							cx={x(row.real)}
 							cy="26"
-							r="4.5"
+							r={dense ? 3 : 4.5}
 							fill={WORLD.scales}
-							fill-opacity="0.8"
+							fill-opacity={dense ? 0.55 : 0.8}
 							class="mark"
 							style:--dx="{x(v) - x(row.real)}px"
 							style:--delay="{i * 12}ms"><title>No groups: {fmt(v)}</title></circle
@@ -108,12 +117,12 @@
 					{/each}
 					{#each row.fourGroups as v, i}
 						<rect
-							x={x(row.real) - 3.5}
-							y="35"
-							width="7"
-							height="7"
+							x={x(row.real) - (dense ? 2.5 : 3.5)}
+							y={dense ? 36 : 35}
+							width={dense ? 5 : 7}
+							height={dense ? 5 : 7}
 							fill={WORLD.types}
-							fill-opacity="0.85"
+							fill-opacity={dense ? 0.6 : 0.85}
 							class="mark"
 							style:--dx="{x(v) - x(row.real)}px"
 							style:--delay="{150 + i * 12}ms"><title>Four separate types: {fmt(v)}</title></rect
@@ -267,5 +276,22 @@
 	}
 	thead th {
 		font-weight: 600;
+	}
+	.row-note {
+		display: block;
+		margin-top: 0.15rem;
+		font-size: 0.86em;
+		color: var(--ink-2);
+	}
+	.band {
+		transition: opacity 400ms 500ms;
+	}
+	.strip:global(.armed:not(.inview)) .band {
+		opacity: 0;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.band {
+			transition: none;
+		}
 	}
 </style>

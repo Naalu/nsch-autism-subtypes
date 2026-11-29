@@ -25,7 +25,7 @@
 <div class="outcomes" class:single={part !== 'both'}>
 	{#if part !== 'prediction'}
 	<figure>
-		<figcaption>Share of children in each group, with 95% intervals</figcaption>
+		<figcaption>Share of each group with each outcome, among the children surveyed. Lines show the uncertainty in each share (95% intervals).</figcaption>
 		<ul class="legend">
 			{#each model.classes as g, i}
 				<li><span class="key" style:background={GROUP_COLORS[i]}></span>{g.short_name}</li>

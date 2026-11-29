@@ -17,7 +17,7 @@
 	const items: { question: string; result: string; verdict: Verdict; studies: string }[] = $derived([
 		{
 			question: 'Do the groups come back in a second sample?',
-			result: `Sorted separately on 2016 to 2021 and on 2022 to 2024: agreement ${v('ari_heldout_years')}. Applied to the 2025 survey, held back until the end: ${v('ari_2025')}. Pass mark ${AGREE}.`,
+			result: `Sorted separately on 2016 to 2021 and on 2022 to 2024: agreement ${v('ari_heldout_years')}. Applied to the 2025 survey, held back until the end: ${v('ari_2025')}. Fit again on ages 6 to 11 and on ages 12 to 17: ${v('ari_age_6_11')} and ${v('ari_age_12_17')}. Pass mark ${AGREE}.`,
 			verdict: 'Passes',
 			studies: '9%'
 		},
@@ -35,13 +35,13 @@
 		},
 		{
 			question: 'Does a second sorting method find the same groups?',
-			result: `k-means, a different method, on the same children: agreement ${v('ari_kmeans')}. Pass mark ${AGREE}. The two methods find the same groups and disagree about where the borders fall.`,
+			result: `k-means, a different method, on the same children: agreement ${v('ari_kmeans')}. Pass mark ${AGREE}. The two methods find similar groups and disagree about where the borders fall. Step 4 shows that this check fails even when the types are real.`,
 			verdict: 'Fails',
 			studies: '13%'
 		},
 		{
 			question: 'Do the groups differ on something the sorting never saw?',
-			result: 'Parents rate autism as severe far more often in two of the groups than in the other two. But the group label alone predicts severity little better than a count of diagnoses.',
+			result: 'Parents rate autism as severe far more often in two of the groups than in the other two. But the group label alone predicts that rating little better than a count of diagnoses.',
 			verdict: 'Passes in part',
 			studies: '88%'
 		},
