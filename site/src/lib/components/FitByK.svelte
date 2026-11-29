@@ -6,7 +6,8 @@
 <script lang="ts">
 	import type { Evidence } from '#lib/data.ts';
 
-	let { evidence }: { evidence: Evidence } = $props();
+	/** Which chart to draw: the fit, the resampling stability, or both side by side. */
+	let { evidence, part = 'both' }: { evidence: Evidence; part?: 'fit' | 'stability' | 'both' } = $props();
 
 	const classes = $derived(
 		evidence.model_comparison.filter((m) => m.family === 'latent class' && m.size >= 3).sort((a, b) => a.size - b.size)
@@ -22,7 +23,7 @@
 	const yMin = 104900;
 	const yMax = 107900;
 	const sx = (k: number) => M.left + ((k - 3) / 5) * (W - M.left - M.right);
-	const sy = (bic: number) => M.top + ((bic - yMin) / (yMax - yMin)) * (H - M.top - M.bottom);
+	const sy = (bic: number) => M.top + (1 - (bic - yMin) / (yMax - yMin)) * (H - M.top - M.bottom);
 	const thousands = (v: number) => v.toLocaleString('en-US', { maximumFractionDigits: 0 });
 
 	const SW = 420;
@@ -33,9 +34,10 @@
 	const by = (j: number) => SM.top + (1 - j) * (SH - SM.top - SM.bottom);
 </script>
 
-<div class="fit">
+<div class="fit" class:single={part !== 'both'}>
+	{#if part !== 'stability'}
 	<figure>
-		<figcaption>Fit with a penalty for model size (lower is better, so better is up)</figcaption>
+		<figcaption>Misfit, with a penalty for model size (lower is better)</figcaption>
 		<svg viewBox="0 0 {W} {H}" role="img" aria-label="Penalized fit by number of groups: {classes.map((m) => `${m.size} groups ${thousands(m.bic)}`).join(', ')}; two scales {thousands(scales[0].bic)}; three scales {thousands(scales[1].bic)}">
 			{#each [105000, 106000, 107000] as tick}
 				<line x1={M.left} x2={W - M.right} y1={sy(tick)} y2={sy(tick)} class="grid" />
@@ -56,7 +58,9 @@
 		</svg>
 		<p class="axis">Number of groups</p>
 	</figure>
+	{/if}
 
+	{#if part !== 'fit'}
 	<figure>
 		<figcaption>How well the least stable group holds together when the children are resampled</figcaption>
 		<svg viewBox="0 0 {SW} {SH}" role="img" aria-label="Overlap of the least stable group by number of groups: {stability.map((s) => `${s.k} groups ${s.min_jaccard.toFixed(2)}`).join(', ')}">
@@ -75,6 +79,7 @@
 		</svg>
 		<p class="axis">Number of groups</p>
 	</figure>
+	{/if}
 </div>
 
 <style>
@@ -84,6 +89,9 @@
 		gap: 1.5rem 2.5rem;
 		max-width: 56rem;
 		margin-top: 1rem;
+	}
+	.fit.single {
+		grid-template-columns: minmax(0, 28rem);
 	}
 	@media (max-width: 46rem) {
 		.fit {

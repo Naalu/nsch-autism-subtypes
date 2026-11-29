@@ -3,7 +3,7 @@
  * nothing else. They were checked with the dataviz palette validator against the page
  * background: every pair separates under protan, deutan and tritan simulation (worst
  * ΔE 8.2) and for normal vision (worst 15.8). The gray is deliberately a neutral, for the
- * group with fewer diagnoses, and is below 3:1 contrast, so groups are always labeled in
+ * group with fewer reported diagnoses, and is below 3:1 contrast, so groups are always labeled in
  * text as well.
  */
 export const GROUP_COLORS = ['#969ba8', '#0b78a8', '#6b46c1', '#bf5a2a'] as const;
@@ -15,6 +15,15 @@ export const GROUP_COLORS = ['#969ba8', '#0b78a8', '#6b46c1', '#bf5a2a'] as cons
  * every adjacent pair separates under protan, deutan and tritan simulation (worst ΔE 8.2).
  */
 export const SLOT_COLORS = [...GROUP_COLORS, '#1f8a70', '#a03a9a', '#9a7a00', '#c2417a'] as const;
+
+/**
+ * The two made-up worlds the real children are compared with, wherever they appear:
+ * slate blue for children made up from the two scales with no groups, amber for children
+ * made up from four separate types. The real children are always ink. The pair was
+ * checked on its own (ΔE 26.8 under the worst color-vision simulation) and marks also
+ * differ in shape, so color is never the only cue.
+ */
+export const WORLD = { scales: '#3d5a99', types: '#c98500' } as const;
 
 /** Ink for "has this condition" when the map is colored by one condition. */
 export const INK = '#1c2230';

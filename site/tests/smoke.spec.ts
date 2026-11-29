@@ -25,8 +25,9 @@ test('the opening is in the HTML before any script runs', async ({ browser }) =>
 	const context = await browser.newContext({ javaScriptEnabled: false });
 	const page = await context.newPage();
 	await page.goto('./');
-	await expect(page.getByRole('heading', { level: 1 })).toContainText('sort them into types');
-	await expect(page.getByText(/This exact row of answers is shared by \d+ children/)).toBeVisible();
+	await expect(page.getByRole('heading', { level: 1 })).toContainText('So do made-up children with no groups');
+	await expect(page.getByRole('heading', { name: 'What we found' })).toBeVisible();
+	await expect(page.getByText(/which \d+ children happen to share/)).toBeVisible();
 	await expect(page.getByText('Five lifelong conditions')).toBeVisible();
 	await expect(page.getByText('Nothing here can tell you which group, if any, a particular child is in')).toBeVisible();
 	await context.close();
@@ -35,7 +36,7 @@ test('the opening is in the HTML before any script runs', async ({ browser }) =>
 test('the map draws and labels the groups', async ({ page }) => {
 	const { map } = await openMap(page);
 	await expect(map).toBeVisible();
-	await expect(page.getByText('fewer diagnoses').first()).toBeVisible();
+	await expect(page.getByText('fewer reported diagnoses').first()).toBeVisible();
 });
 
 test('pointing at a dot describes its answers without a year or a verdict on the child', async ({ page, isMobile }) => {
@@ -84,9 +85,9 @@ test('on a phone, a tap pins a dot below the map and nothing scrolls sideways', 
 	expect(overflow).toBeLessThanOrEqual(0);
 });
 
-test('the year figure steps through the survey years', async ({ page }) => {
-	await page.goto('./');
-	const figure = page.locator('section[aria-labelledby="hold-up"]');
+test('methods: the year figure steps through the survey years', async ({ page }) => {
+	await page.goto('methods/');
+	const figure = page.locator('section[aria-labelledby="years"]');
 	await expect(figure.locator('output')).toHaveText('2016');
 	await expect(figure).toContainText('the numbers are for 2016');
 	await figure.getByRole('button', { name: '2020' }).click();
@@ -97,16 +98,14 @@ test('the year figure steps through the survey years', async ({ page }) => {
 
 test('guessing which cloud was made from groups names all three and moves focus to the answer', async ({ page }) => {
 	await page.goto('./');
-	const section = page.locator('section[aria-labelledby="three-clouds"]');
+	const section = page.locator('section[aria-labelledby="made-up-h"]');
 	await expect(section.getByText('The real survey', { exact: true })).toHaveCount(0);
-	await expect(section.getByText('How much better a lumpy distribution')).toHaveCount(0);
 	await section.getByRole('button', { name: 'B', exact: true }).click();
 	const status = section.getByRole('status');
 	await expect(status).toContainText('C was the one made up from four separate groups');
 	await expect(status).toBeFocused();
 	await expect(section.getByText('The real survey', { exact: true })).toHaveCount(1);
-	await expect(section.getByText('How much better a lumpy distribution').first()).toBeVisible();
-	const results = await new AxeBuilder({ page }).include('section[aria-labelledby="three-clouds"]').analyze();
+	const results = await new AxeBuilder({ page }).include('section[aria-labelledby="made-up-h"]').analyze();
 	expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
 });
 
@@ -114,12 +113,15 @@ test('the evidence steps are in the HTML with their numbers', async ({ browser }
 	const context = await browser.newContext({ javaScriptEnabled: false });
 	const page = await context.newPage();
 	await page.goto('./');
-	const turn = page.locator('section[aria-labelledby="turn"]');
-	await expect(turn.getByRole('img')).toHaveCount(5);
-	await expect(turn).toContainText('The real children score below the made-up four groups on every one of these checks');
-	const checks = page.locator('section[aria-labelledby="more-checks"]');
-	await expect(checks.getByRole('heading', { level: 3 })).toHaveCount(3);
-	await expect(checks).toContainText('can be placed in either group with confidence');
+	const tests = page.locator('section[aria-labelledby="tests-h"]');
+	await expect(tests.getByRole('region', { name: /The checklist/ }).locator('tbody tr')).toHaveCount(7);
+	await expect(tests.getByRole('region', { name: /The checklist/ })).toContainText('Fails');
+	const madeUp = page.locator('section[aria-labelledby="made-up-h"]');
+	await expect(madeUp).toContainText('The real children score below the made-up types on every one of these checks');
+	const difference = page.locator('section[aria-labelledby="difference-h"]');
+	await expect(difference.getByRole('heading', { level: 3 })).toHaveCount(3);
+	await expect(difference).toContainText('on one side or the other with confidence');
+	await expect(page.getByText('It is not four types.')).toBeVisible();
 	await expect(page.getByRole('link', { name: 'draw your own two cuts on the map' })).toBeVisible();
 	await context.close();
 });
@@ -137,12 +139,28 @@ test('every page is reachable under the subpath', async ({ page }) => {
 	for (const [link, heading] of [
 		['Explore', 'Explore'],
 		['Methods and paper', 'Methods and paper'],
-		['Story', 'Do autistic children']
+		['Story', 'Four groups of autistic children']
 	]) {
 		await page.goto('./');
 		await page.getByRole('navigation').getByRole('link', { name: link, exact: true }).click();
 		await expect(page.getByRole('heading', { level: 1 })).toContainText(heading);
 	}
+});
+
+test('the guide lists the six steps, jumps to one and marks where the reader is', async ({ page }) => {
+	await page.goto('./');
+	const guide = page.getByRole('navigation', { name: 'Steps of the story' });
+	await expect(guide.getByRole('link')).toHaveCount(6);
+	await guide.getByRole('link', { name: /The usual tests/ }).click();
+	await expect(page.locator('#tests')).toBeInViewport();
+	await expect(guide.locator('[aria-current="step"]')).toContainText('The usual tests');
+});
+
+test('a term in the story links to its glossary entry', async ({ page }) => {
+	await page.goto('./');
+	await page.getByRole('link', { name: 'Agreement', exact: true }).click();
+	await expect(page.getByRole('heading', { level: 1 })).toContainText('Methods and paper');
+	await expect(page.locator('#g-agreement')).toBeInViewport();
 });
 
 test('the story has no detectable accessibility violations', async ({ page }) => {

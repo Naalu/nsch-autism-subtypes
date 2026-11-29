@@ -10,7 +10,7 @@ const model = {
 		{ flag: 'anxiety', label: 'Anxiety problems', prevalence: 0.5 },
 		{ flag: 'down_syndrome', label: 'Down syndrome', prevalence: 0.01 }
 	],
-	classes: ['fewer diagnoses', 'developmental and language', 'mental health and behavior', 'both'].map((short_name) => ({
+	classes: ['fewer reported diagnoses', 'developmental and language', 'mental health and behavior', 'both'].map((short_name) => ({
 		name: short_name,
 		short_name,
 		share_of_children: 0.25,
@@ -40,7 +40,7 @@ describe('describeProfile', () => {
 		expect(d.diagnoses).toEqual(['ADHD', 'anxiety', 'Down syndrome']);
 		expect(describeProfile(0, profiles, model).chances.map((c) => c.name)).toEqual([
 			'mental health and behavior',
-			'fewer diagnoses',
+			'fewer reported diagnoses',
 			'developmental and language',
 			'both'
 		]);

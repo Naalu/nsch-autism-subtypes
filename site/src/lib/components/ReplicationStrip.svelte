@@ -1,12 +1,14 @@
 <!--
-	Real against made up, one row per measure on a shared scale: open circles for the
-	made-up datasets with no groups, filled squares for the made-up datasets with four
-	separate groups, and a bar for the real children. Shapes, not colors, tell them apart:
-	the group colors mean groups only. Used for the replication checks (agreement, linear)
-	and for the groups-on-top-of-the-scales check (fit gain, log scale).
+	The real children against the two made-up worlds, one row per measure on a shared scale.
+	Slate-blue circles are sets made up from the two scales with no groups; amber squares are
+	sets made up from four separate types; the ink bar is the real children. An optional pass
+	line marks the score a check had to reach. When the chart scrolls into view the made-up
+	marks slide out from the real value to their own, so the eye starts on the real children.
 -->
 <script lang="ts">
 	import type { CheckRow } from '#lib/evidence.ts';
+	import { WORLD } from '#lib/groups.ts';
+	import { inview } from '#lib/inview.ts';
 
 	interface Props {
 		rows: CheckRow[];
@@ -15,22 +17,25 @@
 		log?: boolean;
 		format?: (v: number) => string;
 		tickFormat?: (v: number) => string;
+		/** What the scale measures, shown under the chart. */
 		note?: string;
-		/** Hide the legend when a figure above already shows it. */
 		legend?: boolean;
-		/** Show the made-up datasets; false draws the real children only. */
+		/** Show the made-up sets; false draws the real children only. */
 		simulated?: boolean;
+		/** A score the check had to reach, drawn as a dashed line with this label. */
+		passLine?: { value: number; label: string };
 	}
 	let {
 		rows,
 		domain = [0.4, 1.0],
-		ticks = [0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0],
+		ticks = [0.4, 0.6, 0.8, 1.0],
 		log = false,
 		format = (v: number) => v.toFixed(2),
 		tickFormat = (v: number) => v.toFixed(1),
 		note = 'Agreement between two sortings of the same children: 0 is no better than chance, 1 is identical.',
 		legend = true,
-		simulated = true
+		simulated = true,
+		passLine
 	}: Props = $props();
 
 	const W = 420;
@@ -39,19 +44,28 @@
 	const t = (v: number) => (log ? Math.log10(v) : v);
 	const x = (v: number) => PAD + ((t(v) - t(domain[0])) / (t(domain[1]) - t(domain[0]))) * (W - 2 * PAD);
 	const fmt = (v: number) => format(v);
-	/** The real value's label sits left of its bar when the bar is near the right end. */
 	const nearEnd = (v: number) => x(v) > W * 0.85;
+	const sets = $derived(rows[0]?.noGroups.length ?? 0);
 </script>
 
-<figure class="strip">
+<figure class="strip" use:inview>
 	{#if legend}
-	<ul class="legend">
-		{#if simulated}
-			<li><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="4.5" class="none" /></svg>Made up with no groups (5 sets)</li>
-			<li><svg viewBox="0 0 14 14" aria-hidden="true"><rect x="3" y="3" width="8" height="8" class="four" /></svg>Made up from four separate groups (5 sets)</li>
-		{/if}
-		<li><svg viewBox="0 0 14 14" aria-hidden="true"><rect x="5.5" y="0" width="3" height="14" class="real" /></svg>The real children</li>
-	</ul>
+		<ul class="legend">
+			<li><svg viewBox="0 0 14 14" aria-hidden="true"><rect x="5.5" y="0" width="3" height="14" class="real" /></svg>The real children</li>
+			{#if simulated}
+				<li>
+					<svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill={WORLD.scales} /></svg>Made up from two scales,
+					no groups ({sets} sets)
+				</li>
+				<li>
+					<svg viewBox="0 0 14 14" aria-hidden="true"><rect x="3" y="3" width="8" height="8" fill={WORLD.types} /></svg>Made up from four
+					separate types ({sets} sets)
+				</li>
+			{/if}
+			{#if passLine}
+				<li><svg viewBox="0 0 14 14" aria-hidden="true"><line x1="7" x2="7" y1="0" y2="14" class="pass" /></svg>{passLine.label}</li>
+			{/if}
+		</ul>
 	{/if}
 
 	<div class="axis-row">
@@ -70,18 +84,40 @@
 				viewBox="0 0 {W} {H}"
 				role="img"
 				aria-label={simulated
-					? `${row.label}: real children ${fmt(row.real)}; no groups ${fmt(Math.min(...row.noGroups))} to ${fmt(Math.max(...row.noGroups))}; four separate groups ${fmt(Math.min(...row.fourGroups))} to ${fmt(Math.max(...row.fourGroups))}`
+					? `${row.label}: real children ${fmt(row.real)}; no groups ${fmt(Math.min(...row.noGroups))} to ${fmt(Math.max(...row.noGroups))}; four separate types ${fmt(Math.min(...row.fourGroups))} to ${fmt(Math.max(...row.fourGroups))}`
 					: `${row.label}: ${fmt(row.real)}`}
 			>
 				{#each ticks as tick}
 					<line x1={x(tick)} x2={x(tick)} y1="2" y2={H - 2} class="grid" />
 				{/each}
+				{#if passLine}
+					<line x1={x(passLine.value)} x2={x(passLine.value)} y1="2" y2={H - 2} class="pass" />
+				{/if}
 				{#if simulated}
-					{#each row.noGroups as v}
-						<circle cx={x(v)} cy="26" r="4.5" class="none"><title>No groups: {fmt(v)}</title></circle>
+					{#each row.noGroups as v, i}
+						<circle
+							cx={x(row.real)}
+							cy="26"
+							r="4.5"
+							fill={WORLD.scales}
+							fill-opacity="0.8"
+							class="mark"
+							style:--dx="{x(v) - x(row.real)}px"
+							style:--delay="{i * 12}ms"><title>No groups: {fmt(v)}</title></circle
+						>
 					{/each}
-					{#each row.fourGroups as v}
-						<rect x={x(v) - 3} y="36" width="6" height="6" class="four"><title>Four separate groups: {fmt(v)}</title></rect>
+					{#each row.fourGroups as v, i}
+						<rect
+							x={x(row.real) - 3.5}
+							y="35"
+							width="7"
+							height="7"
+							fill={WORLD.types}
+							fill-opacity="0.85"
+							class="mark"
+							style:--dx="{x(v) - x(row.real)}px"
+							style:--delay="{150 + i * 12}ms"><title>Four separate types: {fmt(v)}</title></rect
+						>
 					{/each}
 				{/if}
 				<rect x={x(row.real) - 1.5} y="14" width="3" height={H - 16} class="real"><title>Real children: {fmt(row.real)}</title></rect>
@@ -96,8 +132,8 @@
 		<table>
 			<thead>
 				<tr>
-					<th scope="col">Check</th><th scope="col">Real</th>
-					{#if simulated}<th scope="col">No groups</th><th scope="col">Four separate groups</th>{/if}
+					<th scope="col">Measure</th><th scope="col">Real</th>
+					{#if simulated}<th scope="col">No groups</th><th scope="col">Four separate types</th>{/if}
 				</tr>
 			</thead>
 			<tbody>
@@ -106,8 +142,8 @@
 						<th scope="row">{row.label}</th>
 						<td class="num">{fmt(row.real)}</td>
 						{#if simulated}
-							<td class="num">{row.noGroups.map(fmt).join(', ')}</td>
-							<td class="num">{row.fourGroups.map(fmt).join(', ')}</td>
+							<td class="num">{fmt(Math.min(...row.noGroups))} to {fmt(Math.max(...row.noGroups))}</td>
+							<td class="num">{fmt(Math.min(...row.fourGroups))} to {fmt(Math.max(...row.fourGroups))}</td>
 						{/if}
 					</tr>
 				{/each}
@@ -118,7 +154,7 @@
 
 <style>
 	.strip {
-		margin: 1.5rem 0 1.5rem;
+		margin: 1.25rem 0 1.5rem;
 		max-width: 52rem;
 		font-size: var(--step--1);
 	}
@@ -138,6 +174,7 @@
 	.legend svg {
 		width: 14px;
 		height: 14px;
+		flex: none;
 	}
 	.axis-row,
 	.row {
@@ -172,21 +209,29 @@
 	.grid {
 		stroke: var(--rule);
 	}
+	.pass {
+		stroke: var(--ink);
+		stroke-width: 1.5;
+		stroke-dasharray: 4 3;
+	}
 	.tick {
 		font-size: 13px;
 		fill: var(--ink-2);
 		font-family: var(--font);
 	}
-	.none {
-		fill: #fff;
-		stroke: #6b7280;
-		stroke-width: 1.5;
-	}
-	.four {
-		fill: #4c5566;
-	}
 	.real {
 		fill: var(--ink);
+	}
+	/* Made-up marks start on the real value and slide to their own when the chart is in view. */
+	.mark {
+		transform: translateX(var(--dx));
+		transition:
+			transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--delay),
+			opacity 200ms linear var(--delay);
+	}
+	.strip:global(.armed:not(.inview)) .mark {
+		transform: translateX(0);
+		opacity: 0;
 	}
 	.value {
 		paint-order: stroke;
@@ -203,7 +248,7 @@
 		margin-top: 0.6rem;
 	}
 	details {
-		margin-top: 0.75rem;
+		margin-top: 0.5rem;
 	}
 	summary {
 		cursor: pointer;

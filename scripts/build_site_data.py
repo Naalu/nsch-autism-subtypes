@@ -84,7 +84,7 @@ CLASS_ORDER = {
     "mostly mental-health and behavioral diagnoses": (False, True),
     "both kinds of diagnoses": (True, True),
 }
-SHORT_NAMES = ["fewer diagnoses", "developmental and language", "mental health and behavior", "both"]
+SHORT_NAMES = ["fewer reported diagnoses", "developmental and language", "mental health and behavior", "both"]
 KEYS = ["fewer", "developmental", "mental_health", "both"]
 
 # The story opens on this set of answers: common, and split almost evenly between two groups.

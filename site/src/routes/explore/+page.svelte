@@ -89,19 +89,24 @@
 		<section class="wide step" aria-labelledby="cuts-heading">
 			<h2 id="cuts-heading">Draw your own cuts</h2>
 			<p class="prose">
-				If the four groups were separate types, they would have their own shapes, and no two straight lines could reproduce them.
-				Place one cut across and one up, and count how many children land in the quadrant of their best-fitting group.
+				If the four groups are the four corners of two scales, then two straight cuts, one across and one up, should hand most
+				children to the same group the model does. Move the cuts and watch the count. By chance alone about a quarter of children
+				would match; the best two cuts match about three in four. Separate types could also sit in four corners, so this shows
+				how simple the groups are and does not by itself rule types out.
 			</p>
 			<CutsTool children={map.children} profiles={map.profiles} model={data.model} />
 			<p class="hint">
-				Each dot is one random draw of where a child's answers place them, so some children land across a cut by chance. On each
-				child's average position instead, two cuts at the group centers reproduce the four groups at an agreement of 0.80 (the
-				paper's Figure 1).
+				Each dot is one random draw of where a child's answers place them, so some children land across a cut by chance, and
+				that holds the count down. Using each child's average position instead, two cuts reproduce the four groups at an agreement
+				of 0.80, which counts as good (the paper's Figure 1).
 			</p>
 		</section>
 
 		<section class="wide step" aria-labelledby="place-heading">
 			<h2 id="place-heading">How the model places a set of answers</h2>
+			<p class="prose">
+				Tick any set of diagnoses to see where the model puts those answers and how sure it is.
+			</p>
 			<PlaceAnswers model={data.model} profiles={map.profiles} total={map.children.n} />
 		</section>
 	{/if}

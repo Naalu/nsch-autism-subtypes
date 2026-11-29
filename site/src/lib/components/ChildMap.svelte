@@ -107,10 +107,16 @@
 		return ctx;
 	}
 
+	let drawn = false;
 	$effect(() => {
 		if (!canvas || width === 0) return;
 		const ctx = prepare(canvas);
 		const { fill, alpha, order } = style;
+		// After the first drawing, a change of coloring fades in instead of snapping.
+		if (drawn && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+			canvas.animate([{ opacity: 0.25 }, { opacity: 1 }], { duration: 350, easing: 'ease-out' });
+		}
+		drawn = true;
 		for (const i of order) {
 			ctx.globalAlpha = alpha[i];
 			ctx.fillStyle = fill[i];

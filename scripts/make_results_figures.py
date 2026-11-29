@@ -68,13 +68,13 @@ PSYCHIATRIC = ["anxiety", "adhd", "depression", "behavior"]
 AXIS_COLORS = {"developmental-language": CYAN, "mental-health": PURPLE}
 # Each class's name describes its pattern of diagnoses; figures show the short name.
 SHORT_NAMES = {
-    "fewer co-occurring diagnoses": "fewer diagnoses",
+    "fewer co-occurring diagnoses": "fewer reported diagnoses",
     "mostly developmental and language diagnoses": "developmental and language",
     "mostly mental-health and behavioral diagnoses": "mental health and behavior",
     "both kinds of diagnoses": "both",
 }
 NAME_COLORS = {
-    "fewer diagnoses": "#8a8f9e",
+    "fewer reported diagnoses": "#8a8f9e",
     "developmental and language": CYAN,
     "mental health and behavior": PURPLE,
     "both": RUST,

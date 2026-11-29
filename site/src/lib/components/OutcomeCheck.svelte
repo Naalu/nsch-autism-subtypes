@@ -7,7 +7,8 @@
 	import { improvementOverCount, PREDICTORS } from '#lib/evidence.ts';
 	import { GROUP_COLORS, percent } from '#lib/groups.ts';
 
-	let { outcomes, model }: { outcomes: Outcomes; model: Model } = $props();
+	/** Which part to draw: the rates by group, the prediction table, or both. */
+	let { outcomes, model, part = 'both' }: { outcomes: Outcomes; model: Model; part?: 'rates' | 'prediction' | 'both' } = $props();
 
 	const LABELS: Record<string, string> = {
 		severity: 'Parent rates autism as severe',
@@ -21,9 +22,10 @@
 	const signed = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}%`;
 </script>
 
-<div class="outcomes">
+<div class="outcomes" class:single={part !== 'both'}>
+	{#if part !== 'prediction'}
 	<figure>
-		<figcaption>Share of children in each group, past year, with 95% intervals</figcaption>
+		<figcaption>Share of children in each group, with 95% intervals</figcaption>
 		<ul class="legend">
 			{#each model.classes as g, i}
 				<li><span class="key" style:background={GROUP_COLORS[i]}></span>{g.short_name}</li>
@@ -58,7 +60,9 @@
 			</svg>
 		</div>
 	</figure>
+	{/if}
 
+	{#if part !== 'rates'}
 	<figure>
 		<figcaption>Improvement over counting diagnoses, predicting the 2025 survey</figcaption>
 		<table>
@@ -82,6 +86,7 @@
 		</table>
 		<p class="note">Percent reduction in prediction error (log loss) against a model that only counts a child's diagnoses; a minus sign means worse than the count. None of these models saw the 2025 survey.</p>
 	</figure>
+	{/if}
 </div>
 
 <style>
@@ -92,6 +97,9 @@
 		max-width: 60rem;
 		margin-top: 1rem;
 		font-size: var(--step--1);
+	}
+	.outcomes.single {
+		grid-template-columns: minmax(0, 32rem);
 	}
 	@media (max-width: 52rem) {
 		.outcomes {
