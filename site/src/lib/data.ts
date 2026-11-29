@@ -77,6 +77,26 @@ export interface Evidence {
 	replication: { real: CheckResult[]; simulated: CheckResult[] };
 	shape: { data: 'real' | 'continuum' | 'classes'; replicate: number; improvement: number }[];
 	checks_by_k: Record<string, number>[];
+	model_comparison: { family: 'latent class' | 'latent trait'; size: number; bic: number; at_bound: boolean }[];
+	stability: { real: { k: number; min_jaccard: number }[]; simulated?: { data: string; k: number; min_jaccard: number }[] };
+	mixture: {
+		real: { version: string; groups: number; log_likelihood_gain: number; confidently_placed: number; group_shares: string }[];
+		heldout: { split: string; version: string; groups: number; gain_over_one_group: number; gain_se: number }[];
+		calibration: { data: 'real' | 'continuum' | '4 classes'; replicate: number; groups: number; log_likelihood_gain: number; confidently_placed: number }[];
+	};
+}
+
+/** outcomes.json: three outcomes, their rates by group, and prediction on the 2025 survey. */
+export interface Outcomes {
+	outcomes: Record<
+		string,
+		{
+			description: string;
+			overall: { share: number };
+			by_class: { class: string; n: number; share: number; low: number; high: number }[];
+		}
+	>;
+	heldout_2025: { outcome: string; model: string; test_log_loss: number; vs_count: number }[];
 }
 
 /** clouds.json: 2,500 children from each of three datasets, drawn two ways. */

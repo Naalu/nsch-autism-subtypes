@@ -88,30 +88,49 @@ test('the year figure steps through the survey years', async ({ page }) => {
 	await page.goto('./');
 	const figure = page.locator('section[aria-labelledby="hold-up"]');
 	await expect(figure.locator('output')).toHaveText('2016');
+	await expect(figure).toContainText('the numbers are for 2016');
 	await figure.getByRole('button', { name: '2020' }).click();
 	await expect(figure.locator('output')).toHaveText('2020');
 	await figure.getByRole('button', { name: 'Play' }).click();
 	await expect(figure.locator('output')).toHaveText('2021', { timeout: 3000 });
 });
 
-test('guessing which cloud has groups reveals all three, side by side', async ({ page }) => {
+test('guessing which cloud was made from groups names all three and moves focus to the answer', async ({ page }) => {
 	await page.goto('./');
 	const section = page.locator('section[aria-labelledby="three-clouds"]');
 	await expect(section.getByText('The real survey', { exact: true })).toHaveCount(0);
+	await expect(section.getByText('How much better a lumpy distribution')).toHaveCount(0);
 	await section.getByRole('button', { name: 'B', exact: true }).click();
-	await expect(section.getByRole('status')).toContainText('C was the one made up from four separate groups');
-	await expect(section.getByText('The real survey', { exact: true })).toHaveCount(2);
-	await expect(section.getByText('exaggerates lumps')).toBeVisible();
+	const status = section.getByRole('status');
+	await expect(status).toContainText('C was the one made up from four separate groups');
+	await expect(status).toBeFocused();
+	await expect(section.getByText('The real survey', { exact: true })).toHaveCount(1);
+	await expect(section.getByText('How much better a lumpy distribution').first()).toBeVisible();
+	const results = await new AxeBuilder({ page }).include('section[aria-labelledby="three-clouds"]').analyze();
+	expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
 });
 
-test('the replication checks are in the HTML with the real values', async ({ browser }) => {
+test('the evidence steps are in the HTML with their numbers', async ({ browser }) => {
 	const context = await browser.newContext({ javaScriptEnabled: false });
 	const page = await context.newPage();
 	await page.goto('./');
-	const section = page.locator('section[aria-labelledby="turn"]');
-	await expect(section.getByRole('img')).toHaveCount(5);
-	await expect(section).toContainText('The real children score below the made-up four groups on every check');
+	const turn = page.locator('section[aria-labelledby="turn"]');
+	await expect(turn.getByRole('img')).toHaveCount(5);
+	await expect(turn).toContainText('The real children score below the made-up four groups on every one of these checks');
+	const checks = page.locator('section[aria-labelledby="more-checks"]');
+	await expect(checks.getByRole('heading', { level: 3 })).toHaveCount(3);
+	await expect(checks).toContainText('can be placed in either group with confidence');
+	await expect(page.getByRole('link', { name: 'draw your own two cuts on the map' })).toBeVisible();
 	await context.close();
+});
+
+test('on a phone nothing on the story scrolls sideways', async ({ page, isMobile }) => {
+	phoneOnly(isMobile);
+	await page.goto('./');
+	await page.getByRole('application').waitFor();
+	await page.getByRole('button', { name: "I can't tell" }).click();
+	const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+	expect(overflow).toBeLessThanOrEqual(0);
 });
 
 test('every page is reachable under the subpath', async ({ page }) => {

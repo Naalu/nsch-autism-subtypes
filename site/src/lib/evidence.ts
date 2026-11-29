@@ -5,7 +5,7 @@ import type { CheckResult, Evidence, Years } from './data.ts';
 
 /** The replication checks the story shows, in order, with plain-language labels. */
 export const CHECKS = [
-	{ key: 'held-out years', label: 'Fit on some survey years, compared on the others' },
+	{ key: 'held-out years', label: 'Fit on 2016 to 2021, compared on 2022 to 2024' },
 	{ key: '2025 forward test', label: 'Fit on 2016 to 2024, compared on the 2025 survey' },
 	{ key: 'age 6-11 refit', label: 'Fit again on ages 6 to 11 only' },
 	{ key: 'age 12-17 refit', label: 'Fit again on ages 12 to 17 only' },
@@ -78,6 +78,14 @@ export function sharesByGroup(years: Years, groupNames: string[]) {
 	);
 }
 
+/** The shape check as one strip row: how much better a lumpy distribution fits than a bell curve. */
+export function shapeRow(shape: Evidence['shape']): CheckRow {
+	const of = (data: string) => shape.filter((s) => s.data === data).map((s) => s.improvement).sort((a, b) => a - b);
+	const real = of('real')[0];
+	if (real === undefined) throw new Error('evidence.json has no shape check for the real children');
+	return { key: 'shape', label: 'How much better a lumpy distribution fits than a bell curve', real, noGroups: of('continuum'), fourGroups: of('classes') };
+}
+
 /** Smallest and largest of the shape check's improvement over a bell curve, per dataset. */
 export function shapeRanges(shape: Evidence['shape']) {
 	const range = (data: string) => {
@@ -85,4 +93,49 @@ export function shapeRanges(shape: Evidence['shape']) {
 		return { min: Math.min(...values), max: Math.max(...values) };
 	};
 	return { real: range('real').min, continuum: range('continuum'), classes: range('classes') };
+}
+
+/** The mixture check as two strip rows: fit gain from a second group, and the share confidently placed. */
+export function mixtureRows(mixture: Evidence['mixture']): { gain: CheckRow; placed: CheckRow } {
+	const real = mixture.real.find((r) => r.version === 'shared spread' && r.groups === 2);
+	if (!real) throw new Error('evidence.json has no two-group shared-spread mixture fit');
+	const sims = (data: CheckResult['data'], field: 'log_likelihood_gain' | 'confidently_placed') =>
+		mixture.calibration
+			.filter((r) => r.data === data && r.groups === 2)
+			.map((r) => r[field])
+			.sort((a, b) => a - b);
+	return {
+		gain: {
+			key: 'gain',
+			label: 'How much a second group on top of the two scales improves the fit',
+			real: real.log_likelihood_gain,
+			noGroups: sims('continuum', 'log_likelihood_gain'),
+			fourGroups: sims('4 classes', 'log_likelihood_gain')
+		},
+		placed: {
+			key: 'placed',
+			label: 'Share of children placed in one of the two groups with 80% probability or more',
+			real: real.confidently_placed,
+			noGroups: sims('continuum', 'confidently_placed'),
+			fourGroups: sims('4 classes', 'confidently_placed')
+		}
+	};
+}
+
+/** The models compared in the outcome check, in the order the table shows them, with plain names. */
+export const PREDICTORS = [
+	{ model: 'class', label: 'The group label alone' },
+	{ model: 'factor scores', label: 'The two scale scores' },
+	{ model: 'factor scores + class', label: 'The two scores and the group label' },
+	{ model: 'all 18 flags', label: 'All 18 answers' }
+] as const;
+
+/** Percent improvement over counting diagnoses, per outcome and predictor; negative is worse than the count. */
+export function improvementOverCount(heldout: { outcome: string; model: string; test_log_loss: number; vs_count: number }[], outcome: string) {
+	const base = heldout.find((r) => r.outcome === outcome && r.model === 'count');
+	if (!base) throw new Error(`no counting baseline for ${outcome}`);
+	return PREDICTORS.map(({ model, label }) => {
+		const row = heldout.find((r) => r.outcome === outcome && r.model === model);
+		return { model, label, percent: row ? (-100 * row.vs_count) / base.test_log_loss : NaN };
+	});
 }

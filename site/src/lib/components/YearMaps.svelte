@@ -61,7 +61,7 @@
 	const W = 360;
 	const H = 230;
 	const M = { top: 10, right: 12, bottom: 26, left: 34 };
-	const yMax = 0.6;
+	const yMax = 0.5;
 	const firstYear = $derived(maps[0].year);
 	const lastYear = $derived(maps[maps.length - 1].year);
 	const sxYear = (year: number) => M.left + ((year - firstYear) / (lastYear - firstYear)) * (W - M.left - M.right);
@@ -81,7 +81,15 @@
 				<button type="button" class="play" onclick={togglePlay} aria-pressed={playing}>{playing ? 'Pause' : 'Play'}</button>
 				<label>
 					<span class="visually-hidden">Survey year</span>
-					<input type="range" min="0" max={maps.length - 1} step="1" bind:value={index} onpointerdown={() => (playing = false)} />
+					<input
+						type="range"
+						min="0"
+						max={maps.length - 1}
+						step="1"
+						bind:value={index}
+						aria-valuetext={String(current.year)}
+						oninput={() => (playing = false)}
+					/>
 				</label>
 				<output class="year num" aria-live="polite">{current.year}</output>
 			</div>
@@ -93,11 +101,14 @@
 					</rect>
 				{/each}
 			</svg>
-			<p class="note">{current.n.toLocaleString('en-US')} children in {current.year}</p>
+			<p class="note">
+				{current.n.toLocaleString('en-US')} children in {current.year}. Across: more developmental and language diagnoses; up: more
+				mental-health and behavioral diagnoses.
+			</p>
 		</div>
 
 		<div class="chart-panel">
-			<p class="chart-title">Each group's share by survey year</p>
+			<p class="chart-title">Each group's share by survey year; the numbers are for {current.year}</p>
 			<ul class="legend">
 				{#each model.classes as g, i}
 					{@const now = shareNow(i)}
@@ -105,7 +116,7 @@
 				{/each}
 			</ul>
 			<svg viewBox="0 0 {W} {H}" role="img" aria-label="Each group's weighted share of autistic children by survey year, roughly steady from {firstYear} to {lastYear}">
-				{#each [0, 0.2, 0.4, 0.6] as tick}
+				{#each [0, 0.1, 0.2, 0.3, 0.4, 0.5] as tick}
 					<line x1={M.left} x2={W - M.right} y1={syShare(tick)} y2={syShare(tick)} class="grid" />
 					<text x={M.left - 6} y={syShare(tick)} class="tick" text-anchor="end" dominant-baseline="middle">{percent(tick)}</text>
 				{/each}

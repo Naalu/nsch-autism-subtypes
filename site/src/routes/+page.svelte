@@ -2,13 +2,16 @@
 	import { onMount } from 'svelte';
 	import ChildMap from '#lib/components/ChildMap.svelte';
 	import CloudGuess from '#lib/components/CloudGuess.svelte';
+	import FitByK from '#lib/components/FitByK.svelte';
+	import OutcomeCheck from '#lib/components/OutcomeCheck.svelte';
 	import ReplicationStrip from '#lib/components/ReplicationStrip.svelte';
 	import YearMaps from '#lib/components/YearMaps.svelte';
 	import GroupRates from '#lib/components/GroupRates.svelte';
 	import ProbabilityBar from '#lib/components/ProbabilityBar.svelte';
 	import ProfileRow from '#lib/components/ProfileRow.svelte';
 	import { loadData, type Children, type Clouds, type Profiles } from '#lib/data.ts';
-	import { againstRange, checkRows, position, shapeRanges } from '#lib/evidence.ts';
+	import { againstRange, checkRows, mixtureRows, position, shapeRow } from '#lib/evidence.ts';
+	import { resolve } from '$app/paths';
 	import { percent } from '#lib/groups.ts';
 
 	let { data } = $props();
@@ -26,7 +29,16 @@
 	);
 
 	const rows = $derived(checkRows(data.evidence.replication));
-	const shape = $derived(shapeRanges(data.evidence.shape));
+	const shape = $derived(shapeRow(data.evidence.shape));
+	const mixture = $derived(mixtureRows(data.evidence.mixture));
+	const mixtureShares = $derived(
+		JSON.parse(data.evidence.mixture.real.find((r) => r.version === 'shared spread' && r.groups === 2)?.group_shares ?? '[1, 0]') as number[]
+	);
+	const mixtureHeldout = (split: string) => {
+		const h = data.evidence.mixture.heldout.find((r) => r.split === split && r.version === 'shared spread' && r.groups === 2);
+		return h ? `${h.gain_over_one_group.toFixed(1)} (standard error ${h.gain_se.toFixed(1)})` : '';
+	};
+	const noGroupsJaccard = $derived(data.evidence.stability.simulated?.find((s) => s.data === 'continuum' && s.k === 4)?.min_jaccard ?? NaN);
 	const k4 = $derived(data.evidence.checks_by_k.find((row) => row.K === 4)!);
 	/** Checks where the real children fall inside the no-groups range, and where they fall outside it. */
 	const inside = $derived(rows.filter((r) => position(r.real, r.noGroups) === 'within'));
@@ -146,74 +158,170 @@
 	<section class="wide step" aria-labelledby="hold-up">
 		<h2 id="hold-up">They hold up</h2>
 		<p class="prose">
-			A grouping that turns up in one sample and nowhere else is noise, so we checked whether these four come back. Each check sorts
-			the children a second time and measures agreement between the two sortings, from 0 (no better than chance) to 1 (identical).
+			A grouping that turns up in one sample and nowhere else is noise, so we checked whether these four come back. Each check below
+			sorts the children a second time, a different way, and measures how well the two sortings agree: 0 is no better than chance,
+			1 is identical.
 		</p>
+		<ReplicationStrip {rows} simulated={false} ticks={[0.4, 0.6, 0.8, 1.0]} legend={false} />
 		<p class="prose">
-			Sorted using only some survey years, the children of the other years got the same groups with agreement
-			{two(k4['held-out years'])}. Sorted on 2016 to 2024 and applied to the 2025 survey, which we held back until the end:
+			Sorted on 2016 to 2021 and on 2022 to 2024 separately, the later children were sorted much the same way both times (agreement
+			{two(k4['held-out years'])}). Applied to the 2025 survey, which we held back until the end, the four groups agreed at
 			{two(k4['2025 forward test'])}. And when we resampled the children over and over, even the least stable group kept an overlap
-			of {two(k4['least stable class (Jaccard)'])} with itself.
+			of {two(k4['least stable class (Jaccard)'])} with itself (1 would mean the same children every time).
 		</p>
 		<YearMaps years={data.years} model={data.model} />
 		<p class="caption">
-			Left: each square is a patch of the map for one survey year, colored by the most common group there; stronger squares hold
-			more children, and patches with fewer than {data.years.min_cell} children are left out. Right: each group's estimated share
-			of US children aged 6 to 17 whose parent reports a current autism diagnosis, with 95% intervals.
+			The map: each square is a patch of the map for one survey year, colored by the most common group there; stronger squares hold
+			more children, and patches with fewer than {data.years.min_cell} children are left out. The groups were fitted once on all years
+			together, so the colored areas cannot move from year to year; the map shows that every year's children fill all four, and the
+			agreement numbers above are the test of whether the groups come back. The chart: each group's estimated share of US children
+			aged 6 to 17 whose parent reports a current autism diagnosis, with 95% intervals.
 		</p>
 		<p class="prose">
-			By the usual standard, this is where a subtype study ends: four groups in a national sample that come back year after year
-			and in a new survey.
+			By the usual standard, this is where a subtype study ends: four groups in a national sample that come back in later survey
+			years and in a new survey.
 		</p>
 	</section>
 
 	<section class="wide step" aria-labelledby="three-clouds">
-		<h2 id="three-clouds">Three clouds</h2>
+		<h2 id="three-clouds">This picture can't show groups</h2>
 		<p class="prose">
 			Here is a harder test. Below are three sets of 2,500 children, drawn the way the map above draws them. One is a sample of the
-			real survey. One is made up from four separate groups with clear gaps between them. One is made up with no groups at all:
-			every made-up child sits somewhere on the same two smooth scales.
+			real survey. One is made up from the four groups the model found, as if they were truly separate types. One is made up with no
+			groups at all: every made-up child sits somewhere on the same two smooth scales.
 		</p>
 		{#if clouds}
-			<CloudGuess {clouds} />
+			<CloudGuess {clouds}>
+				{#snippet after()}
+					<p class="prose after-guess">
+						The usual drawing assumes the scores follow a bell curve, and that assumption pulls any data into one round cloud, which
+						is why the map above cannot show gaps either. A direct measurement can: how much better a lumpy distribution fits the
+						children than a bell curve does. Here it is for the real children and for five survey-sized made-up sets of each kind.
+					</p>
+					<ReplicationStrip
+						rows={[shape]}
+						domain={[0, 220]}
+						ticks={[0, 50, 100, 150, 200]}
+						format={(v) => Math.round(v).toString()}
+						tickFormat={(v) => v.toString()}
+						note="Improvement in log-likelihood over a bell curve; higher means lumpier."
+					/>
+					<p class="prose">
+						The real children sit about halfway: lumpier than a smooth continuum, about half as lumpy as four separate groups. The
+						last checks below ask what that lumpiness is.
+					</p>
+				{/snippet}
+			</CloudGuess>
 		{:else if !failure}
 			<p class="loading">Loading the three sets of children.</p>
 		{/if}
-		<p class="prose after-guess">
-			The usual drawing assumes the scores follow a bell curve, and that assumption pulls any data into one round cloud. That is
-			why the map above cannot show gaps. Measured directly, by how much better a lumpy distribution fits each set than a bell
-			curve does, the made-up children with no groups score {Math.round(shape.continuum.min)} to {Math.round(shape.continuum.max)},
-			the made-up children with four separate groups {Math.round(shape.classes.min)} to {Math.round(shape.classes.max)}, and the real
-			children {Math.round(shape.real)}. The real children are lumpier than a smooth continuum and much smoother than four separate
-			groups.
-		</p>
 	</section>
 
 	<section class="wide step" aria-labelledby="turn">
-		<h2 id="turn">Children with no groups pass too</h2>
+		<h2 id="turn">Made-up children with no groups pass too</h2>
 		<p class="prose">
-			Now the checks from above, run on made-up children: five sets with no groups and five with four separate groups, each the
-			same size as the survey. If the four groups were real, the real children should score like the made-up four groups.
+			Now the same checks, run on made-up children: five sets made up from the two scales with no groups, and five made up from the
+			four groups as if they were truly separate types. Each set is the same size as the survey. If children really fell into these
+			four groups, the real children should score like the second kind.
 		</p>
-		<ReplicationStrip {rows} />
+		<ReplicationStrip {rows} ticks={[0.4, 0.6, 0.8, 1.0]} />
 		<p class="prose">
 			They do not. The real children score below the made-up four groups on {belowFour.length === rows.length
-				? 'every check'
+				? 'every one of these checks'
 				: `${belowFour.length} of ${rows.length} checks`}. Made-up children with no groups pass about as well as the real ones: their
 			range takes in the real score on {inside.length} of the {rows.length} checks{#if outside.length},
-				and the exceptions point both ways ({outside
-					.map((r) => `${lower(r.label)}: ${againstRange(r.real, r.noGroups)}`)
-					.join('; ')}){/if}.
+				and the exceptions point both ways ({outside.map((r) => `${lower(r.label)}: ${againstRange(r.real, r.noGroups)}`).join('; ')}){/if}.
+			Resampling is the one check where the real children clearly beat data with no groups: their least stable group holds together
+			at {two(k4['least stable class (Jaccard)'])}, against {two(noGroupsJaccard)} for the made-up set.
 		</p>
 		<p class="prose">
-			So passing these checks does not show that the groups are real. Children with no groups at all pass them too, and the real
-			children never reach the scores that four separate groups produce.
+			So passing these checks does not show that the children come in four types. Children with no groups at all pass most of them
+			too, and the real children never reach the scores that four separate groups produce.
 		</p>
 	</section>
 
-	<section class="wide step todo" aria-labelledby="todo">
-		<h2 id="todo">Still to build</h2>
-		<p>Three more checks (how many groups, groups on top of the scales, outcomes) and what this can and cannot say.</p>
+	<section class="wide step" aria-labelledby="more-checks">
+		<h2 id="more-checks">Three checks that can tell the difference</h2>
+		<p class="prose">
+			The checks above could not tell groups from scales. These three can, and they point the same way.
+		</p>
+
+		<h3>A second group on top of the scales barely helps</h3>
+		<p class="prose">
+			A model can have both: two scales, with separate groups sitting on top of them. If the children came in types, adding groups
+			on top of the scales should improve the fit a lot, as it does for the made-up four groups. For the real children it barely
+			does, and the split it finds is soft.
+		</p>
+		<ReplicationStrip
+			rows={[mixture.gain]}
+			domain={[0.3, 400]}
+			log
+			ticks={[1, 10, 100]}
+			format={(v) => (v < 10 ? v.toFixed(1) : Math.round(v).toString())}
+			tickFormat={(v) => v.toString()}
+			note="Improvement in log-likelihood from adding a second group, on a log scale; higher means a clearer second group."
+		/>
+		<ReplicationStrip
+			rows={[mixture.placed]}
+			domain={[0, 1]}
+			ticks={[0, 0.25, 0.5, 0.75, 1]}
+			format={(v) => percent(v)}
+			tickFormat={(v) => percent(v)}
+			legend={false}
+			note="Share of children the two-group model places in one group with 80% probability or more."
+		/>
+		<p class="prose">
+			The second group holds {percent(mixtureShares[1])} of the children and sits lower on the mental-health scale, but only
+			{percent(mixture.placed.real)} of children can be placed in either group with confidence, against
+			{percent(Math.min(...mixture.placed.fourGroups))} or more when the four groups are built in. On children held back from the
+			fit, the gain shrinks to {mixtureHeldout('2022_24')} on 2022 to 2024 and {mixtureHeldout('2025')} on 2025. Even in the four-group
+			model, {percent(data.numbers.share_best_fit_below_80.value)} of children get no group with 80% probability.
+		</p>
+
+		<h3>No number of groups fits as well as two scales</h3>
+		<p class="prose">
+			If children came in four types, four groups should fit clearly better than three or five. Instead the fit keeps improving as
+			groups are added, by less each time, up to eight, and every number of groups fits worse than placing the children on two
+			continuous scales. Past four, the groups also stop holding together.
+		</p>
+		<FitByK evidence={data.evidence} />
+
+		<h3>The groups add little to the scales</h3>
+		<p class="prose">
+			The groups do differ in outcomes. Parents rate autism as severe for about one in five children in the developmental and
+			language group and in both, against a few percent in the other two; going without needed care and emergency visits rise with
+			the mental-health scale. But predicting outcomes in the 2025 survey, which none of these models saw, the group label adds
+			little once the two scale scores are known, and alone it does no better than counting a child's diagnoses.
+		</p>
+		<OutcomeCheck outcomes={data.outcomes} model={data.model} />
+	</section>
+
+	<section class="wide step" aria-labelledby="what-it-says">
+		<h2 id="what-it-says">What this says, and what it can't</h2>
+		<div class="claims">
+			<div>
+				<h3>What it says</h3>
+				<p class="prose">
+					Among US autistic children aged 6 to 17, the diagnoses parents report vary along two continuous scales, one developmental
+					and language, one mental health and behavior, with at most one soft split on top. The four groups are a useful summary of
+					where children sit on those scales: they replicate, and they line up with real differences in outcomes. They are not
+					evidence that autistic children come in four types.
+				</p>
+			</div>
+			<div>
+				<h3>What it can't say</h3>
+				<p class="prose">
+					Nothing here describes or classifies an individual child. These are diagnoses a parent reports, which depend on access to
+					specialists as well as on the child, and they say nothing about autistic traits themselves or about any child's needs. Studies
+					that find subtypes in other data, such as genetics or detailed behavioral measures, are asking a different question of
+					different evidence.
+				</p>
+			</div>
+		</div>
+		<p class="prose handoff">
+			Try it yourself: <a href="{resolve('explore/')}">draw your own two cuts on the map</a> and see how close they come to the four
+			groups.
+		</p>
 	</section>
 </article>
 
@@ -282,10 +390,28 @@
 	.rates {
 		margin-top: 3rem;
 	}
-	.todo {
-		color: var(--ink-2);
-	}
 	.after-guess {
 		margin-top: 1.5rem;
+	}
+	h3 {
+		margin-top: 2.5rem;
+	}
+	.claims {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1rem 3rem;
+		max-width: 60rem;
+	}
+	@media (max-width: 46rem) {
+		.claims {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+	.claims h3 {
+		margin-top: 0.5rem;
+	}
+	.handoff {
+		margin-top: 1.5rem;
+		font-weight: 600;
 	}
 </style>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Evidence, Years } from './data.ts';
-import { againstRange, checkRows, dominant, position, shapeRanges, sharesByGroup } from './evidence.ts';
+import { againstRange, checkRows, dominant, improvementOverCount, position, shapeRanges, sharesByGroup } from './evidence.ts';
 
 const replication: Evidence['replication'] = {
 	real: [
@@ -69,5 +69,19 @@ describe('sharesByGroup and shapeRanges', () => {
 			{ data: 'classes', replicate: 0, improvement: 180 }
 		] as Evidence['shape'];
 		expect(shapeRanges(shape)).toEqual({ real: 94, continuum: { min: 16, max: 22 }, classes: { min: 180, max: 180 } });
+	});
+});
+
+describe('improvementOverCount', () => {
+	it('turns log-loss differences into percent improvement over the count', () => {
+		const heldout = [
+			{ outcome: 'severity', model: 'count', test_log_loss: 0.8, vs_count: 0 },
+			{ outcome: 'severity', model: 'class', test_log_loss: 0.792, vs_count: -0.008 },
+			{ outcome: 'severity', model: 'factor scores', test_log_loss: 0.84, vs_count: 0.04 }
+		];
+		const out = improvementOverCount(heldout, 'severity');
+		expect(out[0].percent).toBeCloseTo(1);
+		expect(out[1].percent).toBeCloseTo(-5);
+		expect(Number.isNaN(out[3].percent)).toBe(true);
 	});
 });

@@ -1,23 +1,26 @@
 <!--
-	Three sets of children, unlabeled: the real survey, made-up children from four separate
-	groups, and made-up children with no groups. The reader guesses which has real groups;
-	the answer brings in a fixed second row drawn from the estimated distribution, with its
-	warning on the figure. There is no free toggle: the comparison is always side by side.
+	Three sets of children, unlabeled: the real survey, children made up from the four groups
+	the model found as if they were separate types, and children made up from the two scales
+	with no groups. All three are drawn the usual way, which assumes a bell curve. The reader
+	guesses which was made from four groups; the answer names all three and shows what comes
+	after (passed in as a snippet), the measurement that can tell them apart.
 -->
 <script lang="ts">
+	import { tick, type Snippet } from 'svelte';
 	import type { Clouds } from '#lib/data.ts';
 	import CloudCanvas from './CloudCanvas.svelte';
 
-	let { clouds }: { clouds: Clouds } = $props();
+	let { clouds, after }: { clouds: Clouds; after?: Snippet } = $props();
 
 	const SETS = [
-		{ key: 'continuum', letter: 'A', name: 'Made up: no groups' },
+		{ key: 'continuum', letter: 'A', name: 'Made up with no groups' },
 		{ key: 'real', letter: 'B', name: 'The real survey' },
-		{ key: 'classes', letter: 'C', name: 'Made up: four separate groups' }
+		{ key: 'classes', letter: 'C', name: 'Made up from four separate groups' }
 	] as const;
 	const ANSWER = 'C';
 
 	let guess = $state<string | null>(null);
+	let feedbackEl: HTMLParagraphElement | undefined = $state();
 
 	const feedback = $derived(
 		guess === null
@@ -28,6 +31,12 @@
 					? 'Neither could we, drawn this way: all three look like one round cloud. C was made up from four separate groups.'
 					: `C was the one made up from four separate groups, not ${guess}. Drawn this way, all three look like one round cloud.`
 	);
+
+	async function choose(letter: string) {
+		guess = letter;
+		await tick();
+		feedbackEl?.focus();
+	}
 </script>
 
 <div class="guess">
@@ -41,28 +50,17 @@
 	</div>
 
 	{#if guess === null}
-		<div class="choices" role="group" aria-label="Which set has real groups?">
-			<span>Which one has real groups?</span>
+		<div class="choices" role="group" aria-label="Which one was made up from four separate groups?">
+			<span>Which one was made up from four separate groups?</span>
 			{#each SETS as set}
-				<button type="button" onclick={() => (guess = set.letter)}>{set.letter}</button>
+				<button type="button" onclick={() => choose(set.letter)}>{set.letter}</button>
 			{/each}
-			<button type="button" onclick={() => (guess = 'unsure')}>I can't tell</button>
+			<button type="button" onclick={() => choose('unsure')}>I can't tell</button>
 		</div>
-	{:else}
-		<p class="feedback" role="status">{feedback}</p>
-		<p class="row-label">The same children, each drawn from a distribution estimated from the data</p>
-		<div class="row">
-			{#each SETS as set}
-				<figure>
-					<CloudCanvas cloud={clouds[set.key]} sharp label="{set.name}, drawn from the estimated distribution" />
-					<figcaption><strong>{set.letter}</strong><span class="name">{set.name}</span></figcaption>
-				</figure>
-			{/each}
-		</div>
-		<p class="warning">
-			This second drawing follows the data closely, including its noise, so it exaggerates lumps. It shows the direction of the
-			difference; the measurement below gives its size.
-		</p>
+	{/if}
+	<p class="feedback" role="status" tabindex="-1" bind:this={feedbackEl}>{feedback}</p>
+	{#if guess !== null && after}
+		{@render after()}
 	{/if}
 </div>
 
@@ -75,6 +73,11 @@
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
 		gap: 1rem;
+	}
+	@media (max-width: 40rem) {
+		.row {
+			grid-template-columns: minmax(0, 16rem);
+		}
 	}
 	figure {
 		margin: 0;
@@ -114,20 +117,13 @@
 		border-color: var(--ink);
 	}
 	.feedback {
-		margin: 1rem 0 1.5rem;
+		margin: 1rem 0 0;
 		font-weight: 600;
 	}
-	.row-label,
-	.warning {
-		font-size: var(--step--1);
-		color: var(--ink-2);
+	.feedback:empty {
+		margin: 0;
 	}
-	.row-label {
-		margin-bottom: 0.5rem;
-	}
-	.warning {
-		margin-top: 0.75rem;
-		border-left: 2px solid var(--ink);
-		padding-left: 0.75rem;
+	.feedback:focus {
+		outline: none;
 	}
 </style>
