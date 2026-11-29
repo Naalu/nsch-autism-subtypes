@@ -959,6 +959,7 @@ def main() -> None:
     for source in (
         kdir / "method_comparison.csv",
         kdir / "replication_calibration.csv",
+        *sorted(kdir.glob("replication_calibration_scales*.csv")),
         kdir / "shares_by_year.csv",
         kdir / "loadings_2d.csv",
         kdir / "model_comparison.csv",
@@ -973,6 +974,8 @@ def main() -> None:
         main_dir / "factor_mixture.csv",
         main_dir / "factor_mixture_heldout.csv",
         main_dir / "factor_mixture_calibration.csv",
+        main_dir / "smooth_nulls.csv",
+        *sorted(main_dir.glob("lumpiness_direct_scales*.csv")),
     ):
         if source.exists():
             shutil.copy(source, tables_dir / source.name)
