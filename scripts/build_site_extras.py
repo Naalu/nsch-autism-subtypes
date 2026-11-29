@@ -31,6 +31,10 @@ in pictures, and the descriptive numbers that use the survey's weights:
     Penalized misfit (BIC) of the latent trait model with two to five scales.
 ``group_ages``
     Mean age, share aged 12 to 17 and share of boys, by group.
+``followed``
+    For the one row of answers the story follows (ADHD and anxiety only), the
+    number of bootstrap resamples in which a fresh four-group sorting puts that
+    row in each group.
 
 Usage::
 
@@ -49,6 +53,7 @@ from nsch_subtypes.data import to_flag_matrix
 from nsch_subtypes.latent_trait import draw_positions, fit_latent_density, fit_latent_trait, simulate_latent_trait
 from nsch_subtypes.lca import simulate_classes
 from nsch_subtypes.site_data import axis_alignment
+from nsch_subtypes.validate import class_probabilities, match_classes
 
 DEVELOPMENTAL = ("dev_delay", "learning", "speech", "intellectual")
 PSYCHIATRIC = ("anxiety", "depression", "adhd", "behavior")
@@ -56,6 +61,8 @@ ORDER = [(False, False), (True, False), (False, True), (True, True)]  # fewer, d
 PASS_MARK = 0.65
 REPLICATION = ["held-out years", "2025 forward test", "age 6-11 refit", "age 12-17 refit"]
 TILE, LIMIT = 0.3, 3.3
+FOLLOWED = ("adhd", "anxiety")  # the row of answers the story follows: these two and no others
+FOLLOWED_RESAMPLES = 200
 
 
 def site_order(rates: np.ndarray, flags: list[str]) -> np.ndarray:
@@ -135,6 +142,21 @@ def design_mean(frame: pd.DataFrame, outcome: str, inside: np.ndarray) -> dict:
     return {"share": float(ratio), "low": float(max(ratio - half, 0)), "high": float(min(ratio + half, 1)), "n": int(member.sum())}
 
 
+def followed_row(X: np.ndarray, flags: list[str], four, fit_lca, seed: int) -> dict:
+    """Resample the children, sort again, and count which group the followed row of answers lands in each time."""
+    row = np.zeros((1, len(flags)), dtype=np.uint8)
+    row[0, [flags.index(f) for f in FOLLOWED]] = 1
+    to_site = site_order(four.condition_rates, flags)
+    rng = np.random.default_rng(seed + 3000)
+    by_group = np.zeros(4, dtype=int)
+    for b in range(FOLLOWED_RESAMPLES):
+        fit = fit_lca(X[rng.integers(0, len(X), len(X))], 4, n_starts=5, seed=seed + b)
+        perm = match_classes(four.condition_rates, fit.condition_rates)  # the resample's class for each original class
+        probabilities = class_probabilities(row, fit.class_sizes, fit.condition_rates)[0][perm]
+        by_group[to_site[int(probabilities.argmax())]] += 1
+    return {"resamples": FOLLOWED_RESAMPLES, "by_group": by_group.tolist()}
+
+
 def main() -> None:
     parser = make_parser("Write extras.json for the story page")
     parser.add_argument("--tables", type=Path, default=REPO / "reports" / "tables", help="the committed summary tables")
@@ -150,7 +172,9 @@ def main() -> None:
     trait = fit_latent_trait(X, n_dims=2, seed=args.seed)
     trait4 = fit_latent_trait(X, n_dims=4, seed=args.seed)
     log("fitting three and five scales for the fit comparison (five takes about ten minutes)")
-    scales_bic = {2: trait.bic(), 3: fit_latent_trait(X, n_dims=3, seed=args.seed).bic(), 4: trait4.bic(), 5: fit_latent_trait(X, n_dims=5, seed=args.seed).bic()}
+    scales_bic = {2: trait.bic(), 4: trait4.bic()}
+    for d in (3, 5):
+        scales_bic[d] = fit_latent_trait(X, n_dims=d, seed=args.seed).bic()
 
     no_types = simulate_latent_trait(trait, n, seed=args.seed + 500)
     four_scales = simulate_latent_trait(trait4, n, seed=args.seed + 2000)
@@ -213,7 +237,8 @@ def main() -> None:
     thirds = {}
     for axis, key in enumerate(["by_developmental", "by_mental_health"]):
         low, high = np.quantile(where[:, axis], [1 / 3, 2 / 3])
-        thirds[key] = [("lowest third", where[:, axis] <= low), ("middle third", (where[:, axis] > low) & (where[:, axis] <= high)), ("highest third", where[:, axis] > high)]
+        at = where[:, axis]
+        thirds[key] = [("lowest third", at <= low), ("middle third", (at > low) & (at <= high)), ("highest third", at > high)]
     outcomes = {}
     for outcome in ["severity", "forgone_care", "er_visits"]:
         outcomes[outcome] = {
@@ -231,6 +256,9 @@ def main() -> None:
     ]
     age_all = {"mean_age": float(frame["age"].mean()), "share_12_17": float((frame["age"] >= 12).mean()), "share_boys": float((frame["sex"] == "male").mean())}
 
+    log(f"resampling {FOLLOWED_RESAMPLES} times to see where the followed row lands")
+    followed = followed_row(X, flags, four, fit_lca, args.seed)
+
     save_json(
         {
             "sorted": sorted_sets,
@@ -242,6 +270,7 @@ def main() -> None:
             "scales_bic": {str(d): float(b) for d, b in scales_bic.items()},
             "outcomes": outcomes,
             "group_ages": {"by_group": age, "all": age_all},
+            "followed": followed,
         },
         args.out / "extras.json",
     )

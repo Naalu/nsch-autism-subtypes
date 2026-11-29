@@ -8,7 +8,7 @@
 	import { GROUP_COLORS, percent } from '#lib/groups.ts';
 	import { linear } from '#lib/scale.ts';
 
-	let { outcomes, model }: { outcomes: Extras['outcomes']; model: Model } = $props();
+	let { outcomes, model, only }: { outcomes: Extras['outcomes']; model: Model; only?: 'by_group' } = $props();
 
 	const ROWS = [
 		{ key: 'severity', label: 'Parent chose "severe" for the child\'s autism' },
@@ -24,10 +24,11 @@
 		{ id: 'by_developmental', title: 'By place on the developmental and language scale' },
 		{ id: 'by_mental_health', title: 'By place on the mental-health and behavioral scale' }
 	] as const;
+	const panels = $derived(only ? PANELS.filter((p) => p.id === only) : PANELS);
 </script>
 
-<div class="panels">
-	{#each PANELS as panel}
+<div class="panels" class:single={only !== undefined}>
+	{#each panels as panel}
 		<figure>
 			<figcaption>{panel.title}</figcaption>
 			{#each ROWS as row}
@@ -66,6 +67,13 @@
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
 		gap: 1.5rem 2rem;
+	}
+	.panels.single {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.single figcaption,
+	.single .label {
+		min-height: 0;
 	}
 	figure {
 		margin: 0;

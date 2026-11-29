@@ -21,8 +21,10 @@
 		/** How many groups to color by when colorBy is "group"; 4 is the model the story uses. */
 		k?: number;
 		label: string;
+		/** A row in Profiles whose children are ringed, to follow one set of answers on the map. */
+		highlight?: number;
 	}
-	let { children, profiles, model, colorBy = 'group', k = 4, label }: Props = $props();
+	let { children, profiles, model, colorBy = 'group', k = 4, label, highlight }: Props = $props();
 
 	const id = $props.id();
 	const LIMIT = 4;
@@ -125,6 +127,16 @@
 			ctx.fill();
 		}
 		ctx.globalAlpha = 1;
+		if (highlight !== undefined) {
+			ctx.lineWidth = 1.2;
+			ctx.strokeStyle = INK;
+			for (let i = 0; i < children.n; i++) {
+				if (children.profile[i] !== highlight) continue;
+				ctx.beginPath();
+				ctx.arc(sx(children.x[i]), sy(children.y[i]), radius + 2, 0, 2 * Math.PI);
+				ctx.stroke();
+			}
+		}
 	});
 
 	$effect(() => {

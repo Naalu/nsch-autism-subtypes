@@ -150,6 +150,8 @@ export interface Extras {
 	pass_mark: number;
 	outcomes: Record<string, Record<'by_group' | 'by_count' | 'by_developmental' | 'by_mental_health', DesignShare[]>>;
 	scales_bic: Record<string, number>;
+	/** In how many resamples the followed row of answers was put in each group, in site order. */
+	followed: { resamples: number; by_group: number[] };
 	group_ages: { by_group: { mean_age: number; share_12_17: number; share_boys: number }[]; all: { mean_age: number; share_12_17: number; share_boys: number } };
 }
 

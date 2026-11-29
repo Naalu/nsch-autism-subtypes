@@ -13,9 +13,9 @@
 	let { clouds, after }: { clouds: Clouds; after?: Snippet } = $props();
 
 	const SETS = [
-		{ key: 'continuum', letter: 'A', name: 'Made up with no groups' },
+		{ key: 'continuum', letter: 'A', name: 'Simulated, no types' },
 		{ key: 'real', letter: 'B', name: 'The real survey' },
-		{ key: 'classes', letter: 'C', name: 'Made up from four separate groups' }
+		{ key: 'classes', letter: 'C', name: 'Simulated, four types' }
 	] as const;
 	const ANSWER = 'C';
 

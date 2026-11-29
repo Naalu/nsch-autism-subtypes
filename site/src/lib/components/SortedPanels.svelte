@@ -1,6 +1,7 @@
 <!--
-	The opening picture. Three sets of children, each sorted into four groups by the same
-	method and drawn as tiles colored by the group most children in the tile were given: the
+	The opening picture. Three sets of children, first drawn unsorted in one gray, then, when
+	the reader asks, sorted into four groups by the same method and colored by the group most
+	children in each tile were given, so the colors are seen as something the sorting adds: the
 	real survey, simulated children with no types, and simulated children built from four
 	types. All three come out as four tidy corners. The reader guesses which was built from
 	types; the reply depends on the guess. Tiles, not dots, so the three stay legible side by
@@ -20,6 +21,9 @@
 	] as const;
 	const ANSWER = 'C';
 
+	const UNSORTED = '#8d93a0';
+	let pressed = $state(false);
+	const sorted = $derived(reveal || pressed);
 	let guess = $state<string | null>(null);
 	let reply: HTMLParagraphElement | undefined = $state();
 	const shown = $derived(reveal || guess !== null);
@@ -49,16 +53,21 @@
 			{@const set = sets[panel.key]}
 			{@const top = most(set)}
 			<figure>
-				<svg viewBox="0 0 {set.n} {set.n}" role="img" aria-label="Set {panel.letter}{shown ? `, ${panel.name}` : ''}: children sorted into four groups, which fill four corners">
+				<svg viewBox="0 0 {set.n} {set.n}" role="img" aria-label="Set {panel.letter}{shown ? `, ${panel.name}` : ''}: {sorted ? 'children sorted into four groups, which fill four corners' : 'children not yet sorted, one cloud'}">
 					{#each set.tiles as [ix, iy, count, group]}
-						<rect x={ix + 0.04} y={set.n - 1 - iy + 0.04} width="0.92" height="0.92" fill={GROUP_COLORS[group]} fill-opacity={0.25 + 0.75 * Math.sqrt(count / top)} />
+						<rect x={ix + 0.04} y={set.n - 1 - iy + 0.04} width="0.92" height="0.92" fill={sorted ? GROUP_COLORS[group] : UNSORTED} fill-opacity={0.25 + 0.75 * Math.sqrt(count / top)} style:transition-delay="{sorted ? Math.round(Math.hypot(ix - set.n / 2, iy - set.n / 2) * 45) : 0}ms" />
 					{/each}
 				</svg>
 				<figcaption><strong>{panel.letter}</strong>{#if shown}<span>{panel.name}</span>{/if}</figcaption>
 			</figure>
 		{/each}
 	</div>
-	{#if !reveal}
+	{#if !sorted}
+		<div class="choices">
+			<span>Three sets of children, not yet sorted.</span>
+			<button type="button" onclick={() => (pressed = true)}>Sort each into four groups</button>
+		</div>
+	{:else if !reveal}
 		{#if guess === null}
 			<div class="choices" role="group" aria-label="Which set was built from four types?">
 				<span>One of these was built from four types. Which?</span>
@@ -94,6 +103,14 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.1rem 0.5rem;
+	}
+	rect {
+		transition: fill 700ms ease-out;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		rect {
+			transition: none;
+		}
 	}
 	.choices {
 		display: flex;

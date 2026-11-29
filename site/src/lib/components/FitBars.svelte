@@ -30,7 +30,7 @@
 </script>
 
 <figure>
-	<svg viewBox="0 0 {W} {rows.length * ROW + 34}" role="img" aria-label="How much worse each model fits than the best, allowing for model size: {rows.map((r) => `${r.label} ${count(r.gap)}`).join('; ')}">
+	<svg viewBox="0 0 {W} {rows.length * ROW + 4}" role="img" aria-label="How much worse each model fits than the best, allowing for model size: {rows.map((r) => `${r.label} ${count(r.gap)}`).join('; ')}">
 		{#each rows as row, i}
 			<text x="0" y={i * ROW + ROW / 2 + 4} class="label">{row.label}</text>
 			{#if row.gap === 0}
@@ -40,12 +40,11 @@
 				<text x={x(row.gap) + 6} y={i * ROW + ROW / 2 + 4} class="value">{count(row.gap)}</text>
 			{/if}
 		{/each}
-		<line x1={x(10)} x2={x(10)} y1="0" y2={rows.length * ROW + 6} stroke="#1c2230" stroke-dasharray="3 3" />
-		<text x={x(10) + 5} y={rows.length * ROW + 22} class="mark">10: by convention, strong evidence against a model</text>
 	</svg>
 	<figcaption>
 		How much worse each model fits the 18 answers than the best one, after a penalty for the model's size (a difference in the
-		Bayesian information criterion). Longer is worse.
+		Bayesian information criterion). Longer is worse. A gap of 10 is conventionally strong evidence against the model with the
+		longer bar; the gap between the best model with groups and the worst with scales is {count(Math.min(...rows.filter((r) => r.color === WORLD.types).map((r) => r.gap)) - Math.max(...rows.filter((r) => r.color === WORLD.scales).map((r) => r.gap)))}.
 	</figcaption>
 </figure>
 
@@ -75,9 +74,5 @@
 	}
 	.best {
 		font-weight: 600;
-	}
-	.mark {
-		font-size: 11.5px;
-		fill: var(--ink-2);
 	}
 </style>
