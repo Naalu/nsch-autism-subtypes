@@ -126,7 +126,7 @@ def test_share_with_interval_and_ranges():
 # ---------------------------------------------------------------------------- #
 def test_no_committed_file_carries_an_identifier():
     files = sorted(SITE_DATA.glob("*.json"))
-    assert len(files) == 9
+    assert len(files) == 10
     for path in files:
         assert_no_identifiers(json.loads(path.read_text()))
 
