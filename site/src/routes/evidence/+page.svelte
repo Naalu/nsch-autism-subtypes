@@ -42,12 +42,13 @@
 			{ label: 'No types: three scales', values: lumpy('three_scales'), color: WORLD.scales },
 			{ label: 'No types: four scales', values: lumpy('four_scales'), color: WORLD.scales },
 			{ label: 'No types: four scales, changing with age and era', values: sim.lumpy_scales ?? [], color: WORLD.scales },
-			{ label: 'No types: smoothed real spread', values: lumpy('smooth'), color: WORLD.scales },
-			{ label: 'Scales: blurred copy of the real four-scale spread', values: sim.lumpy_blurred ?? [], color: WORLD.scales },
+			{ label: 'No types: smoothed copy of the real two-scale spread (an earlier check)', values: lumpy('smooth'), color: WORLD.scales },
+			{ label: 'No types: blurred copy of the real four-scale spread', values: sim.lumpy_blurred ?? [], color: WORLD.scales },
+			{ label: 'No types: four scales, spread of two bells', values: sim.lumpy_two_bells ?? [], color: WORLD.scales },
 			{ label: `Eight types${sim.lumpy_matched ? ', changing with age and era' : ''}`, values: sim.lumpy_types?.['8 types'] ?? [], color: WORLD.types, square: true },
 			{ label: `Six types${sim.lumpy_matched ? ', changing with age and era' : ''}`, values: sim.lumpy_types?.['6 types'] ?? [], color: WORLD.types, square: true },
 			{ label: 'Four types, changing with age and era', values: sim.lumpy_matched ? (sim.lumpy_types?.['4 types'] ?? []) : [], color: WORLD.types, square: true },
-			{ label: 'Four types, fitted to everyone', values: shape('classes'), color: WORLD.types, square: true }
+			{ label: 'Four fixed types, fitted once to everyone', values: shape('classes'), color: WORLD.types, square: true }
 		].filter((k) => k.values.length > 0)
 	);
 	const direct = $derived(sim.direct);
@@ -134,13 +135,13 @@
 		<p class="prose">
 			A pass on a validity test means something only if data without types would fail it. Following Hennig and Lin (2015), we
 			simulate data from a fitted model that keeps every feature of the real answers that is not clustering, then run every test on
-			it exactly as on the real data. Each simulated set has one row per real child and keeps that child's age and survey year, so
+			it exactly as on the real data. Each simulated survey has one row per real child and keeps that child's age and survey year, so
 			every split falls where it does for the real children.
 		</p>
 		<ul class="prose">
 			{#each Object.entries(sim.kinds) as [key, k]}
 				<li>
-					<strong>{k.description}</strong> ({k.sets} sets).
+					<strong>{k.description}</strong> ({k.sets} surveys).
 					{#if key === 'no_types_age_year'}
 						A four-scale latent trait model fitted separately within each age band (6 to 11, 12 to 17) and survey era (2016 to
 						2021, 2022 onward); each child's answers are drawn from the model for their own band and era. The story leads with this
@@ -151,7 +152,7 @@
 						The two-scale latent trait model the pictures are drawn on.
 					{:else if key === 'four_types_age_year' || key === 'eight_types_age_year'}
 						A latent class model with {key.startsWith('four') ? 'four' : 'eight'} groups fitted separately within each age band and survey
-						era, so the types change with age and era as the no-type sets do.{#if key.startsWith('eight')}&nbsp;Eight is the number of
+						era, so the types change with age and era as the no-type surveys do.{#if key.startsWith('eight')}&nbsp;Eight is the number of
 							groups the information criterion prefers; these types overlap more than our four.{/if}
 					{:else}
 						Our four-group latent class model treated as true: a group is drawn for each child with the fitted shares, then answers
@@ -161,21 +162,21 @@
 			{/each}
 		</ul>
 		<p class="prose">
-			Positions on the scales are drawn from a standard normal distribution, so these sets are smooth by construction. Sets drawn
+			Positions on the scales are drawn from a standard normal distribution, so these surveys are smooth by construction. Surveys drawn
 			from smoother versions of the real children's own spread are in the clumping section below. Seeds are fixed in the scripts.
 		</p>
 		{#if copy}
 			<p class="prose">
-				How fair a copy are the sets with no types? Below, things anyone can count, in the real children and across {copy.sets} sets of
-				each kind. The no-type sets match the real children about as well as sets built from four types, and match the way diagnoses
+				How fair a copy are the surveys with no types? Below, things anyone can count, in the real children and across {copy.sets} surveys of
+				each kind. The no-type surveys match the real children about as well as surveys built from four types, and match the way diagnoses
 				go together in pairs slightly better (mean gap in pair rates {copy.kinds.no_types.pair_gap.toFixed(4)}, against
-				{copy.kinds.four_types.pair_gap.toFixed(4)}). Each misses one fact: the no-type sets have more children with exactly ADHD and
-				anxiety than the real survey, and the four-type sets too few children with none of the 18.
+				{copy.kinds.four_types.pair_gap.toFixed(4)}). Each misses one fact: the no-type surveys have more children with exactly ADHD and
+				anxiety than the real survey, and the four-type surveys too few children with none of the 18.
 			</p>
 			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-			<div class="table-wrap" role="region" aria-label="How well simulated sets copy countable facts; scrolls sideways on small screens" tabindex="0">
+			<div class="table-wrap" role="region" aria-label="How well simulated surveys copy countable facts; scrolls sideways on small screens" tabindex="0">
 				<table>
-					<caption>Countable facts, real children against the range across {copy.sets} simulated sets</caption>
+					<caption>Countable facts, real children against the range across {copy.sets} simulated surveys</caption>
 					<thead>
 						<tr><th scope="col">Fact</th><th scope="col">Real children</th><th scope="col">No types</th><th scope="col">Four types</th></tr>
 					</thead>
@@ -206,7 +207,7 @@
 			</div>
 			<p class="note">
 				*From the story's replay; a second run on the real children with different random draws gave {copy.labels.real.row_stays} of
-				{copy.labels.real.resamples}. The last two rows are from one set of each kind. Labels change near borders, and children sit near borders, in every world
+				{copy.labels.real.resamples}. The last two rows are from one survey of each kind. Labels change near borders, and children sit near borders, in every world
 				alike, so neither row tells types from scales; the story uses them only to show what a label is worth.
 			</p>
 		{/if}
@@ -223,20 +224,20 @@
 			partitions. The first two tests are replication in the strict sense. The age tests are consistency checks: the groups built on
 			everyone include the children being tested, which makes them easier to pass.
 		</p>
-		<div class="kind-pick" role="group" aria-label="Which simulated sets with no types to show">
-			<span>Sets with no types:</span>
+		<div class="kind-pick" role="group" aria-label="Which simulated surveys with no types to show">
+			<span>Surveys with no types:</span>
 			{#each noTypeKinds as k}
 				<button type="button" aria-pressed={kind === k} onclick={() => (picked = k)}>{sim.kinds[k].description.replace('No types: ', '')}</button>
 			{/each}
 		</div>
 		<ChecksChart {rows} {lowest} fixed={MARK} />
 		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-		<div class="table-wrap" role="region" aria-label="Pass counts by kind of simulated set; scrolls sideways on small screens" tabindex="0">
+		<div class="table-wrap" role="region" aria-label="Pass counts by kind of simulated survey; scrolls sideways on small screens" tabindex="0">
 			<table>
-				<caption>Sets passing each test at {MARK}, and (in brackets) how many of those sets the real children score above</caption>
+				<caption>Surveys passing each test at {MARK}, and (in brackets) how many of those surveys the real children score above</caption>
 				<thead>
 					<tr>
-						<th scope="col">Simulated sets</th>
+						<th scope="col">Simulated surveys</th>
 						{#each sim.checks as check}<th scope="col">{check}</th>{/each}
 						<th scope="col">All four</th>
 					</tr>
@@ -262,8 +263,8 @@
 		<p class="prose">
 			What would overturn the claim: if a realistic simulation with no types failed these tests at the rate the real children pass
 			them. Making the simulation more realistic did the opposite. What the scores show depends on the comparison. Against four
-			types fitted to everyone, the real children score below every set on {['no', 'one', 'two', 'three', 'all four'][belowEveryone]}{belowEveryone > 0 && belowEveryone < 4 ? ' of the four' : ''} tests. Against four types
-			that change with age and survey era, as the no-type sets do, they fall inside the range on every test, and they do against
+			types fitted to everyone, the real children score below every survey on {['no', 'one', 'two', 'three', 'all four'][belowEveryone]}{belowEveryone > 0 && belowEveryone < 4 ? ' of the four' : ''} tests. Against four types
+			that change with age and survey era, as the no-type surveys do, they fall inside the range on every test, and they do against
 			eight types too. Replication on its own does not separate these children from four types, eight types or none.
 		</p>
 	</section>
@@ -277,9 +278,9 @@
 		</p>
 		<Checklist numbers={data.numbers} />
 		<p class="note">
-			The second method (k-means) disagrees with the four groups ({v('ari_kmeans').toFixed(2)}), but sets built from four true types
+			The second method (k-means) disagrees with the four groups ({v('ari_kmeans').toFixed(2)}), but surveys built from four true types
 			fail it too, so it does not separate the two. Resampling stability (least stable group, mean Jaccard
-			{v('least_stable_jaccard_k4').toFixed(2)}, against Hennig's 0.75) was also passed by a set with no types. The checks on
+			{v('least_stable_jaccard_k4').toFixed(2)}, against Hennig's 0.75) was also passed by a survey with no types. The checks on
 			outcomes and on diagnoses ever given could not be simulated.
 		</p>
 	</section>
@@ -291,7 +292,7 @@
 			assumed shape (a nonparametric maximum likelihood estimate of the latent distribution on a grid, with the item parameters held
 			as fitted) and record how much that estimate improves the log-likelihood over a standard normal. Markon and Krueger (2006)
 			proposed a related way to tell discrete from continuous latent variables. The estimate is lumpy even for smooth data, so the
-			number means something only beside the same number for simulated sets.
+			number means something only beside the same number for simulated surveys.
 		</p>
 		<KindStrip
 			rows={kinds}
@@ -303,10 +304,10 @@
 		/>
 		{#if direct}
 			<p class="prose after-figure">
-				The same measure on four scales, the best-fitting number: real children {direct.real.toFixed(1)}; sets from four bell-shaped
-				scales {range(direct.bell, 1)}; sets drawn from a blurred copy of the real children's own four-scale spread
-				{range(direct.smooth, 1)}. {direct.bell.filter((x) => x >= direct.real).length} of {direct.bell.length} bell-shaped sets and
-				{direct.smooth.filter((x) => x >= direct.real).length} of {direct.smooth.length} blurred sets reach the real value. Blurring the
+				The same measure on four scales, the best-fitting number: real children {direct.real.toFixed(1)}; surveys from four bell-shaped
+				scales {range(direct.bell, 1)}; surveys drawn from a blurred copy of the real children's own four-scale spread
+				{range(direct.smooth, 1)}. {direct.bell.filter((x) => x >= direct.real).length} of {direct.bell.length} bell-shaped surveys and
+				{direct.smooth.filter((x) => x >= direct.real).length} of {direct.smooth.length} blurred surveys reach the real value. Blurring the
 				real spread keeps its overall shape (lopsided, heavy at the low end) and removes clumps narrower than about one standard
 				deviation, so on four scales the leftover is small enough that a smooth spread of the right shape sometimes matches it.
 			</p>
@@ -314,34 +315,36 @@
 		<SpreadPanels spread={extras.spread} />
 		{#if sim.spread_matched}
 			<p class="prose">
-				The panels above use simulated sets fitted to all the children at once. The story's sets change with age band and survey era;
-				here is one typical set of each of those kinds (the one whose score is closest to its kind's median), with the two-bell
-				spread from the fit section below.
+				The panels above use simulated surveys fitted to all the children at once. The story's surveys change with age band and survey era;
+				here is one typical survey of each of those kinds (the one whose score is closest to its kind's median), with the two-bell
+				spread from the fit section below. A survey with four types does not draw as four dots: children of one type share its rates
+				of the 18 diagnoses but not their answers, and different answers land at different places on the two scales, so each type spreads out, here
+				into streaks. The clumping score judges this; the maps only illustrate it.
 			</p>
 			<SpreadPanels spread={extras.spread} matched={sim.spread_matched} show={['matched_smooth_bell', 'matched_two_bells', 'real', 'matched_four_types']} brief />
 		{/if}
 		<p class="prose after-figure">
-			The story compares like with like: every kind of simulated set there changes with age band and survey era, 50 sets per kind
-			(clumping takes longer to score than replication, which has 100). On that basis the real children pile up far less than sets
-			with four types and more than every set with no types, while sets with six or eight types bracket them. The no-type range
-			depends on how the sets are built ({range(shape('continuum'))} with two scales, {range(lumpy('four_scales'))} with four, and
+			The story compares like with like: every kind of simulated survey there changes with age band and survey era, 50 surveys per kind
+			(clumping takes longer to score than replication, which has 100). On that basis the real children pile up far less than surveys
+			with four types and more than every survey with a smooth bell, while surveys with six or eight types bracket them. The no-type range
+			depends on how the surveys are built ({range(shape('continuum'))} with two scales, {range(lumpy('four_scales'))} with four, and
 			{range(sim.lumpy_scales ?? lumpy('four_scales'))} with four that change with age and era), and the real value is above all
-			three. Sets from four scales whose spread is a blurred copy of the real children's own pile up more than the real children on
+			three. Surveys from four scales whose spread is a blurred copy of the real children's own pile up more than the real children on
 			the two drawn scales{#if sim.lumpy_blurred}&nbsp;({range(sim.lumpy_blurred)}){/if}, but on four scales directly they mostly fall
 			below them{#if direct}&nbsp;({direct.smooth.filter((x) => x >= direct.real).length} of {direct.smooth.length} reach the real value){/if}.
-			The same world lands on opposite sides of the real children depending on how clumping is measured, so we do not lean on it.{#if sim.lumpy_two_bells}&nbsp;Sets
+			The same world lands on opposite sides of the real children depending on how clumping is measured, so we do not lean on it.{#if sim.lumpy_two_bells}&nbsp;Surveys
 				from four scales whose spread is a mix of two bells, the best-fitting model of all (see fit), pile up less than the real
 				children on the two drawn scales ({range(sim.lumpy_two_bells)}; {sim.lumpy_two_bells.filter((x) => x >= extras.lumpiness.real)
 					.length} of {sim.lumpy_two_bells.length} reach them).{/if}
 			Four types like ours are too clumped and a smooth bell is too smooth on every version we ran. Six or eight overlapping types
 			match; scales with some uneven spread between the two bells and the blurred copy might. What would
-			overturn this: real children piling up as much as sets with four types, or no more than sets with a smooth bell.
+			overturn this: real children piling up as much as surveys with four types, or no more than surveys with a smooth bell.
 		</p>
 		<h3 id="mixture">Scales with groups on top</h3>
 		<p class="prose">
 			A factor mixture model has both: the two scales, with groups on them (Lubke and Neale 2006 show how comparing class, factor
 			and mixture models can tell the kinds apart). On the real children a second group improves the log-likelihood by
-			{mixture.gain.real.toFixed(1)}, more than any set with no types and far less than sets with four types. Third and fourth groups
+			{mixture.gain.real.toFixed(1)}, more than any survey with no types and far less than surveys with four types. Third and fourth groups
 			do not improve the penalized fit. A hybrid of this kind, mostly scales with a small amount of grouping, is one honest reading of
 			the leftover.
 		</p>
@@ -360,7 +363,7 @@
 		<h2 id="fit">Fit: scales against groups</h2>
 		<p class="prose">
 			The Bayesian information criterion (lower is better) for latent trait models with two to five scales and latent class models
-			with one to eight groups, on the same 18 answers. Four scales fit best ({count(bic['4'])}); the best number of groups scores
+			with one to eight groups, on the same 18 answers. Among these, four scales fit best ({count(bic['4'])}); the best number of groups scores
 			{count(bestClassBic)}. Kass and Raftery (1995) describe a difference above 10 as very strong evidence; the gap is
 			{count(bestClassBic - bic['4'])}. Eight groups is the best of the group models. Nine to twelve groups, fitted the same way
 			(<code>scripts/03_fit_lca.py --k-min 9 --k-max 12</code>), score worse: 105,710, 105,779, 105,860 and 105,942.
@@ -373,9 +376,7 @@
 				worse ({count(sim.spread_fit['3'])}).{#if sim.bunch}&nbsp;The smaller bell holds {percent(
 						sim.bunch.n_bunch / sim.bunch.n_children
 					)} of the children, counting each child in the bell it more likely comes from. Almost none of them has ADHD, developmental
-					delay, a learning disability, a speech disorder or an intellectual disability (each at most {percent(
-						Math.max(...['adhd', 'dev_delay', 'learning', 'speech', 'intellectual'].map((f) => sim.bunch!.rates_bunch[f]))
-					)}), against {percent(sim.bunch.rates_rest.adhd)} with ADHD among the rest; {percent(sim.bunch.rates_bunch.anxiety)} have
+					delay, a learning disability, a speech disorder or an intellectual disability (each under 1%), against {percent(sim.bunch.rates_rest.adhd)} with ADHD among the rest; {percent(sim.bunch.rates_bunch.anxiety)} have
 					anxiety. The second bell marks a pile of children at the low end of the developmental and attention scales, which may
 					reflect children or how diagnoses are given.{/if}
 			</p>
@@ -384,7 +385,7 @@
 		<p class="prose after-figure">
 			A latent class model with enough groups can mimic a latent trait model, so fit alone cannot rule groups out; it says that, among
 			the models compared, scales describe these answers with fewer parameters. Fit and clumping do not conflict: the latent trait
-			models here assume a normal spread of positions, and clumping shows the real spread is not normal. Scales with a lopsided
+			models here assume a normal spread of positions, and clumping shows the real spread is not normal. Scales with a blurred
 			spread satisfy both, and the factor mixture's small gain from one group (above) fits that departure from normality as well
 			as it fits separate types (Bauer and Curran 2003 show how non-normality alone produces apparent classes).
 		</p>
@@ -392,7 +393,7 @@
 		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 		<div class="table-wrap" role="region" aria-label="Verdict by check and description; scrolls sideways on small screens" tabindex="0">
 			<table>
-				<caption>Could the real children have come from each description? Simulated sets change with age band and survey era.</caption>
+				<caption>Could the real children have come from each description? Simulated surveys change with age band and survey era.</caption>
 				<thead>
 					<tr>
 						<th scope="col">Check</th>
@@ -404,7 +405,7 @@
 				</thead>
 				<tbody>
 					<tr>
-						<th scope="row">Replication: sets passing all four tests</th>
+						<th scope="row">Replication: surveys passing all four tests</th>
 						<td>{verdict.pass.four} of 100</td>
 						<td>{verdict.pass.eight} of 100 (eight types)</td>
 						<td>{verdict.pass.uneven.length ? verdict.pass.uneven.join('; ') : 'Not run'}</td>
@@ -415,7 +416,7 @@
 						<td>Too clumped: {verdict.clump.four}</td>
 						<td>Consistent: {verdict.clump.many}</td>
 						<td>
-							{#if verdict.clump.twoBells}Two bells: too smooth ({verdict.clump.twoBells}).&nbsp;{/if}Blurred copy of the real spread: too
+							{#if verdict.clump.twoBells}Two bells: just below the real children ({verdict.clump.twoBells}).&nbsp;{/if}Blurred copy of the real spread: too
 							clumped on two scales ({verdict.clump.blurred2d}); {verdict.clump.blurred} on four
 						</td>
 						<td>Too smooth: {verdict.clump.bell}</td>
@@ -430,7 +431,7 @@
 					<tr>
 						<th scope="row">Overall</th>
 						<td>Ruled out</td>
-						<td>Possible: matches clumping</td>
+						<td>Possible: in range on clumping</td>
 						<td>Possible, less certain: the two spreads we built land on either side of the real children</td>
 						<td>Ruled out</td>
 					</tr>
@@ -531,8 +532,8 @@
 		<p class="prose">
 			Code: <code>scripts/15_replication_calibration.py</code> (the replication tests, with <code>--scales</code>,
 			<code>--depend-on</code> and <code>--types-k</code>), <code>scripts/14_shape_and_stability.py</code> and
-			<code>scripts/18_smooth_nulls.py</code> (clumping, with <code>--class-k</code> for sets with more types), and
-			<code>scripts/19_null_checks.py</code> (how fair a copy the simulated sets are), in the <a href={REPO}>repository</a> under the
+			<code>scripts/18_smooth_nulls.py</code> (clumping, with <code>--class-k</code> for surveys with more types), and
+			<code>scripts/19_null_checks.py</code> (how fair a copy the simulated surveys are), in the <a href={REPO}>repository</a> under the
 			MIT license.
 		</p>
 	</section>
@@ -544,7 +545,7 @@
 			<li>Only children with all 18 answers are fit: {count(v('children'))} of {count(data.context.funnel.n_main_2016_2024)} in 2016 to 2024, and {count(v('children_2025'))} of {count(data.context.funnel.n_2025)} in 2025.</li>
 			<li>Models are fit without survey weights and describe the surveyed children; weights enter the group shares and the outcome rates.</li>
 			<li>Replication here is across years and ages of one survey with one questionnaire, which is easier to pass than replication in an independent sample.</li>
-			<li>Simulated comparisons rest on 100 sets for replication, 50 to 100 for clumping, and fewer for the factor mixture; ranges are a guide, not intervals.</li>
+			<li>Simulated comparisons rest on 100 surveys for replication, 50 to 100 for clumping, and fewer for the factor mixture; ranges are a guide, not intervals.</li>
 			<li>Latent class analysis assumes diagnoses are unrelated within a group; where that fails it adds groups to absorb the association, one way a smooth spread comes out as groups.</li>
 			<li>No autistic people or families took part in designing this, and it has not been peer reviewed.</li>
 		</ul>

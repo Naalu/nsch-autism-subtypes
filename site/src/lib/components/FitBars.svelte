@@ -34,7 +34,7 @@
 		{#each rows as row, i}
 			<text x="0" y={i * ROW + ROW / 2 + 4} class="label">{row.label}</text>
 			{#if row.gap === 0}
-				<text x={LEFT} y={i * ROW + ROW / 2 + 4} class="value best">0 (the best fit)</text>
+				<text x={LEFT} y={i * ROW + ROW / 2 + 4} class="value best">0 (best of these)</text>
 			{:else}
 				<rect x={LEFT} y={i * ROW + 6} width={x(row.gap) - LEFT} height={ROW - 12} fill={row.color} fill-opacity="0.8" />
 				<text x={x(row.gap) + 6} y={i * ROW + ROW / 2 + 4} class="value">{count(row.gap)}</text>

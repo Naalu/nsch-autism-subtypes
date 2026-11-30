@@ -44,10 +44,12 @@
 	const jitter = (i: number) => H / 2 + (((i * 7) % 5) - 2) * 2.6;
 	const median = (v: number[] | null) => (v && v.length ? [...v].sort((a, b) => a - b)[Math.floor(v.length / 2)] : -Infinity);
 	const sorted = $derived([...kinds].sort((a, b) => median(b.clumping) - median(a.clumping)));
+	/** How many of a kind's surveys reach the real children's clumping score. */
+	const reach = (v: number[]) => v.filter((x) => x >= real.clumping).length;
 
 	const columns = $derived([
-		{ key: 'replication' as const, title: 'Replication: lowest of the four tests', x: xr, digits: 2, realValue: real.replication, ticks: [0.4, 0.6, 0.8, 1] },
-		{ key: 'clumping' as const, title: 'Clumping score (higher: more clumped)', x: xc, digits: 0, realValue: real.clumping, ticks: [0, 50, 100, 150, 200] }
+		{ key: 'replication' as const, title: 'Replication: lowest of the four tests', short: 'Replication', x: xr, digits: 2, realValue: real.replication, ticks: [0.4, 0.6, 0.8] },
+		{ key: 'clumping' as const, title: 'Clumping score (higher: more bunched)', short: 'Clumping', x: xc, digits: 0, realValue: real.clumping, ticks: [0, 50, 100, 150, 200] }
 	]);
 </script>
 
@@ -73,10 +75,12 @@
 				<div class="name">
 					<p class="label">{kind.label}</p>
 					<p class="verdict">{kind.verdict}</p>
+					{#if kind.clumping}<p class="reach">{reach(kind.clumping)} of {kind.clumping.length} at or above the real clumping score</p>{/if}
 				</div>
 				{#each columns as col}
 					{@const values = kind[col.key]}
 					<div class="cell">
+						<span class="cell-title">{col.short}, real {col.realValue.toFixed(col.digits)}{#if values && col.key === 'clumping'}: {reach(values)} of {values.length} at or above{/if}</span>
 						{#if values}
 							<svg
 								viewBox="0 0 {W} {H}"
@@ -115,9 +119,15 @@
 			</li>
 		{/each}
 	</ul>
+	<ul class="key">
+		<li><svg viewBox="0 0 14 14" aria-hidden="true"><line x1="7" x2="7" y1="0" y2="14" class="real" /></svg>Real children</li>
+		<li><svg viewBox="0 0 14 14" aria-hidden="true"><line x1="7" x2="7" y1="0" y2="14" class="pass" /></svg>Pass mark, {passMark}</li>
+		<li><span class="swatch" style:background={WORLD.types}></span>Types</li>
+		<li><span class="swatch" style:background={WORLD.scales}></span>Scales (no types)</li>
+	</ul>
 	<figcaption>
-		One mark per simulated survey; the black line in each column is the real children. On replication every kind straddles the
-		real line, so the test cannot tell them apart. On clumping the kinds separate, and only the middle rows reach the real children.
+		One mark per simulated survey, in the shape that kind has on every chart on this page. On replication every kind overlaps the
+		real line, so pass rates cannot tell them apart. On clumping the kinds separate.
 	</figcaption>
 </figure>
 
@@ -206,6 +216,38 @@
 		stroke: var(--ink);
 		stroke-width: 2.5;
 	}
+	.reach {
+		color: var(--ink-2);
+		font-size: 0.92em;
+		line-height: 1.3;
+	}
+	.cell-title {
+		display: none;
+	}
+	.key {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.3rem 1.2rem;
+		margin-top: 0.6rem;
+		color: var(--ink-2);
+	}
+	.key li {
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+		border: 0;
+		padding: 0;
+	}
+	.key svg {
+		width: 14px;
+		height: 14px;
+	}
+	.swatch {
+		display: inline-block;
+		width: 12px;
+		height: 12px;
+		border-radius: 2px;
+	}
 	.none {
 		color: var(--ink-2);
 		font-style: italic;
@@ -226,9 +268,20 @@
 		.name {
 			grid-column: 1 / -1;
 		}
-		.tick,
+		.reach {
+			display: none;
+		}
+		.cell-title {
+			display: block;
+			color: var(--ink-2);
+			font-size: 0.85em;
+			line-height: 1.25;
+		}
+		.tick {
+			font-size: 20px;
+		}
 		.real-label {
-			font-size: 22px;
+			display: none;
 		}
 	}
 </style>

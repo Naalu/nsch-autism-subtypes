@@ -115,12 +115,12 @@ test('the story steps are in the HTML with their numbers', async ({ browser }) =
 	await expect(child).toContainText(/group \d+ times and in the[\s\S]+?group \d+ times/);
 	await expect(child.getByRole('img', { name: /re-runs, the same answers were put in/ })).toHaveCount(1);
 	const tests = page.locator('#tests');
-	await expect(tests).toContainText(/\d+ of 100 surveys with scales/);
-	await expect(tests).toContainText(/Scales: \d+ of 100 surveys\s+pass/);
+	await expect(tests).toContainText(/\d+ of 100 surveys with no types/);
+	await expect(tests).toContainText(/No types: \d+ of 100 surveys\s+pass/);
 	const apart = page.locator('#apart');
 	await expect(apart.getByRole('img')).not.toHaveCount(0);
 	await expect(apart.locator('figure.two')).toContainText('Too clumped');
-	await expect(page.getByText(/Of everything we simulated, only surveys with many overlapping types/)).toBeVisible();
+	await expect(page.getByText(/These children are less bunched than four distinct types would be/)).toBeVisible();
 	await expect(page.getByRole('link', { name: 'study in Nature Genetics' })).toHaveAttribute('href', /s41588-025-02224-z/);
 	await context.close();
 });

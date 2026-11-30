@@ -4,7 +4,9 @@ Every claim the story page and the paper make, the number behind it, and where t
 
 ## The finding
 
-Of everything we simulated, only many overlapping types (six or eight) land with the real children on clumping, and eight types also match on replication. Four types like ours are too clumped and scales with a smooth bell too smooth. The two uneven spreads we built for scales land on either side of the real children (two bells below, a blurred copy of the real spread above), so a spread between them might match. Replication, the test subtype studies treat as their strongest, passes whether or not there are types, so it cannot settle this.
+One sentence, used word for word in the opening and at the top of step 4: these children are less bunched than four distinct types would be and more bunched than a single bell curve allows; many overlapping types fit that, and so might scales filled unevenly; this survey cannot tell those two apart.
+
+What matched: eight overlapping types came closest (real children inside their range on clumping and on every replication test). Six overlapping types and scales with two bells fell just short on clumping. Four types like ours were too clumped, scales with a smooth bell too smooth, and the blurred copy of the real spread too clumped as built. Replication, the test subtype studies treat as their strongest, passes whether or not there are types, and on three of the four tests most simulated surveys replicate better than the real children do.
 
 ## Words
 
@@ -15,9 +17,9 @@ Used the same way everywhere, each defined once where it first appears.
 | groups | what a sorting produces; a sorting always produces groups |
 | four types like ours | our four-group model fitted separately within each age band and survey era (up to 16 profiles in all), treated as true and simulated; children of a type share its diagnosis rates |
 | many overlapping types | six or eight groups fitted the same way; borders overlap, many children sit between groups |
-| scales, lopsided spread copied from the real children | no groups; four scales, with a spread copied from the real children's own (blurred) |
+| scales, blurred copy of the real spread | no groups; four scales, with a spread copied from the real children's own and blurred |
 | scales, spread of two bells | no groups; four scales whose spread is a mix of two bell curves (87% and 13%), refit with every slope; the best fit score of every model |
-| scales, smooth bell | the same with a bell-shaped spread, fitted within each age band and era; the simulated "no types" surveys |
+| scales, smooth bell ("no types" in step 2) | the same with a bell-shaped spread, fitted within each age band and era; the simulated "no types" surveys |
 | clumping score | how much better the answers fit when the spread along the two drawn scales may have lumps than when it must be one smooth bell; a log-likelihood gain |
 | fit score | the Bayesian information criterion (BIC); lower is better; a difference of 10 is usually read as very strong |
 
@@ -63,7 +65,9 @@ Used the same way everywhere, each defined once where it first appears.
 | Pass all four: eight overlapping types | 46 of 100 | `replication_calibration_types8_age-year.csv` |
 | Pass rate rises as no-type surveys get more realistic | 67 (two scales), 72 (four scales), 79 (four scales changing with age and era) | `replication_calibration.csv`, `_scales4.csv`, `_scales4_age-year.csv` |
 | Each test alone, no types | 99, 82, 99, 98 of 100; the 2025 test is hardest | `simulations.json` |
-| A pass is weak evidence for types | 96 / 79 = about 1.2 times as likely with four types as without; less likely with eight types (46) than with none | `simulations.json` |
+| A pass barely tells four types from none | 96 with four types against 67 to 79 with none (1.2 to 1.4 times); eight types pass less often (46) than none | `simulations.json` |
+| Where the real children land: on three tests (held-out years, both age refits) at least 73 of 100 no-type surveys and of 100 four-type surveys replicate better | real beats 23, 6, 16 of no-type and 27, 1, 10 of four-type | `simulations.json` (`realBeats`) |
+| At the stricter mark our own groups fail two tests | 0.709 and 0.715 sit at or below it | `simulations.json` real |
 | Raise the mark just past the real children's lowest score (0.709): helps only a little | still pass: 69 four types, 47 no types, 19 eight types | `simulations.json` |
 | Where the real children sit on the 2025 test | upper part of the scales (beats 70) and eight-type (76) ranges, middle of the four-type range (35) | `simulations.json` |
 | Four types fitted once to everyone pass every time; the real children score below every one of them on three tests | 100 of 100 | `replication_calibration.csv` |
@@ -81,7 +85,9 @@ Used the same way everywhere, each defined once where it first appears.
 | The bell range depends on how the surveys are built | 11–27 (two scales), 45–88 (four scales), 27–71 (four, by age and era) | `smooth_nulls.csv`, `extras.json`, `lumpiness_scales_age-year.csv` |
 | Scales with a spread copied (blurred) from the real children's four-scale spread, scored on two scales | 128 to 198; all 50 above 94: too clumped as built | `lumpiness_blurred4_2d.csv` |
 | Scales with a spread of two bells, scored on two scales | 46 to 92 (median 62); none of 50 reaches 94: less clumped than the real children | `lumpiness_mixture2_2d.csv` |
-| Spread maps in step 3: one typical survey per matched kind (closest to its kind's median) | smooth bell 47, four types 163, two bells 62 | `spread_matched.json` |
+| Spread maps (Evidence only): one typical survey per matched kind (closest to its kind's median) | smooth bell 47, four types 163, two bells 62 | `spread_matched.json` |
+| One rule for every clumping row: surveys at or above the real 94 | four types 50 of 50, blurred copy 50, eight types 14, six types 3, two bells 0, smooth bell 0 | `simulations.json` |
+| Verdict labels | four types "Too clumped"; blurred "Too clumped as built"; eight "Around the real children on both checks"; six "Mostly just below"; two bells "Just below"; smooth bell "Too smooth" | site |
 | Measured on four scales directly: bell-shaped surveys never reach the real value; surveys from a blurred copy of the real children's own lopsided spread sometimes do | real 228.6; bell 79.8–154.9 (0 of 100); blurred 145.7–281.6 (5 of 100) | `lumpiness_direct_scales4.csv` |
 | Adding one group on top of the two drawn scales improves the fit score by 7; more groups do not | 105,290 → 105,283 | `factor_mixture.csv` |
 | Four scales with a spread of two bells fit best of all; three bells do not help | 104,857 (two bells) vs 104,877 (one) and 104,900 (three) | `mixture_spread.csv` |

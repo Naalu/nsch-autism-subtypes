@@ -26,7 +26,7 @@
 		{ key: 'two_scales', title: 'Simulated: two scales, smooth bell', color: INK },
 		{ key: 'four_scales', title: 'Simulated: four scales, smooth bell', color: INK },
 		{ key: 'real', title: 'The real children', color: INK },
-		{ key: 'four_types', title: 'Simulated: four types like ours', color: INK },
+		{ key: 'four_types', title: 'Simulated: four fixed types', color: INK },
 		{ key: 'matched_smooth_bell', title: 'Simulated: scales, smooth bell', color: INK },
 		{ key: 'matched_four_types', title: 'Simulated: four types like ours', color: INK },
 		{ key: 'matched_two_bells', title: 'Simulated: scales, two bells', color: INK }
@@ -48,6 +48,10 @@
 			: `${common.length > 4 ? 'both kinds: ' : ''}${common.slice(0, common.length > 4 ? 5 : 4).map((flag) => CONDITION_SHORT[flag] ?? flag).join(', ')}${common.length > 5 ? ' and more' : ''}`;
 </script>
 
+<p class="axes">
+	In every map, more developmental and language diagnoses lie to the right and more mental-health and behavioral ones toward the top.
+	Darker squares hold more children, on one ink scale for all the maps.
+</p>
 <div class="panels" style:--count={PANELS.length}>
 	{#each PANELS as panel}
 		{@const set = panel.set}
@@ -79,10 +83,10 @@
 </ol>
 {#if !brief}<p class="note">
 	Each square is a place on the two scales (developmental and language across, mental health and behavior up; more reported
-	diagnoses toward the right and top). Darker squares hold more of that set's children, on one ink scale for every panel. Each
-	simulated panel is one set. An estimate like this always shows some piling up, even for a smooth spread, and 18 yes-or-no
+	diagnoses toward the right and top). Darker squares hold more of that survey's children, on one ink scale for every panel. Each
+	simulated panel is one survey. An estimate like this always shows some piling up, even for a smooth spread, and 18 yes-or-no
 	answers cannot resolve fine detail, so a single panel proves little: read the panels against each other, and against the
-	measure for every simulated set below.
+	measure for every simulated survey below.
 </p>{/if}
 
 <style>
@@ -137,6 +141,12 @@
 		column-gap: 2rem;
 		max-width: 46rem;
 	}
+	.axes {
+		margin: 0 0 0.6rem;
+		max-width: 48rem;
+		font-size: var(--step--1);
+		color: var(--ink-2);
+	}
 	.note {
 		margin-top: 0.75rem;
 		max-width: 48rem;
@@ -152,9 +162,11 @@
 		}
 	}
 	@media (max-width: 34rem) {
-		.panels {
-			grid-template-columns: minmax(0, 1fr);
-			max-width: 22rem;
+		.title {
+			min-height: 3.9em;
+		}
+		.number {
+			font-size: var(--step-1);
 		}
 	}
 </style>

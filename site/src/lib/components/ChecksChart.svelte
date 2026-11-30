@@ -43,7 +43,7 @@
 	<div class="tally" aria-live="polite" style:--cols={lowest.eight ? 4 : 3}>
 		<p><span class="big">{realPasses} of {rows.length}</span> tests passed by the <strong>real children</strong></p>
 		<p>
-			<span class="big">{passing(lowest.none)} of {sets}</span> surveys with <strong>scales</strong> pass all {rows.length}
+			<span class="big">{passing(lowest.none)} of {sets}</span> surveys with <strong>no types</strong> (scales) pass all {rows.length}
 		</p>
 		<p>
 			<span class="big">{passing(lowest.types)} of {sets}</span> surveys with <strong>four types like ours</strong> pass all {rows.length}
@@ -72,7 +72,7 @@
 		<li><svg viewBox="0 0 14 14" aria-hidden="true"><rect x="5.5" y="0" width="3" height="14" fill="var(--ink)" /></svg>The real children</li>
 		<li>
 			<svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="4" fill="none" stroke={WORLD.scales} stroke-width="1.6" /></svg>One
-			survey with scales
+			survey with no types (scales)
 		</li>
 		<li><svg viewBox="0 0 14 14" aria-hidden="true"><rect x="3" y="3" width="8" height="8" fill={WORLD.types} /></svg>One survey with four types like ours</li>
 		{#if lowest.eight}
@@ -96,19 +96,21 @@
 	{#each rows as row}
 		{@const none = passing(row.noGroups)}
 		{@const types = passing(row.fourGroups)}
-		{@const beats = row.noGroups.filter((v) => v < row.real).length}
+		{@const above = row.noGroups.filter((v) => v > row.real).length}
+		{@const aboveTypes = row.fourGroups.filter((v) => v > row.real).length}
 		<div class="row">
 			<div class="label">
 				<p>{row.label}</p>
 				<p class="counts">
-					Real children: <strong>{two(row.real)}, {row.real >= mark ? 'pass' : 'fail'}</strong>. Scales: {none} of {row.noGroups.length} surveys
+					Real children: <strong>{two(row.real)}, {row.real >= mark ? 'pass' : 'fail'}</strong>. No types: {none} of {row.noGroups.length} surveys
 					pass. Four types: {types} of {row.fourGroups.length}.{#if row.eight}&nbsp;Eight types: {passing(row.eight)} of {row.eight.length}.{/if}
+					Scoring above the real children: {above} no-type and {aboveTypes} four-type surveys.
 				</p>
 			</div>
 			<svg
 				viewBox="0 0 {W} {H}"
 				role="img"
-				aria-label="{row.label}: real children {two(row.real)}, higher than {beats} of the {row.noGroups.length} surveys with scales; surveys with scales {two(Math.min(...row.noGroups))} to {two(Math.max(...row.noGroups))}; surveys with four types {two(Math.min(...row.fourGroups))} to {two(Math.max(...row.fourGroups))}"
+				aria-label="{row.label}: real children {two(row.real)}, lower than {above} of the {row.noGroups.length} surveys with no types; surveys with no types {two(Math.min(...row.noGroups))} to {two(Math.max(...row.noGroups))}; surveys with four types {two(Math.min(...row.fourGroups))} to {two(Math.max(...row.fourGroups))}"
 			>
 				<rect x={PAD} y="2" width={Math.max(x(mark) - PAD, 0)} height={H - 4} class="failzone" />
 				{#each TICKS as tick}
@@ -171,7 +173,7 @@
 		<table>
 			<thead>
 				<tr>
-					<th scope="col">Check</th><th scope="col">Real</th><th scope="col">Scales</th><th scope="col">Four types</th>{#if lowest.eight}<th scope="col"
+					<th scope="col">Check</th><th scope="col">Real</th><th scope="col">No types</th><th scope="col">Four types</th>{#if lowest.eight}<th scope="col"
 							>Eight types</th
 						>{/if}
 				</tr>
@@ -366,7 +368,12 @@
 	@media (max-width: 44rem) {
 		.tally {
 			grid-template-columns: minmax(0, 1fr);
-			gap: 0.5rem;
+			gap: 0.15rem;
+			margin-bottom: 0.6rem;
+		}
+		.tally p {
+			padding: 0.2rem 0 0;
+			border-top-width: 1px;
 		}
 		.big {
 			display: inline;

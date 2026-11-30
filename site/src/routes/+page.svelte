@@ -4,8 +4,8 @@
 	import ChildMap from '#lib/components/ChildMap.svelte';
 	import FlipReplay from '#lib/components/FlipReplay.svelte';
 	import Note from '#lib/components/Note.svelte';
+	import GainBars from '#lib/components/GainBars.svelte';
 	import ProfileRow from '#lib/components/ProfileRow.svelte';
-	import SpreadPanels from '#lib/components/SpreadPanels.svelte';
 	import CareDots from '#lib/components/CareDots.svelte';
 	import StoryGuide from '#lib/components/StoryGuide.svelte';
 	import TwoChecks, { type CheckKind } from '#lib/components/TwoChecks.svelte';
@@ -56,7 +56,12 @@
 	const passAll = (values: number[], mark: number) => values.filter((v) => v >= mark).length;
 	const kindPass = (kind: string) => passAll(lowestBySet(sim, kind), MARK);
 	const noTypesPass = $derived(passAll(lowest.none, MARK));
-	const passRatio = $derived((passAll(lowest.types, MARK) / Math.max(1, noTypesPass)).toFixed(1));
+	// Where the real children rank: tests on which most no-type and four-type surveys replicate better.
+	const beatsNone = $derived(realBeats(sim, sim.main));
+	const beatsTypes = $derived(realBeats(sim, sim.types_main));
+	const lowTests = $derived(sim.checks.filter((c) => beatsNone[c] < sets / 2 && beatsTypes[c] < typeSets / 2));
+	const lowShare = $derived(100 - Math.max(...lowTests.map((c) => Math.max(beatsNone[c], beatsTypes[c]))));
+	const fixedBelow = $derived(sim.kinds.four_types ? sim.checks.filter((c) => realBeats(sim, 'four_types')[c] === 0).length >= 3 : false);
 	// The realism ladder: simpler simulations with no types first, the story's own last.
 	const ladderLow = $derived(Math.min(noTypesPass, ...(sim.kinds.no_types_two_scales ? [kindPass('no_types_two_scales')] : []), ...(sim.kinds.no_types_four_scales ? [kindPass('no_types_four_scales')] : [])));
 	const ladder = $derived(
@@ -76,7 +81,7 @@
 		[
 			{ key: sim.types_main, label: 'Four types like ours', short: 'with four types' },
 			{ key: 'eight_types_age_year', label: 'Eight overlapping types', short: 'with eight types' },
-			{ key: sim.main, label: 'Scales', short: 'with scales' }
+			{ key: sim.main, label: 'No types', short: 'with no types' }
 		]
 			.filter((w) => sim.kinds[w.key])
 			.map((w) => ({ ...w, sets: sim.kinds[w.key].sets, pass: kindPass(w.key), beats: realBeats(sim, w.key) }))
@@ -124,6 +129,17 @@
 			return { group: of('class'), scales: of('factor scores') };
 		})
 	);
+	const gainRows = $derived(
+		[
+			{ label: 'Parent chose "severe" for the child\'s autism', key: 'severity' },
+			{ label: 'Needed health care and did not get it', key: 'forgone_care' },
+			{ label: 'Visited an emergency room in the past year', key: 'er_visits' }
+		].map((r) => {
+			const found = improvementOverCount(data.outcomes.heldout_2025, r.key);
+			const of = (m: string) => found.find((x) => x.model === m)!.percent;
+			return { label: r.label, group: of('class'), scales: of('factor scores'), all: of('all 18 flags') };
+		})
+	);
 	const groupWorse = $derived(predicted.filter((p) => p.group < 0).length);
 	const groupBest = $derived(Math.max(...predicted.map((p) => p.group)));
 	const scalesBetter = $derived(predicted.filter((p) => p.scales > p.group).length);
@@ -147,7 +163,7 @@
 			marker: 'triangle',
 			replication: repOf('eight_types_age_year'),
 			clumping: manyLumpy(8).length ? manyLumpy(8) : null,
-			verdict: 'Matches on both checks',
+			verdict: 'Around the real children on both checks',
 			out: false
 		},
 		{
@@ -156,11 +172,11 @@
 			marker: 'diamond',
 			replication: repOf('six_types_age_year'),
 			clumping: manyLumpy(6).length ? manyLumpy(6) : null,
-			verdict: 'Matches on clumping',
+			verdict: 'Mostly just below the real children',
 			out: false
 		},
 		{
-			label: 'Scales, lopsided spread copied from the real children',
+			label: 'Scales, blurred copy of the real spread',
 			world: 'scales',
 			marker: 'dot',
 			replication: repOf('blurred_scales'),
@@ -171,12 +187,12 @@
 		...(twoBells
 			? [
 					{
-						label: 'Scales, spread of two bells (best fit score)',
+						label: 'Scales, spread of two bells',
 						world: 'scales' as const,
 						marker: 'plus' as const,
 						replication: repOf('two_bells'),
 						clumping: twoBells,
-						verdict: 'Less clumped than the real children',
+						verdict: 'Just below the real children',
 						out: false
 					}
 				]
@@ -210,12 +226,12 @@
 	<section class="opening wide">
 		<h1>Our four autism groups replicated. So did {noTypesPass} of {sets} simulated surveys with no subtypes in them.</h1>
 		<p class="standfirst">
-			A subtype of autism could one day decide which children are studied together and what help a child is offered, so the
-			evidence for one matters. Subtype studies treat replication as their strongest evidence: build the groups again from other
-			children and see whether they come back. We sorted {n} autistic children into four groups by their other diagnoses, and ours came back. So
-			did most surveys we simulated in which children have no subtypes at all. A second check, on how clumped the children are,
-			rules out the two simplest answers: four types like ours, and children spread smoothly along a few scales. The answer lies
-			in between.
+			In 2025 a widely reported study in Nature Genetics announced four subtypes of autism. Subtypes could one day decide what help
+			a child is offered, and studies like that one treat replication as their strongest evidence: build the groups again from other
+			children and see whether they come back. We sorted {n} autistic children into four groups by their other diagnoses, and ours
+			came back. So did most surveys we simulated in which children have no subtypes at all. A second check, of how tightly children
+			bunch together, finds them less bunched than four distinct types would be and more bunched than a single bell curve allows. Many overlapping
+			types fit that, and so might scales filled unevenly; this survey cannot tell those two apart.
 		</p>
 		<p class="byline">
 			By Chris Reger and Haley Berger, graduate students at Northern Arizona University, for a course on finding groups in data. A
@@ -239,8 +255,8 @@
 		</div>
 		<p class="prose">
 			We sorted all {n} children into four groups with a latent class model, a common way to look for subtypes. Two words matter
-			from here on. A sorting always produces <strong>groups</strong>; <strong>types</strong> are real kinds of children that
-			groups might or might not reflect. We named our groups after the diagnoses common in each: {names[0]}
+			from here on. A sorting always produces <strong>groups</strong>; <strong>types</strong> are real divisions among children,
+			which groups might or might not reflect. We named our groups after the diagnoses common in each: {names[0]}
 			({share('weighted_share_fewer')} of autistic children in the US), {names[1]} ({share('weighted_share_developmental')}),
 			{names[2]} ({share('weighted_share_mental_health')}) and {names[3]} ({share('weighted_share_both')}).<Note label="About the shares"
 				>The models are fit without the survey's weights and describe the surveyed children. The shares and the care rates in step 4
@@ -252,17 +268,16 @@
 		<p class="prose">
 			Then we checked how much the result depends on which families happened to answer. We redrew the real families at random
 			{followed.resamples} times, so that some appear twice and some not at all, and sorted each redraw again. These answers were put
-			in the {names[sides[0].group]} group {sides[0].count} times and in the {names[sides[1].group]} group {sides[1].count} times{#if copy}&nbsp;({copy
-					.labels.real.row_stays} and {copy.labels.real.resamples - copy.labels.real.row_stays} in a second run with other random draws){/if}.
+			in the {names[sides[0].group]} group {sides[0].count} times and in the {names[sides[1].group]} group {sides[1].count} times.{#if copy}<Note label="A second run"
+					>With other random draws, {copy.labels.real.row_stays} and {copy.labels.real.resamples - copy.labels.real.row_stays}.</Note
+				>{/if}
 		</p>
 		<FlipReplay sequence={followed.sequence} {names} />
 		<p class="prose">
 			The answers never changed. The label changed because these answers sit on a border between two groups: the main sorting
 			itself gave them {percent(first.p)} {first.name} and {percent(second.p)} {second.name}, and each redraw moves the border a
-			little. For {unsure} of all the children, the sorting is less than 80% sure of the group it gives them{#if copy}, about what it
-				is in simulated surveys with or without types ({percent(copy.labels.four_types.unsure_share)} and {percent(
-					copy.labels.no_types.unsure_share
-				)}){/if}.
+			little. The sorting is less than 80% sure about {unsure} of all the children{#if copy}, much as in one simulated survey with
+				types ({percent(copy.labels.four_types.unsure_share)}) and one without ({percent(copy.labels.no_types.unsure_share)}){/if}.
 		</p>
 		{#if map}
 			<ChildMap
@@ -276,8 +291,7 @@
 			<p class="caption">
 				Every real child, colored by group: across, more developmental and language diagnoses; up, more mental-health and
 				behavioral ones. Ringed: the {example.count} children with ADHD and anxiety only. Eighteen yes-or-no answers place a
-				child only roughly, so each dot is one random draw of where a child's answers could put them, and identical answers
-				scatter. Paler dots are children the sorting is less than 80% sure about.
+				child only roughly, so children with identical answers are spread out a little and each position is approximate. Paler dots are children the sorting is less than 80% sure about.
 			</p>
 		{:else if failure}
 			<p role="alert">The map could not load. {failure} Reloading the page usually fixes this.</p>
@@ -333,7 +347,7 @@
 				Their borders overlap, so many children sit between them.
 			</li>
 			<li>
-				<strong>Scales</strong>: no types. Every child has more or less of a few things, the way people vary in height without
+				<strong>No types (scales)</strong>: every child has more or less of a few things, the way people vary in height without
 				coming in "tall" and "short" kinds.<Note label="How"
 					>Four scales, the best-fitting number, again fitted for each age band and era, with children spread along them in a
 					smooth bell curve. Step 3 shows the real children are not spread in a smooth bell; we use it here because it is the
@@ -342,23 +356,26 @@
 			</li>
 		</ul>
 		<p class="look">
-			What to look for: the black bars are the real children; open circles are surveys with scales; squares are surveys with four
+			What to look for: the black bars are the real children; open circles are surveys with no types; squares are surveys with four
 			types; triangles are surveys with eight. Slide the pass mark and watch the counts.
 		</p>
 		<ChecksChart {rows} {lowest} fixed={MARK} />
 		<p class="prose">
 			All four tests passed: {list(worlds.map((w) => `${w.pass} of ${w.sets} surveys ${w.short}`))}. With no types, between
-			{ladderLow} and {noTypesPass} of {sets} passed, depending on how closely we matched them to the real survey. So a pass is only
-			about {passRatio} times as likely with four types like ours as without types{#if eight}, and less likely with eight overlapping
-				types than with none{/if}. A stricter mark helps only a little: just above our own groups' lowest score,
-			{stillPassKind(sim.types_main)} four-type surveys and {stillPassKind(sim.main)} scales surveys still pass.<Note
-				label="More on the replication results"
+			{ladderLow} and {noTypesPass} of {sets} passed, depending on how closely we matched them to the real survey. Passing barely tells
+			four types from none{#if eight}, and surveys with eight overlapping types pass less often than surveys with none{/if}.
+		</p>
+		<p class="prose">
+			Where the real children land says more. On {word(lowTests.length)} of the four tests, at least {lowShare} of every 100
+			surveys with no types, and of every 100 with four types like ours, replicate better than the real children do{#if fixedBelow}, and
+			the real children score below every survey built from our four groups exactly as fitted{/if}. A stricter mark does not rescue
+			the test: just above our own groups' lowest score, where our groups fail two tests, {stillPassKind(sim.types_main)} four-type
+			surveys and {stillPassKind(sim.main)} no-type surveys still pass.<Note label="More on the replication results"
 				>{#if ladder}With two scales {ladder.two} of {sets} passed, with four {ladder.four}, and with four that change with age and era
 					{noTypesPass}.&nbsp;{/if}{#if eight}At the stricter mark, {stillPassKind('eight_types_age_year')} eight-type surveys also pass.&nbsp;{/if}On
-				three of the four tests the real children score in the lower part of every kind's range. On the 2025 test they sit in the
-				upper part of the scales and eight-type ranges and near the middle of the four-type range. Four types fitted once to all
-				the children, without changing with age and era, pass every time, and the real children score below every one of those
-				surveys on three tests. Full ranks are on <a href={evidence('replication')}>Evidence</a>.</Note
+				the 2025 test the real children sit in the upper part of the no-type and eight-type ranges and near the middle of the four-type
+				range. "Our four groups exactly as fitted" means one four-group model fitted to all the children, not changing with age and
+				era; those surveys pass every time. Full ranks are on <a href={evidence('replication')}>Evidence</a>.</Note
 			>
 		</p>
 	</section>
@@ -376,58 +393,34 @@
 				data, which is why even smooth surveys score above 0. Clumping takes longer to score than replication, so there are 50
 				surveys of each kind here.</Note
 			>
-			The maps below show what the score measures, for the real children and one typical simulated survey at each extreme.
+			Spread maps of what the score measures are on <a href={evidence('clumping')}>Evidence</a>.
 		</p>
-		{#if sim.spread_matched}
-			<div class="maps">
-				<SpreadPanels
-					spread={extras.spread}
-					matched={sim.spread_matched}
-					show={['matched_smooth_bell', 'real', 'matched_four_types']}
-					brief
-				/>
-			</div>
-			<p class="caption">
-				Each map shows where one survey's children sit on the two scales of the step 1 map; darker squares hold more children. The
-				numbered patches on the real map are places where children pile up. They are not our four groups. Each simulated survey is
-				the one whose clumping score is closest to the middle of its kind.
-			</p>
-		{/if}
 		<p class="prose">
 			Here is every kind of simulated survey on both checks. Some were run through only one check, because each takes hours.
 		</p>
 		<TwoChecks kinds={twoChecks} real={{ replication: realLowest, clumping: realLumpy }} passMark={MARK} />
 		<p class="prose">
-			Replication cannot tell the kinds apart; clumping can. Four types like ours pile up far more than the real children, and
-			scales with a smooth bell far less. Six or eight overlapping types land around the real children. We tried two uneven spreads
-			for scales.{#if twoBells}&nbsp;A spread of two bells, the best fit of every model we ran, still falls short of the real
-				children ({range(twoBells)}).{/if} A lopsided copy of the real children's own spread overshoots. Scales with a spread
-			somewhere between these might match; we did not build one.<Note label="The clumping comparison, version by version"
-				>The scales surveys' range moves with how they are built: {range(shape('continuum'))} with two scales, {range(noTypesLumpy)}
+			On replication every kind overlaps the real children; clumping separates them. Four types like ours bunch far more than the
+			real children, and scales with a smooth bell far less. Eight overlapping types land around the real children. Six overlapping
+			types fall mostly just below them{#if twoBells}, and so do scales with a spread of two bells (at most {Math.round(
+					Math.max(...twoBells)
+				)}, against the real {Math.round(realLumpy)}){/if}. The blurred copy of the real spread bunches more. With 50 surveys of each
+			kind, "around" and "just below" are close calls.<Note label="The clumping comparison, version by version"
+				>The no-type surveys' range moves with how they are built: {range(shape('continuum'))} with two scales, {range(noTypesLumpy)}
 				with four, {range(bellLumpy)} with four that change with age and era (shown above). Measured on four scales instead of two,
-				the lopsided copy mostly falls below the real children{#if direct}&nbsp;({direct.smooth.filter((x) => x >= direct.real)
-						.length} of {direct.smooth.length} reach them){/if}, so where it lands depends on how clumping is measured. Spread maps
-				for each kind are on <a href={evidence('clumping')}>Evidence</a>.</Note
+				the blurred copy mostly falls below the real children{#if direct}&nbsp;({direct.smooth.filter((x) => x >= direct.real)
+						.length} of {direct.smooth.length} reach them){/if}, so where it lands depends on how clumping is measured.</Note
+			><Note label="A third check: fit"
+				>The fit score (the Bayesian information criterion; lower is better) prefers four scales to any number of groups from 1 to 12,
+				and to our four groups by a wide margin.{#if sim.spread_fit?.['2'] && sim.bunch}&nbsp;Letting the spread on those scales be a
+					mix of two bells fits better still. The smaller bell holds about one child in {word(Math.round(sim.bunch.n_children / sim.bunch.n_bunch))}:
+					children reported with none of ADHD, developmental delay, learning disability, speech disorder or intellectual
+					disability, close to half of them with anxiety. Four scales with two bells {Math.round(sim.spread_fit['2']).toLocaleString('en-US')},{/if}
+				four scales {Math.round(scalesBic).toLocaleString('en-US')}, eight groups {Math.round(bestGroups.bic).toLocaleString('en-US')} (worse by
+				{fitGap}), our four groups {Math.round(fourGroups.bic).toLocaleString('en-US')} (worse by {gapFour}). A difference of 10 is usually
+				read as very strong (Kass and Raftery 1995). Fit only ranks the models it is given, and many groups can imitate scales, so it
+				cannot settle what remains. Details on <a href={evidence('fit')}>Evidence</a>.</Note
 			>
-		</p>
-		<p class="prose">
-			A third check, fit, prefers four scales to any number of groups from 1 to 12, and to our four groups by a wide margin.{#if
-				sim.spread_fit?.['2'] && sim.bunch}&nbsp;Letting the spread on those scales be a mix of two bells improves the fit a little
-				more. The smaller bell holds about one child in {word(Math.round(sim.bunch.n_children / sim.bunch.n_bunch))}: children reported
-				with none of ADHD, developmental delay, learning disability, speech disorder or intellectual disability, close to half of
-				them with anxiety.{/if} Fit only ranks the models it is given, though, and many groups can imitate scales, so it cannot
-			settle what remains.<Note label="About the fit score"
-				>The Bayesian information criterion; lower is better.{#if sim.spread_fit?.['2']}&nbsp;Four scales with two bells
-					{Math.round(sim.spread_fit['2']).toLocaleString('en-US')},{/if} four scales {Math.round(scalesBic).toLocaleString('en-US')},
-				eight groups {Math.round(bestGroups.bic).toLocaleString('en-US')} (worse by {fitGap}), our four groups {Math.round(
-					fourGroups.bic
-				).toLocaleString('en-US')} (worse by {gapFour}). A difference of 10 is usually read as very strong (Kass and Raftery 1995).
-				Details on <a href={evidence('fit')}>Evidence</a>.</Note
-			>
-		</p>
-		<p class="prose">
-			Whatever grouping there is could also come from how diagnoses are given: who is evaluated, by whom, and how many diagnoses one
-			visit produces depend on access and money as well as on the child. One survey of yes-or-no diagnoses cannot separate these.
 		</p>
 	</section>
 
@@ -435,12 +428,20 @@
 		<p class="role">4 of {TOTAL}</p>
 		<h2 id="meaning-h">What it means</h2>
 		<p class="prose conclusion">
-			Of everything we simulated, only surveys with many overlapping types, six or eight, landed with the real children on
-			clumping{#if eight}, and the eight-type surveys matched on replication too{/if}. Four types like ours were too clumped and
-			scales with a smooth bell too smooth. Scales with an uneven spread came out on either side of the real children, so a spread
-			between the two we built might match as well. With 18 yes-or-no answers, many overlapping types and unevenly spread scales
-			are close to the same description, and this survey cannot tell them apart. None of this means autism has no subtypes;
-			diagnoses reported by parents may be unable to show subtypes even where they exist.
+			These children are less bunched than four distinct types would be and more bunched than a single bell curve allows. Many overlapping
+			types fit that, and so might scales filled unevenly; this survey cannot tell those two apart.
+		</p>
+		<p class="prose">
+			Of the surveys we simulated, those with eight overlapping types came closest: the real children sit inside their range on
+			clumping{#if eight}&nbsp;and on every replication test{/if}. Six overlapping types and scales with two bells fell just short on
+			clumping.{#if sim.bunch}&nbsp;The best-fitting model we found sits close to
+				that middle: four scales, plus a pile of about one child in {word(Math.round(sim.bunch.n_children / sim.bunch.n_bunch))} with
+				none of the developmental or attention diagnoses.{/if} None of this means autism has no subtypes; diagnoses reported by parents
+			may be unable to show subtypes even where they exist.
+		</p>
+		<p class="prose">
+			Whatever grouping there is could also come from how diagnoses are given: who is evaluated, by whom, and how many diagnoses one
+			visit produces depend on access and money as well as on the child. One survey of yes-or-no diagnoses cannot separate these.
 		</p>
 		<h3>What a label is worth</h3>
 		<p class="prose">
@@ -448,7 +449,7 @@
 				'en-US'
 			)} children in the 2025 survey, we predicted whether the parent rates the child's autism as severe, whether the child went
 			without needed care, and whether they went to an emergency room. The label did worse than the count on {word(groupWorse)} of the
-			three and better by {groupBest.toFixed(1)}% on the other.<Note label="How prediction was scored"
+			three and better by {groupBest.toFixed(1)}%, about the same, on the other.<Note label="How prediction was scored"
 				>Models were fit on 2016 to 2024 and scored by log loss on the 2025 children, as a percent improvement over a model that knows
 				only the number of diagnoses. None predicts these answers well. A child's place on the two scales beat the group label on {scalesBetter ===
 				3
@@ -456,6 +457,11 @@
 					: `${word(scalesBetter)} of the three`}, though it too loses to the count on emergency visits. Details are on
 				<a href={evidence('outcomes')}>Evidence</a>.</Note
 			>
+		</p>
+		<div class="gains"><GainBars rows={gainRows} /></div>
+		<p class="caption">
+			Each bar is how much a description of the child cuts the error of a guess that only counts diagnoses, for the 2025 children.
+			Bars left of the "count" line do worse than counting.
 		</p>
 		<p class="prose">
 			The differences between children still matter, wherever the borders fall. One in four children in the group with both kinds
@@ -567,8 +573,8 @@
 	.defs li + li {
 		margin-top: 0.4rem;
 	}
-	.maps {
-		max-width: 52rem;
+	.gains {
+		max-width: 34rem;
 		margin: 1.25rem 0 0.5rem;
 	}
 	h3 {
