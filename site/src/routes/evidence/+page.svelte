@@ -314,22 +314,22 @@
 		</p>
 		<ol class="refs">
 			<li>Agelink van Rentergem JA, et al. (2021). Validation strategies for subtypes in psychiatry: a systematic review of research on autism spectrum disorder. <em>Clinical Psychology Review</em> 87:102033. <a href="https://doi.org/10.1016/j.cpr.2021.102033">doi</a></li>
-			<li>Bauer DJ, Curran PJ (2003). Distributional assumptions of growth mixture models. <em>Psychological Methods</em> 8:338–363. <a href="https://doi.org/10.1037/1082-989X.8.3.338">doi</a></li>
+			<li>Bauer DJ, Curran PJ (2003). Distributional assumptions of growth mixture models. <em>Psychological Methods</em> 8:338-363. <a href="https://doi.org/10.1037/1082-989X.8.3.338">doi</a></li>
 			<li>Ben-David S, von Luxburg U, Pál D (2006). A sober look at clustering stability. <em>COLT</em>. <a href="https://doi.org/10.1007/11776420_4">doi</a></li>
 			<li>Dinga R, et al. (2019). Evaluating the evidence for biotypes of depression. <em>NeuroImage: Clinical</em> 22:101796. <a href="https://doi.org/10.1016/j.nicl.2019.101796">doi</a></li>
-			<li>Gao LL, Bien J, Witten D (2024). Selective inference for hierarchical clustering. <em>JASA</em> 119:332–342. <a href="https://doi.org/10.1080/01621459.2022.2116331">doi</a></li>
-			<li>Georgiades S, et al. (2013). Investigating phenotypic heterogeneity in children with autism spectrum disorder: a factor mixture modeling approach. <em>J Child Psychol Psychiatry</em> 54:206–215. <a href="https://doi.org/10.1111/j.1469-7610.2012.02588.x">doi</a></li>
-			<li>Haslam N, et al. (2020). Dimensions over categories: a meta-analysis of taxometric research. <em>Psychological Medicine</em> 50:1418–1432. <a href="https://doi.org/10.1017/S003329172000183X">doi</a></li>
-			<li>Hennig C (2007). Cluster-wise assessment of cluster stability. <em>Computational Statistics and Data Analysis</em> 52:258–271.</li>
-			<li>Hennig C, Lin CJ (2015). Flexible parametric bootstrap for testing homogeneity against clustering and assessing the number of clusters. <em>Statistics and Computing</em> 25:821–833. <a href="https://doi.org/10.1007/s11222-015-9566-5">doi</a></li>
-			<li>Kass RE, Raftery AE (1995). Bayes factors. <em>JASA</em> 90:773–795.</li>
-			<li>Litman A, et al. (2025). Decomposition of phenotypic heterogeneity in autism reveals underlying genetic programs. <em>Nature Genetics</em> 57:1611–1619. <a href="https://doi.org/10.1038/s41588-025-02224-z">doi</a></li>
-			<li>Lubke GH, Neale MC (2006). Distinguishing between latent classes and continuous factors. <em>Multivariate Behavioral Research</em> 41:499–532.</li>
-			<li>Markon KE, Krueger RF (2006). Information-theoretic latent distribution modeling. <em>Psychological Methods</em> 11:228–243. <a href="https://doi.org/10.1037/1082-989X.11.3.228">doi</a></li>
-			<li>Steinley D (2004). Properties of the Hubert-Arabie adjusted Rand index. <em>Psychological Methods</em> 9:386–396. <a href="https://doi.org/10.1037/1082-989X.9.3.386">doi</a></li>
-			<li>Tibshirani R, Walther G, Hastie T (2001). Estimating the number of clusters in a data set via the gap statistic. <em>JRSS B</em> 63:411–423. <a href="https://doi.org/10.1111/1467-9868.00293">doi</a></li>
-			<li>von Luxburg U (2010). Clustering stability: an overview. <em>Foundations and Trends in Machine Learning</em> 2:235–274.</li>
-			<li>Wolfers T, et al. (2019). From pattern classification to stratification. <em>Neuroscience and Biobehavioral Reviews</em> 104:240–254. <a href="https://doi.org/10.1016/j.neubiorev.2019.07.010">doi</a></li>
+			<li>Gao LL, Bien J, Witten D (2024). Selective inference for hierarchical clustering. <em>JASA</em> 119:332-342. <a href="https://doi.org/10.1080/01621459.2022.2116331">doi</a></li>
+			<li>Georgiades S, et al. (2013). Investigating phenotypic heterogeneity in children with autism spectrum disorder: a factor mixture modeling approach. <em>J Child Psychol Psychiatry</em> 54:206-215. <a href="https://doi.org/10.1111/j.1469-7610.2012.02588.x">doi</a></li>
+			<li>Haslam N, et al. (2020). Dimensions over categories: a meta-analysis of taxometric research. <em>Psychological Medicine</em> 50:1418-1432. <a href="https://doi.org/10.1017/S003329172000183X">doi</a></li>
+			<li>Hennig C (2007). Cluster-wise assessment of cluster stability. <em>Computational Statistics and Data Analysis</em> 52:258-271.</li>
+			<li>Hennig C, Lin CJ (2015). Flexible parametric bootstrap for testing homogeneity against clustering and assessing the number of clusters. <em>Statistics and Computing</em> 25:821-833. <a href="https://doi.org/10.1007/s11222-015-9566-5">doi</a></li>
+			<li>Kass RE, Raftery AE (1995). Bayes factors. <em>JASA</em> 90:773-795.</li>
+			<li>Litman A, et al. (2025). Decomposition of phenotypic heterogeneity in autism reveals underlying genetic programs. <em>Nature Genetics</em> 57:1611-1619. <a href="https://doi.org/10.1038/s41588-025-02224-z">doi</a></li>
+			<li>Lubke GH, Neale MC (2006). Distinguishing between latent classes and continuous factors. <em>Multivariate Behavioral Research</em> 41:499-532.</li>
+			<li>Markon KE, Krueger RF (2006). Information-theoretic latent distribution modeling. <em>Psychological Methods</em> 11:228-243. <a href="https://doi.org/10.1037/1082-989X.11.3.228">doi</a></li>
+			<li>Steinley D (2004). Properties of the Hubert-Arabie adjusted Rand index. <em>Psychological Methods</em> 9:386-396. <a href="https://doi.org/10.1037/1082-989X.9.3.386">doi</a></li>
+			<li>Tibshirani R, Walther G, Hastie T (2001). Estimating the number of clusters in a data set via the gap statistic. <em>JRSS B</em> 63:411-423. <a href="https://doi.org/10.1111/1467-9868.00293">doi</a></li>
+			<li>von Luxburg U (2010). Clustering stability: an overview. <em>Foundations and Trends in Machine Learning</em> 2:235-274.</li>
+			<li>Wolfers T, et al. (2019). From pattern classification to stratification. <em>Neuroscience and Biobehavioral Reviews</em> 104:240-254. <a href="https://doi.org/10.1016/j.neubiorev.2019.07.010">doi</a></li>
 		</ol>
 	</section>
 

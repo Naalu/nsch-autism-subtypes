@@ -336,8 +336,8 @@
 		</p>
 		<p class="prose ending">
 			And for the parent of a child with ADHD and anxiety: nothing here can tell you which group your child is in, because for
-			children like yours the answer depends on which other families answered the survey. What does not change is your child: the
-			diagnoses, the needs, and the support that fits them. If someone offers your child a subtype, it is fair to ask what it changes
+			children like yours the answer depends on which other families answered the survey. What does not change is your child's
+			diagnoses and needs, or the support that fits them. If someone offers your child a subtype, it is fair to ask what it changes
 			about that support.
 		</p>
 		<p class="prose handoff">
