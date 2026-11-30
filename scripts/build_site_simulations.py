@@ -17,6 +17,15 @@ so it runs in a second) and writes them in one file the pages read:
     The kind the story leads with: the most realistic simulation with no types
     that is present (four scales, answers depending on age and survey era),
     falling back to simpler ones.
+``types_main``
+    The kind of sets with types the story compares with: four types changing
+    with age and survey era when present, else four types fitted to everyone.
+``lumpy_types``
+    Lumpiness on the two drawn scales for sets from six and eight types
+    (step 18 ``--class-k``), when present.
+``copy``
+    Step 19's check of the no-types simulation against countable facts and
+    its label measurements, when present.
 ``direct``
     Lumpiness measured on four scales directly (step 18 ``--direct 4``): the
     real value and every bell-shaped and blurred set with no groups.
@@ -28,6 +37,7 @@ Usage::
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pandas as pd
@@ -44,6 +54,8 @@ KINDS = (
     ("no_types_four_scales", "replication_calibration_scales4.csv", "continuum", "No types: four scales"),
     ("no_types_two_scales", "replication_calibration.csv", "continuum", "No types: two scales"),
     ("four_types", "replication_calibration.csv", "4 classes", "Four types"),
+    ("four_types_age_year", "replication_calibration_types4_age-year.csv", "4 types", "Four types, changing with age and survey era"),
+    ("eight_types_age_year", "replication_calibration_types8_age-year.csv", "8 types", "Eight types, changing with age and survey era"),
 )
 
 
@@ -74,6 +86,16 @@ def main() -> None:
         log(f"   {key}: {sets} sets, {passing} pass all four at {ARI_PASS}")
         kinds[key] = {"description": description, "sets": sets, "scores": scores}
     main_kind = next(key for key in kinds if key.startswith("no_types"))
+    types_main = "four_types_age_year" if "four_types_age_year" in kinds else "four_types"
+
+    lumpy_types = None
+    path = args.tables / "lumpiness_types.csv"
+    if path.exists():
+        table = pd.read_csv(path)
+        lumpy_types = {name: group["improvement"].tolist() for name, group in table.groupby("data")}
+
+    path = args.tables / "null_checks_summary.json"
+    copy = json.loads(path.read_text()) if path.exists() else None
 
     direct = None
     path = args.tables / "lumpiness_direct_scales4.csv"
@@ -92,6 +114,9 @@ def main() -> None:
             "real": {check: float(real[check]) for check in CHECKS},
             "kinds": kinds,
             "main": main_kind,
+            "types_main": types_main,
+            "lumpy_types": lumpy_types,
+            "copy": copy,
             "direct": direct,
         }
     )

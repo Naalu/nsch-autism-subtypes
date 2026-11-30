@@ -25,8 +25,8 @@ test('the opening is in the HTML before any script runs', async ({ browser }) =>
 	const context = await browser.newContext({ javaScriptEnabled: false });
 	const page = await context.newPage();
 	await page.goto('./');
-	await expect(page.getByRole('heading', { level: 1 })).toContainText('Our autism subtypes passed the usual tests');
-	await expect(page.getByText(/said the same about \d+ of 100 sets of computer-made children/)).toBeVisible();
+	await expect(page.getByRole('heading', { level: 1 })).toContainText(/Our autism subtypes replicated\. So did \d+ of 100 simulated surveys/);
+	await expect(page.getByText(/Most surveys made by computer with no groups in them passed the same\s+tests/)).toBeVisible();
 	await expect(page.getByRole('img', { name: /^Set [ABC]: children not yet sorted/ })).toHaveCount(3);
 	await expect(page.getByText(/have\s+exactly those answers/)).toBeVisible();
 	await expect(page.getByText('nothing here can tell you which group your child is in')).toBeVisible();
@@ -143,7 +143,7 @@ test('every page is reachable under the subpath', async ({ page }) => {
 		['Evidence', 'Evidence'],
 		['Explore', 'Explore'],
 		['Methods and paper', 'Methods and paper'],
-		['Story', 'Our autism subtypes passed']
+		['Story', 'Our autism subtypes replicated']
 	]) {
 		await page.goto('./');
 		await page.getByRole('navigation', { name: 'Pages' }).getByRole('link', { name: link, exact: true }).click();

@@ -960,6 +960,7 @@ def main() -> None:
         kdir / "method_comparison.csv",
         kdir / "replication_calibration.csv",
         *sorted(kdir.glob("replication_calibration_scales*.csv")),
+        *sorted(kdir.glob("replication_calibration_types*.csv")),
         kdir / "shares_by_year.csv",
         kdir / "loadings_2d.csv",
         kdir / "model_comparison.csv",
@@ -976,6 +977,8 @@ def main() -> None:
         main_dir / "factor_mixture_calibration.csv",
         main_dir / "smooth_nulls.csv",
         *sorted(main_dir.glob("lumpiness_direct_scales*.csv")),
+        main_dir / "lumpiness_types.csv",
+        main_dir / "null_checks_summary.json",
     ):
         if source.exists():
             shutil.copy(source, tables_dir / source.name)

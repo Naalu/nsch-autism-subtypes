@@ -170,6 +170,17 @@ export interface Simulations {
 	real: Record<string, number>;
 	kinds: Record<string, SimulationKind>;
 	main: string;
+	/** The kind of sets with types the story compares with. */
+	types_main: string;
+	/** Lumpiness on the two drawn scales for sets from more types, by kind ("6 types", "8 types"). */
+	lumpy_types: Record<string, number[]> | null;
+	/** How well each kind of simulated set copies countable facts about the real children (ranges across sets), and label measurements per world. */
+	copy: {
+		sets: number;
+		real: { mean_count: number; none_share: number; distinct_rows: number; followed_count: number };
+		kinds: Record<string, { mean_count: number[]; none_share: number[]; distinct_rows: number[]; followed_count: number[]; pair_gap: number }>;
+		labels: Record<string, { unsure_share: number; row_top_probability: number; row_stays: number; resamples: number }>;
+	} | null;
 	direct: { scales: number; real: number; bell: number[]; smooth: number[] } | null;
 }
 

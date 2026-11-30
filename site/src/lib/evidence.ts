@@ -41,7 +41,7 @@ export function simulationRows(sim: Simulations, kind: string = sim.main): Check
 		label: CHECKS.find((c) => c.key === key)?.label ?? key,
 		real: sim.real[key],
 		noGroups: [...sim.kinds[kind].scores[key]].sort((a, b) => a - b),
-		fourGroups: [...sim.kinds.four_types.scores[key]].sort((a, b) => a - b)
+		fourGroups: [...sim.kinds[sim.types_main].scores[key]].sort((a, b) => a - b)
 	}));
 }
 

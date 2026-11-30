@@ -28,7 +28,8 @@ What happens here
 
 Outputs, under ``--results``::
 
-    null_checks.json   everything above, with the real values beside each kind
+    null_checks.json           everything above, with the real values beside each kind
+    null_checks_summary.json   the ranges across sets and the label measurements, small enough to commit
 
 Usage::
 
@@ -82,6 +83,29 @@ def labels(X: np.ndarray, row: np.ndarray, k: int, fit_lca, resamples: int, seed
     return {"unsure_share": unsure, "row_top_probability": float(probability.max()), "row_stays": stays, "resamples": resamples}
 
 
+def summarize(checks: dict) -> dict:
+    """Ranges across the simulated sets for each countable fact, beside the real value, plus the label measurements."""
+
+    def span(sets: list[dict], key) -> list:
+        values = [key(s) for s in sets]
+        return [min(values), max(values)]
+
+    facts = {
+        "mean_count": lambda s: s["mean_count"],
+        "none_share": lambda s: s["count_share"][0],
+        "distinct_rows": lambda s: s["distinct_rows"],
+        "followed_count": lambda s: s["followed_count"],
+    }
+    return {
+        "sets": checks["sets"],
+        "real": {name: key(checks["real"]) for name, key in facts.items()},
+        "kinds": {
+            kind: {name: span(sets, key) for name, key in facts.items()} | {"pair_gap": checks["pair_gap"][kind]} for kind, sets in checks["kinds"].items()
+        },
+        "labels": checks["labels"],
+    }
+
+
 def main() -> None:
     parser = make_parser("Check the no-types simulation against countable facts, and measure the story's yardsticks in each world")
     parser.add_argument("--k", type=int, default=None, help="number of classes (default: step 13's choice)")
@@ -128,10 +152,9 @@ def main() -> None:
     real_pairs = np.array(real["pair_rates"])
     gaps = {name: float(np.mean([np.abs(np.array(s["pair_rates"]) - real_pairs).mean() for s in sets])) for name, sets in kinds.items()}
     log("mean absolute gap in pair rates: " + ", ".join(f"{n} {g:.4f}" for n, g in gaps.items()))
-    save_json(
-        {"k": k, "sets": args.sets, "real": real, "kinds": kinds, "pair_gap": gaps, "labels": worlds, "followed": list(FOLLOWED)},
-        args.results / "null_checks.json",
-    )
+    checks = {"k": k, "sets": args.sets, "real": real, "kinds": kinds, "pair_gap": gaps, "labels": worlds, "followed": list(FOLLOWED)}
+    save_json(checks, args.results / "null_checks.json")
+    save_json(summarize(checks), args.results / "null_checks_summary.json")
     log(f"wrote null_checks.json to {args.results}")
 
 

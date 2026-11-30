@@ -22,15 +22,15 @@
 	const range = (xs: number[], digits = 0) => `${Math.min(...xs).toFixed(digits)} to ${Math.max(...xs).toFixed(digits)}`;
 
 	// Replication: every kind of no-type set, chosen by the reader; the story's kind first.
-	const noTypeKinds = $derived(Object.keys(sim.kinds).filter((k) => k !== 'four_types'));
+	const noTypeKinds = $derived(Object.keys(sim.kinds).filter((k) => k.startsWith('no_types')));
 	let picked = $state<string | null>(null);
 	const kind = $derived(picked ?? sim.main);
 	const rows = $derived(simulationRows(sim, kind));
-	const lowest = $derived({ none: lowestBySet(sim, kind), types: lowestBySet(sim, 'four_types') });
+	const lowest = $derived({ none: lowestBySet(sim, kind), types: lowestBySet(sim, sim.types_main) });
 	const passing = (k: string, check: string) => sim.kinds[k].scores[check].filter((x) => x >= MARK).length;
 	const passingAll = (k: string) => lowestBySet(sim, k).filter((x) => x >= MARK).length;
 	const table = $derived(
-		Object.keys(sim.kinds).map((k) => ({ key: k, kind: sim.kinds[k], beats: k === 'four_types' ? null : realBeats(sim, k) }))
+		Object.keys(sim.kinds).map((k) => ({ key: k, kind: sim.kinds[k], beats: realBeats(sim, k) }))
 	);
 
 	// Lumpiness on the two drawn scales, every kind, and measured directly on four scales.
@@ -42,6 +42,8 @@
 			{ label: 'No types: three scales', values: lumpy('three_scales'), color: WORLD.scales },
 			{ label: 'No types: four scales', values: lumpy('four_scales'), color: WORLD.scales },
 			{ label: 'No types: smoothed real spread', values: lumpy('smooth'), color: WORLD.scales },
+			{ label: 'Eight types', values: sim.lumpy_types?.['8 types'] ?? [], color: WORLD.types, square: true },
+			{ label: 'Six types', values: sim.lumpy_types?.['6 types'] ?? [], color: WORLD.types, square: true },
 			{ label: 'Four types', values: shape('classes'), color: WORLD.types, square: true }
 		].filter((k) => k.values.length > 0)
 	);
@@ -65,6 +67,14 @@
 			{ label: 'Visited an emergency room in the past year', key: 'er_visits' }
 		].map((r) => ({ label: r.label, group: gains[r.key].label, scales: gains[r.key].scores, all: gains[r.key].all }))
 	);
+	const copy = $derived(sim.copy);
+	const span = (xs: number[], digits = 0) => (xs[0] === xs[1] ? xs[0].toFixed(digits) : `${xs[0].toFixed(digits)} to ${xs[1].toFixed(digits)}`);
+	const COPY_ROWS = [
+		{ key: 'mean_count', label: 'Diagnoses per child, on average', digits: 2, pct: false },
+		{ key: 'none_share', label: 'Share with none of the 18', digits: 1, pct: true },
+		{ key: 'distinct_rows', label: 'Distinct rows of answers', digits: 0, pct: false },
+		{ key: 'followed_count', label: 'Children with exactly ADHD and anxiety', digits: 0, pct: false }
+	] as const;
 	const bic = $derived(extras.scales_bic);
 	const bestClassBic = $derived(Math.min(...data.evidence.model_comparison.filter((m) => m.family === 'latent class').map((m) => m.bic)));
 </script>
@@ -114,6 +124,10 @@
 						The best-fitting latent trait model, fitted to all children; answers do not depend on age or year.
 					{:else if key === 'no_types_two_scales'}
 						The two-scale latent trait model the pictures are drawn on.
+					{:else if key === 'four_types_age_year' || key === 'eight_types_age_year'}
+						A latent class model with {key.startsWith('four') ? 'four' : 'eight'} groups fitted separately within each age band and survey
+						era, so the types change with age and era as the no-type sets do.{#if key.startsWith('eight')}&nbsp;Eight is the number of
+							groups the information criterion prefers; these types overlap more than our four.{/if}
 					{:else}
 						Our four-group latent class model treated as true: a group is drawn for each child with the fitted shares, then answers
 						with that group's fitted rates. The simulated types are exactly as distinct as the fitted groups.
@@ -125,6 +139,51 @@
 			Positions on the scales are drawn from a standard normal distribution, so these sets are smooth by construction. Sets drawn
 			from smoother versions of the real children's own spread are in the clumping section below. Seeds are fixed in the scripts.
 		</p>
+		{#if copy}
+			<p class="prose">
+				How fair a copy are the sets with no types? Below, things anyone can count, in the real children and across {copy.sets} sets of
+				each kind. The no-type sets match the real children about as well as sets built from four types, and match the way diagnoses
+				go together in pairs slightly better (mean gap in pair rates {copy.kinds.no_types.pair_gap.toFixed(4)}, against
+				{copy.kinds.four_types.pair_gap.toFixed(4)}). Each misses one fact: the no-type sets have more children with exactly ADHD and
+				anxiety than the real survey, and the four-type sets too few children with none of the 18.
+			</p>
+			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+			<div class="table-wrap" role="region" aria-label="How well simulated sets copy countable facts; scrolls sideways on small screens" tabindex="0">
+				<table>
+					<caption>Countable facts, real children against the range across {copy.sets} simulated sets</caption>
+					<thead>
+						<tr><th scope="col">Fact</th><th scope="col">Real children</th><th scope="col">No types</th><th scope="col">Four types</th></tr>
+					</thead>
+					<tbody>
+						{#each COPY_ROWS as r}
+							{@const f = (x: number) => (r.pct ? 100 * x : x)}
+							<tr>
+								<th scope="row">{r.label}</th>
+								<td class="num">{f(copy.real[r.key]).toFixed(r.digits)}{r.pct ? '%' : ''}</td>
+								<td class="num">{span(copy.kinds.no_types[r.key].map(f), r.digits)}{r.pct ? '%' : ''}</td>
+								<td class="num">{span(copy.kinds.four_types[r.key].map(f), r.digits)}{r.pct ? '%' : ''}</td>
+							</tr>
+						{/each}
+						<tr>
+							<th scope="row">Re-runs in which ADHD and anxiety keep their usual group</th>
+							<td class="num">{copy.labels.real.row_stays} of {copy.labels.real.resamples}</td>
+							<td class="num">{copy.labels.no_types.row_stays} of {copy.labels.no_types.resamples}</td>
+							<td class="num">{copy.labels.four_types.row_stays} of {copy.labels.four_types.resamples}</td>
+						</tr>
+						<tr>
+							<th scope="row">Children the four-group sorting is less than 80% sure about</th>
+							<td class="num">{percent(copy.labels.real.unsure_share)}</td>
+							<td class="num">{percent(copy.labels.no_types.unsure_share)}</td>
+							<td class="num">{percent(copy.labels.four_types.unsure_share)}</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+			<p class="note">
+				The last two rows are from one set of each kind. Labels change near borders, and children sit near borders, in every world
+				alike, so neither row tells types from scales; the story uses them only to show what a label is worth.
+			</p>
+		{/if}
 	</section>
 
 	<section aria-labelledby="replication">
@@ -148,7 +207,7 @@
 		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 		<div class="table-wrap" role="region" aria-label="Pass counts by kind of simulated set; scrolls sideways on small screens" tabindex="0">
 			<table>
-				<caption>Sets passing each test at {MARK}, and (in brackets) how many sets the real children score above</caption>
+				<caption>Sets passing each test at {MARK}, and (in brackets) how many of those sets the real children score above</caption>
 				<thead>
 					<tr>
 						<th scope="col">Simulated sets</th>
@@ -178,7 +237,8 @@
 			What would overturn the claim: if a realistic simulation with no types failed these tests at the rate the real children pass
 			them. Making the simulation more realistic did the opposite. What the scores do show: the real children replicate less well
 			than every set built from four types on most tests, and toward the low end of the sets with no types on the held-out years
-			and the two age bands.
+			and the two age bands. That rules out four clean types like ours.{#if sim.kinds.eight_types_age_year}&nbsp;It does not rule out
+				eight overlapping types: compare the eight-type row with the rows for no types.{/if}
 		</p>
 	</section>
 
@@ -228,7 +288,9 @@
 		<SpreadPanels spread={extras.spread} />
 		<p class="prose after-figure">
 			What would overturn the claim that scales explain most of it: real children piling up as much as sets with four types. They
-			pile up roughly half as much. Whether anything is left over is less certain. On the two drawn scales no set with no types reaches
+			pile up roughly half as much.{#if sim.lumpy_types}&nbsp;Sets built from six or eight types pile up about as much as the real
+				children, so clumping, like replication, cannot tell scales from many overlapping types.{/if} Whether anything is left over is
+			less certain. On the two drawn scales no set with no types reaches
 			the real children; on four scales, a few sets drawn from a blurred copy of their own spread do. We read this as a small leftover
 			that these data cannot pin down.
 		</p>
@@ -257,7 +319,8 @@
 			The Bayesian information criterion (lower is better) for latent trait models with two to five scales and latent class models
 			with one to eight groups, on the same 18 answers. Four scales fit best ({count(bic['4'])}); the best number of groups scores
 			{count(bestClassBic)}. Kass and Raftery (1995) describe a difference above 10 as very strong evidence; the gap is
-			{count(bestClassBic - bic['4'])}. Eight groups, the best of the group models, is also the largest number we fitted.
+			{count(bestClassBic - bic['4'])}. Eight groups is the best of the group models. Nine to twelve groups, fitted the same way
+			(<code>scripts/03_fit_lca.py --k-min 9 --k-max 12</code>), score worse: 105,710, 105,779, 105,860 and 105,942.
 		</p>
 		<FitBars evidence={data.evidence} scales={bic} />
 		<p class="prose after-figure">
@@ -356,9 +419,11 @@
 			<li>Report the real value beside both simulated ranges. A check supports clusters only if the ranges separate and the real value falls with the clustered one.</li>
 		</ol>
 		<p class="prose">
-			Code: <code>scripts/15_replication_calibration.py</code> (the replication tests, with <code>--scales</code> and
-			<code>--depend-on</code>), <code>scripts/14_shape_and_stability.py</code> and <code>scripts/18_smooth_nulls.py</code>
-			(clumping), in the <a href={REPO}>repository</a> under the MIT license.
+			Code: <code>scripts/15_replication_calibration.py</code> (the replication tests, with <code>--scales</code>,
+			<code>--depend-on</code> and <code>--types-k</code>), <code>scripts/14_shape_and_stability.py</code> and
+			<code>scripts/18_smooth_nulls.py</code> (clumping, with <code>--class-k</code> for sets with more types), and
+			<code>scripts/19_null_checks.py</code> (how fair a copy the simulated sets are), in the <a href={REPO}>repository</a> under the
+			MIT license.
 		</p>
 	</section>
 
