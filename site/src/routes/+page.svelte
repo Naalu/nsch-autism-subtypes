@@ -65,19 +65,23 @@
 	);
 	const realLowest = $derived(Math.min(...rows.map((r) => r.real)));
 	const stillPass = $derived(passAll(lowest.none, realLowest + 0.0005));
-	const beats = $derived(realBeats(sim, sim.main));
-	const lowEnd = $derived(rows.filter((r) => beats[r.key] < sets / 4));
-	const belowTypes = $derived(rows.filter((r) => position(r.real, r.fourGroups) === 'below'));
-	const notBelow = $derived(rows.filter((r) => position(r.real, r.fourGroups) !== 'below'));
-	const typesBeaten = (r: (typeof rows)[number]) => r.fourGroups.filter((v) => v > r.real).length;
+	// Below every set built from four types fitted to everyone, which do not change with age or era.
+	const belowEveryone = $derived(sim.checks.filter((c) => position(sim.real[c], sim.kinds.four_types.scores[c]) === 'below').length);
 	const WORDS = ['no', 'one', 'two', 'three', 'four'];
 	const word = (k: number) => WORDS[k] ?? String(k);
 	const list = (xs: (string | number)[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
 
-	// Sets built from eight overlapping types, when that run is in.
-	const eight = $derived(sim.kinds.eight_types_age_year ? simulationRows(sim, 'eight_types_age_year') : null);
-	const eightPass = $derived(eight ? kindPass('eight_types_age_year') : 0);
-	const eightWithin = $derived(eight ? eight.filter((r) => position(r.real, r.noGroups) === 'within').length : 0);
+	// Where the real children rank in each world: no types, four types, and eight overlapping types when that run is in.
+	const eight = $derived(Boolean(sim.kinds.eight_types_age_year));
+	const worlds = $derived(
+		[
+			{ key: sim.main, label: 'No types', short: 'with no types' },
+			{ key: sim.types_main, label: 'Four types', short: 'with four types' },
+			{ key: 'eight_types_age_year', label: 'Eight overlapping types', short: 'with eight' }
+		]
+			.filter((w) => sim.kinds[w.key])
+			.map((w) => ({ ...w, sets: sim.kinds[w.key].sets, pass: kindPass(w.key), beats: realBeats(sim, w.key) }))
+	);
 
 	// How the followed answers and the unsure share behave in each world (step 19).
 	const copy = $derived(sim.copy);
@@ -86,7 +90,8 @@
 	const lumpy = (key: string) => (extras.lumpiness[key] as number[] | undefined) ?? [];
 	const shape = (kind: string) => data.evidence.shape.filter((r) => r.data === kind).map((r) => r.improvement);
 	const noTypesLumpy = $derived(lumpy('four_scales'));
-	const typesLumpy = $derived(shape('classes'));
+	// Four types: the age-and-era version when that run is in, else types fitted to everyone.
+	const typesLumpy = $derived(sim.lumpy_matched && sim.lumpy_types?.['4 types'] ? sim.lumpy_types['4 types'] : shape('classes'));
 	const manyLumpy = (j: number) => sim.lumpy_types?.[`${j} types`] ?? [];
 	const realLumpy = $derived(extras.lumpiness.real);
 	const range = (values: number[]) => `${Math.round(Math.min(...values))} to ${Math.round(Math.max(...values))}`;
@@ -96,7 +101,7 @@
 			{ label: 'No types: four scales', values: noTypesLumpy, color: WORLD.scales },
 			{ label: 'Eight overlapping types', values: manyLumpy(8), color: WORLD.types, square: true },
 			{ label: 'Six overlapping types', values: manyLumpy(6), color: WORLD.types, square: true },
-			{ label: 'Four types, ours', values: typesLumpy, color: WORLD.types, square: true }
+			{ label: 'Four types like ours', values: typesLumpy, color: WORLD.types, square: true }
 		].filter((k) => k.values.length > 0)
 	);
 	const direct = $derived(sim.direct);
@@ -304,28 +309,46 @@
 			{realLowest.toFixed(3)}, and they fail, while {stillPass} of the {sets} sets with no types still pass.
 		</p>
 		<p class="prose">
-			The scores say more than the pass does. Against the sets with no types, the real children land inside the range on every
-			test: on the four tests in turn, their score is higher than {list(rows.map((r) => beats[r.key]))} of the {sets} sets, toward the
-			low end on {word(lowEnd.length)} of them. Against the sets built from four true types they fall short: on {word(belowTypes.length)} of the
-			{word(rows.length)} tests they score below all {typeSets}{#if notBelow.length === 1}, and on the other below {typesBeaten(notBelow[0])}
-				of them{/if}. So replication does rule something out. If these children came in four clean types like ours, their groups would
-			come back more reliably than they do.<Note label="The scores, test by test"
-				>Real children's score, and how many of the {sets} sets with no types it beats: {rows
-					.map((r) => `${r.label.toLowerCase()}, ${r.real.toFixed(2)}, beats ${beats[r.key]}`)
-					.join('; ')}. The other items on the field's checklist are on <a href={evidence('checklist')}>Evidence</a>.</Note
+			Do the scores tell the worlds apart where the pass does not?{#if eight}&nbsp;We also built
+				{sim.kinds.eight_types_age_year.sets} sets from eight types with blurrier borders, the best-fitting number among models with
+				groups, again changing with age and survey era.{/if} The table shows how many sets of each kind the real children's score beats on each test, and how many sets pass
+			all four.
+		</p>
+		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+		<div class="table-wrap" role="region" aria-label="Where the real children rank among each kind of simulated set; scrolls sideways on small screens" tabindex="0">
+			<table class="ranks">
+				<caption>Sets of 100 that the real children's score beats, test by test</caption>
+				<thead>
+					<tr>
+						<th scope="col">Simulated sets</th>
+						{#each rows as row}<th scope="col">{row.label}</th>{/each}
+						<th scope="col">Pass all four</th>
+					</tr>
+				</thead>
+				<tbody>
+					{#each worlds as w}
+						<tr>
+							<th scope="row">{w.label}</th>
+							{#each rows as row}<td class="num">{w.beats[row.key]}</td>{/each}
+							<td class="num">{w.pass}</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		</div>
+		<p class="prose">
+			The real children land inside the range of every kind on every test, mostly in the lower half. Passing is common in every world:
+			{list(worlds.map((w) => `${w.pass} of ${w.sets} sets ${w.short}`))} pass all four tests. So replication cannot say which of these
+			worlds the real children come from.{#if sim.types_main === 'four_types_age_year'}<Note label="Why the types change with age and era"
+					>An earlier comparison used four types fitted to all the children at once, which do not change with age or survey era. Against
+					those, the real children scored below every set on {word(belowEveryone)} of the {word(rows.length)} tests. That comparison
+					was unfair to types: the sets with no types changed with age and era, and the sets with types did not.</Note
+				>{/if}<Note label="The rest of the checklist"
+				>Subtype studies use other checks too, such as a second clustering method and resampling stability. Ours on each are on <a
+					href={evidence('checklist')}>Evidence</a
+				>.</Note
 			>
 		</p>
-		{#if eight}
-			<p class="prose">
-				It does not rule out more types with blurrier borders. In {sim.kinds.eight_types_age_year.sets} sets built from eight types,
-				again changing with age and survey era, {eightPass} passed all four tests, against {noTypesPass} of the sets with no types. The
-				real children's scores fall within the eight-type range on {eightWithin === rows.length
-					? 'every test'
-					: `${word(eightWithin)} of the ${word(rows.length)}`}.{#if eightWithin >= rows.length - 1}&nbsp;On replication alone, these
-					children look as much like many overlapping types as like scales{#if eightPass < noTypesPass}, and since overlapping types
-						pass less often than no types at all, a pass does not even lean toward types{/if}.{/if}
-			</p>
-		{/if}
 	</section>
 
 	<section class="wide step" id="apart" aria-labelledby="apart-h">
@@ -351,10 +374,10 @@
 			axis="How much the children pile up (higher: more clumped)"
 		/>
 		<p class="prose after-figure">
-			Sets built from our four groups as true types pile up about twice as much as the real children ({range(typesLumpy)}, against
-			{Math.round(realLumpy)}). Sets with no types pile up less ({range(noTypesLumpy)} with four scales){#if manyLumpy(6).length && manyLumpy(8).length},
+			Sets built from four types like ours pile up far more than the real children ({range(typesLumpy)}, against
+			{Math.round(realLumpy)}){#if sim.lumpy_matched}, even with the types changing by age and survey era as the no-type sets do{/if}. Sets with no types pile up less ({range(noTypesLumpy)} with four scales){#if manyLumpy(6).length && manyLumpy(8).length},
 				and sets built from six or eight overlapping types land around the real children ({range(manyLumpy(6))} and
-				{range(manyLumpy(8))}){/if}. So clumping also rules out four clean types like ours. It leaves two descriptions standing:
+				{range(manyLumpy(8))}){/if}. So clumping rules out four clean types like ours, which replication could not. It leaves two descriptions standing:
 			smooth scales with a little grouping on top, or many types that overlap.{#if direct}<Note label="Measured on four scales"
 					>On the four best-fitting scales directly: real children {Math.round(direct.real)}; sets from smooth bell-shaped scales
 					{range(direct.bell)}, none reaching it; sets drawn from a blurred copy of the real children's own spread
@@ -512,6 +535,35 @@
 	.caption {
 		margin-top: 0.75rem;
 		max-width: 48rem;
+	}
+	.table-wrap {
+		overflow-x: auto;
+		margin-block: 1rem 1.5rem;
+		max-width: 60rem;
+	}
+	.ranks {
+		border-collapse: collapse;
+		font-size: var(--step--1);
+		min-width: 40rem;
+	}
+	.ranks caption {
+		text-align: left;
+		color: var(--ink-2);
+		padding-bottom: 0.4rem;
+	}
+	.ranks th,
+	.ranks td {
+		text-align: left;
+		padding: 0.35rem 0.75rem 0.35rem 0;
+		border-bottom: 1px solid var(--rule);
+		vertical-align: bottom;
+		font-weight: 400;
+	}
+	.ranks thead th {
+		font-weight: 600;
+	}
+	.num {
+		font-variant-numeric: tabular-nums;
 	}
 	.after-figure {
 		margin-top: 1.5rem;

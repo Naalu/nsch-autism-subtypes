@@ -53,7 +53,10 @@ Worlds with more types
 ``--class-k J [J ...]`` scores lumpiness for sets simulated from the J-class
 models step 3 saved (for example 6 and 8, around the number the BIC
 prefers), the same way as everything above, and writes
-``lumpiness_types.csv`` and ``.json``. It does nothing else.
+``lumpiness_types.csv`` and ``.json``. It does nothing else. With
+``--depend-on age-year`` the J-class models are instead fitted within each
+age band and survey era, as in step 15's matched worlds, and the files are
+``lumpiness_types_age-year.csv`` and ``.json``.
 
 Outputs, under ``--results``::
 
@@ -68,6 +71,8 @@ Usage::
 
 from __future__ import annotations
 
+import importlib
+
 import numpy as np
 import pandas as pd
 
@@ -77,6 +82,7 @@ from nsch_subtypes.latent_trait import fit_latent_density, fit_latent_trait, sim
 from nsch_subtypes.lca import simulate_classes
 
 UNCERTAIN_BELOW = 0.8
+step15 = importlib.import_module("15_replication_calibration")
 
 
 def blur(nodes: np.ndarray, weights: np.ndarray, width: float) -> np.ndarray:
@@ -146,6 +152,9 @@ def main() -> None:
     parser.add_argument("--widths", type=float, nargs="+", default=[0.25, 0.5, 1.0], help="blur widths, in standard deviations of a scale")
     parser.add_argument("--n-starts", type=int, default=5, help="starting points for each class fit")
     parser.add_argument("--class-k", type=int, nargs="+", default=None, help="score lumpiness for sets from these J-class models and stop")
+    parser.add_argument(
+        "--depend-on", choices=("none", "age-year"), default="none", help="with --class-k, fit the J-class models within age band and survey era cells"
+    )
     parser.add_argument("--direct", type=int, default=None, help="measure lumpiness on this many scales directly and stop (see the module docstring)")
     parser.add_argument("--direct-width", type=float, default=1.0, help="blur width for --direct, in standard deviations of a scale")
     args = parser.parse_args()
@@ -153,19 +162,30 @@ def main() -> None:
     if args.class_k:
         table, flags = load_analysis(MAIN_YEARS)
         X = to_flag_matrix(table, flags)
+        cells = step15.strata(table, args.depend_on)
+        fit_lca = backend_or_exit(args.backend, "lca")["lca"] if args.depend_on != "none" else None
         rows = []
         for j in args.class_k:
-            model = load_lca_fit(args.results, j, table, flags)
+            if args.depend_on == "none":
+                model = load_lca_fit(args.results, j, table, flags)
+            else:
+                log(f"fitting {j}-class models within {len(np.unique(cells))} age and era cells")
+                models = {int(c): fit_lca(X[cells == c], j, n_starts=args.n_starts, seed=args.seed) for c in np.unique(cells)}
             for r in range(args.replicates):
-                fake = simulate_classes(model.class_sizes, model.condition_rates, X.shape[0], seed=args.seed + 3000 + 100 * j + r)
+                seed = args.seed + 3000 + 100 * j + r
+                if args.depend_on == "none":
+                    fake = simulate_classes(model.class_sizes, model.condition_rates, X.shape[0], seed=seed)
+                else:
+                    fake = step15.simulate_classes_by_cell(models, cells, X.shape[1], seed=seed)
                 gain = fit_latent_density(fit_latent_trait(fake, n_dims=2, seed=args.seed), fake).improvement
                 rows.append({"data": f"{j} types", "replicate": r, "improvement": gain})
                 log(f"   {j} types {r}: lumpiness {gain:.1f}")
         out = pd.DataFrame(rows)
-        out.to_csv(args.results / "lumpiness_types.csv", index=False)
+        stem = "lumpiness_types" + ("" if args.depend_on == "none" else f"_{args.depend_on}")
+        out.to_csv(args.results / f"{stem}.csv", index=False)
         summary = {name: [float(g.min()), float(g.median()), float(g.max())] for name, g in out.groupby("data")["improvement"]}
-        save_json({"replicates": args.replicates, "summary": summary}, args.results / "lumpiness_types.json")
-        log(f"wrote lumpiness_types.csv and lumpiness_types.json to {args.results}")
+        save_json({"replicates": args.replicates, "depend_on": args.depend_on, "summary": summary}, args.results / f"{stem}.json")
+        log(f"wrote {stem}.csv and {stem}.json to {args.results}")
         return
 
     if args.direct:

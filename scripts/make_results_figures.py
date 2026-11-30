@@ -977,7 +977,7 @@ def main() -> None:
         main_dir / "factor_mixture_calibration.csv",
         main_dir / "smooth_nulls.csv",
         *sorted(main_dir.glob("lumpiness_direct_scales*.csv")),
-        main_dir / "lumpiness_types.csv",
+        *sorted(main_dir.glob("lumpiness_types*.csv")),
         main_dir / "null_checks_summary.json",
     ):
         if source.exists():

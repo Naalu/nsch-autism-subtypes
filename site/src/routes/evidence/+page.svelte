@@ -42,9 +42,10 @@
 			{ label: 'No types: three scales', values: lumpy('three_scales'), color: WORLD.scales },
 			{ label: 'No types: four scales', values: lumpy('four_scales'), color: WORLD.scales },
 			{ label: 'No types: smoothed real spread', values: lumpy('smooth'), color: WORLD.scales },
-			{ label: 'Eight types', values: sim.lumpy_types?.['8 types'] ?? [], color: WORLD.types, square: true },
-			{ label: 'Six types', values: sim.lumpy_types?.['6 types'] ?? [], color: WORLD.types, square: true },
-			{ label: 'Four types', values: shape('classes'), color: WORLD.types, square: true }
+			{ label: `Eight types${sim.lumpy_matched ? ', changing with age and era' : ''}`, values: sim.lumpy_types?.['8 types'] ?? [], color: WORLD.types, square: true },
+			{ label: `Six types${sim.lumpy_matched ? ', changing with age and era' : ''}`, values: sim.lumpy_types?.['6 types'] ?? [], color: WORLD.types, square: true },
+			{ label: 'Four types, changing with age and era', values: sim.lumpy_matched ? (sim.lumpy_types?.['4 types'] ?? []) : [], color: WORLD.types, square: true },
+			{ label: 'Four types, fitted to everyone', values: shape('classes'), color: WORLD.types, square: true }
 		].filter((k) => k.values.length > 0)
 	);
 	const direct = $derived(sim.direct);
@@ -67,6 +68,7 @@
 			{ label: 'Visited an emergency room in the past year', key: 'er_visits' }
 		].map((r) => ({ label: r.label, group: gains[r.key].label, scales: gains[r.key].scores, all: gains[r.key].all }))
 	);
+	const belowEveryone = $derived(sim.checks.filter((c) => sim.real[c] < Math.min(...sim.kinds.four_types.scores[c]) - 0.005).length);
 	const copy = $derived(sim.copy);
 	const span = (xs: number[], digits = 0) => (xs[0] === xs[1] ? xs[0].toFixed(digits) : `${xs[0].toFixed(digits)} to ${xs[1].toFixed(digits)}`);
 	const COPY_ROWS = [
@@ -235,10 +237,10 @@
 		</div>
 		<p class="prose">
 			What would overturn the claim: if a realistic simulation with no types failed these tests at the rate the real children pass
-			them. Making the simulation more realistic did the opposite. What the scores do show: the real children replicate less well
-			than every set built from four types on most tests, and toward the low end of the sets with no types on the held-out years
-			and the two age bands. That rules out four clean types like ours.{#if sim.kinds.eight_types_age_year}&nbsp;It does not rule out
-				eight overlapping types: compare the eight-type row with the rows for no types.{/if}
+			them. Making the simulation more realistic did the opposite. What the scores show depends on the comparison. Against four
+			types fitted to everyone, the real children score below every set on {['no', 'one', 'two', 'three', 'all four'][belowEveryone]}{belowEveryone > 0 && belowEveryone < 4 ? ' of the four' : ''} tests. Against four types
+			that change with age and survey era, as the no-type sets do, they fall inside the range on every test, and they do against
+			eight types too. Replication on its own does not separate these children from four types, eight types or none.
 		</p>
 	</section>
 
@@ -288,7 +290,7 @@
 		<SpreadPanels spread={extras.spread} />
 		<p class="prose after-figure">
 			What would overturn the claim that scales explain most of it: real children piling up as much as sets with four types. They
-			pile up roughly half as much.{#if sim.lumpy_types}&nbsp;Sets built from six or eight types pile up about as much as the real
+			pile up far less, whether the four types are fitted to everyone or change with age and era.{#if sim.lumpy_types}&nbsp;Sets built from six or eight types pile up about as much as the real
 				children, so clumping, like replication, cannot tell scales from many overlapping types.{/if} Whether anything is left over is
 			less certain. On the two drawn scales no set with no types reaches
 			the real children; on four scales, a few sets drawn from a blurred copy of their own spread do. We read this as a small leftover

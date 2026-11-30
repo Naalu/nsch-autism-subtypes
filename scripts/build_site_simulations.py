@@ -21,8 +21,11 @@ so it runs in a second) and writes them in one file the pages read:
     The kind of sets with types the story compares with: four types changing
     with age and survey era when present, else four types fitted to everyone.
 ``lumpy_types``
-    Lumpiness on the two drawn scales for sets from six and eight types
-    (step 18 ``--class-k``), when present.
+    Lumpiness on the two drawn scales for sets from four, six and eight types
+    (step 18 ``--class-k``): the version whose types change with age and
+    survey era when present, else types fitted to everyone.
+``lumpy_matched``
+    Whether ``lumpy_types`` is the age-and-era version.
 ``copy``
     Step 19's check of the no-types simulation against countable facts and
     its label measurements, when present.
@@ -88,11 +91,14 @@ def main() -> None:
     main_kind = next(key for key in kinds if key.startswith("no_types"))
     types_main = "four_types_age_year" if "four_types_age_year" in kinds else "four_types"
 
-    lumpy_types = None
-    path = args.tables / "lumpiness_types.csv"
-    if path.exists():
-        table = pd.read_csv(path)
-        lumpy_types = {name: group["improvement"].tolist() for name, group in table.groupby("data")}
+    lumpy_types, lumpy_matched = None, False
+    for name, matched in (("lumpiness_types_age-year.csv", True), ("lumpiness_types.csv", False)):
+        path = args.tables / name
+        if path.exists():
+            table = pd.read_csv(path)
+            lumpy_types = {kind: group["improvement"].tolist() for kind, group in table.groupby("data")}
+            lumpy_matched = matched
+            break
 
     path = args.tables / "null_checks_summary.json"
     copy = json.loads(path.read_text()) if path.exists() else None
@@ -116,6 +122,7 @@ def main() -> None:
             "main": main_kind,
             "types_main": types_main,
             "lumpy_types": lumpy_types,
+            "lumpy_matched": lumpy_matched,
             "copy": copy,
             "direct": direct,
         }

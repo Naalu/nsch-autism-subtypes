@@ -174,6 +174,8 @@ export interface Simulations {
 	types_main: string;
 	/** Lumpiness on the two drawn scales for sets from more types, by kind ("6 types", "8 types"). */
 	lumpy_types: Record<string, number[]> | null;
+	/** Whether those types change with age and survey era, as the no-type sets do. */
+	lumpy_matched: boolean;
 	/** How well each kind of simulated set copies countable facts about the real children (ranges across sets), and label measurements per world. */
 	copy: {
 		sets: number;
