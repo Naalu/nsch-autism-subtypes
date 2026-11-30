@@ -67,6 +67,8 @@ Used the same way everywhere, each defined once where it first appears.
 | Each test alone, no types | 99, 82, 99, 98 of 100; the 2025 test is hardest | `simulations.json` |
 | A pass barely tells four types from none | 96 with four types against 67 to 79 with none (1.2 to 1.4 times); eight types pass less often (46) than none | `simulations.json` |
 | No types with the blurred copy of the real spread pass all four nearly as often as four types; more of them survive the stricter mark | 94 of 100 (78 at the stricter mark, against 69 for four types) | `replication_calibration_blurred4.csv` |
+| No types with a spread of two bells (best fit score) pass all four | 84 of 100 (64 at the stricter mark); real children beat 14, 57, 1, 4 of them | `replication_calibration_mixture4.csv` |
+| The two lumpier no-type worlds are fitted once to all the children, not by age band and era | | step 15 `--mixture-scales`, `--blurred-scales` |
 | Six overlapping types pass all four less often | 24 of 100 (8 at the stricter mark) | `replication_calibration_types6_age-year.csv` |
 | Where the real children land: on three tests (held-out years, both age refits) at least 73 of 100 no-type surveys and of 100 four-type surveys replicate better | real beats 23, 6, 16 of no-type and 27, 1, 10 of four-type | `simulations.json` (`realBeats`) |
 | At the stricter mark our own groups fail two tests | 0.709 and 0.715 sit at or below it | `simulations.json` real |

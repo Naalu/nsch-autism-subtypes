@@ -362,8 +362,8 @@
 		<ChecksChart {rows} {lowest} fixed={MARK} />
 		<p class="prose">
 			All four tests passed: {list(worlds.map((w) => `${w.pass} of ${w.sets} surveys ${w.short}`))}. With no types, between
-			{ladderLow} and {noTypesPass} of {sets} passed, depending on how closely we matched them to the real survey{#if sim.kinds.blurred_scales}, and {kindPass('blurred_scales')} did
-				when the children's spread along the scales was a blurred copy of the real children's own, lumpier than a bell{/if}. Passing
+			{ladderLow} and {noTypesPass} of {sets} passed, depending on how closely we matched them to the real survey{#if sim.kinds.blurred_scales && sim.kinds.two_bells}. Two lumpier versions passed too: {kindPass('two_bells')} with a spread of
+				two bells, the best-fitting model we found, and {kindPass('blurred_scales')} with a blurred copy of the real children's own spread{/if}. Passing
 			barely tells four types from none{#if eight}, and surveys with {sim.kinds.six_types_age_year ? `six or eight overlapping types pass less often (${kindPass('six_types_age_year')} and ${kindPass('eight_types_age_year')})` : 'eight overlapping types pass less often'} than surveys with none{/if}.
 		</p>
 		<p class="prose">
@@ -371,10 +371,11 @@
 			surveys with no types, and of every 100 with four types like ours, replicate better than the real children do{#if fixedBelow}, and
 			the real children score below every survey built from our four groups exactly as fitted{/if}. A stricter mark does not rescue
 			the test: just above our own groups' lowest score, where our groups fail two tests, {stillPassKind(sim.types_main)} four-type
-			surveys and {stillPassKind(sim.main)} no-type surveys still pass{#if sim.kinds.blurred_scales}, and {stillPassKind('blurred_scales')} with the
-				blurred copy{/if}.<Note label="More on the replication results"
+			surveys and {stillPassKind(sim.main)} no-type surveys still pass{#if sim.kinds.blurred_scales && sim.kinds.two_bells}, as do {stillPassKind('two_bells')} with two bells and
+				{stillPassKind('blurred_scales')} with the blurred copy{/if}.<Note label="More on the replication results"
 				>{#if ladder}With two scales {ladder.two} of {sets} passed, with four {ladder.four}, and with four that change with age and era
-					{noTypesPass}.&nbsp;{/if}{#if eight}At the stricter mark, {stillPassKind('eight_types_age_year')} eight-type surveys also pass.&nbsp;{/if}On
+					{noTypesPass}.&nbsp;{/if}{#if sim.kinds.two_bells}The two lumpier versions are fitted once to all the children, not separately by
+					age band and era.&nbsp;{/if}{#if eight}At the stricter mark, {stillPassKind('eight_types_age_year')} eight-type surveys also pass.&nbsp;{/if}On
 				the 2025 test the real children sit in the upper part of the no-type and eight-type ranges and near the middle of the four-type
 				range. "Our four groups exactly as fitted" means one four-group model fitted to all the children, not changing with age and
 				era; those surveys pass every time. Full ranks are on <a href={evidence('replication')}>Evidence</a>.</Note
