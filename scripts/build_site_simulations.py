@@ -31,6 +31,10 @@ so it runs in a second) and writes them in one file the pages read:
     scales changing with age and survey era (step 18 ``--scales-k 4
     --depend-on age-year``), when present: the no-type comparison that
     matches the age-and-era type sets.
+``lumpy_blurred``
+    Lumpiness on the two drawn scales for sets drawn from a blurred copy of
+    the real children's four-scale spread (step 18 ``--blurred-2d``), when
+    present: scales with an uneven spread.
 ``copy``
     Step 19's check of the no-types simulation against countable facts and
     its label measurements, when present.
@@ -108,6 +112,9 @@ def main() -> None:
     path = args.tables / "lumpiness_scales_age-year.csv"
     lumpy_scales = pd.read_csv(path)["improvement"].tolist() if path.exists() else None
 
+    path = args.tables / "lumpiness_blurred4_2d.csv"
+    lumpy_blurred = pd.read_csv(path)["improvement"].tolist() if path.exists() else None
+
     path = args.tables / "null_checks_summary.json"
     copy = json.loads(path.read_text()) if path.exists() else None
 
@@ -132,6 +139,7 @@ def main() -> None:
             "lumpy_types": lumpy_types,
             "lumpy_matched": lumpy_matched,
             "lumpy_scales": lumpy_scales,
+            "lumpy_blurred": lumpy_blurred,
             "copy": copy,
             "direct": direct,
         }

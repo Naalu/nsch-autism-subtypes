@@ -26,7 +26,7 @@
 	let picked = $state<string | null>(null);
 	const kind = $derived(picked ?? sim.main);
 	const rows = $derived(simulationRows(sim, kind));
-	const lowest = $derived({ none: lowestBySet(sim, kind), types: lowestBySet(sim, sim.types_main) });
+	const lowest = $derived({ none: lowestBySet(sim, kind), types: lowestBySet(sim, sim.types_main), eight: sim.kinds.eight_types_age_year ? lowestBySet(sim, 'eight_types_age_year') : undefined });
 	const passing = (k: string, check: string) => sim.kinds[k].scores[check].filter((x) => x >= MARK).length;
 	const passingAll = (k: string) => lowestBySet(sim, k).filter((x) => x >= MARK).length;
 	const table = $derived(
@@ -43,6 +43,7 @@
 			{ label: 'No types: four scales', values: lumpy('four_scales'), color: WORLD.scales },
 			{ label: 'No types: four scales, changing with age and era', values: sim.lumpy_scales ?? [], color: WORLD.scales },
 			{ label: 'No types: smoothed real spread', values: lumpy('smooth'), color: WORLD.scales },
+			{ label: 'Scales: blurred copy of the real four-scale spread', values: sim.lumpy_blurred ?? [], color: WORLD.scales },
 			{ label: `Eight types${sim.lumpy_matched ? ', changing with age and era' : ''}`, values: sim.lumpy_types?.['8 types'] ?? [], color: WORLD.types, square: true },
 			{ label: `Six types${sim.lumpy_matched ? ', changing with age and era' : ''}`, values: sim.lumpy_types?.['6 types'] ?? [], color: WORLD.types, square: true },
 			{ label: 'Four types, changing with age and era', values: sim.lumpy_matched ? (sim.lumpy_types?.['4 types'] ?? []) : [], color: WORLD.types, square: true },
@@ -71,6 +72,7 @@
 	);
 	const belowEveryone = $derived(sim.checks.filter((c) => sim.real[c] < Math.min(...sim.kinds.four_types.scores[c]) - 0.005).length);
 	const copy = $derived(sim.copy);
+	const storyKept = $derived(Math.max(...extras.followed.by_group));
 	const span = (xs: number[], digits = 0) => (xs[0] === xs[1] ? xs[0].toFixed(digits) : `${xs[0].toFixed(digits)} to ${xs[1].toFixed(digits)}`);
 	const COPY_ROWS = [
 		{ key: 'mean_count', label: 'Diagnoses per child, on average', digits: 2, pct: false },
@@ -88,7 +90,8 @@
 		clump: {
 			four: sim.lumpy_types?.['4 types'] ? range(sim.lumpy_types['4 types']) : range(shape('classes')),
 			many: range([...(sim.lumpy_types?.['6 types'] ?? []), ...(sim.lumpy_types?.['8 types'] ?? [])]),
-			blurred: direct ? `${direct.smooth.filter((x) => x >= direct.real).length} of ${direct.smooth.length} blurred sets reach it` : 'not run',
+			blurred: direct ? `${direct.smooth.filter((x) => x >= direct.real).length} of ${direct.smooth.length} reach it` : 'not run',
+			blurred2d: sim.lumpy_blurred ? range(sim.lumpy_blurred) : 'not run',
 			bell: range(sim.lumpy_scales ?? lumpy('four_scales'))
 		}
 	});
@@ -183,7 +186,7 @@
 						{/each}
 						<tr>
 							<th scope="row">Re-runs in which ADHD and anxiety keep their usual group</th>
-							<td class="num">{copy.labels.real.row_stays} of {copy.labels.real.resamples}</td>
+							<td class="num">{storyKept} of {extras.followed.resamples}*</td>
 							<td class="num">{copy.labels.no_types.row_stays} of {copy.labels.no_types.resamples}</td>
 							<td class="num">{copy.labels.four_types.row_stays} of {copy.labels.four_types.resamples}</td>
 						</tr>
@@ -197,7 +200,8 @@
 				</table>
 			</div>
 			<p class="note">
-				The last two rows are from one set of each kind. Labels change near borders, and children sit near borders, in every world
+				*From the story's replay; a second run on the real children with different random draws gave {copy.labels.real.row_stays} of
+				{copy.labels.real.resamples}. The last two rows are from one set of each kind. Labels change near borders, and children sit near borders, in every world
 				alike, so neither row tells types from scales; the story uses them only to show what a label is worth.
 			</p>
 		{/if}
@@ -309,10 +313,13 @@
 			with four types and more than every set with no types, while sets with six or eight types bracket them. The no-type range
 			depends on how the sets are built ({range(shape('continuum'))} with two scales, {range(lumpy('four_scales'))} with four, and
 			{range(sim.lumpy_scales ?? lumpy('four_scales'))} with four that change with age and era), and the real value is above all
-			three. On four scales directly, bell-shaped sets never reach the real value but sets from a blurred copy of the real spread
-			sometimes do. We read this as children who vary along scales whose spread is lopsided and bunched, which many overlapping
-			types would also produce. What would overturn it: real children piling up as much as sets with four types, or no more than
-			sets with no types.
+			three. Sets from four scales whose spread is a blurred copy of the real children's own pile up more than the real children on
+			the two drawn scales{#if sim.lumpy_blurred}&nbsp;({range(sim.lumpy_blurred)}){/if}, but on four scales directly they mostly fall
+			below them{#if direct}&nbsp;({direct.smooth.filter((x) => x >= direct.real).length} of {direct.smooth.length} reach the real value){/if}.
+			The same world lands on opposite sides of the real children depending on how clumping is measured, so we do not lean on it.
+			Two results hold on every version: four types like ours are too clumped and a smooth bell is too smooth. Six or eight
+			overlapping types match directly; scales with some uneven spread between a bell and the blurred copy might. What would
+			overturn this: real children piling up as much as sets with four types, or no more than sets with a smooth bell.
 		</p>
 		<h3 id="mixture">Scales with groups on top</h3>
 		<p class="prose">
@@ -369,14 +376,14 @@
 						<th scope="row">Replication: sets passing all four tests</th>
 						<td>{verdict.pass.four} of 100</td>
 						<td>{verdict.pass.eight} of 100 (eight types)</td>
-						<td>Not simulated</td>
+						<td>Not run</td>
 						<td>{verdict.pass.bell} of 100</td>
 					</tr>
 					<tr>
 						<th scope="row">Clumping (real children {Math.round(extras.lumpiness.real)})</th>
 						<td>Too clumped: {verdict.clump.four}</td>
 						<td>Consistent: {verdict.clump.many}</td>
-						<td>Consistent on four scales: {verdict.clump.blurred}</td>
+						<td>Blurred copy of the real spread: too clumped on two scales ({verdict.clump.blurred2d}); {verdict.clump.blurred} on four</td>
 						<td>Too smooth: {verdict.clump.bell}</td>
 					</tr>
 					<tr>
@@ -389,8 +396,8 @@
 					<tr>
 						<th scope="row">Overall</th>
 						<td>Ruled out</td>
-						<td>Possible</td>
-						<td>Possible</td>
+						<td>Possible: matches clumping</td>
+						<td>Possible, less certain: brackets the real value</td>
 						<td>Ruled out</td>
 					</tr>
 				</tbody>

@@ -18,6 +18,8 @@ export interface CheckRow {
 	real: number;
 	noGroups: number[];
 	fourGroups: number[];
+	/** Sets from eight overlapping types, when that run is in. */
+	eight?: number[];
 }
 
 /** One row per check: the real agreement and each simulated replicate's, sorted. */
@@ -41,7 +43,8 @@ export function simulationRows(sim: Simulations, kind: string = sim.main): Check
 		label: CHECKS.find((c) => c.key === key)?.label ?? key,
 		real: sim.real[key],
 		noGroups: [...sim.kinds[kind].scores[key]].sort((a, b) => a - b),
-		fourGroups: [...sim.kinds[sim.types_main].scores[key]].sort((a, b) => a - b)
+		fourGroups: [...sim.kinds[sim.types_main].scores[key]].sort((a, b) => a - b),
+		eight: sim.kinds.eight_types_age_year ? [...sim.kinds.eight_types_age_year.scores[key]].sort((a, b) => a - b) : undefined
 	}));
 }
 

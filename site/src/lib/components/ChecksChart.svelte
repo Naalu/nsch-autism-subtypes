@@ -14,7 +14,7 @@
 	interface Props {
 		rows: CheckRow[];
 		/** For each simulated set, its lowest score across the rows: the set passes every check when this reaches the mark. */
-		lowest: { none: number[]; types: number[] };
+		lowest: { none: number[]; types: number[]; eight?: number[] };
 		/** The pass mark fixed before any model was fit. */
 		fixed: number;
 	}
@@ -24,7 +24,7 @@
 	const DOMAIN: [number, number] = [0.3, 1.0];
 	const TICKS = [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0];
 	const W = 520;
-	const H = 54;
+	const H = $derived(rows[0]?.eight ? 66 : 54);
 	const PAD = 12;
 	const x = (v: number) => PAD + ((v - DOMAIN[0]) / (DOMAIN[1] - DOMAIN[0])) * (W - 2 * PAD);
 
@@ -39,7 +39,7 @@
 </script>
 
 <figure class="checks" use:inview>
-	<div class="tally" aria-live="polite">
+	<div class="tally" aria-live="polite" style:--cols={lowest.eight ? 4 : 3}>
 		<p><span class="big">{realPasses} of {rows.length}</span> tests passed by the <strong>real children</strong></p>
 		<p>
 			<span class="big">{passing(lowest.none)} of {sets}</span> surveys with <strong>scales</strong> pass all {rows.length}
@@ -47,6 +47,12 @@
 		<p>
 			<span class="big">{passing(lowest.types)} of {sets}</span> surveys with <strong>four types like ours</strong> pass all {rows.length}
 		</p>
+		{#if lowest.eight}
+			<p>
+				<span class="big">{passing(lowest.eight)} of {lowest.eight.length}</span> surveys with <strong>eight overlapping types</strong> pass all
+				{rows.length}
+			</p>
+		{/if}
 	</div>
 
 	<div class="control">
@@ -66,6 +72,12 @@
 			survey with scales
 		</li>
 		<li><svg viewBox="0 0 14 14" aria-hidden="true"><rect x="3" y="3" width="8" height="8" fill={WORLD.types} /></svg>One survey with four types like ours</li>
+		{#if lowest.eight}
+			<li>
+				<svg viewBox="0 0 14 14" aria-hidden="true"><polygon points="7,2 12,11 2,11" fill="none" stroke={WORLD.types} stroke-width="1.4" /></svg>One survey
+				with eight overlapping types
+			</li>
+		{/if}
 		<li><svg viewBox="0 0 14 14" aria-hidden="true"><line x1="7" x2="7" y1="0" y2="14" class="pass" /></svg>Pass mark</li>
 	</ul>
 
@@ -87,7 +99,7 @@
 				<p>{row.label}</p>
 				<p class="counts">
 					Real children: <strong>{two(row.real)}, {row.real >= mark ? 'pass' : 'fail'}</strong>. Scales: {none} of {row.noGroups.length} surveys
-					pass. Four types: {types} of {row.fourGroups.length}.
+					pass. Four types: {types} of {row.fourGroups.length}.{#if row.eight}&nbsp;Eight types: {passing(row.eight)} of {row.eight.length}.{/if}
 				</p>
 			</div>
 			<svg
@@ -127,6 +139,19 @@
 						style:--delay="{400 + i * 8}ms"
 					/>
 				{/each}
+				{#each row.eight ?? [] as v, i}
+					{@const y = 51 + (((i * 3) % 4) - 1.5) * 2}
+					<polygon
+						points="{x(row.real)},{y - 3} {x(row.real) + 3},{y + 2.5} {x(row.real) - 3},{y + 2.5}"
+						fill="none"
+						stroke={WORLD.types}
+						stroke-width="1"
+						stroke-opacity={v >= mark ? 0.9 : 0.35}
+						class="mark"
+						style:--dx="{x(v) - x(row.real)}px"
+						style:--delay="{800 + i * 8}ms"
+					/>
+				{/each}
 				<line x1={x(mark)} x2={x(mark)} y1="0" y2={H} class="pass" />
 				<rect x={x(row.real) - 1.75} y="12" width="3.5" height={H - 14} fill="var(--ink)" />
 				<text x={x(row.real)} y="9" text-anchor="middle" class="value">{two(row.real)}</text>
@@ -142,7 +167,11 @@
 		<summary>The values as a table</summary>
 		<table>
 			<thead>
-				<tr><th scope="col">Check</th><th scope="col">Real</th><th scope="col">Scales</th><th scope="col">Four types</th></tr>
+				<tr>
+					<th scope="col">Check</th><th scope="col">Real</th><th scope="col">Scales</th><th scope="col">Four types</th>{#if lowest.eight}<th scope="col"
+							>Eight types</th
+						>{/if}
+				</tr>
 			</thead>
 			<tbody>
 				{#each rows as row}
@@ -151,6 +180,7 @@
 						<td>{two(row.real)}</td>
 						<td>{two(Math.min(...row.noGroups))} to {two(Math.max(...row.noGroups))}</td>
 						<td>{two(Math.min(...row.fourGroups))} to {two(Math.max(...row.fourGroups))}</td>
+						{#if row.eight}<td>{two(Math.min(...row.eight))} to {two(Math.max(...row.eight))}</td>{/if}
 					</tr>
 				{/each}
 			</tbody>
@@ -166,7 +196,7 @@
 	}
 	.tally {
 		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
+		grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
 		gap: 1rem;
 		margin-bottom: 1rem;
 	}

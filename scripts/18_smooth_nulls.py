@@ -48,6 +48,14 @@ blurring (``--direct-width``, default 1 standard deviation, a little more
 than one grid step). It writes ``lumpiness_direct_scales4.csv`` and
 ``.json`` and does nothing else.
 
+Scales, unevenly filled, on the story's measure
+-------------------------------------------------
+``--blurred-2d N`` fits the four-scale model and its free-shape spread (as
+``--direct 4`` does), blurs that spread by ``--direct-width``, draws N sets
+from it, and scores each with the story's two-scale clumping measure. It
+writes ``lumpiness_blurred4_2d.csv`` and ``.json``: the comparison for
+children who vary along four scales whose spread is lopsided but smooth.
+
 Worlds with more types
 ----------------------
 ``--class-k J [J ...]`` scores lumpiness for sets simulated from the J-class
@@ -162,6 +170,7 @@ def main() -> None:
         "--depend-on", choices=("none", "age-year"), default="none", help="with --class-k or --scales-k, fit the models within age band and survey era cells"
     )
     parser.add_argument("--direct", type=int, default=None, help="measure lumpiness on this many scales directly and stop (see the module docstring)")
+    parser.add_argument("--blurred-2d", type=int, default=None, help="score N sets from the blurred four-scale spread on the two-scale measure and stop")
     parser.add_argument("--direct-width", type=float, default=1.0, help="blur width for --direct, in standard deviations of a scale")
     args = parser.parse_args()
 
@@ -213,6 +222,29 @@ def main() -> None:
         summary = {name: [float(g.min()), float(g.median()), float(g.max())] for name, g in out.groupby("data")["improvement"]}
         save_json({"replicates": args.replicates, "depend_on": args.depend_on, "summary": summary}, args.results / f"{stem}.json")
         log(f"wrote {stem}.csv and {stem}.json to {args.results}")
+        return
+
+    if args.blurred_2d:
+        table, flags = load_analysis(MAIN_YEARS)
+        X = to_flag_matrix(table, flags)
+        n = X.shape[0]
+        trait4 = fit_latent_trait(X, n_dims=4, seed=args.seed)
+        spread = fit_latent_density(trait4, X, n_points=11)
+        blurred = blur_axes(spread.nodes, spread.weights, args.direct_width)
+        rows = []
+        for r in range(args.blurred_2d):
+            fake = simulate_from_grid(trait4, spread.nodes, blurred, n, seed=args.seed + 4000 + r)
+            gain = fit_latent_density(fit_latent_trait(fake, n_dims=2, seed=args.seed), fake).improvement
+            rows.append({"data": "four scales, blurred real spread", "replicate": r, "improvement": gain})
+            log(f"   blurred {r}: lumpiness {gain:.1f} on two scales")
+        out = pd.DataFrame(rows)
+        out.to_csv(args.results / "lumpiness_blurred4_2d.csv", index=False)
+        g = out["improvement"]
+        save_json(
+            {"width": args.direct_width, "sets": len(out), "min": float(g.min()), "median": float(g.median()), "max": float(g.max())},
+            args.results / "lumpiness_blurred4_2d.json",
+        )
+        log(f"wrote lumpiness_blurred4_2d.csv: {g.min():.1f} to {g.max():.1f}")
         return
 
     if args.direct:

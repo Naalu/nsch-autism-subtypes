@@ -178,6 +178,8 @@ export interface Simulations {
 	lumpy_matched: boolean;
 	/** Lumpiness for no-type sets from four scales changing with age and survey era, the comparison that matches the type sets. */
 	lumpy_scales: number[] | null;
+	/** Lumpiness for sets drawn from a blurred copy of the real children's four-scale spread: scales with an uneven spread. */
+	lumpy_blurred: number[] | null;
 	/** How well each kind of simulated set copies countable facts about the real children (ranges across sets), and label measurements per world. */
 	copy: {
 		sets: number;

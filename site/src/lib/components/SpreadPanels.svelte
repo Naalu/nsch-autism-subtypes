@@ -15,10 +15,10 @@
 
 	const LIMIT = 2.6;
 	const ALL = [
-		{ key: 'two_scales', title: 'Simulated: two scales, no types', color: INK },
-		{ key: 'four_scales', title: 'Simulated: four scales, no types', color: INK },
+		{ key: 'two_scales', title: 'Simulated: two scales, smooth bell', color: INK },
+		{ key: 'four_scales', title: 'Simulated: four scales, smooth bell', color: INK },
 		{ key: 'real', title: 'The real children', color: INK },
-		{ key: 'four_types', title: 'Simulated: four types', color: INK }
+		{ key: 'four_types', title: 'Simulated: four types like ours', color: INK }
 	] as const;
 	const PANELS = $derived(show.map((key) => ALL.find((p) => p.key === key)!));
 
@@ -39,9 +39,9 @@
 			<figcaption>
 				<span class="title" style:color={panel.key === 'real' ? 'var(--ink)' : 'var(--ink-2)'}>{panel.title}</span>
 				<span class="number">{Math.round(set.gain)}</span>
-				<span class="unit">lumpiness</span>
+				<span class="unit">clumping score</span>
 			</figcaption>
-			<svg viewBox="0 0 100 100" role="img" aria-label="{panel.title}: lumpiness {Math.round(set.gain)}; {percent(set.densest20)} of children in the 20 densest spots">
+			<svg viewBox="0 0 100 100" role="img" aria-label="{panel.title}: clumping score {Math.round(set.gain)}; {percent(set.densest20)} of children in the 20 densest spots">
 				<rect width="100" height="100" fill="#fff" />
 				{#each set.points.filter(inside) as [x, y, w]}
 					<rect x={px(x) - size / 2} y={100 - px(y) - size / 2} width={size} height={size} fill={panel.color} fill-opacity={Math.min(1, Math.sqrt(w / top))} />

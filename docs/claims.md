@@ -4,7 +4,7 @@ Every claim the story page and the paper make, the number behind it, and where t
 
 ## The finding
 
-These children are not four types like ours. They differ by degree, but unevenly: more children bunch together than a smooth bell curve predicts. Many overlapping types would look much the same, and these data cannot tell the two apart. The usual test for subtypes, replication, passes whether or not there are types, so it cannot settle this.
+These children are not four types like ours, and they do not spread out in a smooth bell. Many overlapping types fit what we see; scales with an uneven spread might too, but we could not build one that matches. Replication, the test subtype studies point to, passes whether or not there are types, so it cannot settle this.
 
 ## Words
 
@@ -13,10 +13,10 @@ Used the same way everywhere, each defined once where it first appears.
 | Word | Meaning |
 |---|---|
 | groups | what a sorting produces; a sorting always produces groups |
-| four types like ours | our fitted four-group model treated as true, then simulated; children of a group share its diagnosis rates |
+| four types like ours | our four-group model fitted separately within each age band and survey era (up to 16 profiles in all), treated as true and simulated; children of a type share its diagnosis rates |
 | many overlapping types | six or eight groups fitted the same way; borders overlap, many children sit between groups |
-| scales, unevenly filled | no groups; children differ by degree along a few scales, and their spread along the scales is lopsided and bunched, not a bell |
-| scales, smooth bell | the same, with the spread a smooth bell curve; what the simulated "no types" surveys use |
+| scales, uneven spread | no groups; children differ by degree along four scales, with a spread copied from the real children's own (blurred); simulated for clumping only |
+| scales, smooth bell | the same with a bell-shaped spread, fitted within each age band and era; the simulated "no types" surveys |
 | clumping score | how much better the answers fit when the spread along the two drawn scales may have lumps than when it must be one smooth bell; a log-likelihood gain |
 | fit score | the Bayesian information criterion (BIC); lower is better; a difference of 10 is usually read as very strong |
 
@@ -37,21 +37,23 @@ Used the same way everywhere, each defined once where it first appears.
 |---|---|---|
 | Children with exactly ADHD and anxiety | 147 | `context.json` example.count |
 | Main sorting's own probability for those answers | 53% mental health and behavior, 47% fewer diagnoses | `context.json` example.class_probabilities |
-| Bootstrap: 200 resamples of the families, refit each time | 131 mental health and behavior, 69 fewer diagnoses | `extras.json` followed |
+| Bootstrap: 200 resamples of the families, refit each time | 131 mental health and behavior, 69 fewer diagnoses (a second run with other random draws: 143 kept) | `extras.json` followed; `null_checks_summary.json` |
 | Why 131/200 differs from 53%: 53% is one sorting's probability; the re-runs move the border itself | | |
 | Children the sorting is less than 80% sure about | 37% | `numbers.json` share_best_fit_below_80 |
 | Borders move in a world with four true types too | same answers kept their group 155 of 200 (no types 196, a second real run 143) | `null_checks_summary.json` labels |
 
-## Step 2. Pictures cannot settle it
+## Map (step 1)
 
 | Claim | Number | Source |
 |---|---|---|
 | Our drawing places each child by one random draw from where their answers could put them, under a bell-curve model, so every set comes out as one round cloud | | `scripts/build_site_data.py` (positions), `src/nsch_subtypes/latent_trait.py` |
 
-## Step 3. Replication passes without types
+## Step 2. Replication passes without types
 
 | Claim | Number | Source |
 |---|---|---|
+| Replication is the evidence subtype studies point to, though few run it | 9% of 156 studies used independent replication | Agelink van Rentergem et al. 2021 |
+| Two tests are replication on different children (later years; 2025); the two age tests reuse children and are consistency checks | | `docs/validation-checklist.md` |
 | Pass mark, fixed before fitting | 0.65 adjusted Rand index (Steinley 2004, lower bound of "moderate") | `simulations.json` pass_mark |
 | Real scores: 2016–21 vs 2022–24; vs 2025; ages 6–11; ages 12–17 | 0.71, 0.79, 0.71, 0.77 | `simulations.json` real |
 | Surveys per world | 100 | `replication_calibration*_age-year.csv` |
@@ -64,7 +66,7 @@ Used the same way everywhere, each defined once where it first appears.
 | Real children inside every world's range on every test, mostly in the lower half | beats 23, 70, 6, 16 of no-type; 27, 35, 1, 10 of four-type; 64, 76, 17, 10 of eight-type | `simulations.json` |
 | Types fitted to everyone, not changing with age and era, made the real children look worse than every four-type survey on three tests; unfair to types | | `replication_calibration.csv` |
 
-## Step 4. What tells them apart
+## Step 3. What tells them apart
 
 | Claim | Number | Source |
 |---|---|---|
@@ -74,14 +76,15 @@ Used the same way everywhere, each defined once where it first appears.
 | Six and eight overlapping types | 64 to 123 and 69 to 117: consistent | `lumpiness_types_age-year.csv` |
 | Scales, smooth bell | 27 to 71; none of 50 reaches 94: ruled out | `lumpiness_scales_age-year.csv` |
 | The bell range depends on how the surveys are built | 11–27 (two scales), 45–88 (four scales), 27–71 (four, by age and era) | `smooth_nulls.csv`, `extras.json`, `lumpiness_scales_age-year.csv` |
+| Scales with a spread copied (blurred) from the real children's four-scale spread, scored on two scales | 128 to 198; all 50 above 94: too clumped as built | `lumpiness_blurred4_2d.csv` |
 | Measured on four scales directly: bell-shaped surveys never reach the real value; surveys from a blurred copy of the real children's own lopsided spread sometimes do | real 228.6; bell 79.8–154.9 (0 of 100); blurred 145.7–281.6 (5 of 100) | `lumpiness_direct_scales4.csv` |
 | Adding one group on top of the two drawn scales improves the fit score by 7; more groups do not | 105,290 → 105,283 | `factor_mixture.csv` |
-| Four scales fit better than every number of groups from 1 to 12 | 104,877 vs 105,655 (eight groups, the best); gap 778 | `extras.json` scales_bic, `model_comparison.csv`; 9–12 groups from `03_fit_lca.py --k-min 9 --k-max 12` |
+| Four scales fit better than every number of groups from 1 to 12 | 104,877 vs 105,655 (eight groups, the best; gap 778) and 106,427 (our four; gap 1,550) | `extras.json` scales_bic, `model_comparison.csv`; 9–12 groups from `03_fit_lca.py --k-min 9 --k-max 12` |
 | Many groups can imitate scales, so fit cannot rule out many overlapping types | | Lubke and Neale 2006 |
 
-Why fit and clumping agree: fit compares groups with scales that assume a bell; clumping asks whether the spread is a bell. Scales with a lopsided spread satisfy both.
+Fit favors scales, but its scales model assumes a smooth bell, which clumping rules out, and many groups can imitate scales; so fit confirms four types like ours are a poor description and cannot choose among the rest. The clumping comparison is sensitive to how it is measured: the blurred-spread world sits above the real children on two scales and mostly below them on four. Two results hold on every version: four types like ours too clumped, a smooth bell too smooth.
 
-## Step 5. What it means
+## Step 4. What it means
 
 | Claim | Number | Source |
 |---|---|---|
@@ -94,6 +97,6 @@ Why fit and clumping agree: fit compares groups with scales that assume a bell; 
 ## What we do not claim
 
 - That autism has no subtypes. Yes-or-no diagnoses reported by parents may be unable to show subtypes that exist.
-- Which of "scales, unevenly filled" and "many overlapping types" is right.
+- Which of "many overlapping types" and "scales with an uneven spread" is right, or how uneven the spread would be.
 - That the Litman subtypes are wrong. We did not reanalyze their data.
 - That the bunching comes from the children. Who is evaluated, by whom, and how many diagnoses a visit produces depend on access and money.

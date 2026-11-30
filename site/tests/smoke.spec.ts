@@ -26,8 +26,8 @@ test('the opening is in the HTML before any script runs', async ({ browser }) =>
 	const page = await context.newPage();
 	await page.goto('./');
 	await expect(page.getByRole('heading', { level: 1 })).toContainText(/Our four autism groups replicated\. So did \d+ of 100 simulated surveys/);
-	await expect(page.getByText(/So did most\s+surveys made by computer in which children have no subtypes at all/)).toBeVisible();
-	await expect(page.getByRole('img', { name: /^Set [ABC]: children not yet sorted/ })).toHaveCount(3);
+	await expect(page.getByText(/So did most\s+surveys we simulated in which children have no subtypes at all/)).toBeVisible();
+	await expect(page.getByRole('img', { name: /^Four types like ours, clumping:/ })).toHaveCount(1);
 	await expect(page.getByText(/have\s+exactly those answers/)).toBeVisible();
 	await expect(page.getByText('nothing here can tell you which group your child is in')).toBeVisible();
 	await context.close();
@@ -96,18 +96,14 @@ test('methods: the year figure steps through the survey years', async ({ page })
 	await expect(figure.locator('output')).toHaveText('2021', { timeout: 3000 });
 });
 
-test('guessing which set was built from types names all three and moves focus to the answer', async ({ page }) => {
+test('the summary figure shows every kind on both checks and passes an accessibility scan', async ({ page }) => {
 	await page.goto('./');
-	const looking = page.locator('#looking');
-	await expect(looking.getByText('The real children', { exact: true })).toHaveCount(0);
-	await looking.getByRole('button', { name: 'Sort each into four groups' }).click();
-	await expect(looking.getByRole('img', { name: /^Set [ABC]: children sorted into four groups/ })).toHaveCount(3);
-	await looking.getByRole('button', { name: 'B', exact: true }).click();
-	const status = looking.getByRole('status');
-	await expect(status).toContainText('It was C. B is the real children');
-	await expect(status).toBeFocused();
-	await expect(looking.getByText('The real children', { exact: true })).toHaveCount(1);
-	const results = await new AxeBuilder({ page }).include('.sorted').analyze();
+	const figure = page.locator('#apart figure.two');
+	await expect(figure.getByRole('img', { name: /, replication:/ })).toHaveCount(3);
+	await expect(figure.getByRole('img', { name: /, clumping:/ })).toHaveCount(5);
+	await expect(figure.getByText('Not run')).toHaveCount(2);
+	await expect(page.locator('#child ul.keeps li')).toHaveCount(3);
+	const results = await new AxeBuilder({ page }).include('#apart figure.two').include('#child ul.keeps').analyze();
 	expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
 });
 
@@ -119,12 +115,12 @@ test('the story steps are in the HTML with their numbers', async ({ browser }) =
 	await expect(child).toContainText(/group \d+ times and in the[\s\S]+?group \d+ times/);
 	await expect(child.getByRole('img', { name: /re-runs, the same answers were put in/ })).toHaveCount(1);
 	const tests = page.locator('#tests');
-	await expect(tests).toContainText(/\d+ of 100\s+scales/);
+	await expect(tests).toContainText(/\d+ of 100 surveys with scales/);
 	await expect(tests).toContainText(/Scales: \d+ of 100 surveys\s+pass/);
 	const apart = page.locator('#apart');
 	await expect(apart.getByRole('img')).not.toHaveCount(0);
-	await expect(apart.getByRole('figure', { name: /After fit/ })).toContainText('Where these children are');
-	await expect(page.getByText('These children are not four types like ours.')).toBeVisible();
+	await expect(apart.locator('figure.two')).toContainText('Too clumped');
+	await expect(page.getByText(/These children are not four types like ours, and they do not spread out in a smooth/)).toBeVisible();
 	await expect(page.getByRole('link', { name: 'study in Nature Genetics' })).toHaveAttribute('href', /s41588-025-02224-z/);
 	await context.close();
 });
@@ -133,8 +129,6 @@ test('on a phone nothing on the story scrolls sideways', async ({ page, isMobile
 	phoneOnly(isMobile);
 	await page.goto('./');
 	await page.getByRole('application').waitFor();
-	await page.getByRole('button', { name: 'Sort each into four groups' }).click();
-	await page.getByRole('button', { name: "I can't tell" }).click();
 	const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 	expect(overflow).toBeLessThanOrEqual(0);
 });
@@ -152,10 +146,10 @@ test('every page is reachable under the subpath', async ({ page }) => {
 	}
 });
 
-test('the guide lists the five steps, jumps to one and marks where the reader is', async ({ page }) => {
+test('the guide lists the four steps, jumps to one and marks where the reader is', async ({ page }) => {
 	await page.goto('./');
 	const guide = page.getByRole('navigation', { name: 'Steps of the story' });
-	await expect(guide.getByRole('link')).toHaveCount(5);
+	await expect(guide.getByRole('link')).toHaveCount(4);
 	await guide.getByRole('link', { name: /The usual test passes without types/ }).click();
 	await expect(page.locator('#tests')).toBeInViewport();
 	await expect(guide.locator('[aria-current="step"]')).toContainText('The usual test passes without types');
