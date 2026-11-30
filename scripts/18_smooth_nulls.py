@@ -58,6 +58,11 @@ prefers), the same way as everything above, and writes
 age band and survey era, as in step 15's matched worlds, and the files are
 ``lumpiness_types_age-year.csv`` and ``.json``.
 
+``--scales-k D [D ...]`` does the same for sets with no types, simulated from
+D-scale latent trait models, and writes ``lumpiness_scales.csv`` (or
+``lumpiness_scales_age-year.csv`` with ``--depend-on age-year``, the
+comparison that matches the age-and-era type sets).
+
 Outputs, under ``--results``::
 
     smooth_nulls.csv     one row per (data, replicate): improvement, uncertain_share
@@ -152,8 +157,9 @@ def main() -> None:
     parser.add_argument("--widths", type=float, nargs="+", default=[0.25, 0.5, 1.0], help="blur widths, in standard deviations of a scale")
     parser.add_argument("--n-starts", type=int, default=5, help="starting points for each class fit")
     parser.add_argument("--class-k", type=int, nargs="+", default=None, help="score lumpiness for sets from these J-class models and stop")
+    parser.add_argument("--scales-k", type=int, nargs="+", default=None, help="score lumpiness for no-type sets from these D-scale models and stop")
     parser.add_argument(
-        "--depend-on", choices=("none", "age-year"), default="none", help="with --class-k, fit the J-class models within age band and survey era cells"
+        "--depend-on", choices=("none", "age-year"), default="none", help="with --class-k or --scales-k, fit the models within age band and survey era cells"
     )
     parser.add_argument("--direct", type=int, default=None, help="measure lumpiness on this many scales directly and stop (see the module docstring)")
     parser.add_argument("--direct-width", type=float, default=1.0, help="blur width for --direct, in standard deviations of a scale")
@@ -182,6 +188,27 @@ def main() -> None:
                 log(f"   {j} types {r}: lumpiness {gain:.1f}")
         out = pd.DataFrame(rows)
         stem = "lumpiness_types" + ("" if args.depend_on == "none" else f"_{args.depend_on}")
+        out.to_csv(args.results / f"{stem}.csv", index=False)
+        summary = {name: [float(g.min()), float(g.median()), float(g.max())] for name, g in out.groupby("data")["improvement"]}
+        save_json({"replicates": args.replicates, "depend_on": args.depend_on, "summary": summary}, args.results / f"{stem}.json")
+        log(f"wrote {stem}.csv and {stem}.json to {args.results}")
+        return
+
+    if args.scales_k:
+        table, flags = load_analysis(MAIN_YEARS)
+        X = to_flag_matrix(table, flags)
+        cells = step15.strata(table, args.depend_on)
+        rows = []
+        for d in args.scales_k:
+            log(f"fitting {d}-scale models within {len(np.unique(cells))} cell(s)")
+            traits = {int(c): fit_latent_trait(X[cells == c], n_dims=d, seed=args.seed) for c in np.unique(cells)}
+            for r in range(args.replicates):
+                fake = step15.simulate_by_cell(traits, cells, X.shape[1], seed=args.seed + 5000 + 100 * d + r)
+                gain = fit_latent_density(fit_latent_trait(fake, n_dims=2, seed=args.seed), fake).improvement
+                rows.append({"data": f"{d} scales", "replicate": r, "improvement": gain})
+                log(f"   {d} scales {r}: lumpiness {gain:.1f}")
+        out = pd.DataFrame(rows)
+        stem = "lumpiness_scales" + ("" if args.depend_on == "none" else f"_{args.depend_on}")
         out.to_csv(args.results / f"{stem}.csv", index=False)
         summary = {name: [float(g.min()), float(g.median()), float(g.max())] for name, g in out.groupby("data")["improvement"]}
         save_json({"replicates": args.replicates, "depend_on": args.depend_on, "summary": summary}, args.results / f"{stem}.json")
