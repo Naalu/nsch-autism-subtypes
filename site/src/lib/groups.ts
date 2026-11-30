@@ -17,11 +17,10 @@ export const GROUP_COLORS = ['#969ba8', '#0b78a8', '#6b46c1', '#bf5a2a'] as cons
 export const SLOT_COLORS = [...GROUP_COLORS, '#1f8a70', '#a03a9a', '#9a7a00', '#c2417a'] as const;
 
 /**
- * The two made-up worlds the real children are compared with, wherever they appear:
- * slate blue for children made up from the two scales with no groups, amber for children
- * made up from four separate types. The real children are always ink. The pair was
- * checked on its own (ΔE 26.8 under the worst color-vision simulation) and marks also
- * differ in shape, so color is never the only cue.
+ * The two kinds of simulated survey the real children are compared with, wherever they appear:
+ * green for surveys with scales and no groups, navy for surveys with types. The real children
+ * are always ink. Marks also differ in shape (open circles for scales, squares for types), so
+ * color is never the only cue.
  */
 export const WORLD = { scales: '#2f855a', types: '#1e3a8a' } as const;
 

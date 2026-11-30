@@ -42,11 +42,10 @@
 	<div class="tally" aria-live="polite">
 		<p><span class="big">{realPasses} of {rows.length}</span> tests passed by the <strong>real children</strong></p>
 		<p>
-			<span class="big">{passing(lowest.none)} of {sets}</span> sets of <strong>simulated children with no types</strong> pass all
-			{rows.length}
+			<span class="big">{passing(lowest.none)} of {sets}</span> surveys with <strong>scales</strong> pass all {rows.length}
 		</p>
 		<p>
-			<span class="big">{passing(lowest.types)} of {sets}</span> sets <strong>simulated from four types</strong> pass all {rows.length}
+			<span class="big">{passing(lowest.types)} of {sets}</span> surveys with <strong>four types like ours</strong> pass all {rows.length}
 		</p>
 	</div>
 
@@ -64,9 +63,9 @@
 		<li><svg viewBox="0 0 14 14" aria-hidden="true"><rect x="5.5" y="0" width="3" height="14" fill="var(--ink)" /></svg>The real children</li>
 		<li>
 			<svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="4" fill="none" stroke={WORLD.scales} stroke-width="1.6" /></svg>One
-			simulated set with no types
+			survey with scales
 		</li>
-		<li><svg viewBox="0 0 14 14" aria-hidden="true"><rect x="3" y="3" width="8" height="8" fill={WORLD.types} /></svg>One set simulated from four types</li>
+		<li><svg viewBox="0 0 14 14" aria-hidden="true"><rect x="3" y="3" width="8" height="8" fill={WORLD.types} /></svg>One survey with four types like ours</li>
 		<li><svg viewBox="0 0 14 14" aria-hidden="true"><line x1="7" x2="7" y1="0" y2="14" class="pass" /></svg>Pass mark</li>
 	</ul>
 
@@ -87,14 +86,14 @@
 			<div class="label">
 				<p>{row.label}</p>
 				<p class="counts">
-					Real children: <strong>{two(row.real)}, {row.real >= mark ? 'pass' : 'fail'}</strong>. No types: {none} of {row.noGroups.length} sets
+					Real children: <strong>{two(row.real)}, {row.real >= mark ? 'pass' : 'fail'}</strong>. Scales: {none} of {row.noGroups.length} surveys
 					pass. Four types: {types} of {row.fourGroups.length}.
 				</p>
 			</div>
 			<svg
 				viewBox="0 0 {W} {H}"
 				role="img"
-				aria-label="{row.label}: real children {two(row.real)}, higher than {beats} of the {row.noGroups.length} sets with no types; sets with no types {two(Math.min(...row.noGroups))} to {two(Math.max(...row.noGroups))}; sets from four types {two(Math.min(...row.fourGroups))} to {two(Math.max(...row.fourGroups))}"
+				aria-label="{row.label}: real children {two(row.real)}, higher than {beats} of the {row.noGroups.length} surveys with scales; surveys with scales {two(Math.min(...row.noGroups))} to {two(Math.max(...row.noGroups))}; surveys with four types {two(Math.min(...row.fourGroups))} to {two(Math.max(...row.fourGroups))}"
 			>
 				<rect x={PAD} y="2" width={Math.max(x(mark) - PAD, 0)} height={H - 4} class="failzone" />
 				{#each TICKS as tick}
@@ -143,7 +142,7 @@
 		<summary>The values as a table</summary>
 		<table>
 			<thead>
-				<tr><th scope="col">Check</th><th scope="col">Real</th><th scope="col">No types</th><th scope="col">Four types</th></tr>
+				<tr><th scope="col">Check</th><th scope="col">Real</th><th scope="col">Scales</th><th scope="col">Four types</th></tr>
 			</thead>
 			<tbody>
 				{#each rows as row}

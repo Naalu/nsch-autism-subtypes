@@ -41,6 +41,7 @@
 			{ label: 'No types: two scales', values: shape('continuum'), color: WORLD.scales },
 			{ label: 'No types: three scales', values: lumpy('three_scales'), color: WORLD.scales },
 			{ label: 'No types: four scales', values: lumpy('four_scales'), color: WORLD.scales },
+			{ label: 'No types: four scales, changing with age and era', values: sim.lumpy_scales ?? [], color: WORLD.scales },
 			{ label: 'No types: smoothed real spread', values: lumpy('smooth'), color: WORLD.scales },
 			{ label: `Eight types${sim.lumpy_matched ? ', changing with age and era' : ''}`, values: sim.lumpy_types?.['8 types'] ?? [], color: WORLD.types, square: true },
 			{ label: `Six types${sim.lumpy_matched ? ', changing with age and era' : ''}`, values: sim.lumpy_types?.['6 types'] ?? [], color: WORLD.types, square: true },
@@ -78,6 +79,19 @@
 		{ key: 'followed_count', label: 'Children with exactly ADHD and anxiety', digits: 0, pct: false }
 	] as const;
 	const bic = $derived(extras.scales_bic);
+	const verdict = $derived({
+		pass: {
+			four: sim.kinds[sim.types_main] ? passingAll(sim.types_main) : 0,
+			eight: sim.kinds.eight_types_age_year ? passingAll('eight_types_age_year') : 0,
+			bell: passingAll(sim.main)
+		},
+		clump: {
+			four: sim.lumpy_types?.['4 types'] ? range(sim.lumpy_types['4 types']) : range(shape('classes')),
+			many: range([...(sim.lumpy_types?.['6 types'] ?? []), ...(sim.lumpy_types?.['8 types'] ?? [])]),
+			blurred: direct ? `${direct.smooth.filter((x) => x >= direct.real).length} of ${direct.smooth.length} blurred sets reach it` : 'not run',
+			bell: range(sim.lumpy_scales ?? lumpy('four_scales'))
+		}
+	});
 	const bestClassBic = $derived(Math.min(...data.evidence.model_comparison.filter((m) => m.family === 'latent class').map((m) => m.bic)));
 </script>
 
@@ -99,6 +113,7 @@
 			<a href="#checklist">The checklist</a>
 			<a href="#clumping">Clumping</a>
 			<a href="#fit">Fit</a>
+			<a href="#verdict">The verdict</a>
 			<a href="#outcomes">Outcomes</a>
 			<a href="#literature">Related work</a>
 			<a href="#recipe">The recipe</a>
@@ -289,12 +304,15 @@
 		{/if}
 		<SpreadPanels spread={extras.spread} />
 		<p class="prose after-figure">
-			What would overturn the claim that scales explain most of it: real children piling up as much as sets with four types. They
-			pile up far less, whether the four types are fitted to everyone or change with age and era.{#if sim.lumpy_types}&nbsp;Sets built from six or eight types pile up about as much as the real
-				children, so clumping, like replication, cannot tell scales from many overlapping types.{/if} Whether anything is left over is
-			less certain. On the two drawn scales no set with no types reaches
-			the real children; on four scales, a few sets drawn from a blurred copy of their own spread do. We read this as a small leftover
-			that these data cannot pin down.
+			The story compares like with like: every kind of simulated set there changes with age band and survey era, 50 sets per kind
+			(clumping takes longer to score than replication, which has 100). On that basis the real children pile up far less than sets
+			with four types and more than every set with no types, while sets with six or eight types bracket them. The no-type range
+			depends on how the sets are built ({range(shape('continuum'))} with two scales, {range(lumpy('four_scales'))} with four, and
+			{range(sim.lumpy_scales ?? lumpy('four_scales'))} with four that change with age and era), and the real value is above all
+			three. On four scales directly, bell-shaped sets never reach the real value but sets from a blurred copy of the real spread
+			sometimes do. We read this as children who vary along scales whose spread is lopsided and bunched, which many overlapping
+			types would also produce. What would overturn it: real children piling up as much as sets with four types, or no more than
+			sets with no types.
 		</p>
 		<h3 id="mixture">Scales with groups on top</h3>
 		<p class="prose">
@@ -327,8 +345,57 @@
 		<FitBars evidence={data.evidence} scales={bic} />
 		<p class="prose after-figure">
 			A latent class model with enough groups can mimic a latent trait model, so fit alone cannot rule groups out; it says that, among
-			the models compared, scales describe these answers with fewer parameters.
+			the models compared, scales describe these answers with fewer parameters. Fit and clumping do not conflict: the latent trait
+			models here assume a normal spread of positions, and clumping shows the real spread is not normal. Scales with a lopsided
+			spread satisfy both, and the factor mixture's small gain from one group (above) fits that departure from normality as well
+			as it fits separate types (Bauer and Curran 2003 show how non-normality alone produces apparent classes).
 		</p>
+		<h3 id="verdict">The verdict, check by check</h3>
+		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+		<div class="table-wrap" role="region" aria-label="Verdict by check and description; scrolls sideways on small screens" tabindex="0">
+			<table>
+				<caption>Could the real children have come from each description? Simulated sets change with age band and survey era.</caption>
+				<thead>
+					<tr>
+						<th scope="col">Check</th>
+						<th scope="col">Four types like ours</th>
+						<th scope="col">Many overlapping types</th>
+						<th scope="col">Scales, unevenly filled</th>
+						<th scope="col">Scales, smooth bell</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<th scope="row">Replication: sets passing all four tests</th>
+						<td>{verdict.pass.four} of 100</td>
+						<td>{verdict.pass.eight} of 100 (eight types)</td>
+						<td>Not simulated</td>
+						<td>{verdict.pass.bell} of 100</td>
+					</tr>
+					<tr>
+						<th scope="row">Clumping (real children {Math.round(extras.lumpiness.real)})</th>
+						<td>Too clumped: {verdict.clump.four}</td>
+						<td>Consistent: {verdict.clump.many}</td>
+						<td>Consistent on four scales: {verdict.clump.blurred}</td>
+						<td>Too smooth: {verdict.clump.bell}</td>
+					</tr>
+					<tr>
+						<th scope="row">Fit (BIC, lower is better)</th>
+						<td>Worse: best groups {count(bestClassBic)}</td>
+						<td>Worse, but enough groups can imitate scales</td>
+						<td>Best family: four scales {count(bic['4'])}</td>
+						<td>Best fit, but too smooth</td>
+					</tr>
+					<tr>
+						<th scope="row">Overall</th>
+						<td>Ruled out</td>
+						<td>Possible</td>
+						<td>Possible</td>
+						<td>Ruled out</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
 	</section>
 
 	<section aria-labelledby="outcomes">

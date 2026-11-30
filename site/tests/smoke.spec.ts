@@ -25,8 +25,8 @@ test('the opening is in the HTML before any script runs', async ({ browser }) =>
 	const context = await browser.newContext({ javaScriptEnabled: false });
 	const page = await context.newPage();
 	await page.goto('./');
-	await expect(page.getByRole('heading', { level: 1 })).toContainText(/Our autism subtypes replicated\. So did \d+ of 100 simulated surveys/);
-	await expect(page.getByText(/Most surveys made by computer with no groups in them passed the same\s+tests/)).toBeVisible();
+	await expect(page.getByRole('heading', { level: 1 })).toContainText(/Our four autism groups replicated\. So did \d+ of 100 simulated surveys/);
+	await expect(page.getByText(/So did most\s+surveys made by computer in which children have no subtypes at all/)).toBeVisible();
 	await expect(page.getByRole('img', { name: /^Set [ABC]: children not yet sorted/ })).toHaveCount(3);
 	await expect(page.getByText(/have\s+exactly those answers/)).toBeVisible();
 	await expect(page.getByText('nothing here can tell you which group your child is in')).toBeVisible();
@@ -116,14 +116,15 @@ test('the story steps are in the HTML with their numbers', async ({ browser }) =
 	const page = await context.newPage();
 	await page.goto('./');
 	const child = page.locator('#child');
-	await expect(child).toContainText(/group \d+ times and in the .+ group\s+\d+ times/);
+	await expect(child).toContainText(/group \d+ times and in the[\s\S]+?group \d+ times/);
 	await expect(child.getByRole('img', { name: /re-runs, the same answers were put in/ })).toHaveCount(1);
 	const tests = page.locator('#tests');
-	await expect(tests).toContainText(/and so do \d+ of the 100 sets with no types/);
-	await expect(tests).toContainText(/No types: \d+ of 100 sets\s+pass/);
+	await expect(tests).toContainText(/\d+ of 100\s+scales/);
+	await expect(tests).toContainText(/Scales: \d+ of 100 surveys\s+pass/);
 	const apart = page.locator('#apart');
 	await expect(apart.getByRole('img')).not.toHaveCount(0);
-	await expect(page.getByText('On these data, passing the usual tests did not show')).toBeVisible();
+	await expect(apart.getByRole('figure', { name: /After fit/ })).toContainText('Where these children are');
+	await expect(page.getByText('These children are not four types like ours.')).toBeVisible();
 	await expect(page.getByRole('link', { name: 'study in Nature Genetics' })).toHaveAttribute('href', /s41588-025-02224-z/);
 	await context.close();
 });
@@ -143,7 +144,7 @@ test('every page is reachable under the subpath', async ({ page }) => {
 		['Evidence', 'Evidence'],
 		['Explore', 'Explore'],
 		['Methods and paper', 'Methods and paper'],
-		['Story', 'Our autism subtypes replicated']
+		['Story', 'Our four autism groups replicated']
 	]) {
 		await page.goto('./');
 		await page.getByRole('navigation', { name: 'Pages' }).getByRole('link', { name: link, exact: true }).click();
@@ -155,9 +156,9 @@ test('the guide lists the five steps, jumps to one and marks where the reader is
 	await page.goto('./');
 	const guide = page.getByRole('navigation', { name: 'Steps of the story' });
 	await expect(guide.getByRole('link')).toHaveCount(5);
-	await guide.getByRole('link', { name: /The tests pass both/ }).click();
+	await guide.getByRole('link', { name: /The usual test passes without types/ }).click();
 	await expect(page.locator('#tests')).toBeInViewport();
-	await expect(guide.locator('[aria-current="step"]')).toContainText('The tests pass both');
+	await expect(guide.locator('[aria-current="step"]')).toContainText('The usual test passes without types');
 });
 
 test('a note opens in place under its sentence, and the replay counts every re-run', async ({ page }) => {

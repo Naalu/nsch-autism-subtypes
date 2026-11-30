@@ -30,7 +30,7 @@
 		{/each}
 		{#each rows as row, i}
 			<text x="0" y={i * ROW + ROW / 2 - 2} class="label">{row.label}</text>
-			<text x="0" y={i * ROW + ROW / 2 + 12} class="range">{range(row.values)} across {row.values.length} sets</text>
+			<text x="0" y={i * ROW + ROW / 2 + 12} class="range">{range(row.values)} across {row.values.length} surveys</text>
 			{#each row.values as v}
 				{#if row.square}
 					<rect x={x(v) - 2.5} y={i * ROW + ROW / 2 - 2.5} width="5" height="5" fill={row.color} fill-opacity="0.5" />
@@ -51,7 +51,7 @@
 		<line x1={x(real)} x2={x(real)} y1="0" y2={rows.length * ROW + 18} stroke="#1c2230" stroke-width="2.5" />
 		<text x={x(real) + 6} y={rows.length * ROW + 30} class="real">{realLabel} {Math.round(real)}</text>
 	</svg>
-	<figcaption>Lumpiness of every simulated set, one mark per set, with the middle set ticked. The black line is the real children.</figcaption>
+	<figcaption>Clumping score of every survey made by computer, one mark per survey, with the middle one ticked. The black line is the real children.</figcaption>
 </figure>
 
 <style>
