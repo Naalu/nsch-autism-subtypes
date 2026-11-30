@@ -362,15 +362,17 @@
 		<ChecksChart {rows} {lowest} fixed={MARK} />
 		<p class="prose">
 			All four tests passed: {list(worlds.map((w) => `${w.pass} of ${w.sets} surveys ${w.short}`))}. With no types, between
-			{ladderLow} and {noTypesPass} of {sets} passed, depending on how closely we matched them to the real survey. Passing barely tells
-			four types from none{#if eight}, and surveys with eight overlapping types pass less often than surveys with none{/if}.
+			{ladderLow} and {noTypesPass} of {sets} passed, depending on how closely we matched them to the real survey{#if sim.kinds.blurred_scales}, and {kindPass('blurred_scales')} did
+				when the children's spread along the scales was a blurred copy of the real children's own, lumpier than a bell{/if}. Passing
+			barely tells four types from none{#if eight}, and surveys with {sim.kinds.six_types_age_year ? `six or eight overlapping types pass less often (${kindPass('six_types_age_year')} and ${kindPass('eight_types_age_year')})` : 'eight overlapping types pass less often'} than surveys with none{/if}.
 		</p>
 		<p class="prose">
 			Where the real children land says more. On {word(lowTests.length)} of the four tests, at least {lowShare} of every 100
 			surveys with no types, and of every 100 with four types like ours, replicate better than the real children do{#if fixedBelow}, and
 			the real children score below every survey built from our four groups exactly as fitted{/if}. A stricter mark does not rescue
 			the test: just above our own groups' lowest score, where our groups fail two tests, {stillPassKind(sim.types_main)} four-type
-			surveys and {stillPassKind(sim.main)} no-type surveys still pass.<Note label="More on the replication results"
+			surveys and {stillPassKind(sim.main)} no-type surveys still pass{#if sim.kinds.blurred_scales}, and {stillPassKind('blurred_scales')} with the
+				blurred copy{/if}.<Note label="More on the replication results"
 				>{#if ladder}With two scales {ladder.two} of {sets} passed, with four {ladder.four}, and with four that change with age and era
 					{noTypesPass}.&nbsp;{/if}{#if eight}At the stricter mark, {stillPassKind('eight_types_age_year')} eight-type surveys also pass.&nbsp;{/if}On
 				the 2025 test the real children sit in the upper part of the no-type and eight-type ranges and near the middle of the four-type
@@ -459,10 +461,6 @@
 			>
 		</p>
 		<div class="gains"><GainBars rows={gainRows} /></div>
-		<p class="caption">
-			Each bar is how much a description of the child cuts the error of a guess that only counts diagnoses, for the 2025 children.
-			Bars left of the "count" line do worse than counting.
-		</p>
 		<p class="prose">
 			The differences between children still matter, wherever the borders fall. One in four children in the group with both kinds
 			of diagnoses went without health care they needed in the past year, against about one in fourteen in the group with the
