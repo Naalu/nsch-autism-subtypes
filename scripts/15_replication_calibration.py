@@ -66,6 +66,15 @@ Outputs, under ``--results``::
     replication_calibration.csv      one row per (data, replicate, check): ari, n
     replication_calibration.json     the real values, the simulated ranges and the settings
 
+Scales with an uneven spread
+----------------------------
+``--blurred-scales`` simulates only sets with no classes whose children sit
+on four scales with a lopsided spread: the four-scale model is fitted to the
+real children, their spread along the scales is estimated with no assumed
+shape, blurred (``--blur-width``, as step 18 does), and children are drawn
+from it. This is the replication check for the story's "scales with an
+uneven spread". Outputs are named replication_calibration_blurred4.*.
+
 Usage::
 
     python scripts/15_replication_calibration.py --results results_k4 --k 4
@@ -75,6 +84,7 @@ Usage::
 
 from __future__ import annotations
 
+import importlib
 import json
 from pathlib import Path
 
@@ -83,7 +93,7 @@ import pandas as pd
 
 from _common import MAIN_YEARS, backend_or_exit, load_analysis, load_lca_fit, log, make_parser, resolve_k, save_json
 from nsch_subtypes.data import to_flag_matrix
-from nsch_subtypes.latent_trait import fit_latent_trait, simulate_latent_trait
+from nsch_subtypes.latent_trait import fit_latent_density, fit_latent_trait, simulate_latent_trait
 from nsch_subtypes.lca import simulate_classes
 from nsch_subtypes.validate import ARI_PASS, adjusted_rand_index, class_probabilities, match_classes, relabel_to_match
 
@@ -216,6 +226,8 @@ def main() -> None:
         default=None,
         help="simulate only sets with types, from a model with this many classes fitted within each --depend-on cell (see the docstring)",
     )
+    parser.add_argument("--blurred-scales", action="store_true", help="simulate only sets from four scales with a blurred real spread (see the docstring)")
+    parser.add_argument("--blur-width", type=float, default=1.0, help="with --blurred-scales, how far to blur the real spread, in scale units")
     parser.add_argument("--n-starts", type=int, default=20)
     parser.add_argument("--kmeans-starts", type=int, default=200, help="k-means starts per seed, as in step 4")
     parser.add_argument("--kmeans-seeds", type=int, default=5, help="k-means seeds per dataset; the lowest-inertia solution is scored, as in step 4")
@@ -234,9 +246,16 @@ def main() -> None:
     traits = {int(cell): fit_latent_trait(X[cells == cell], n_dims=args.scales, seed=args.seed) for cell in np.unique(cells)}
     for cell in traits:
         log(f"   cell {cell}: {int((cells == cell).sum())} children, {int((cells_2025 == cell).sum())} in 2025")
-    main_run = args.scales == 2 and args.depend_on == "none" and args.types_k is None
+    main_run = args.scales == 2 and args.depend_on == "none" and args.types_k is None and not args.blurred_scales
     stem = "replication_calibration"
-    if args.types_k is not None:
+    if args.blurred_scales:
+        step18 = importlib.import_module("18_smooth_nulls")
+        stem += "_blurred4"
+        log("fitting four scales and the real children's free-shape spread along them, then blurring it")
+        trait4 = fit_latent_trait(X, n_dims=4, seed=args.seed)
+        spread = fit_latent_density(trait4, X, n_points=11)
+        blurred = step18.blur_axes(spread.nodes, spread.weights, args.blur_width)
+    elif args.types_k is not None:
         stem += f"_types{args.types_k}" + ("" if args.depend_on == "none" else f"_{args.depend_on}")
         log(f"fitting {args.types_k}-class models within each cell, to simulate sets with types")
         type_models = {int(cell): backend["lca"](X[cells == cell], args.types_k, n_starts=args.n_starts, seed=args.seed) for cell in np.unique(cells)}
@@ -245,7 +264,14 @@ def main() -> None:
 
     rows = []
     for r in range(args.replicates):
-        if args.types_k is not None:
+        if args.blurred_scales:
+            simulated = {
+                "blurred spread": (
+                    step18.simulate_from_grid(trait4, spread.nodes, blurred, X.shape[0], seed=args.seed + 1100 + r),
+                    step18.simulate_from_grid(trait4, spread.nodes, blurred, X_2025.shape[0], seed=args.seed + 1200 + r),
+                )
+            }
+        elif args.types_k is not None:
             simulated = {
                 f"{args.types_k} types": (
                     simulate_classes_by_cell(type_models, cells, X.shape[1], seed=args.seed + 900 + r),
@@ -308,6 +334,8 @@ def main() -> None:
                 "scales": args.scales,
                 "depend_on": args.depend_on,
                 "types_k": args.types_k,
+                "blurred_scales": args.blurred_scales,
+                "blur_width": args.blur_width,
                 "n_starts": args.n_starts,
                 "kmeans_starts": args.kmeans_starts,
                 "kmeans_seeds": args.kmeans_seeds,
