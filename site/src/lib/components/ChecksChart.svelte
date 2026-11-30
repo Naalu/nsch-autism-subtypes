@@ -21,8 +21,8 @@
 	let { rows, lowest, fixed }: Props = $props();
 
 	const id = $props.id();
-	const DOMAIN: [number, number] = [0.4, 1.0];
-	const TICKS = [0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0];
+	const DOMAIN: [number, number] = [0.3, 1.0];
+	const TICKS = [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0];
 	const W = 520;
 	const H = 54;
 	const PAD = 12;
@@ -136,7 +136,7 @@
 	{/each}
 	<p class="caption">
 		Each row is one test: sort the same children with two models and score how alike the two sortings are. Everything in the
-		shaded stretch, left of the pass mark, fails. The axis starts at 0.4.
+		shaded stretch, left of the pass mark, fails. The axis starts at 0.3.
 	</p>
 
 	<details>

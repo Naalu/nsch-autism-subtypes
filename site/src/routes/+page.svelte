@@ -57,6 +57,12 @@
 	const passAll = (values: number[], mark: number) => values.filter((v) => v >= mark).length;
 	const noTypesPass = $derived(passAll(lowest.none, MARK));
 	const typesPass = $derived(passAll(lowest.types, MARK));
+	const simpler = $derived(
+		Object.keys(sim.kinds)
+			.filter((k) => k.startsWith('no_types') && k !== sim.main)
+			.map((k) => passAll(lowestBySet(sim, k), MARK))
+			.sort((a, b) => a - b)
+	);
 	const realLowest = $derived(Math.min(...rows.map((r) => r.real)));
 	const justAbove = $derived(Math.ceil((realLowest + 0.001) * 100) / 100);
 	const stillPass = $derived(passAll(lowest.none, justAbove));
@@ -231,7 +237,7 @@
 				label="The model behind the simulated children"
 				>Four continuous scales and no groups, the best-fitting model of that kind, fitted separately for each age band (6 to 11,
 				12 to 17) and survey era (2016 to 2021, 2022 onward). Simpler versions, with two or four scales and no age or year
-				changes, pass at least as rarely: see <a href={evidence('simulations')}>Evidence</a>.</Note
+				changes, pass a little less often ({simpler.join(' and ')} of {sets}): see <a href={evidence('replication')}>Evidence</a>.</Note
 			>
 			We also made {sim.kinds.four_types.sets} sets from our four groups, treated as four true types.
 		</p>
