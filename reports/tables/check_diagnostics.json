@@ -1,0 +1,452 @@
+{
+  "pass_mark": 0.65,
+  "clumping": {
+    "real": 93.57817430517024,
+    "accuracy": 0.572,
+    "accuracy_merged": 0.688,
+    "confusion": {
+      "four types": {
+        "four types": 0,
+        "six types": 0,
+        "eight types": 0,
+        "scales, smooth bell": 0,
+        "scales, uneven spread": 24
+      },
+      "six types": {
+        "four types": 0,
+        "six types": 33,
+        "eight types": 15,
+        "scales, smooth bell": 1,
+        "scales, uneven spread": 0
+      },
+      "eight types": {
+        "four types": 0,
+        "six types": 17,
+        "eight types": 35,
+        "scales, smooth bell": 0,
+        "scales, uneven spread": 0
+      },
+      "scales, smooth bell": {
+        "four types": 0,
+        "six types": 0,
+        "eight types": 0,
+        "scales, smooth bell": 49,
+        "scales, uneven spread": 0
+      },
+      "scales, uneven spread": {
+        "four types": 50,
+        "six types": 0,
+        "eight types": 0,
+        "scales, smooth bell": 0,
+        "scales, uneven spread": 26
+      }
+    },
+    "confusion_merged": {
+      "four types": {
+        "four types": 0,
+        "overlapping types": 0,
+        "scales, smooth bell": 0,
+        "scales, uneven spread": 24
+      },
+      "overlapping types": {
+        "four types": 0,
+        "overlapping types": 97,
+        "scales, smooth bell": 1,
+        "scales, uneven spread": 0
+      },
+      "scales, smooth bell": {
+        "four types": 0,
+        "overlapping types": 3,
+        "scales, smooth bell": 49,
+        "scales, uneven spread": 0
+      },
+      "scales, uneven spread": {
+        "four types": 50,
+        "overlapping types": 0,
+        "scales, smooth bell": 0,
+        "scales, uneven spread": 26
+      }
+    },
+    "real_rank": {
+      "four types": {
+        "sets": 50,
+        "below_real": 0,
+        "median": 163.6282854028541,
+        "range": [
+          137.98037102934177,
+          205.8684104327185
+        ]
+      },
+      "six types": {
+        "sets": 50,
+        "below_real": 47,
+        "median": 78.52840093004852,
+        "range": [
+          63.98662098417117,
+          123.15605873578896
+        ]
+      },
+      "eight types": {
+        "sets": 50,
+        "below_real": 36,
+        "median": 89.61020918650684,
+        "range": [
+          68.66767644917127,
+          117.2181551947724
+        ]
+      },
+      "scales, smooth bell": {
+        "sets": 50,
+        "below_real": 50,
+        "median": 47.474542955220386,
+        "range": [
+          26.86566398607829,
+          70.58767115959927
+        ]
+      },
+      "scales, uneven spread": {
+        "sets": 50,
+        "below_real": 0,
+        "median": 163.4224702934298,
+        "range": [
+          127.60042307234836,
+          198.02466277888016
+        ]
+      }
+    }
+  },
+  "replication": {
+    "rates": [
+      {
+        "kind": "four types, changing with age and era",
+        "sets": 100,
+        "pass_all_four": 0.96,
+        "pass held-out years": 0.96,
+        "pass 2025 forward test": 1.0,
+        "pass age 6-11 refit": 1.0,
+        "pass age 12-17 refit": 1.0,
+        "pass_both_true_replications": 0.96
+      },
+      {
+        "kind": "eight types, changing with age and era",
+        "sets": 100,
+        "pass_all_four": 0.46,
+        "pass held-out years": 0.68,
+        "pass 2025 forward test": 0.77,
+        "pass age 6-11 refit": 0.93,
+        "pass age 12-17 refit": 1.0,
+        "pass_both_true_replications": 0.51
+      },
+      {
+        "kind": "four scales, changing with age and era",
+        "sets": 100,
+        "pass_all_four": 0.79,
+        "pass held-out years": 0.99,
+        "pass 2025 forward test": 0.82,
+        "pass age 6-11 refit": 0.99,
+        "pass age 12-17 refit": 0.98,
+        "pass_both_true_replications": 0.81
+      },
+      {
+        "kind": "four scales, same for all",
+        "sets": 100,
+        "pass_all_four": 0.72,
+        "pass held-out years": 0.89,
+        "pass 2025 forward test": 0.85,
+        "pass age 6-11 refit": 0.97,
+        "pass age 12-17 refit": 0.99,
+        "pass_both_true_replications": 0.75
+      },
+      {
+        "kind": "two scales, same for all",
+        "sets": 100,
+        "pass_all_four": 0.67,
+        "pass held-out years": 0.9,
+        "pass 2025 forward test": 0.75,
+        "pass age 6-11 refit": 0.99,
+        "pass age 12-17 refit": 1.0,
+        "pass_both_true_replications": 0.68
+      },
+      {
+        "kind": "four types, fitted to everyone",
+        "sets": 100,
+        "pass_all_four": 1.0,
+        "pass held-out years": 1.0,
+        "pass 2025 forward test": 1.0,
+        "pass age 6-11 refit": 1.0,
+        "pass age 12-17 refit": 1.0,
+        "pass_both_true_replications": 1.0
+      }
+    ],
+    "ratios": {
+      "four types, changing with age and era / eight types, changing with age and era": 2.0869565217391304,
+      "four types, changing with age and era / four scales, changing with age and era": 1.2151898734177213,
+      "four types, changing with age and era / four scales, same for all": 1.3333333333333333,
+      "four types, changing with age and era / two scales, same for all": 1.4328358208955223,
+      "four types, changing with age and era / four types, fitted to everyone": 0.96,
+      "eight types, changing with age and era / four scales, changing with age and era": 0.5822784810126582,
+      "eight types, changing with age and era / four scales, same for all": 0.638888888888889,
+      "eight types, changing with age and era / two scales, same for all": 0.6865671641791045,
+      "eight types, changing with age and era / four types, fitted to everyone": 0.46,
+      "four scales, changing with age and era / four scales, same for all": 1.0972222222222223,
+      "four scales, changing with age and era / two scales, same for all": 1.1791044776119404,
+      "four scales, changing with age and era / four types, fitted to everyone": 0.79,
+      "four scales, same for all / two scales, same for all": 1.0746268656716418,
+      "four scales, same for all / four types, fitted to everyone": 0.72,
+      "two scales, same for all / four types, fitted to everyone": 0.67
+    },
+    "real": {
+      "held-out years": 0.709,
+      "2025 forward test": 0.7917,
+      "age 6-11 refit": 0.7147,
+      "age 12-17 refit": 0.7738
+    }
+  },
+  "local_dependence": {
+    "4 groups": {
+      "pairs": 153,
+      "mean_abs_z": 1.8477516977384605,
+      "pairs_over_3": 28,
+      "worst": [
+        {
+          "pair": "epilepsy + cerebral_palsy",
+          "observed": 0.0055,
+          "expected": 0.0011,
+          "z": 12.3159
+        },
+        {
+          "pair": "deafness + blindness",
+          "observed": 0.0072,
+          "expected": 0.002,
+          "z": 10.7381
+        },
+        {
+          "pair": "cerebral_palsy + blindness",
+          "observed": 0.0043,
+          "expected": 0.001,
+          "z": 9.8963
+        },
+        {
+          "pair": "down_syndrome + deafness",
+          "observed": 0.0028,
+          "expected": 0.0005,
+          "z": 9.7837
+        },
+        {
+          "pair": "heart + down_syndrome",
+          "observed": 0.0025,
+          "expected": 0.0005,
+          "z": 8.8708
+        }
+      ]
+    },
+    "8 groups": {
+      "pairs": 153,
+      "mean_abs_z": 0.7690380603537674,
+      "pairs_over_3": 3,
+      "worst": [
+        {
+          "pair": "asthma + headache",
+          "observed": 0.0219,
+          "expected": 0.0159,
+          "z": 4.5557
+        },
+        {
+          "pair": "deafness + blindness",
+          "observed": 0.0072,
+          "expected": 0.0043,
+          "z": 4.2114
+        },
+        {
+          "pair": "epilepsy + cerebral_palsy",
+          "observed": 0.0055,
+          "expected": 0.0032,
+          "z": 3.7947
+        },
+        {
+          "pair": "epilepsy + headache",
+          "observed": 0.0093,
+          "expected": 0.0067,
+          "z": 2.9985
+        },
+        {
+          "pair": "down_syndrome + deafness",
+          "observed": 0.0028,
+          "expected": 0.0016,
+          "z": 2.917
+        }
+      ]
+    },
+    "4 scales": {
+      "pairs": 153,
+      "mean_abs_z": 0.6535425705471714,
+      "pairs_over_3": 3,
+      "worst": [
+        {
+          "pair": "epilepsy + cerebral_palsy",
+          "observed": 0.0055,
+          "expected": 0.0035,
+          "z": 3.2696
+        },
+        {
+          "pair": "epilepsy + down_syndrome",
+          "observed": 0.0011,
+          "expected": 0.003,
+          "z": -3.1753
+        },
+        {
+          "pair": "heart + down_syndrome",
+          "observed": 0.0025,
+          "expected": 0.0013,
+          "z": 3.1622
+        },
+        {
+          "pair": "epilepsy + headache",
+          "observed": 0.0093,
+          "expected": 0.0069,
+          "z": 2.7682
+        },
+        {
+          "pair": "down_syndrome + deafness",
+          "observed": 0.0028,
+          "expected": 0.0017,
+          "z": 2.577
+        }
+      ]
+    }
+  },
+  "loadings": {
+    "estimation": "marginal maximum likelihood by EM, finished with bounded L-BFGS, on a 7-point Gauss-Hermite grid per scale; slopes bounded at 10",
+    "rotation": "varimax, signs set so each scale's largest slope is positive",
+    "at_bound": true,
+    "log_likelihood": -52056.823495981254,
+    "table": {
+      "adhd": {
+        "scale 1": 11.391,
+        "scale 2": 0.096,
+        "scale 3": 0.008,
+        "scale 4": -0.001,
+        "intercept": 0.86
+      },
+      "anxiety": {
+        "scale 1": 1.172,
+        "scale 2": 2.62,
+        "scale 3": -0.022,
+        "scale 4": 0.047,
+        "intercept": 0.152
+      },
+      "depression": {
+        "scale 1": 1.527,
+        "scale 2": 3.504,
+        "scale 3": 0.089,
+        "scale 4": -0.519,
+        "intercept": -3.602
+      },
+      "behavior": {
+        "scale 1": 0.725,
+        "scale 2": 0.363,
+        "scale 3": -0.02,
+        "scale 4": 0.713,
+        "intercept": 0.158
+      },
+      "dev_delay": {
+        "scale 1": -0.112,
+        "scale 2": -0.239,
+        "scale 3": -0.051,
+        "scale 4": 4.411,
+        "intercept": 0.717
+      },
+      "intellectual": {
+        "scale 1": 0.179,
+        "scale 2": 0.036,
+        "scale 3": 0.47,
+        "scale 4": 3.131,
+        "intercept": -3.489
+      },
+      "speech": {
+        "scale 1": -0.214,
+        "scale 2": -0.386,
+        "scale 3": 0.12,
+        "scale 4": 2.026,
+        "intercept": -0.656
+      },
+      "learning": {
+        "scale 1": 0.527,
+        "scale 2": -0.003,
+        "scale 3": 0.162,
+        "scale 4": 2.484,
+        "intercept": 0.403
+      },
+      "tourette": {
+        "scale 1": 0.686,
+        "scale 2": 0.515,
+        "scale 3": 0.49,
+        "scale 4": -0.044,
+        "intercept": -4.393
+      },
+      "asthma": {
+        "scale 1": 0.278,
+        "scale 2": 0.451,
+        "scale 3": 0.708,
+        "scale 4": -0.036,
+        "intercept": -2.223
+      },
+      "epilepsy": {
+        "scale 1": 0.004,
+        "scale 2": 0.172,
+        "scale 3": 0.949,
+        "scale 4": 1.194,
+        "intercept": -4.052
+      },
+      "headache": {
+        "scale 1": 0.479,
+        "scale 2": 1.113,
+        "scale 3": 1.214,
+        "scale 4": 0.006,
+        "intercept": -3.524
+      },
+      "heart": {
+        "scale 1": 0.213,
+        "scale 2": 0.245,
+        "scale 3": 0.904,
+        "scale 4": 0.588,
+        "intercept": -3.944
+      },
+      "cerebral_palsy": {
+        "scale 1": -0.088,
+        "scale 2": 0.11,
+        "scale 3": 1.335,
+        "scale 4": 1.39,
+        "intercept": -5.901
+      },
+      "blood": {
+        "scale 1": 0.362,
+        "scale 2": 0.362,
+        "scale 3": 0.7,
+        "scale 4": 0.131,
+        "intercept": -5.024
+      },
+      "down_syndrome": {
+        "scale 1": -0.459,
+        "scale 2": -0.431,
+        "scale 3": 1.065,
+        "scale 4": 2.215,
+        "intercept": -7.287
+      },
+      "deafness": {
+        "scale 1": 0.067,
+        "scale 2": 0.235,
+        "scale 3": 1.236,
+        "scale 4": 0.735,
+        "intercept": -4.327
+      },
+      "blindness": {
+        "scale 1": 0.154,
+        "scale 2": 0.251,
+        "scale 3": 1.261,
+        "scale 4": 0.691,
+        "intercept": -3.993
+      }
+    }
+  }
+}

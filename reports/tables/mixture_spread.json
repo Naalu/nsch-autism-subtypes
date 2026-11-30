@@ -1,0 +1,180 @@
+{
+  "n_children": 8891,
+  "grid": "7-point Gauss-Hermite per scale (2,401 points), as in fit_latent_trait for four scales",
+  "one_bell": {
+    "log_likelihood": -52056.823495981254,
+    "bic": 104877.44175584469,
+    "at_bound": true
+  },
+  "mixtures": {
+    "1": {
+      "shares": [
+        1.0
+      ],
+      "means": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "converged": true,
+      "seconds": 2.707313060760498
+    },
+    "2": {
+      "shares": [
+        0.8659959843668695,
+        0.1340040156331304
+      ],
+      "means": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -1.996031500981,
+          0.4268760548720691,
+          -0.3879115799675686,
+          -0.9209978429009745
+        ]
+      ],
+      "converged": true,
+      "seconds": 213.0678677558899
+    },
+    "3": {
+      "shares": [
+        0.6563524908169663,
+        0.17702914667774114,
+        0.16661836250529258
+      ],
+      "means": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -2.1540007163168817,
+          0.281392161921253,
+          -0.40509604550426576,
+          -1.0472878395822995
+        ],
+        [
+          0.19879030415487972,
+          -1.1219689892003544,
+          -0.010201629719435636,
+          0.38441611964273575
+        ]
+      ],
+      "converged": false,
+      "seconds": 252.01303625106812
+    }
+  },
+  "table": [
+    {
+      "model": "4 scales, spread of 2 bell curves",
+      "scales": 4,
+      "components": 2,
+      "log_likelihood": -52024.05188037868,
+      "n_parameters": 89,
+      "bic": 104857.36249868014,
+      "at_bound": true,
+      "bic_vs_one_bell": -20.079137871667626
+    },
+    {
+      "model": "4 scales, spread of 1 bell curve",
+      "scales": 4,
+      "components": 1,
+      "log_likelihood": -52056.82343633482,
+      "n_parameters": 84,
+      "bic": 104877.44163655181,
+      "at_bound": true,
+      "bic_vs_one_bell": 0.0
+    },
+    {
+      "model": "4 scales, spread of 3 bell curves",
+      "scales": 4,
+      "components": 3,
+      "log_likelihood": -52022.63412245871,
+      "n_parameters": 94,
+      "bic": 104899.9909568808,
+      "at_bound": true,
+      "bic_vs_one_bell": 22.549320328995236
+    },
+    {
+      "model": "2 scales, 2 groups on top (step 17)",
+      "scales": 2,
+      "components": 2,
+      "log_likelihood": -52386.94745644015,
+      "n_parameters": 56,
+      "bic": 105283.09142213508,
+      "at_bound": false,
+      "bic_vs_one_bell": 405.6497855832713
+    },
+    {
+      "model": "2 scales, 1 group on top (step 17)",
+      "scales": 2,
+      "components": 1,
+      "log_likelihood": -52404.23280701599,
+      "n_parameters": 53,
+      "bic": 105290.3837388624,
+      "at_bound": false,
+      "bic_vs_one_bell": 412.9421023105824
+    },
+    {
+      "model": "2 scales, 4 groups on top (step 17)",
+      "scales": 2,
+      "components": 4,
+      "log_likelihood": -52369.649921402,
+      "n_parameters": 62,
+      "bic": 105303.05312090753,
+      "at_bound": false,
+      "bic_vs_one_bell": 425.6114843557152
+    },
+    {
+      "model": "2 scales, 3 groups on top (step 17)",
+      "scales": 2,
+      "components": 3,
+      "log_likelihood": -52386.61003103494,
+      "n_parameters": 59,
+      "bic": 105309.69495574904,
+      "at_bound": false,
+      "bic_vs_one_bell": 432.2533191972325
+    },
+    {
+      "model": "8 groups (latent class)",
+      "scales": 0,
+      "components": 8,
+      "log_likelihood": -52140.99392210038,
+      "n_parameters": 151,
+      "bic": 105654.99986022705,
+      "at_bound": false,
+      "bic_vs_one_bell": 777.558223675238
+    },
+    {
+      "model": "6 groups (latent class)",
+      "scales": 0,
+      "components": 6,
+      "log_likelihood": -52376.15079552679,
+      "n_parameters": 113,
+      "bic": 105779.78740437127,
+      "at_bound": false,
+      "bic_vs_one_bell": 902.3457678194536
+    },
+    {
+      "model": "4 groups (latent class)",
+      "scales": 0,
+      "components": 4,
+      "log_likelihood": -52872.75350850122,
+      "n_parameters": 75,
+      "bic": 106427.46662761153,
+      "at_bound": false,
+      "bic_vs_one_bell": 1550.0249910597195
+    }
+  ],
+  "seconds": 505.924329996109
+}

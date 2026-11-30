@@ -1,0 +1,7 @@
+kind,sets,pass_all_four,pass held-out years,pass 2025 forward test,pass age 6-11 refit,pass age 12-17 refit,pass_both_true_replications
+"four types, changing with age and era",100,0.96,0.96,1.0,1.0,1.0,0.96
+"eight types, changing with age and era",100,0.46,0.68,0.77,0.93,1.0,0.51
+"four scales, changing with age and era",100,0.79,0.99,0.82,0.99,0.98,0.81
+"four scales, same for all",100,0.72,0.89,0.85,0.97,0.99,0.75
+"two scales, same for all",100,0.67,0.9,0.75,0.99,1.0,0.68
+"four types, fitted to everyone",100,1.0,1.0,1.0,1.0,1.0,1.0
