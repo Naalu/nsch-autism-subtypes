@@ -56,6 +56,9 @@
 	const passAll = (values: number[], mark: number) => values.filter((v) => v >= mark).length;
 	const kindPass = (kind: string) => passAll(lowestBySet(sim, kind), MARK);
 	const noTypesPass = $derived(passAll(lowest.none, MARK));
+	// The headline quotes the best-fitting world with no types (four scales, two bells) when that run is in.
+	const headlinePass = $derived(sim.kinds.two_bells ? kindPass('two_bells') : noTypesPass);
+	const headlineSets = $derived(sim.kinds.two_bells ? sim.kinds.two_bells.sets : sets);
 	// Where the real children rank: tests on which most no-type and four-type surveys replicate better.
 	const beatsNone = $derived(realBeats(sim, sim.main));
 	const beatsTypes = $derived(realBeats(sim, sim.types_main));
@@ -224,7 +227,7 @@
 
 <article>
 	<section class="opening wide">
-		<h1>Our four autism groups replicated. So did {noTypesPass} of {sets} simulated surveys with no subtypes in them.</h1>
+		<h1>Our four autism groups replicated. So did {headlinePass} of {headlineSets} simulated surveys with no subtypes in them.</h1>
 		<p class="standfirst">
 			In 2025 a widely reported study in Nature Genetics announced four subtypes of autism. Subtypes could one day decide what help
 			a child is offered, and studies like that one treat replication as their strongest evidence: build the groups again from other

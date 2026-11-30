@@ -25,6 +25,12 @@ Used the same way everywhere, each defined once where it first appears.
 
 "Scales" in the pictures means two (developmental and language; mental health and behavior). The best-fitting model has four. The simulated no-type surveys use four scales.
 
+## Headline
+
+| Claim | Number | Source |
+|---|---|---|
+| "So did 84 of 100 simulated surveys with no subtypes": the best-fitting no-type world (four scales, two bells), fitted once to all the children | 84 of 100 | `replication_calibration_mixture4.csv` |
+
 ## Data
 
 | Claim | Number | Source |
