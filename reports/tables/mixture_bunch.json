@@ -1,0 +1,54 @@
+{
+  "shares": [
+    0.8659959843668695,
+    0.1340040156331304
+  ],
+  "bunch_offset_rotated": [
+    -1.471173616428561,
+    0.685558455215873,
+    0.11019548233759986,
+    -1.5870072747507198
+  ],
+  "n_bunch": 1079,
+  "n_children": 8891,
+  "rates_bunch": {
+    "adhd": 0.0,
+    "anxiety": 0.446,
+    "depression": 0.214,
+    "behavior": 0.058,
+    "dev_delay": 0.0,
+    "intellectual": 0.0,
+    "speech": 0.001,
+    "learning": 0.0,
+    "tourette": 0.01,
+    "asthma": 0.113,
+    "epilepsy": 0.001,
+    "headache": 0.059,
+    "heart": 0.007,
+    "cerebral_palsy": 0.0,
+    "blood": 0.005,
+    "down_syndrome": 0.0,
+    "deafness": 0.004,
+    "blindness": 0.01
+  },
+  "rates_rest": {
+    "adhd": 0.595,
+    "anxiety": 0.528,
+    "depression": 0.196,
+    "behavior": 0.594,
+    "dev_delay": 0.636,
+    "intellectual": 0.191,
+    "speech": 0.459,
+    "learning": 0.627,
+    "tourette": 0.02,
+    "asthma": 0.126,
+    "epilepsy": 0.049,
+    "headache": 0.078,
+    "heart": 0.036,
+    "cerebral_palsy": 0.016,
+    "blood": 0.01,
+    "down_syndrome": 0.012,
+    "deafness": 0.036,
+    "blindness": 0.047
+  }
+}

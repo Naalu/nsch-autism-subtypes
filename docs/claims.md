@@ -4,7 +4,7 @@ Every claim the story page and the paper make, the number behind it, and where t
 
 ## The finding
 
-These children are not four types like ours, and they do not spread out in a smooth bell. Many overlapping types fit what we see; scales with an uneven spread might too, but we could not build one that matches. Replication, the test subtype studies point to, passes whether or not there are types, so it cannot settle this.
+Of everything we simulated, only many overlapping types (six or eight) land with the real children on clumping, and eight types also match on replication. Four types like ours are too clumped and scales with a smooth bell too smooth. The two uneven spreads we built for scales land on either side of the real children (two bells below, a blurred copy of the real spread above), so a spread between them might match. Replication, the test subtype studies treat as their strongest, passes whether or not there are types, so it cannot settle this.
 
 ## Words
 
@@ -15,7 +15,8 @@ Used the same way everywhere, each defined once where it first appears.
 | groups | what a sorting produces; a sorting always produces groups |
 | four types like ours | our four-group model fitted separately within each age band and survey era (up to 16 profiles in all), treated as true and simulated; children of a type share its diagnosis rates |
 | many overlapping types | six or eight groups fitted the same way; borders overlap, many children sit between groups |
-| scales, uneven spread | no groups; children differ by degree along four scales, with a spread copied from the real children's own (blurred); simulated for clumping only |
+| scales, lopsided spread copied from the real children | no groups; four scales, with a spread copied from the real children's own (blurred) |
+| scales, spread of two bells | no groups; four scales whose spread is a mix of two bell curves (87% and 13%), refit with every slope; the best fit score of every model |
 | scales, smooth bell | the same with a bell-shaped spread, fitted within each age band and era; the simulated "no types" surveys |
 | clumping score | how much better the answers fit when the spread along the two drawn scales may have lumps than when it must be one smooth bell; a log-likelihood gain |
 | fit score | the Bayesian information criterion (BIC); lower is better; a difference of 10 is usually read as very strong |
@@ -40,7 +41,7 @@ Used the same way everywhere, each defined once where it first appears.
 | Bootstrap: 200 resamples of the families, refit each time | 131 mental health and behavior, 69 fewer diagnoses (a second run with other random draws: 143 kept) | `extras.json` followed; `null_checks_summary.json` |
 | Why 131/200 differs from 53%: 53% is one sorting's probability; the re-runs move the border itself | | |
 | Children the sorting is less than 80% sure about | 37% | `numbers.json` share_best_fit_below_80 |
-| Borders move in a world with four true types too | same answers kept their group 155 of 200 (no types 196, a second real run 143) | `null_checks_summary.json` labels |
+| Borders move in a world with four true types too (in a note) | same answers kept their group 155 of 200 (no types 196, a second real run 143) | `null_checks_summary.json` labels |
 
 ## Map (step 1)
 
@@ -52,7 +53,7 @@ Used the same way everywhere, each defined once where it first appears.
 
 | Claim | Number | Source |
 |---|---|---|
-| Replication is the evidence subtype studies point to, though few run it | 9% of 156 studies used independent replication | Agelink van Rentergem et al. 2021 |
+| Subtype studies treat replication as their strongest evidence, though few run it | 9% of 156 studies used independent replication | Agelink van Rentergem et al. 2021 |
 | Two tests are replication on different children (later years; 2025); the two age tests reuse children and are consistency checks | | `docs/validation-checklist.md` |
 | Pass mark, fixed before fitting | 0.65 adjusted Rand index (Steinley 2004, lower bound of "moderate") | `simulations.json` pass_mark |
 | Real scores: 2016–21 vs 2022–24; vs 2025; ages 6–11; ages 12–17 | 0.71, 0.79, 0.71, 0.77 | `simulations.json` real |
@@ -62,9 +63,11 @@ Used the same way everywhere, each defined once where it first appears.
 | Pass all four: eight overlapping types | 46 of 100 | `replication_calibration_types8_age-year.csv` |
 | Pass rate rises as no-type surveys get more realistic | 67 (two scales), 72 (four scales), 79 (four scales changing with age and era) | `replication_calibration.csv`, `_scales4.csv`, `_scales4_age-year.csv` |
 | Each test alone, no types | 99, 82, 99, 98 of 100; the 2025 test is hardest | `simulations.json` |
-| Raise the mark just past the real children's lowest score (0.709) | still pass: 69 four types, 47 no types, 19 eight types | `simulations.json` |
+| A pass is weak evidence for types | 96 / 79 = about 1.2 times as likely with four types as without; less likely with eight types (46) than with none | `simulations.json` |
+| Raise the mark just past the real children's lowest score (0.709): helps only a little | still pass: 69 four types, 47 no types, 19 eight types | `simulations.json` |
+| Where the real children sit on the 2025 test | upper part of the scales (beats 70) and eight-type (76) ranges, middle of the four-type range (35) | `simulations.json` |
+| Four types fitted once to everyone pass every time; the real children score below every one of them on three tests | 100 of 100 | `replication_calibration.csv` |
 | Real children inside every world's range on every test, mostly in the lower half | beats 23, 70, 6, 16 of no-type; 27, 35, 1, 10 of four-type; 64, 76, 17, 10 of eight-type | `simulations.json` |
-| Types fitted to everyone, not changing with age and era, made the real children look worse than every four-type survey on three tests; unfair to types | | `replication_calibration.csv` |
 
 ## Step 3. What tells them apart
 
@@ -77,12 +80,16 @@ Used the same way everywhere, each defined once where it first appears.
 | Scales, smooth bell | 27 to 71; none of 50 reaches 94: ruled out | `lumpiness_scales_age-year.csv` |
 | The bell range depends on how the surveys are built | 11–27 (two scales), 45–88 (four scales), 27–71 (four, by age and era) | `smooth_nulls.csv`, `extras.json`, `lumpiness_scales_age-year.csv` |
 | Scales with a spread copied (blurred) from the real children's four-scale spread, scored on two scales | 128 to 198; all 50 above 94: too clumped as built | `lumpiness_blurred4_2d.csv` |
+| Scales with a spread of two bells, scored on two scales | 46 to 92 (median 62); none of 50 reaches 94: less clumped than the real children | `lumpiness_mixture2_2d.csv` |
+| Spread maps in step 3: one typical survey per matched kind (closest to its kind's median) | smooth bell 47, four types 163, two bells 62 | `spread_matched.json` |
 | Measured on four scales directly: bell-shaped surveys never reach the real value; surveys from a blurred copy of the real children's own lopsided spread sometimes do | real 228.6; bell 79.8–154.9 (0 of 100); blurred 145.7–281.6 (5 of 100) | `lumpiness_direct_scales4.csv` |
 | Adding one group on top of the two drawn scales improves the fit score by 7; more groups do not | 105,290 → 105,283 | `factor_mixture.csv` |
-| Four scales fit better than every number of groups from 1 to 12 | 104,877 vs 105,655 (eight groups, the best; gap 778) and 106,427 (our four; gap 1,550) | `extras.json` scales_bic, `model_comparison.csv`; 9–12 groups from `03_fit_lca.py --k-min 9 --k-max 12` |
+| Four scales with a spread of two bells fit best of all; three bells do not help | 104,857 (two bells) vs 104,877 (one) and 104,900 (three) | `mixture_spread.csv` |
+| The smaller bell holds about one child in eight: almost none with ADHD, developmental delay, learning disability, speech disorder or intellectual disability; 45% with anxiety | 1,079 of 8,891 (12%); those five rates at most 0.1% | `mixture_bunch.json` |
+| Four scales (one bell) fit better than every number of groups from 1 to 12 | 104,877 vs 105,655 (eight groups, the best; gap 778) and 106,427 (our four; gap 1,550) | `extras.json` scales_bic, `model_comparison.csv`; 9–12 groups from `03_fit_lca.py --k-min 9 --k-max 12` |
 | Many groups can imitate scales, so fit cannot rule out many overlapping types | | Lubke and Neale 2006 |
 
-Fit favors scales, but its scales model assumes a smooth bell, which clumping rules out, and many groups can imitate scales; so fit confirms four types like ours are a poor description and cannot choose among the rest. The clumping comparison is sensitive to how it is measured: the blurred-spread world sits above the real children on two scales and mostly below them on four. Two results hold on every version: four types like ours too clumped, a smooth bell too smooth.
+Fit favors scales, but it only ranks the models it is given, and many groups can imitate scales; so fit confirms four types like ours are a poor description and cannot choose among the rest. The clumping comparison is sensitive to how it is measured: the blurred-spread world sits above the real children on two scales and mostly below them on four. Four types like ours are too clumped and a smooth bell too smooth on every version we ran.
 
 ## Step 4. What it means
 
@@ -90,7 +97,8 @@ Fit favors scales, but its scales model assumes a smooth bell, which clumping ru
 |---|---|---|
 | Prediction on 2025, scored by log loss against a model that knows only how many diagnoses a child has | group label: severity +0.9%, missed care −1.7%, emergency visits −2.6% | `outcome_heldout_2025.csv` |
 | The two scale positions beat the group label on all three | +4.4%, +0.9%, −1.0% | `outcome_heldout_2025.csv` |
-| Went without needed care in the past year, weighted, 95% intervals | both 24.8% (20.9–28.7), fewer diagnoses 7.5% (5.7–9.3) | `extras.json` outcomes.forgone_care |
+| Went without needed care in the past year, weighted, 95% intervals | both 24.8% (20.9–28.7), about one in four; fewer diagnoses 7.5% (5.7–9.3), about one in fourteen | `extras.json` outcomes.forgone_care |
+| The same rise by count of diagnoses | 4.8% (0–1), 9.3% (2–3), 11.3% (4–5), 20.9% (6+) | `extras.json` outcomes.forgone_care.by_count |
 | Litman and colleagues (2025, Nature Genetics): four classes from 239 features of 5,392 SPARK children; checked by refits on halves and replication in SSC; compared with shuffled data, not with scales; genetic differences between classes | | Litman et al. 2025 |
 | Their four look like ours, and ours sit at the four corners of the two scales, where a sorting of children on two scales would put four groups | | `model.json` |
 
@@ -98,5 +106,6 @@ Fit favors scales, but its scales model assumes a smooth bell, which clumping ru
 
 - That autism has no subtypes. Yes-or-no diagnoses reported by parents may be unable to show subtypes that exist.
 - Which of "many overlapping types" and "scales with an uneven spread" is right, or how uneven the spread would be.
+- What the two-bell model's smaller bell is. It may be children, or how diagnoses are given.
 - That the Litman subtypes are wrong. We did not reanalyze their data.
 - That the bunching comes from the children. Who is evaluated, by whom, and how many diagnoses a visit produces depend on access and money.

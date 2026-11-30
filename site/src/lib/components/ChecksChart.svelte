@@ -37,12 +37,6 @@
 	const realPasses = $derived(rows.filter((r) => r.real >= mark).length);
 	const two = (v: number) => v.toFixed(2);
 	const lowestReal = $derived(Math.min(...rows.map((r) => r.real)));
-	const lanes = (row: CheckRow) =>
-		[
-			{ label: 'Scales', values: row.noGroups },
-			{ label: 'Four types', values: row.fourGroups },
-			...(row.eight ? [{ label: 'Eight types', values: row.eight }] : [])
-		].map((l) => ({ ...l, pass: passing(l.values) }));
 </script>
 
 <figure class="checks" use:inview>
@@ -165,15 +159,6 @@
 				<rect x={x(row.real) - 1.75} y="12" width="3.5" height={H - 14} fill="var(--ink)" />
 				<text x={x(row.real)} y="9" text-anchor="middle" class="value">{two(row.real)}</text>
 			</svg>
-			<ul class="phone-bars" aria-hidden="true">
-				{#each lanes(row) as lane}
-					<li>
-						<span>{lane.label}</span>
-						<span class="bar"><span style:width="{lane.pass}%"></span></span>
-						<span class="n">{lane.pass} pass</span>
-					</li>
-				{/each}
-			</ul>
 		</div>
 	{/each}
 	<p class="caption">
@@ -411,39 +396,6 @@
 	.stops button[aria-pressed='true'] {
 		background: var(--ink);
 		color: #fff;
-	}
-	.phone-bars {
-		display: none;
-		list-style: none;
-		margin: 0.3rem 0 0;
-		padding: 0;
-		font-variant-numeric: tabular-nums;
-	}
-	.phone-bars li {
-		display: grid;
-		grid-template-columns: 6.5rem minmax(0, 1fr) 4rem;
-		gap: 0.5rem;
-		align-items: center;
-	}
-	.phone-bars .bar {
-		height: 0.6rem;
-		background: var(--rule);
-	}
-	.phone-bars .bar span {
-		display: block;
-		height: 100%;
-		background: var(--ink);
-	}
-	@media (max-width: 44rem) {
-		.row svg,
-		.legend,
-		.axis-row,
-		.label .counts {
-			display: none;
-		}
-		.phone-bars {
-			display: block;
-		}
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.mark {

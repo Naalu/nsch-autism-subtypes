@@ -99,11 +99,11 @@ test('methods: the year figure steps through the survey years', async ({ page })
 test('the summary figure shows every kind on both checks and passes an accessibility scan', async ({ page }) => {
 	await page.goto('./');
 	const figure = page.locator('#apart figure.two');
-	await expect(figure.getByRole('img', { name: /, replication:/ })).toHaveCount(3);
-	await expect(figure.getByRole('img', { name: /, clumping:/ })).toHaveCount(5);
-	await expect(figure.getByText('Not run')).toHaveCount(2);
-	await expect(page.locator('#child ul.keeps li')).toHaveCount(3);
-	const results = await new AxeBuilder({ page }).include('#apart figure.two').include('#child ul.keeps').analyze();
+	await expect(figure.getByRole('img', { name: /, clumping:/ })).toHaveCount(6);
+	const ran = await figure.getByRole('img', { name: /, replication:/ }).count();
+	expect(ran).toBeGreaterThanOrEqual(3);
+	await expect(figure.getByText('Not run')).toHaveCount(6 - ran);
+	const results = await new AxeBuilder({ page }).include('#apart figure.two').analyze();
 	expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
 });
 
@@ -119,8 +119,8 @@ test('the story steps are in the HTML with their numbers', async ({ browser }) =
 	await expect(tests).toContainText(/Scales: \d+ of 100 surveys\s+pass/);
 	const apart = page.locator('#apart');
 	await expect(apart.getByRole('img')).not.toHaveCount(0);
-	await expect(apart.locator('figure.two')).toContainText('Ruled out: too clumped');
-	await expect(page.getByText(/These children are not four types like ours, and they are not spread smoothly/)).toBeVisible();
+	await expect(apart.locator('figure.two')).toContainText('Too clumped');
+	await expect(page.getByText(/Of everything we simulated, only surveys with many overlapping types/)).toBeVisible();
 	await expect(page.getByRole('link', { name: 'study in Nature Genetics' })).toHaveAttribute('href', /s41588-025-02224-z/);
 	await context.close();
 });

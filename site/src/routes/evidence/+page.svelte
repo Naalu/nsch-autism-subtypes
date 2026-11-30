@@ -85,13 +85,18 @@
 		pass: {
 			four: sim.kinds[sim.types_main] ? passingAll(sim.types_main) : 0,
 			eight: sim.kinds.eight_types_age_year ? passingAll('eight_types_age_year') : 0,
-			bell: passingAll(sim.main)
+			bell: passingAll(sim.main),
+			uneven: [
+				sim.kinds.two_bells ? `${passingAll('two_bells')} of 100 (two bells)` : null,
+				sim.kinds.blurred_scales ? `${passingAll('blurred_scales')} of 100 (blurred copy)` : null
+			].filter(Boolean) as string[]
 		},
 		clump: {
 			four: sim.lumpy_types?.['4 types'] ? range(sim.lumpy_types['4 types']) : range(shape('classes')),
 			many: range([...(sim.lumpy_types?.['6 types'] ?? []), ...(sim.lumpy_types?.['8 types'] ?? [])]),
 			blurred: direct ? `${direct.smooth.filter((x) => x >= direct.real).length} of ${direct.smooth.length} reach it` : 'not run',
 			blurred2d: sim.lumpy_blurred ? range(sim.lumpy_blurred) : 'not run',
+			twoBells: sim.lumpy_two_bells ? range(sim.lumpy_two_bells) : null,
 			bell: range(sim.lumpy_scales ?? lumpy('four_scales'))
 		}
 	});
@@ -307,6 +312,14 @@
 			</p>
 		{/if}
 		<SpreadPanels spread={extras.spread} />
+		{#if sim.spread_matched}
+			<p class="prose">
+				The panels above use simulated sets fitted to all the children at once. The story's sets change with age band and survey era;
+				here is one typical set of each of those kinds (the one whose score is closest to its kind's median), with the two-bell
+				spread from the fit section below.
+			</p>
+			<SpreadPanels spread={extras.spread} matched={sim.spread_matched} show={['matched_smooth_bell', 'matched_two_bells', 'real', 'matched_four_types']} brief />
+		{/if}
 		<p class="prose after-figure">
 			The story compares like with like: every kind of simulated set there changes with age band and survey era, 50 sets per kind
 			(clumping takes longer to score than replication, which has 100). On that basis the real children pile up far less than sets
@@ -316,9 +329,12 @@
 			three. Sets from four scales whose spread is a blurred copy of the real children's own pile up more than the real children on
 			the two drawn scales{#if sim.lumpy_blurred}&nbsp;({range(sim.lumpy_blurred)}){/if}, but on four scales directly they mostly fall
 			below them{#if direct}&nbsp;({direct.smooth.filter((x) => x >= direct.real).length} of {direct.smooth.length} reach the real value){/if}.
-			The same world lands on opposite sides of the real children depending on how clumping is measured, so we do not lean on it.
-			Two results hold on every version: four types like ours are too clumped and a smooth bell is too smooth. Six or eight
-			overlapping types match directly; scales with some uneven spread between a bell and the blurred copy might. What would
+			The same world lands on opposite sides of the real children depending on how clumping is measured, so we do not lean on it.{#if sim.lumpy_two_bells}&nbsp;Sets
+				from four scales whose spread is a mix of two bells, the best-fitting model of all (see fit), pile up less than the real
+				children on the two drawn scales ({range(sim.lumpy_two_bells)}; {sim.lumpy_two_bells.filter((x) => x >= extras.lumpiness.real)
+					.length} of {sim.lumpy_two_bells.length} reach them).{/if}
+			Four types like ours are too clumped and a smooth bell is too smooth on every version we ran. Six or eight overlapping types
+			match; scales with some uneven spread between the two bells and the blurred copy might. What would
 			overturn this: real children piling up as much as sets with four types, or no more than sets with a smooth bell.
 		</p>
 		<h3 id="mixture">Scales with groups on top</h3>
@@ -349,6 +365,21 @@
 			{count(bestClassBic - bic['4'])}. Eight groups is the best of the group models. Nine to twelve groups, fitted the same way
 			(<code>scripts/03_fit_lca.py --k-min 9 --k-max 12</code>), score worse: 105,710, 105,779, 105,860 and 105,942.
 		</p>
+		{#if sim.spread_fit?.['2']}
+			<p class="prose">
+				Letting the spread on the four scales be a mix of bell curves, with every slope re-estimated (<code
+					>scripts/21_mixture_spread.py</code
+				>), two bells score {count(sim.spread_fit['2'])}, {count(bic['4'] - sim.spread_fit['2'])} better than one; three bells score
+				worse ({count(sim.spread_fit['3'])}).{#if sim.bunch}&nbsp;The smaller bell holds {percent(
+						sim.bunch.n_bunch / sim.bunch.n_children
+					)} of the children, counting each child in the bell it more likely comes from. Almost none of them has ADHD, developmental
+					delay, a learning disability, a speech disorder or an intellectual disability (each at most {percent(
+						Math.max(...['adhd', 'dev_delay', 'learning', 'speech', 'intellectual'].map((f) => sim.bunch!.rates_bunch[f]))
+					)}), against {percent(sim.bunch.rates_rest.adhd)} with ADHD among the rest; {percent(sim.bunch.rates_bunch.anxiety)} have
+					anxiety. The second bell marks a pile of children at the low end of the developmental and attention scales, which may
+					reflect children or how diagnoses are given.{/if}
+			</p>
+		{/if}
 		<FitBars evidence={data.evidence} scales={bic} />
 		<p class="prose after-figure">
 			A latent class model with enough groups can mimic a latent trait model, so fit alone cannot rule groups out; it says that, among
@@ -376,28 +407,31 @@
 						<th scope="row">Replication: sets passing all four tests</th>
 						<td>{verdict.pass.four} of 100</td>
 						<td>{verdict.pass.eight} of 100 (eight types)</td>
-						<td>Not run</td>
+						<td>{verdict.pass.uneven.length ? verdict.pass.uneven.join('; ') : 'Not run'}</td>
 						<td>{verdict.pass.bell} of 100</td>
 					</tr>
 					<tr>
 						<th scope="row">Clumping (real children {Math.round(extras.lumpiness.real)})</th>
 						<td>Too clumped: {verdict.clump.four}</td>
 						<td>Consistent: {verdict.clump.many}</td>
-						<td>Blurred copy of the real spread: too clumped on two scales ({verdict.clump.blurred2d}); {verdict.clump.blurred} on four</td>
+						<td>
+							{#if verdict.clump.twoBells}Two bells: too smooth ({verdict.clump.twoBells}).&nbsp;{/if}Blurred copy of the real spread: too
+							clumped on two scales ({verdict.clump.blurred2d}); {verdict.clump.blurred} on four
+						</td>
 						<td>Too smooth: {verdict.clump.bell}</td>
 					</tr>
 					<tr>
 						<th scope="row">Fit (BIC, lower is better)</th>
 						<td>Worse: best groups {count(bestClassBic)}</td>
 						<td>Worse, but enough groups can imitate scales</td>
-						<td>Best family: four scales {count(bic['4'])}</td>
-						<td>Best fit, but too smooth</td>
+						<td>Best fit: four scales with two bells{#if sim.spread_fit?.['2']}&nbsp;{count(sim.spread_fit['2'])}{/if}</td>
+						<td>Second best: four scales {count(bic['4'])}</td>
 					</tr>
 					<tr>
 						<th scope="row">Overall</th>
 						<td>Ruled out</td>
 						<td>Possible: matches clumping</td>
-						<td>Possible, less certain: brackets the real value</td>
+						<td>Possible, less certain: the two spreads we built land on either side of the real children</td>
 						<td>Ruled out</td>
 					</tr>
 				</tbody>

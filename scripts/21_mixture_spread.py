@@ -29,14 +29,25 @@ Outputs, under ``--results`` (and copied to ``reports/tables``)::
     mixture_spread.csv    one row per model
     mixture_spread.json   the same, with each mixture's shares and means and the run time
 
+Who is in the smaller bell
+--------------------------
+``--describe-bunch`` refits the two-bell model with default settings (the
+version steps 15, 18 and 22 simulate from), saves it as
+``mixture_two_bells.pkl``, assigns each child to the bell it more likely
+comes from, and writes ``mixture_bunch.json``: the shares, the smaller
+bell's offset on the four varimax-rotated scales, and each diagnosis's rate
+in and outside it. It does nothing else.
+
 Usage::
 
     python scripts/21_mixture_spread.py
     python scripts/21_mixture_spread.py --components 1 2   # skip three components
+    python scripts/21_mixture_spread.py --describe-bunch
 """
 
 from __future__ import annotations
 
+import pickle
 import time
 
 import numpy as np
@@ -44,8 +55,8 @@ import pandas as pd
 
 from _common import MAIN_YEARS, REPO, load_analysis, load_lca_fit, log, make_parser, save_json
 from nsch_subtypes.data import to_flag_matrix
-from nsch_subtypes.latent_trait import fit_latent_trait
-from nsch_subtypes.mixture_spread import fit_latent_trait_mixture
+from nsch_subtypes.latent_trait import _e_step, _quadrature_grid, _varimax, fit_latent_trait
+from nsch_subtypes.mixture_spread import _prior, fit_latent_trait_mixture
 
 
 def lca_row(results, k, table, flags, n) -> dict | None:
@@ -66,15 +77,43 @@ def lca_row(results, k, table, flags, n) -> dict | None:
     }
 
 
+def describe_bunch(X: np.ndarray, flags: list[str], results, seed: int) -> None:
+    """Fit the two-bell model, save it, and describe the children of the smaller bell."""
+    trait = fit_latent_trait(X, n_dims=4, seed=seed)
+    mix = fit_latent_trait_mixture(X, trait, n_components=2, seed=seed)
+    (results / "mixture_two_bells.pkl").write_bytes(pickle.dumps(mix))
+    small = int(np.argmin(mix.shares))
+    rotation = _varimax(mix.slopes)
+    nodes, base = _quadrature_grid(4, trait.n_quadrature)
+    prior, component = _prior(base, nodes, mix.shares, mix.means)
+    _, posterior, _ = _e_step(X, np.ones(len(X)), mix.slopes, mix.intercepts, nodes, prior)
+    inside = posterior @ component[:, small] > 0.5
+    rates = {name: X[mask].mean(axis=0).round(3).tolist() for name, mask in (("bunch", inside), ("rest", ~inside))}
+    payload = {
+        "shares": mix.shares.tolist(),
+        "bunch_offset_rotated": (mix.means[small] @ rotation).tolist(),
+        "n_bunch": int(inside.sum()),
+        "n_children": len(X),
+        "rates_bunch": dict(zip(flags, rates["bunch"], strict=True)),
+        "rates_rest": dict(zip(flags, rates["rest"], strict=True)),
+    }
+    save_json(payload, results / "mixture_bunch.json")
+    log(f"smaller bell: {inside.sum()} children ({inside.mean():.1%}); wrote mixture_bunch.json and mixture_two_bells.pkl to {results}")
+
+
 def main() -> None:
     parser = make_parser("Fit four scales with an uneven (mixture) spread and compare by BIC", backend=False)
     parser.add_argument("--components", type=int, nargs="+", default=[1, 2, 3], help="numbers of bell curves in the spread")
     parser.add_argument("--n-starts", type=int, default=6)
+    parser.add_argument("--describe-bunch", action="store_true", help="describe the smaller bell of the two-bell model and stop")
     args = parser.parse_args()
 
     table, flags = load_analysis(MAIN_YEARS)
     X = to_flag_matrix(table, flags)
     n = X.shape[0]
+    if args.describe_bunch:
+        describe_bunch(X, flags, args.results, args.seed)
+        return
 
     started = time.time()
     trait = fit_latent_trait(X, n_dims=4, seed=args.seed)

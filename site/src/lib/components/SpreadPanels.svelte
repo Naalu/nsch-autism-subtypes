@@ -6,23 +6,39 @@
 	densest spots by the diagnoses most children there would have reported.
 -->
 <script lang="ts">
-	import type { Extras } from '#lib/data.ts';
+	import type { Extras, Simulations } from '#lib/data.ts';
 	import { CONDITION_SHORT, INK, percent } from '#lib/groups.ts';
 
-	type Key = 'two_scales' | 'four_scales' | 'real' | 'four_types';
-	/** Which panels to draw, in order; all four by default. */
-	let { spread, show = ['two_scales', 'four_scales', 'real', 'four_types'] }: { spread: Extras['spread']; show?: Key[] } = $props();
+	type Key = 'two_scales' | 'four_scales' | 'real' | 'four_types' | 'matched_smooth_bell' | 'matched_four_types' | 'matched_two_bells';
+	interface Props {
+		spread: Extras['spread'];
+		/** Step 22's maps for the matched kinds, which the matched_* keys draw from. */
+		matched?: Simulations['spread_matched'];
+		/** Which panels to draw, in order; all four fitted-to-everyone panels by default. */
+		show?: Key[];
+		/** Leave out the long note under the panels. */
+		brief?: boolean;
+	}
+	let { spread, matched = null, show = ['two_scales', 'four_scales', 'real', 'four_types'], brief = false }: Props = $props();
 
 	const LIMIT = 2.6;
 	const ALL = [
 		{ key: 'two_scales', title: 'Simulated: two scales, smooth bell', color: INK },
 		{ key: 'four_scales', title: 'Simulated: four scales, smooth bell', color: INK },
 		{ key: 'real', title: 'The real children', color: INK },
-		{ key: 'four_types', title: 'Simulated: four types like ours', color: INK }
+		{ key: 'four_types', title: 'Simulated: four types like ours', color: INK },
+		{ key: 'matched_smooth_bell', title: 'Simulated: scales, smooth bell', color: INK },
+		{ key: 'matched_four_types', title: 'Simulated: four types like ours', color: INK },
+		{ key: 'matched_two_bells', title: 'Simulated: scales, two bells', color: INK }
 	] as const;
-	const PANELS = $derived(show.map((key) => ALL.find((p) => p.key === key)!));
+	const lookup = (key: Key) => (key.startsWith('matched_') ? matched?.[key.slice(8) as 'four_types' | 'smooth_bell' | 'two_bells'] : spread[key as 'real']);
+	const PANELS = $derived(
+		show
+			.map((key) => ({ ...ALL.find((p) => p.key === key)!, set: lookup(key) }))
+			.filter((p): p is (typeof ALL)[number] & { set: NonNullable<ReturnType<typeof lookup>> } => Boolean(p.set))
+	);
 
-	const top = $derived(Math.max(...PANELS.flatMap((p) => spread[p.key].points.map((pt) => pt[2]))));
+	const top = $derived(Math.max(...PANELS.flatMap((p) => p.set.points.map((pt) => pt[2]))));
 	const px = (v: number) => ((v + LIMIT) / (2 * LIMIT)) * 100;
 	const inside = (pt: [number, number, number]) => Math.abs(pt[0]) <= LIMIT && Math.abs(pt[1]) <= LIMIT;
 	const size = $derived((spread.real.step / (2 * LIMIT)) * 100);
@@ -34,7 +50,7 @@
 
 <div class="panels" style:--count={PANELS.length}>
 	{#each PANELS as panel}
-		{@const set = spread[panel.key]}
+		{@const set = panel.set}
 		<figure class:real={panel.key === 'real'}>
 			<figcaption>
 				<span class="title" style:color={panel.key === 'real' ? 'var(--ink)' : 'var(--ink-2)'}>{panel.title}</span>
@@ -61,13 +77,13 @@
 		<li><strong>{percent(spot.share)}</strong> of the real children. Most there would report: {spotName(spot.common)}</li>
 	{/each}
 </ol>
-<p class="note">
+{#if !brief}<p class="note">
 	Each square is a place on the two scales (developmental and language across, mental health and behavior up; more reported
 	diagnoses toward the right and top). Darker squares hold more of that set's children, on one ink scale for every panel. Each
 	simulated panel is one set. An estimate like this always shows some piling up, even for a smooth spread, and 18 yes-or-no
 	answers cannot resolve fine detail, so a single panel proves little: read the panels against each other, and against the
 	measure for every simulated set below.
-</p>
+</p>{/if}
 
 <style>
 	.panels {

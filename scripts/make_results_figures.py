@@ -961,6 +961,8 @@ def main() -> None:
         kdir / "replication_calibration.csv",
         *sorted(kdir.glob("replication_calibration_scales*.csv")),
         *sorted(kdir.glob("replication_calibration_types*.csv")),
+        kdir / "replication_calibration_blurred4.csv",
+        kdir / "replication_calibration_mixture4.csv",
         kdir / "shares_by_year.csv",
         kdir / "loadings_2d.csv",
         kdir / "model_comparison.csv",
@@ -980,6 +982,9 @@ def main() -> None:
         *sorted(main_dir.glob("lumpiness_types*.csv")),
         *sorted(main_dir.glob("lumpiness_scales*.csv")),
         main_dir / "lumpiness_blurred4_2d.csv",
+        main_dir / "lumpiness_mixture2_2d.csv",
+        main_dir / "spread_matched.json",
+        main_dir / "mixture_bunch.json",
         main_dir / "null_checks_summary.json",
     ):
         if source.exists():

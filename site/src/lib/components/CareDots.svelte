@@ -16,7 +16,7 @@
 	}
 	let { byGroup, groupNames, byCount }: Props = $props();
 
-	const MAX = 0.3;
+	const MAX = 0.4;
 	const W = 260;
 	const PAD = 6;
 	const x = (v: number) => PAD + (Math.min(v, MAX) / MAX) * (W - 2 * PAD);
@@ -40,8 +40,8 @@
 						<svg viewBox="0 0 {W} 20" role="img" aria-label="{row.label}: {percent(row.share)}, 95% interval {percent(row.low)} to {percent(row.high)}">
 							<line x1={x(row.low)} x2={x(row.high)} y1="10" y2="10" stroke={row.color} stroke-width="2" />
 							<circle cx={x(row.share)} cy="10" r="5" fill={row.color} />
+							<text x={x(row.high) + 6} y="14.5" class="value">{percent(row.share)}</text>
 						</svg>
-						<span class="value">{percent(row.share)}</span>
 					</div>
 				{/each}
 				<div class="row axis" aria-hidden="true">
@@ -49,7 +49,6 @@
 					<svg viewBox="0 0 {W} 14">
 						{#each TICKS as t}<text x={x(t)} y="11" text-anchor="middle">{Math.round(t * 100)}%</text>{/each}
 					</svg>
-					<span></span>
 				</div>
 			</div>
 		{/each}
@@ -81,7 +80,7 @@
 	}
 	.row {
 		display: grid;
-		grid-template-columns: 11rem minmax(0, 1fr) 3rem;
+		grid-template-columns: 11rem minmax(0, 1fr);
 		gap: 0.6rem;
 		align-items: center;
 		padding: 0.15rem 0;
@@ -90,9 +89,11 @@
 		line-height: 1.2;
 	}
 	.value {
-		font-variant-numeric: tabular-nums;
-		text-align: right;
+		font-size: 13px;
 		font-weight: 600;
+		fill: var(--ink);
+		font-family: var(--font);
+		font-variant-numeric: tabular-nums;
 	}
 	svg {
 		display: block;
@@ -115,10 +116,11 @@
 			grid-template-columns: minmax(0, 1fr);
 		}
 		.row {
-			grid-template-columns: 8.5rem minmax(0, 1fr) 2.75rem;
+			grid-template-columns: 7.5rem minmax(0, 1fr);
 		}
-		.axis text {
-			font-size: 16px;
+		.axis text,
+		.value {
+			font-size: 18px;
 		}
 	}
 </style>

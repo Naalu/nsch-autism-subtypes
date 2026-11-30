@@ -9,7 +9,7 @@
 <script lang="ts">
 	import { WORLD } from '#lib/groups.ts';
 
-	export type Marker = 'square' | 'triangle' | 'diamond' | 'circle' | 'dot';
+	export type Marker = 'square' | 'triangle' | 'diamond' | 'circle' | 'dot' | 'plus';
 	export interface CheckKind {
 		label: string;
 		/** Types or scales: sets the mark's color. */
@@ -97,6 +97,8 @@
 										<polygon points="{cx},{cy - 3} {cx + 3},{cy + 2.5} {cx - 3},{cy + 2.5}" fill="none" stroke={color} stroke-width="1" />
 									{:else if kind.marker === 'diamond'}
 										<polygon points="{cx},{cy - 3.2} {cx + 3.2},{cy} {cx},{cy + 3.2} {cx - 3.2},{cy}" fill="none" stroke={color} stroke-width="1" />
+									{:else if kind.marker === 'plus'}
+										<path d="M{cx - 3},{cy}h6M{cx},{cy - 3}v6" stroke={color} stroke-width="1.2" />
 									{:else if kind.marker === 'dot'}
 										<circle {cx} {cy} r="2.6" fill={color} fill-opacity="0.6" />
 									{:else}

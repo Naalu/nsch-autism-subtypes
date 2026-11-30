@@ -35,6 +35,16 @@ so it runs in a second) and writes them in one file the pages read:
     Lumpiness on the two drawn scales for sets drawn from a blurred copy of
     the real children's four-scale spread (step 18 ``--blurred-2d``), when
     present: scales with an uneven spread.
+``lumpy_two_bells``
+    Lumpiness on the two drawn scales for sets from four scales whose spread
+    is a mix of two bells (step 18 ``--mixture-2d``), when present.
+``spread_matched``
+    Step 22's spread maps of one typical set for each matched kind.
+``bunch``
+    Who the smaller bell of the two-bell model holds (step 21
+    ``--describe-bunch``): its share and its children's diagnosis rates.
+``spread_fit``
+    BIC of four scales with a spread of one, two and three bells (step 21).
 ``copy``
     Step 19's check of the no-types simulation against countable facts and
     its label measurements, when present.
@@ -67,7 +77,10 @@ KINDS = (
     ("no_types_two_scales", "replication_calibration.csv", "continuum", "No types: two scales"),
     ("four_types", "replication_calibration.csv", "4 classes", "Four types"),
     ("four_types_age_year", "replication_calibration_types4_age-year.csv", "4 types", "Four types, changing with age and survey era"),
+    ("six_types_age_year", "replication_calibration_types6_age-year.csv", "6 types", "Six types, changing with age and survey era"),
     ("eight_types_age_year", "replication_calibration_types8_age-year.csv", "8 types", "Eight types, changing with age and survey era"),
+    ("blurred_scales", "replication_calibration_blurred4.csv", "blurred spread", "No types: four scales, spread blurred from the real children's"),
+    ("two_bells", "replication_calibration_mixture4.csv", "two-bell spread", "No types: four scales, spread a mix of two bells"),
 )
 
 
@@ -115,6 +128,22 @@ def main() -> None:
     path = args.tables / "lumpiness_blurred4_2d.csv"
     lumpy_blurred = pd.read_csv(path)["improvement"].tolist() if path.exists() else None
 
+    path = args.tables / "lumpiness_mixture2_2d.csv"
+    lumpy_two_bells = pd.read_csv(path)["improvement"].tolist() if path.exists() else None
+
+    path = args.tables / "spread_matched.json"
+    spread_matched = json.loads(path.read_text()) if path.exists() else None
+
+    path = args.tables / "mixture_spread.csv"
+    spread_fit = None
+    if path.exists():
+        table = pd.read_csv(path)
+        four = table[table["scales"] == 4].set_index("components")["bic"]
+        spread_fit = {str(int(k)): float(v) for k, v in four.items()}
+
+    path = args.tables / "mixture_bunch.json"
+    bunch = json.loads(path.read_text()) if path.exists() else None
+
     path = args.tables / "null_checks_summary.json"
     copy = json.loads(path.read_text()) if path.exists() else None
 
@@ -140,6 +169,10 @@ def main() -> None:
             "lumpy_matched": lumpy_matched,
             "lumpy_scales": lumpy_scales,
             "lumpy_blurred": lumpy_blurred,
+            "lumpy_two_bells": lumpy_two_bells,
+            "spread_matched": spread_matched,
+            "bunch": bunch,
+            "spread_fit": spread_fit,
             "copy": copy,
             "direct": direct,
         }

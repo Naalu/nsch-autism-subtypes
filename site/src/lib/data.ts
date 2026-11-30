@@ -180,6 +180,14 @@ export interface Simulations {
 	lumpy_scales: number[] | null;
 	/** Lumpiness for sets drawn from a blurred copy of the real children's four-scale spread: scales with an uneven spread. */
 	lumpy_blurred: number[] | null;
+	/** Lumpiness for sets from four scales whose spread is a mix of two bells. */
+	lumpy_two_bells?: number[] | null;
+	/** One typical set's spread map for each matched kind (step 22). */
+	spread_matched?: Partial<Record<'four_types' | 'smooth_bell' | 'two_bells', SpreadPanel & { replicate: number }>> | null;
+	/** BIC of four scales with a spread of one, two and three bells, keyed by the number of bells. */
+	spread_fit?: Record<string, number> | null;
+	/** Who the smaller bell of the two-bell model holds. */
+	bunch?: { shares: number[]; n_bunch: number; n_children: number; rates_bunch: Record<string, number>; rates_rest: Record<string, number> } | null;
 	/** How well each kind of simulated set copies countable facts about the real children (ranges across sets), and label measurements per world. */
 	copy: {
 		sets: number;
