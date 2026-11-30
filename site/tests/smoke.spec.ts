@@ -26,7 +26,7 @@ test('the opening is in the HTML before any script runs', async ({ browser }) =>
 	const page = await context.newPage();
 	await page.goto('./');
 	await expect(page.getByRole('heading', { level: 1 })).toContainText(/Our four autism groups replicated\. So did \d+ of 100 simulated surveys/);
-	await expect(page.getByText(/So did most\s+surveys we simulated in which children have no subtypes at all/)).toBeVisible();
+	await expect(page.getByText(/So\s+did most surveys we simulated in which children have no subtypes at all/)).toBeVisible();
 	await expect(page.getByRole('img', { name: /^Four types like ours, clumping:/ })).toHaveCount(1);
 	await expect(page.getByText(/have\s+exactly those answers/)).toBeVisible();
 	await expect(page.getByText('nothing here can tell you which group your child is in')).toBeVisible();
@@ -119,8 +119,8 @@ test('the story steps are in the HTML with their numbers', async ({ browser }) =
 	await expect(tests).toContainText(/Scales: \d+ of 100 surveys\s+pass/);
 	const apart = page.locator('#apart');
 	await expect(apart.getByRole('img')).not.toHaveCount(0);
-	await expect(apart.locator('figure.two')).toContainText('Too clumped');
-	await expect(page.getByText(/These children are not four types like ours, and they do not spread out in a smooth/)).toBeVisible();
+	await expect(apart.locator('figure.two')).toContainText('Ruled out: too clumped');
+	await expect(page.getByText(/These children are not four types like ours, and they are not spread smoothly/)).toBeVisible();
 	await expect(page.getByRole('link', { name: 'study in Nature Genetics' })).toHaveAttribute('href', /s41588-025-02224-z/);
 	await context.close();
 });
@@ -150,9 +150,9 @@ test('the guide lists the four steps, jumps to one and marks where the reader is
 	await page.goto('./');
 	const guide = page.getByRole('navigation', { name: 'Steps of the story' });
 	await expect(guide.getByRole('link')).toHaveCount(4);
-	await guide.getByRole('link', { name: /The usual test passes without types/ }).click();
+	await guide.getByRole('link', { name: /Replication passes without types/ }).click();
 	await expect(page.locator('#tests')).toBeInViewport();
-	await expect(guide.locator('[aria-current="step"]')).toContainText('The usual test passes without types');
+	await expect(guide.locator('[aria-current="step"]')).toContainText('Replication passes without types');
 });
 
 test('a note opens in place under its sentence, and the replay counts every re-run', async ({ page }) => {
@@ -245,6 +245,8 @@ test('moving the pass mark recounts who passes', async ({ page }) => {
 	await chart.getByRole('slider').fill('0.8');
 	await expect(tally).toContainText('0 of 4');
 	expect(await noTypes()).toBeLessThan(atOurMark);
-	await chart.getByRole('button', { name: /Back to our mark/ }).click();
+	await chart.getByRole('button', { name: /Our mark/ }).click();
 	await expect(tally).toContainText('4 of 4');
+	await chart.getByRole('button', { name: /Just above our lowest score/ }).click();
+	await expect(tally).toContainText('3 of 4');
 });

@@ -1,17 +1,20 @@
 <!--
-	The story's summary figure: one row per kind of simulated survey, with its replication
-	scores and its clumping scores side by side and the real children as a black line in each
-	column. Replication rows all straddle the real line; clumping rows separate, so the reader
-	sees which check can tell the kinds apart. A kind that was not run through a check says so
-	in words. On a phone each row stacks its two strips.
+	The story's summary figure: one row per kind of simulated survey, sorted from most to least
+	clumped, with its replication scores and its clumping scores side by side and the real
+	children as a labeled black line in each column. Replication rows all straddle the real line;
+	clumping rows separate, so the reader sees which check can tell the kinds apart. A kind that
+	was not run through a check says so in words. Each kind keeps one marker shape everywhere on
+	the page. On a phone the two columns stay side by side under each row's name.
 -->
 <script lang="ts">
 	import { WORLD } from '#lib/groups.ts';
 
+	export type Marker = 'square' | 'triangle' | 'diamond' | 'circle' | 'dot';
 	export interface CheckKind {
 		label: string;
-		/** Types or scales: sets the mark's shape and color. */
+		/** Types or scales: sets the mark's color. */
 		world: 'types' | 'scales';
+		marker: Marker;
 		/** Each survey's lowest score across the four replication tests, or null if not run. */
 		replication: number[] | null;
 		/** Each survey's clumping score, or null if not run. */
@@ -39,40 +42,65 @@
 	const xc = scale(CLUMP);
 	const range = (v: number[], digits: number) => `${Math.min(...v).toFixed(digits)} to ${Math.max(...v).toFixed(digits)}`;
 	const jitter = (i: number) => H / 2 + (((i * 7) % 5) - 2) * 2.6;
+	const median = (v: number[] | null) => (v && v.length ? [...v].sort((a, b) => a - b)[Math.floor(v.length / 2)] : -Infinity);
+	const sorted = $derived([...kinds].sort((a, b) => median(b.clumping) - median(a.clumping)));
+
+	const columns = $derived([
+		{ key: 'replication' as const, title: 'Replication: lowest of the four tests', x: xr, digits: 2, realValue: real.replication, ticks: [0.4, 0.6, 0.8, 1] },
+		{ key: 'clumping' as const, title: 'Clumping score (higher: more clumped)', x: xc, digits: 0, realValue: real.clumping, ticks: [0, 50, 100, 150, 200] }
+	]);
 </script>
 
 <figure class="two">
-	<div class="head" aria-hidden="true">
-		<span></span>
-		<span>Replication: lowest of the four tests<br /><small>0.3 to 1; dashed line is the pass mark</small></span>
-		<span>Clumping score<br /><small>0 to 220; higher is more clumped</small></span>
+	<div class="grid head">
+		<span class="corner">Kind of simulated survey</span>
+		{#each columns as col}
+			<div class="axis">
+				<span class="col-title">{col.title}</span>
+				<svg viewBox="0 0 {W} 30" aria-hidden="true">
+					{#each col.ticks as t}
+						<text x={col.x(t)} y="26" text-anchor="middle" class="tick">{col.digits ? t.toFixed(1) : t}</text>
+					{/each}
+					<text x={col.x(col.realValue)} y="11" text-anchor="middle" class="real-label">Real children {col.realValue.toFixed(col.digits)}</text>
+				</svg>
+			</div>
+		{/each}
 	</div>
 	<ul>
-		{#each kinds as kind}
+		{#each sorted as kind}
 			{@const color = WORLD[kind.world]}
-			<li class:out={kind.out}>
+			<li class="grid" class:out={kind.out}>
 				<div class="name">
 					<p class="label">{kind.label}</p>
 					<p class="verdict">{kind.verdict}</p>
 				</div>
-				{#each [{ key: 'replication', values: kind.replication, x: xr, digits: 2, realValue: real.replication, title: 'Replication' }, { key: 'clumping', values: kind.clumping, x: xc, digits: 0, realValue: real.clumping, title: 'Clumping' }] as col}
+				{#each columns as col}
+					{@const values = kind[col.key]}
 					<div class="cell">
-						<span class="phone-title">{col.title}</span>
-						{#if col.values}
+						{#if values}
 							<svg
 								viewBox="0 0 {W} {H}"
 								role="img"
-								aria-label="{kind.label}, {col.title.toLowerCase()}: {range(col.values, col.digits)} across {col.values.length} surveys; real children {col.realValue.toFixed(col.digits)}"
+								aria-label="{kind.label}, {col.key}: {range(values, col.digits)} across {values.length} surveys; real children {col.realValue.toFixed(col.digits)}"
 							>
+								{#each col.ticks as t}<line x1={col.x(t)} x2={col.x(t)} y1="0" y2={H} class="grid-line" />{/each}
 								{#if col.key === 'replication'}
 									<rect x={PAD} y="1" width={col.x(passMark) - PAD} height={H - 2} class="fail" />
 									<line x1={col.x(passMark)} x2={col.x(passMark)} y1="0" y2={H} class="pass" />
 								{/if}
-								{#each col.values as v, i}
-									{#if kind.world === 'types'}
-										<rect x={col.x(v) - 2.4} y={jitter(i) - 2.4} width="4.8" height="4.8" fill={color} fill-opacity="0.55" />
+								{#each values as v, i}
+									{@const cx = col.x(v)}
+									{@const cy = jitter(i)}
+									{#if kind.marker === 'square'}
+										<rect x={cx - 2.4} y={cy - 2.4} width="4.8" height="4.8" fill={color} fill-opacity="0.55" />
+									{:else if kind.marker === 'triangle'}
+										<polygon points="{cx},{cy - 3} {cx + 3},{cy + 2.5} {cx - 3},{cy + 2.5}" fill="none" stroke={color} stroke-width="1" />
+									{:else if kind.marker === 'diamond'}
+										<polygon points="{cx},{cy - 3.2} {cx + 3.2},{cy} {cx},{cy + 3.2} {cx - 3.2},{cy}" fill="none" stroke={color} stroke-width="1" />
+									{:else if kind.marker === 'dot'}
+										<circle {cx} {cy} r="2.6" fill={color} fill-opacity="0.6" />
 									{:else}
-										<circle cx={col.x(v)} cy={jitter(i)} r="2.8" fill="none" stroke={color} stroke-opacity="0.8" stroke-width="1.1" />
+										<circle {cx} {cy} r="2.8" fill="none" stroke={color} stroke-opacity="0.8" stroke-width="1.1" />
 									{/if}
 								{/each}
 								<line x1={col.x(col.realValue)} x2={col.x(col.realValue)} y1="0" y2={H} class="real" />
@@ -86,8 +114,8 @@
 		{/each}
 	</ul>
 	<figcaption>
-		One mark per simulated survey; the black line is the real children (replication {real.replication.toFixed(2)}, clumping
-		{Math.round(real.clumping)}). On replication every kind straddles the real line. On clumping the kinds separate.
+		One mark per simulated survey; the black line in each column is the real children. On replication every kind straddles the
+		real line, so the test cannot tell them apart. On clumping the kinds separate, and only the middle rows reach the real children.
 	</figcaption>
 </figure>
 
@@ -97,21 +125,24 @@
 		max-width: 62rem;
 		font-size: var(--step--1);
 	}
-	.head,
-	li {
+	.grid {
 		display: grid;
-		grid-template-columns: 15rem minmax(0, 1fr) minmax(0, 1fr);
+		grid-template-columns: 14rem minmax(0, 1fr) minmax(0, 1fr);
 		gap: 0.25rem 1rem;
 		align-items: center;
 	}
 	.head {
-		color: var(--ink-2);
-		padding-bottom: 0.35rem;
+		align-items: end;
+		padding-bottom: 0.2rem;
 		border-bottom: 2px solid var(--ink);
+	}
+	.corner,
+	.col-title {
+		color: var(--ink-2);
 		line-height: 1.3;
 	}
-	small {
-		font-size: 0.85em;
+	.col-title {
+		display: block;
 	}
 	ul {
 		list-style: none;
@@ -146,6 +177,20 @@
 		height: auto;
 		overflow: visible;
 	}
+	.tick {
+		font-size: 12px;
+		fill: var(--ink-2);
+		font-family: var(--font);
+	}
+	.real-label {
+		font-size: 12px;
+		font-weight: 600;
+		fill: var(--ink);
+		font-family: var(--font);
+	}
+	.grid-line {
+		stroke: var(--rule);
+	}
 	.fail {
 		fill: #1c2230;
 		fill-opacity: 0.05;
@@ -163,24 +208,25 @@
 		color: var(--ink-2);
 		font-style: italic;
 	}
-	.phone-title {
-		display: none;
-		color: var(--ink-2);
-	}
 	figcaption {
 		margin-top: 0.6rem;
 		color: var(--ink-2);
 		max-width: 46rem;
 	}
 	@media (max-width: 44rem) {
-		.head {
+		.grid {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+			gap: 0.2rem 0.6rem;
+		}
+		.corner {
 			display: none;
 		}
-		li {
-			grid-template-columns: minmax(0, 1fr);
+		.name {
+			grid-column: 1 / -1;
 		}
-		.phone-title {
-			display: block;
+		.tick,
+		.real-label {
+			font-size: 22px;
 		}
 	}
 </style>

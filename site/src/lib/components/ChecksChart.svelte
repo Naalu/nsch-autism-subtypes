@@ -24,7 +24,7 @@
 	const DOMAIN: [number, number] = [0.3, 1.0];
 	const TICKS = [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0];
 	const W = 520;
-	const H = $derived(rows[0]?.eight ? 66 : 54);
+	const H = $derived(rows[0]?.eight ? 72 : 52);
 	const PAD = 12;
 	const x = (v: number) => PAD + ((v - DOMAIN[0]) / (DOMAIN[1] - DOMAIN[0])) * (W - 2 * PAD);
 
@@ -36,6 +36,13 @@
 	const sets = $derived(lowest.none.length);
 	const realPasses = $derived(rows.filter((r) => r.real >= mark).length);
 	const two = (v: number) => v.toFixed(2);
+	const lowestReal = $derived(Math.min(...rows.map((r) => r.real)));
+	const lanes = (row: CheckRow) =>
+		[
+			{ label: 'Scales', values: row.noGroups },
+			{ label: 'Four types', values: row.fourGroups },
+			...(row.eight ? [{ label: 'Eight types', values: row.eight }] : [])
+		].map((l) => ({ ...l, pass: passing(l.values) }));
 </script>
 
 <figure class="checks" use:inview>
@@ -58,11 +65,13 @@
 	<div class="control">
 		<label for="{id}-mark">Pass mark: <output>{two(mark)}</output></label>
 		<input id="{id}-mark" type="range" min="0.5" max="0.9" step="0.01" value={mark} oninput={(e) => (chosen = Number(e.currentTarget.value))} />
-		{#if moved}
-			<button type="button" onclick={() => (chosen = null)}>Back to our mark, {two(fixed)}</button>
-		{:else}
-			<span class="nudge">Our mark, fixed before any model was fit. Slide it to see who would pass at another.</span>
-		{/if}
+		<span class="stops">
+			<button type="button" onclick={() => (chosen = null)} aria-pressed={!moved}>Our mark, {two(fixed)}</button>
+			<button type="button" onclick={() => (chosen = Math.ceil(lowestReal * 1000 + 0.5) / 1000)} aria-pressed={Math.abs(mark - Math.ceil(lowestReal * 1000 + 0.5) / 1000) < 1e-9}
+				>Just above our lowest score</button
+			>
+		</span>
+		<span class="nudge">Our mark was fixed before any model was fit. Slide it, or jump to a stop, to see who would pass at another.</span>
 	</div>
 
 	<ul class="legend">
@@ -114,7 +123,7 @@
 				{#each row.noGroups as v, i}
 					<circle
 						cx={x(row.real)}
-						cy={24 + (((i * 7) % 5) - 2) * 2}
+						cy={18 + (((i * 7) % 5) - 2) * 2}
 						r="3.2"
 						fill="#fff"
 						fill-opacity="0.6"
@@ -129,7 +138,7 @@
 				{#each row.fourGroups as v, i}
 					<rect
 						x={x(row.real) - 2.6}
-						y={37 + (((i * 3) % 4) - 1.5) * 2}
+						y={36 + (((i * 3) % 4) - 1.5) * 2}
 						width="5.2"
 						height="5.2"
 						fill={WORLD.types}
@@ -140,7 +149,7 @@
 					/>
 				{/each}
 				{#each row.eight ?? [] as v, i}
-					{@const y = 51 + (((i * 3) % 4) - 1.5) * 2}
+					{@const y = 58 + (((i * 3) % 4) - 1.5) * 2}
 					<polygon
 						points="{x(row.real)},{y - 3} {x(row.real) + 3},{y + 2.5} {x(row.real) - 3},{y + 2.5}"
 						fill="none"
@@ -156,6 +165,15 @@
 				<rect x={x(row.real) - 1.75} y="12" width="3.5" height={H - 14} fill="var(--ink)" />
 				<text x={x(row.real)} y="9" text-anchor="middle" class="value">{two(row.real)}</text>
 			</svg>
+			<ul class="phone-bars" aria-hidden="true">
+				{#each lanes(row) as lane}
+					<li>
+						<span>{lane.label}</span>
+						<span class="bar"><span style:width="{lane.pass}%"></span></span>
+						<span class="n">{lane.pass} pass</span>
+					</li>
+				{/each}
+			</ul>
 		</div>
 	{/each}
 	<p class="caption">
@@ -383,6 +401,48 @@
 		.tick,
 		.value {
 			font-size: 19px;
+		}
+	}
+	.stops {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+	}
+	.stops button[aria-pressed='true'] {
+		background: var(--ink);
+		color: #fff;
+	}
+	.phone-bars {
+		display: none;
+		list-style: none;
+		margin: 0.3rem 0 0;
+		padding: 0;
+		font-variant-numeric: tabular-nums;
+	}
+	.phone-bars li {
+		display: grid;
+		grid-template-columns: 6.5rem minmax(0, 1fr) 4rem;
+		gap: 0.5rem;
+		align-items: center;
+	}
+	.phone-bars .bar {
+		height: 0.6rem;
+		background: var(--rule);
+	}
+	.phone-bars .bar span {
+		display: block;
+		height: 100%;
+		background: var(--ink);
+	}
+	@media (max-width: 44rem) {
+		.row svg,
+		.legend,
+		.axis-row,
+		.label .counts {
+			display: none;
+		}
+		.phone-bars {
+			display: block;
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {

@@ -1,7 +1,7 @@
 <!--
 	How much worse each model fits than the best one, allowing for model size (a difference
 	in BIC). Groups of several sizes against two to five continuous scales. A gap of 10 is
-	conventionally strong evidence, so the axis is marked at 10 to give the bars a yardstick.
+	conventionally very strong evidence, so the axis is marked at 10 to give the bars a yardstick.
 -->
 <script lang="ts">
 	import type { Evidence } from '#lib/data.ts';
@@ -43,7 +43,7 @@
 	</svg>
 	<figcaption>
 		How much worse each model fits the 18 answers than the best one, after a penalty for the model's size (a difference in the
-		Bayesian information criterion). Longer is worse. A gap of 10 is conventionally strong evidence against the model with the
+		Bayesian information criterion). Longer is worse. A gap of 10 is conventionally very strong evidence against the model with the
 		longer bar; the gap between the best model with groups and the worst with scales is {count(Math.min(...rows.filter((r) => r.color === WORLD.types).map((r) => r.gap)) - Math.max(...rows.filter((r) => r.color === WORLD.scales).map((r) => r.gap)))}.
 	</figcaption>
 </figure>
