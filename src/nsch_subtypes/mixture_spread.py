@@ -268,3 +268,12 @@ def fit_latent_trait_mixture(
         n_children=X.shape[0],
         max_slope=max_slope,
     )
+
+
+def simulate_mixture_spread(result: MixtureSpreadResult, n: int, seed: int = 0) -> np.ndarray:
+    """Draw n children from a fitted mixture-spread model: a component by its share, a position from that bell curve, then answers."""
+    rng = np.random.default_rng(seed)
+    component = rng.choice(result.n_components, size=n, p=result.shares / result.shares.sum())
+    theta = result.means[component] + rng.standard_normal((n, result.n_dims))
+    p = 1 / (1 + np.exp(-(theta @ result.slopes.T + result.intercepts[None, :])))
+    return (rng.random(p.shape) < p).astype(np.uint8)

@@ -75,6 +75,12 @@ shape, blurred (``--blur-width``, as step 18 does), and children are drawn
 from it. This is the replication check for the story's "scales with an
 uneven spread". Outputs are named replication_calibration_blurred4.*.
 
+Scales with a two-bell spread
+-----------------------------
+``--mixture-scales`` simulates only sets from the four-scale model whose
+spread is a mix of two bell curves (step 21), fitted to all the children.
+Outputs are named replication_calibration_mixture4.*.
+
 Usage::
 
     python scripts/15_replication_calibration.py --results results_k4 --k 4
@@ -227,6 +233,7 @@ def main() -> None:
         help="simulate only sets with types, from a model with this many classes fitted within each --depend-on cell (see the docstring)",
     )
     parser.add_argument("--blurred-scales", action="store_true", help="simulate only sets from four scales with a blurred real spread (see the docstring)")
+    parser.add_argument("--mixture-scales", action="store_true", help="simulate only sets from four scales with a two-bell spread (see the docstring)")
     parser.add_argument("--blur-width", type=float, default=1.0, help="with --blurred-scales, how far to blur the real spread, in scale units")
     parser.add_argument("--n-starts", type=int, default=20)
     parser.add_argument("--kmeans-starts", type=int, default=200, help="k-means starts per seed, as in step 4")
@@ -246,9 +253,16 @@ def main() -> None:
     traits = {int(cell): fit_latent_trait(X[cells == cell], n_dims=args.scales, seed=args.seed) for cell in np.unique(cells)}
     for cell in traits:
         log(f"   cell {cell}: {int((cells == cell).sum())} children, {int((cells_2025 == cell).sum())} in 2025")
-    main_run = args.scales == 2 and args.depend_on == "none" and args.types_k is None and not args.blurred_scales
+    main_run = args.scales == 2 and args.depend_on == "none" and args.types_k is None and not args.blurred_scales and not args.mixture_scales
     stem = "replication_calibration"
-    if args.blurred_scales:
+    if args.mixture_scales:
+        from nsch_subtypes.mixture_spread import fit_latent_trait_mixture, simulate_mixture_spread
+
+        stem += "_mixture4"
+        log("fitting four scales with a two-bell spread")
+        mixture = fit_latent_trait_mixture(X, fit_latent_trait(X, n_dims=4, seed=args.seed), n_components=2, seed=args.seed)
+        log(f"   shares {mixture.shares.round(3).tolist()}, BIC {mixture.bic():.1f}")
+    elif args.blurred_scales:
         step18 = importlib.import_module("18_smooth_nulls")
         stem += "_blurred4"
         log("fitting four scales and the real children's free-shape spread along them, then blurring it")
@@ -264,7 +278,14 @@ def main() -> None:
 
     rows = []
     for r in range(args.replicates):
-        if args.blurred_scales:
+        if args.mixture_scales:
+            simulated = {
+                "two-bell spread": (
+                    simulate_mixture_spread(mixture, X.shape[0], seed=args.seed + 1300 + r),
+                    simulate_mixture_spread(mixture, X_2025.shape[0], seed=args.seed + 1400 + r),
+                )
+            }
+        elif args.blurred_scales:
             simulated = {
                 "blurred spread": (
                     step18.simulate_from_grid(trait4, spread.nodes, blurred, X.shape[0], seed=args.seed + 1100 + r),
@@ -335,6 +356,7 @@ def main() -> None:
                 "depend_on": args.depend_on,
                 "types_k": args.types_k,
                 "blurred_scales": args.blurred_scales,
+                "mixture_scales": args.mixture_scales,
                 "blur_width": args.blur_width,
                 "n_starts": args.n_starts,
                 "kmeans_starts": args.kmeans_starts,
