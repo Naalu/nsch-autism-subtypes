@@ -103,7 +103,7 @@
 				{#each row.noGroups as v, i}
 					<circle
 						cx={x(row.real)}
-						cy="24"
+						cy={24 + (((i * 7) % 5) - 2) * 2}
 						r="3.2"
 						fill="#fff"
 						fill-opacity="0.6"
@@ -118,7 +118,7 @@
 				{#each row.fourGroups as v, i}
 					<rect
 						x={x(row.real) - 2.6}
-						y="37"
+						y={37 + (((i * 3) % 4) - 1.5) * 2}
 						width="5.2"
 						height="5.2"
 						fill={WORLD.types}
@@ -348,6 +348,12 @@
 		}
 		.axis-title {
 			display: none;
+		}
+	}
+	@media (max-width: 44rem) {
+		.tick,
+		.value {
+			font-size: 19px;
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {

@@ -64,8 +64,7 @@
 			.sort((a, b) => a - b)
 	);
 	const realLowest = $derived(Math.min(...rows.map((r) => r.real)));
-	const justAbove = $derived(Math.ceil((realLowest + 0.001) * 100) / 100);
-	const stillPass = $derived(passAll(lowest.none, justAbove));
+	const stillPass = $derived(passAll(lowest.none, realLowest + 0.0005));
 	const beats = $derived(realBeats(sim, sim.main));
 	const lowEnd = $derived(rows.filter((r) => beats[r.key] < sets / 4));
 	const belowTypes = $derived(rows.filter((r) => position(r.real, r.fourGroups) === 'below'));
@@ -127,8 +126,8 @@
 		<p class="role">1 of {TOTAL}</p>
 		<h2 id="child-h">One child, two labels</h2>
 		<p class="prose">
-			Picture an autistic child who also has ADHD and anxiety, and none of the other 16 diagnoses the National Survey of Children's
-			Health asks parents about. Among the {n} autistic children aged 6 to 17 in the 2016 to 2024 surveys, {example.count} have
+			Picture an autistic child who also has ADHD and anxiety, and none of the other 16 conditions we used from the National
+			Survey of Children's Health. Among the {n} autistic children aged 6 to 17 in the 2016 to 2024 surveys, {example.count} have
 			exactly those answers.
 		</p>
 		<div class="example">
@@ -203,9 +202,9 @@
 			/>
 			<p class="caption">
 				Every real child, colored by group. Across: more developmental and language diagnoses. Up: more mental-health and
-				behavioral diagnoses. Ringed: the {example.count} children with ADHD and anxiety only. Their dots are spread because 18
-				yes-or-no answers place a child only roughly; the answers themselves sit on the border between purple and gray, as the
-				bar below shows.
+				behavioral diagnoses. Ringed: the {example.count} children with ADHD and anxiety only. Each dot is one random draw of
+				where a child's answers could place them, because 18 yes-or-no answers place a child only roughly; that is why identical
+				answers scatter. Their average position sits on the border between purple and gray, as the bar below shows.
 			</p>
 			<div class="bar">
 				<ProbabilityBar probabilities={example.class_probabilities} groups={data.model.classes} />
@@ -217,8 +216,8 @@
 		<p class="role">3 of {TOTAL}</p>
 		<h2 id="tests-h">The tests pass our groups, and children with no types</h2>
 		<p class="prose">
-			The test subtype studies lean on most is replication: build the groups twice, from different children, and see whether both
-			versions sort a child the same way. The score runs from 0, no better than chance, to 1, identical. Before fitting anything we
+			The strongest test a subtype study can run is replication: build the groups twice, from different children, and see whether
+			both versions sort a child the same way. Few studies run it; when they do, a pass is read as support. The score runs from 0, no better than chance, to 1, identical. Before fitting anything we
 			set the pass mark at {MARK}.<Note label="About the score and the pass mark"
 				>The score is the adjusted Rand index. 0.65 is the lower bound of "moderate" agreement in a widely cited guide (<a
 					href={STEINLEY}>Steinley 2004</a
@@ -226,7 +225,9 @@
 			>
 			We ran the test four ways, including on the 2025 survey, which we kept aside until the end.<Note label="The four tests"
 				>Groups built on 2016 to 2021 against groups built on 2022 to 2024; the 2016 to 2024 groups against groups built on 2025
-				alone; and the children aged 6 to 11, then 12 to 17, sorted on their own and compared with the groups built on everyone.</Note
+				alone; and the children aged 6 to 11, then 12 to 17, sorted on their own and compared with the groups built on everyone. The first two
+				are replication in the strict sense; the age tests are consistency checks, because the groups built on everyone include the
+				children being tested.</Note
 			>
 		</p>
 		<p class="prose">
@@ -248,8 +249,8 @@
 		<ChecksChart {rows} {lowest} fixed={MARK} />
 		<p class="prose">
 			At our mark the real children pass all four tests, and so do {noTypesPass} of the {sets} sets with no types. So a pass does not
-			show that children come in types. A stricter mark does not help: raise it to {justAbove.toFixed(2)} and the real children fail,
-			while {stillPass} of the {sets} sets with no types still pass.
+			show that children come in types. A stricter mark does not help: raise it just past the real children's lowest score,
+			{realLowest.toFixed(3)}, and they fail, while {stillPass} of the {sets} sets with no types still pass.
 		</p>
 		<p class="prose">
 			The scores themselves do say something. Against the sets with no types, the real children fall within the range on every test,
@@ -342,8 +343,8 @@
 		</p>
 		<p class="prose ending">
 			And for the parent of a child with ADHD and anxiety: nothing here can tell you which group your child is in, because for
-			children like yours the answer depends on which other families answered the survey. What does not change is your child's
-			diagnoses and needs, or the support that fits them. If someone offers your child a subtype, it is fair to ask what it changes
+			children like yours the answer depends on which other families answered the survey. What does not change are your child's
+			diagnoses and needs, and the support that fits them. If someone offers your child a subtype, it is fair to ask what it changes
 			about that support.
 		</p>
 		<p class="prose handoff">

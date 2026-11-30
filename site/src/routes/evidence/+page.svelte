@@ -135,7 +135,8 @@
 			2025 survey alone; and the children aged 6 to 11, then 12 to 17, sorted on their own against the groups built on everyone.
 			The pass mark of {MARK} was fixed before any model was fit. It is the lower bound of "moderate" agreement in Steinley's (2004)
 			heuristics, which were derived for agreement with a known true partition; we apply them to agreement between two fitted
-			partitions.
+			partitions. The first two tests are replication in the strict sense. The age tests are consistency checks: the groups built on
+			everyone include the children being tested, which makes them easier to pass.
 		</p>
 		<div class="kind-pick" role="group" aria-label="Which simulated sets with no types to show">
 			<span>Sets with no types:</span>
@@ -275,9 +276,9 @@
 		<OutcomePanels outcomes={extras.outcomes} model={data.model} />
 		<p class="prose after-figure">
 			The parent's severity rating rises with developmental and language diagnoses; going without care and emergency visits rise with
-			mental-health and behavioral diagnoses. The group differences are these two gradients, cut into four. Groups found by clustering
-			always differ on variables related to the ones they were built from (Gao, Bien and Witten 2024), so group differences are weak
-			evidence that groups are real.
+			mental-health and behavioral diagnoses. The group differences are these two gradients, cut into four. Any partition of these children
+			would differ on answers that go with the diagnoses it was built from, so group differences are weak evidence that groups are
+			real.
 		</p>
 		<h3>Prediction on the 2025 survey</h3>
 		<div class="narrow">
@@ -296,14 +297,22 @@
 			That replication and stability can be high when there are no clusters is not new. Ben-David, von Luxburg and Pál (2006) showed
 			that for large samples a clustering is stable whenever its objective has a single best solution, whether or not the data have
 			cluster structure; von Luxburg (2010) reviews the consequences. Hennig (2007), the source of the 0.75 stability mark, warns that
-			stable clusters need not be valid. Latent class models are known to find classes in data that vary continuously, especially in
-			large samples (Bauer and Curran 2003; Lubke and Neale 2006). The remedy we use, simulating from a fitted model with no clusters
+			stable clusters need not be valid. Our held-out-years test is close to Tibshirani and Walther's (2005) prediction strength, which also
+			clusters two halves of the data and asks whether one half's clusters predict the other's. Latent class models are known to find
+			classes in data that vary continuously, especially in large samples (Bauer and Curran 2003; Lubke and Neale 2006), and an
+			estimate of a latent distribution with no assumed shape always comes out as a few discrete points (Lindsay 1983), which is why
+			our clumping measure means something only beside simulated data. Choosing the number of classes is itself hard (Nylund,
+			Asparouhov and Muthén 2007). The remedy we use, simulating from a fitted model with no clusters
 			to calibrate a validation index, follows Hennig and Lin (2015), and is close to the null references of the gap statistic
-			(Tibshirani, Walther and Hastie 2001) and of Dinga and colleagues (2019), who found that reported depression "biotypes" did not
+			(Tibshirani, Walther and Hastie 2001), of SigClust (Liu and colleagues 2008), and of taxometric analysis, where the comparison
+			curve fit index judges real results against simulated categorical and dimensional data matched to the sample (Ruscio and
+			colleagues 2017) and of Dinga and colleagues (2019), who found that reported depression "biotypes" did not
 			exceed what a single Gaussian distribution produces.
 		</p>
 		<p class="prose">
-			In autism, subtyping studies seldom replicate their groups at all: 9% of the 156 studies reviewed by Agelink van Rentergem and
+			In autism, co-occurring conditions have been clustered before, for example in medical claims for young children, which gave
+			three clusters including one dominated by developmental delays (Vargason and colleagues 2019). Subtyping studies seldom
+			replicate their groups at all: 9% of the 156 studies reviewed by Agelink van Rentergem and
 			colleagues (2021) used independent replication, and 2 of the 19 reviewed by Wolfers and colleagues (2019) reported one. A
 			meta-analysis of taxometric studies found dimensional results about five times as often as categorical ones, and found that
 			studies calibrated against simulated comparison data were more likely to find dimensions (Haslam and colleagues 2020); autism
@@ -317,17 +326,22 @@
 			<li>Bauer DJ, Curran PJ (2003). Distributional assumptions of growth mixture models. <em>Psychological Methods</em> 8:338-363. <a href="https://doi.org/10.1037/1082-989X.8.3.338">doi</a></li>
 			<li>Ben-David S, von Luxburg U, Pál D (2006). A sober look at clustering stability. <em>COLT</em>. <a href="https://doi.org/10.1007/11776420_4">doi</a></li>
 			<li>Dinga R, et al. (2019). Evaluating the evidence for biotypes of depression. <em>NeuroImage: Clinical</em> 22:101796. <a href="https://doi.org/10.1016/j.nicl.2019.101796">doi</a></li>
-			<li>Gao LL, Bien J, Witten D (2024). Selective inference for hierarchical clustering. <em>JASA</em> 119:332-342. <a href="https://doi.org/10.1080/01621459.2022.2116331">doi</a></li>
 			<li>Georgiades S, et al. (2013). Investigating phenotypic heterogeneity in children with autism spectrum disorder: a factor mixture modeling approach. <em>J Child Psychol Psychiatry</em> 54:206-215. <a href="https://doi.org/10.1111/j.1469-7610.2012.02588.x">doi</a></li>
 			<li>Haslam N, et al. (2020). Dimensions over categories: a meta-analysis of taxometric research. <em>Psychological Medicine</em> 50:1418-1432. <a href="https://doi.org/10.1017/S003329172000183X">doi</a></li>
 			<li>Hennig C (2007). Cluster-wise assessment of cluster stability. <em>Computational Statistics and Data Analysis</em> 52:258-271.</li>
 			<li>Hennig C, Lin CJ (2015). Flexible parametric bootstrap for testing homogeneity against clustering and assessing the number of clusters. <em>Statistics and Computing</em> 25:821-833. <a href="https://doi.org/10.1007/s11222-015-9566-5">doi</a></li>
 			<li>Kass RE, Raftery AE (1995). Bayes factors. <em>JASA</em> 90:773-795.</li>
+			<li>Lindsay BG (1983). The geometry of mixture likelihoods: a general theory. <em>Annals of Statistics</em> 11:86-94. <a href="https://doi.org/10.1214/aos/1176346059">doi</a></li>
+			<li>Liu Y, Hayes DN, Nobel A, Marron JS (2008). Statistical significance of clustering for high-dimension, low-sample size data. <em>JASA</em> 103:1281-1293.</li>
 			<li>Litman A, et al. (2025). Decomposition of phenotypic heterogeneity in autism reveals underlying genetic programs. <em>Nature Genetics</em> 57:1611-1619. <a href="https://doi.org/10.1038/s41588-025-02224-z">doi</a></li>
 			<li>Lubke GH, Neale MC (2006). Distinguishing between latent classes and continuous factors. <em>Multivariate Behavioral Research</em> 41:499-532.</li>
 			<li>Markon KE, Krueger RF (2006). Information-theoretic latent distribution modeling. <em>Psychological Methods</em> 11:228-243. <a href="https://doi.org/10.1037/1082-989X.11.3.228">doi</a></li>
+			<li>Nylund KL, Asparouhov T, Muthén BO (2007). Deciding on the number of classes in latent class analysis and growth mixture modeling: a Monte Carlo simulation study. <em>Structural Equation Modeling</em> 14:535-569.</li>
+			<li>Ruscio J, Carney LM, Dever L, Pliskin M, Wang SB (2017). Using the comparison curve fit index (CCFI) in taxometric analyses. <em>Psychological Assessment</em>. <a href="https://doi.org/10.1037/pas0000522">doi</a></li>
 			<li>Steinley D (2004). Properties of the Hubert-Arabie adjusted Rand index. <em>Psychological Methods</em> 9:386-396. <a href="https://doi.org/10.1037/1082-989X.9.3.386">doi</a></li>
+			<li>Tibshirani R, Walther G (2005). Cluster validation by prediction strength. <em>Journal of Computational and Graphical Statistics</em> 14:511-528. <a href="https://doi.org/10.1198/106186005X59243">doi</a></li>
 			<li>Tibshirani R, Walther G, Hastie T (2001). Estimating the number of clusters in a data set via the gap statistic. <em>JRSS B</em> 63:411-423. <a href="https://doi.org/10.1111/1467-9868.00293">doi</a></li>
+			<li>Vargason T, Frye RE, McGuinness DL, Hahn J (2019). Clustering of co-occurring conditions in autism spectrum disorder during early childhood. <em>Autism Research</em> 12:1272-1285. <a href="https://doi.org/10.1002/aur.2128">doi</a></li>
 			<li>von Luxburg U (2010). Clustering stability: an overview. <em>Foundations and Trends in Machine Learning</em> 2:235-274.</li>
 			<li>Wolfers T, et al. (2019). From pattern classification to stratification. <em>Neuroscience and Biobehavioral Reviews</em> 104:240-254. <a href="https://doi.org/10.1016/j.neubiorev.2019.07.010">doi</a></li>
 		</ol>

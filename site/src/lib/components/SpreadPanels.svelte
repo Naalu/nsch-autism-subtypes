@@ -135,4 +135,10 @@
 			columns: 1;
 		}
 	}
+	@media (max-width: 34rem) {
+		.panels {
+			grid-template-columns: minmax(0, 1fr);
+			max-width: 22rem;
+		}
+	}
 </style>

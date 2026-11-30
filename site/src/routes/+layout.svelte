@@ -27,8 +27,8 @@
 		{/each}
 	</nav>
 	<p class="notice">
-		A class project, not peer reviewed. Each dot is one child's survey answers, with no year, age or place attached. Nothing here can
-		tell you which group, if any, a particular child is in.
+		Built from public survey answers, with no name, year, age or place attached to any child. Nothing here can tell you which group,
+		if any, a particular child is in.
 	</p>
 </header>
 

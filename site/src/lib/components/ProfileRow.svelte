@@ -66,17 +66,18 @@
 	}
 	.mark {
 		flex: none;
-		width: 0.95rem;
-		height: 0.95rem;
-		border: 1.5px solid var(--faint);
-		border-radius: 3px;
+		width: 0.6rem;
+		height: 2px;
+		background: var(--faint);
 	}
 	li.yes {
 		color: var(--ink);
 		font-weight: 600;
 	}
 	li.yes .mark {
+		width: 0.6rem;
+		height: 0.6rem;
+		border-radius: 50%;
 		background: var(--ink);
-		border-color: var(--ink);
 	}
 </style>

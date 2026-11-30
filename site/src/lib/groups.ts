@@ -23,7 +23,7 @@ export const SLOT_COLORS = [...GROUP_COLORS, '#1f8a70', '#a03a9a', '#9a7a00', '#
  * checked on its own (ΔE 26.8 under the worst color-vision simulation) and marks also
  * differ in shape, so color is never the only cue.
  */
-export const WORLD = { scales: '#475063', types: '#c98500' } as const;
+export const WORLD = { scales: '#2f855a', types: '#1e3a8a' } as const;
 
 /** Ink for "has this condition" when the map is colored by one condition. */
 export const INK = '#1c2230';

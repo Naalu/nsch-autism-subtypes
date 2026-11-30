@@ -21,7 +21,7 @@
 	] as const;
 	const ANSWER = 'C';
 
-	const UNSORTED = '#8d93a0';
+	const UNSORTED = '#c4b9a3';
 	let pressed = $state(false);
 	const sorted = $derived(reveal || pressed);
 	let guess = $state<string | null>(null);
@@ -143,5 +143,11 @@
 	}
 	.reply:focus {
 		outline: none;
+	}
+	@media (max-width: 34rem) {
+		.row {
+			grid-template-columns: minmax(0, 1fr);
+			max-width: 22rem;
+		}
 	}
 </style>
