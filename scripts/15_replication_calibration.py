@@ -51,6 +51,16 @@ diagnoses vary with age and year is carried over (Hennig and Lin 2015: the
 reference model should hold every feature of the data that is not
 clustering).
 
+Data with types, matched to the data without
+---------------------------------------------
+By default the sets with types come from the K-class model the checks
+themselves use, fitted to everyone. ``--types-k J`` instead simulates only
+sets with types, drawn from a J-class model (for example the number of
+classes the BIC prefers), fitted within each cell of ``--depend-on`` so that
+class sizes and condition rates change with age band and survey era exactly
+as the answers do in the no-types sets. The checks still sort every set into
+K groups. Outputs gain ``_types<J>``.
+
 Outputs, under ``--results``::
 
     replication_calibration.csv      one row per (data, replicate, check): ari, n
@@ -159,6 +169,15 @@ def simulate_by_cell(models: dict, cells: np.ndarray, n_flags: int, seed: int) -
     return out
 
 
+def simulate_classes_by_cell(models: dict, cells: np.ndarray, n_flags: int, seed: int) -> np.ndarray:
+    """Draw every child's answers from the class model fitted to the child's own cell."""
+    out = np.zeros((len(cells), n_flags), dtype=np.uint8)
+    for cell, model in models.items():
+        rows = np.flatnonzero(cells == cell)
+        out[rows] = simulate_classes(model.class_sizes, model.condition_rates, len(rows), seed=seed + 7919 * cell)
+    return out
+
+
 def real_values(results_dir: Path) -> dict[str, float | None]:
     """The real checks' ARIs from the step outputs in ``results_dir``; None where a step has not run."""
     values = {}
@@ -191,6 +210,12 @@ def main() -> None:
         help="let simulated no-classes answers depend on the child's age band, or on age band and survey era (see the module docstring). "
         "With anything but none only the no-classes sets are simulated and the output name gains the choice",
     )
+    parser.add_argument(
+        "--types-k",
+        type=int,
+        default=None,
+        help="simulate only sets with types, from a model with this many classes fitted within each --depend-on cell (see the docstring)",
+    )
     parser.add_argument("--n-starts", type=int, default=20)
     parser.add_argument("--kmeans-starts", type=int, default=200, help="k-means starts per seed, as in step 4")
     parser.add_argument("--kmeans-seeds", type=int, default=5, help="k-means seeds per dataset; the lowest-inertia solution is scored, as in step 4")
@@ -209,19 +234,31 @@ def main() -> None:
     traits = {int(cell): fit_latent_trait(X[cells == cell], n_dims=args.scales, seed=args.seed) for cell in np.unique(cells)}
     for cell in traits:
         log(f"   cell {cell}: {int((cells == cell).sum())} children, {int((cells_2025 == cell).sum())} in 2025")
-    main_run = args.scales == 2 and args.depend_on == "none"
+    main_run = args.scales == 2 and args.depend_on == "none" and args.types_k is None
     stem = "replication_calibration"
-    if not main_run:
+    if args.types_k is not None:
+        stem += f"_types{args.types_k}" + ("" if args.depend_on == "none" else f"_{args.depend_on}")
+        log(f"fitting {args.types_k}-class models within each cell, to simulate sets with types")
+        type_models = {int(cell): backend["lca"](X[cells == cell], args.types_k, n_starts=args.n_starts, seed=args.seed) for cell in np.unique(cells)}
+    elif not main_run:
         stem += f"_scales{args.scales}" + ("" if args.depend_on == "none" else f"_{args.depend_on}")
 
     rows = []
     for r in range(args.replicates):
-        simulated = {
-            "continuum": (
-                simulate_by_cell(traits, cells, X.shape[1], seed=args.seed + 500 + r),
-                simulate_by_cell(traits, cells_2025, X.shape[1], seed=args.seed + 600 + r),
-            ),
-        }
+        if args.types_k is not None:
+            simulated = {
+                f"{args.types_k} types": (
+                    simulate_classes_by_cell(type_models, cells, X.shape[1], seed=args.seed + 900 + r),
+                    simulate_classes_by_cell(type_models, cells_2025, X.shape[1], seed=args.seed + 1000 + r),
+                )
+            }
+        else:
+            simulated = {
+                "continuum": (
+                    simulate_by_cell(traits, cells, X.shape[1], seed=args.seed + 500 + r),
+                    simulate_by_cell(traits, cells_2025, X.shape[1], seed=args.seed + 600 + r),
+                ),
+            }
         if main_run:
             simulated[f"{k} classes"] = (
                 simulate_classes(class_model.class_sizes, class_model.condition_rates, X.shape[0], seed=args.seed + 700 + r),
@@ -270,6 +307,7 @@ def main() -> None:
                 "replicates": args.replicates,
                 "scales": args.scales,
                 "depend_on": args.depend_on,
+                "types_k": args.types_k,
                 "n_starts": args.n_starts,
                 "kmeans_starts": args.kmeans_starts,
                 "kmeans_seeds": args.kmeans_seeds,
