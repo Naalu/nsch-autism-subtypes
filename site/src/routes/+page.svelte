@@ -318,9 +318,12 @@
 		{#if eight}
 			<p class="prose">
 				It does not rule out more types with blurrier borders. In {sim.kinds.eight_types_age_year.sets} sets built from eight types,
-				again changing with age and survey era, {eightPass} passed all four tests, and the real children's scores fall within their
-				range on {word(eightWithin)} of the {word(rows.length)}.{#if eightWithin >= rows.length - 1}&nbsp;On replication alone, these children look as
-					much like many overlapping types as like scales.{/if}
+				again changing with age and survey era, {eightPass} passed all four tests, against {noTypesPass} of the sets with no types. The
+				real children's scores fall within the eight-type range on {eightWithin === rows.length
+					? 'every test'
+					: `${word(eightWithin)} of the ${word(rows.length)}`}.{#if eightWithin >= rows.length - 1}&nbsp;On replication alone, these
+					children look as much like many overlapping types as like scales{#if eightPass < noTypesPass}, and since overlapping types
+						pass less often than no types at all, a pass does not even lean toward types{/if}.{/if}
 			</p>
 		{/if}
 	</section>
