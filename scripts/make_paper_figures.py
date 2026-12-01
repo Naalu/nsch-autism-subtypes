@@ -1,10 +1,12 @@
 """The figures that compare the real children with every kind of simulated survey.
 
 ``make_results_figures.py`` draws the figures that come straight from the
-model fits. This script draws the three that need the matched simulation
+model fits. This script draws the four that need the matched simulation
 tables in ``reports/tables/`` (steps 15 and 18) or the outcome rates the site
 builder writes: the four replication tests against every kind of simulated
-survey, the two checks side by side, and missed care by group and by count.
+survey, the two checks side by side, missed care by group and by count, and
+the replication pass rate against clumping as four types are pulled toward
+each other.
 It does no analysis; every value is read from a committed table.
 
 Reads::
@@ -19,6 +21,7 @@ Writes to ``reports/figures/results/``::
 
     replication_by_kind.png   each replication test: real score against every kind's 100 surveys
     two_checks.png            lowest replication score and clumping score, every kind
+    separation.png            replication pass rate against clumping, with four types pulled together step by step
     missed_care.png           went without needed care, by group and by number of diagnoses
 
 Usage::
@@ -89,6 +92,7 @@ def read(spec: str | None, column: str) -> pd.DataFrame | None:
         log(f"   {name} not found; leaving that kind out")
         return None
     table = pd.read_csv(path)
+    table = table[table["data"] != "real"]  # step 15 tables also carry the real children's scores
     return table[table["data"] == label] if label else table
 
 
@@ -184,6 +188,99 @@ def two_checks(real: dict[str, float], real_clumping: float) -> None:
     plt.close(fig)
 
 
+SEPARATIONS = [0.6, 0.7, 0.8, 0.85, 0.9, 0.925, 0.95]
+# Kinds placed beside the separation path, all fitted within age band and era.
+SEPARATION_OTHERS = [
+    Kind("Six types", TYPES, "D", False, "replication_calibration_types6_age-year.csv:", "lumpiness_types_age-year.csv:6 types"),
+    Kind("Eight types", TYPES, "^", False, "replication_calibration_types8_age-year.csv:", "lumpiness_types_age-year.csv:8 types"),
+    Kind("Smooth bell", SCALES, "o", False, "replication_calibration_scales4_age-year.csv:", "lumpiness_scales_age-year.csv:4 scales"),
+    Kind("Three scales", SCALES, "v", False, "replication_calibration_scales3_age-year.csv:", "lumpiness_scales_age-year.csv:3 scales"),
+    Kind("Two bells", SCALES, "P", True, "replication_calibration_mixture4_age-year.csv:", "lumpiness_mixture2_2d_age-year.csv:"),
+    Kind("Blurred copy", SCALES, "o", True, "replication_calibration_blurred4_age-year.csv:", "lumpiness_blurred4_2d_age-year.csv:"),
+]
+
+
+def pass_rate(kind: Kind) -> tuple[int, int] | None:
+    """Surveys passing all four tests at the pass mark, and the number of surveys."""
+    scores = replication(kind)
+    if scores is None:
+        return None
+    return int((scores.min(axis=1) >= PASS_MARK).sum()), len(scores)
+
+
+def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
+    """95% Wilson interval for k of n, as percentages."""
+    p = k / n
+    centre = (p + z * z / (2 * n)) / (1 + z * z / n)
+    half = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+    return 100 * (centre - half), 100 * (centre + half)
+
+
+def place(ax, kind: Kind, x: np.ndarray, k: int, n: int, size: float = 42) -> tuple[float, float]:
+    """One kind: median clumping and pass rate, with the clumping range and a 95% interval on the rate."""
+    xm, y = float(np.median(x)), 100 * k / n
+    low, high = wilson(k, n)
+    ax.plot([x.min(), x.max()], [y, y], color=kind.color, linewidth=0.8, alpha=0.45, zorder=1)
+    ax.plot([xm, xm], [low, high], color=kind.color, linewidth=0.8, alpha=0.45, zorder=1)
+    ax.scatter([xm], [y], s=size, marker=kind.marker, facecolors=kind.color if kind.filled else "white", edgecolors=kind.color, linewidths=1.2, zorder=3)
+    return xm, y
+
+
+def separation(real_clumping: float) -> None:
+    """Replication pass rate against clumping: four types pulled toward each other, and the other kinds."""
+    fig, ax = plt.subplots(figsize=(8.2, 5.2))
+    path = []
+    steps = [(s, f"replication_calibration_types4_age-year_sep{s:g}.csv:", f"lumpiness_types_age-year_sep{s:g}.csv:4 types") for s in SEPARATIONS]
+    steps.append((1.0, "replication_calibration_types4_age-year.csv:", "lumpiness_types_age-year.csv:4 types"))
+    for s, rep, clump in steps:
+        kind = Kind(f"{s:g}", TYPES, "s", True, rep, clump)
+        rate, x = pass_rate(kind), clumping(kind)
+        if rate is None or x is None:
+            continue
+        xm, y = place(ax, kind, x, *rate)
+        path.append((s, xm, y))
+    if path:
+        ax.plot([p[1] for p in path], [p[2] for p in path], color=TYPES, linewidth=1.6, zorder=2)
+        for s, xm, y in path:
+            label = "1 (as fitted)" if s == 1.0 else f"{s:g}"
+            ax.annotate(label, (xm, y), xytext=(-6, 7), textcoords="offset points", ha="right", fontsize=8, color=TYPES)
+        ax.text(
+            3,
+            101,
+            "Squares: four types pulled toward\neach other; the number is the share\nof their fitted distance kept",
+            fontsize=8.5,
+            color=TYPES,
+            va="top",
+        )
+    for kind in SEPARATION_OTHERS:
+        rate, x = pass_rate(kind), clumping(kind)
+        if rate is None or x is None:
+            continue
+        xm, y = place(ax, kind, x, *rate)
+        if kind.label == "Eight types":  # its label goes right of the real children's line, with a leader
+            ax.annotate(
+                kind.label,
+                (xm, y),
+                xytext=(32, -14),
+                textcoords="offset points",
+                fontsize=8,
+                color=kind.color,
+                arrowprops={"arrowstyle": "-", "color": kind.color, "linewidth": 0.6},
+            )
+        else:
+            ax.annotate(kind.label, (xm, y), xytext=(7, -10), textcoords="offset points", fontsize=8, color=kind.color)
+    ax.axvline(real_clumping, color=INK, linewidth=2, zorder=0)
+    ax.text(real_clumping + 3, 2, f"Real children {real_clumping:.0f}", fontsize=8.5, color=INK, va="bottom")
+    ax.set_xlim(0, 215)
+    ax.set_ylim(-3, 104)
+    ax.set_xlabel("Clumping score on two scales (median of the simulated surveys; line shows their range)")
+    ax.set_ylabel(f"Surveys passing all four replication tests (%, at {PASS_MARK})")
+    ax.spines[["top", "right"]].set_visible(False)
+    fig.tight_layout()
+    fig.savefig(OUT / "separation.png", dpi=300)
+    plt.close(fig)
+
+
 def missed_care() -> None:
     extras = json.loads((REPO / "site" / "static" / "data" / "extras.json").read_text())
     care = extras["outcomes"]["forgone_care"]
@@ -217,7 +314,8 @@ def main() -> None:
     replication_by_kind(real)
     two_checks(real, real_clumping)
     missed_care()
-    log(f"wrote replication_by_kind.png, two_checks.png and missed_care.png to {OUT}")
+    separation(real_clumping)
+    log(f"wrote replication_by_kind.png, two_checks.png, missed_care.png and separation.png to {OUT}")
 
 
 if __name__ == "__main__":

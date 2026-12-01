@@ -373,7 +373,7 @@
 			Where the real children land says more. On {word(lowTests.length)} of the four tests, at least {lowShare} of every 100
 			surveys with no types, and of every 100 with four types like ours, replicate better than the real children do{#if fixedBelow}, and
 			the real children score below every survey built from our four groups exactly as fitted{/if}. A stricter mark does not rescue
-			the test: just above our own groups' lowest score, where our groups fail two tests, {stillPassKind(sim.types_main)} four-type
+			the test: just above our own groups' lowest score, where our groups fail one test, {stillPassKind(sim.types_main)} four-type
 			surveys and {stillPassKind(sim.main)} no-type surveys still pass{#if sim.kinds.blurred_scales && sim.kinds.two_bells}, as do {stillPassKind('two_bells')} with two bells and
 				{stillPassKind('blurred_scales')} with the blurred copy{/if}.<Note label="More on the replication results"
 				>{#if ladder}With two scales {ladder.two} of {sets} passed, with four {ladder.four}, and with four that change with age and era
@@ -467,7 +467,7 @@
 		<div class="gains"><GainBars rows={gainRows} /></div>
 		<p class="prose">
 			The differences between children still matter, wherever the borders fall. One in four children in the group with both kinds
-			of diagnoses went without health care they needed in the past year, against about one in fourteen in the group with the
+			of diagnoses went without health care they needed in the past year, against about one in thirteen in the group with the
 			fewest. Counting diagnoses shows the same rise without any groups:
 		</p>
 		<CareDots byGroup={care} groupNames={names} byCount={extras.outcomes.forgone_care.by_count} />
