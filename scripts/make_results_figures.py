@@ -183,13 +183,37 @@ SHORT_LABELS = {
 }
 
 
+# Plain names for the 18 conditions in figures (the survey's wording, shortened).
+FIGURE_LABELS = {
+    "adhd": "ADHD",
+    "anxiety": "Anxiety",
+    "depression": "Depression",
+    "behavior": "Behavior or conduct problems",
+    "dev_delay": "Developmental delay",
+    "intellectual": "Intellectual disability",
+    "speech": "Speech or language disorder",
+    "learning": "Learning disability",
+    "tourette": "Tourette syndrome",
+    "asthma": "Asthma",
+    "epilepsy": "Epilepsy or seizures",
+    "headache": "Headaches or migraine",
+    "heart": "Heart condition",
+    "cerebral_palsy": "Cerebral palsy",
+    "blood": "Blood disorder",
+    "down_syndrome": "Down syndrome",
+    "deafness": "Hearing problems",
+    "blindness": "Vision problems",
+}
+SCALE_NAMES = {"developmental-language": "Developmental and language scale", "mental-health": "Mental health and behavior scale"}
+
+
 def axis_names(slopes: np.ndarray, flags: list[str]) -> list[str]:
     """Label each latent dimension by its role and the three marker conditions with the steepest slopes on it."""
     names = []
     for d, role in enumerate(axis_roles(slopes, flags)):
         markers = DEVELOPMENTAL if role == "developmental-language" else PSYCHIATRIC
         top = sorted(markers, key=lambda f: -abs(slopes[flags.index(f), d]))[:3]
-        names.append(f"{role} axis ({', '.join(SHORT_LABELS.get(f, f) for f in top)})")
+        names.append(f"{SCALE_NAMES.get(role, role)} ({', '.join(SHORT_LABELS.get(f, f) for f in top)})")
     return names
 
 
@@ -293,12 +317,6 @@ def draw_figure1(
     ax.set_aspect("equal")
     ax.set_xlabel(names[0], fontsize=8.5, color=AXIS_COLORS.get(axis_roles(slopes, flags)[0], INK))
     ax.set_ylabel(names[1], fontsize=8.5, color=AXIS_COLORS.get(axis_roles(slopes, flags)[1], INK))
-    ax.set_title(
-        f"{len(xy):,} autistic children aged 6-17 (NSCH 2016-24) on the two axes of the latent trait model.\n"
-        "Color: most likely class (weighted share of US children); faded: probability below 0.8.\nDashed: the two cuts that best match the classes.",
-        fontsize=7.5,
-        loc="left",
-    )
     tidy(ax)
     fig.tight_layout()
     fig.savefig(path, dpi=200)
@@ -719,9 +737,9 @@ def main() -> None:
     # ---- 1. condition rates by class ----------------------------------------------------------------
     fig, ax = plt.subplots(figsize=(0.5 * len(flags) + 2.8, 0.55 * k + 1.9))
     data = rates.loc[order].to_numpy()
-    image = ax.imshow(data, cmap="Oranges", vmin=0, vmax=1, aspect="auto")
+    image = ax.imshow(data, cmap="Greys", vmin=0, vmax=1, aspect="auto")
     ax.set_xticks(range(len(flags)))
-    ax.set_xticklabels(flags, rotation=60, ha="right", fontsize=8)
+    ax.set_xticklabels([FIGURE_LABELS.get(f, f) for f in flags], rotation=60, ha="right", fontsize=8)
     ax.set_yticks(range(k))
     ax.set_yticklabels([f"{label_of[c]}\n{shares.loc[c, 'share']:.0%} (weighted)" for c in order], fontsize=8)
     for tick, c in zip(ax.get_yticklabels(), order, strict=True):
@@ -732,13 +750,7 @@ def main() -> None:
     for group, color in ((DEVELOPMENTAL, CYAN), (PSYCHIATRIC, PURPLE)):
         xs = [flags.index(f) for f in group]
         ax.plot([min(xs) - 0.45, max(xs) + 0.45], [-0.75, -0.75], color=color, lw=3, clip_on=False)
-    ax.set_title(
-        f"Condition rates by latent class, K={k}. Brackets: mental-health (purple) and developmental-language (blue) markers used to name the classes.",
-        fontsize=8,
-        loc="left",
-        pad=14,
-    )
-    fig.colorbar(image, ax=ax, fraction=0.025, pad=0.02, label="share of class with the condition")
+    fig.colorbar(image, ax=ax, fraction=0.025, pad=0.02, label="share of the group with the condition")
     fig.tight_layout()
     fig.savefig(out_dir / "classes.png", dpi=170)
     plt.close(fig)

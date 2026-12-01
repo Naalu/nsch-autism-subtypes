@@ -181,8 +181,8 @@
 			build the groups again from other children and see whether they come back. We sorted {n} autistic children into four groups,
 			and ours came back. So did {span(noGroupPass)} of every 100 surveys we simulated with no groups, depending on how those
 			children were built. A second check, of how tightly children bunch together, places the real children between our four
-			groups and smooth scales. That leans toward groups that overlap, but the standard fit score prefers scales, and replication
-			cannot decide between them.
+			groups and smooth scales. Only groups that overlap match it, at a setting tuned to one of its two measures; the standard
+			fit score prefers scales; and replication cannot decide between them.
 		</p>
 		<p class="byline">
 			By Chris Reger and Haley Berger, graduate students at Northern Arizona University, for a course on finding groups in data. A
@@ -404,7 +404,8 @@
 			A third check points the other way. The standard fit score (the Bayesian information criterion) prefers four scales to any
 			number of groups from 1 to 12, our four groups by {gapFour} points, where a gap of 10 already counts as very strong evidence. Fit and
 			bunching ask different things: fit compares whole models, while bunching asks only how unevenly children are spread along
-			the scales. And an uneven spread need not mean groups. A scale model whose spread is lopsided or lumpy can produce almost the
+			the scales. The groups 10% closer fit the children's answers worse than our four groups as fitted, as any setting other than
+			the fitted one must: they show how much the children bunch, and do not account for their answers better. And an uneven spread need not mean groups. A scale model whose spread is lopsided or lumpy can produce almost the
 			same answers as a few overlapping groups, especially with 18 yes-or-no questions, and we tried only one such model.<Note
 				label="The fit scores"
 				>Lower is better.{#if sim.spread_fit?.['2']}&nbsp;Four scales with two bells {Math.round(sim.spread_fit['2']).toLocaleString('en-US')},{/if}
@@ -421,7 +422,7 @@
 		<h2 id="meaning-h">What it means</h2>
 		<p class="prose conclusion">
 			Real children's diagnoses bunch more than smooth scales allow and less than our four groups imply. Groups that overlap match on
-			bunching and replicate as the real children do, while the fit score prefers scales; replication, the usual test, cannot tell
+			bunching, at a setting tuned to one measure, while the fit score prefers scales; replication, the usual test, cannot tell
 			the two apart. So the evidence rules out our four groups as fitted and smooth bell-shaped scales, and leaves open groups that
 			overlap and scales that are filled unevenly.
 		</p>

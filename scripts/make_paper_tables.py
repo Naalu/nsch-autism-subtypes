@@ -150,7 +150,7 @@ def table_kinds(rows: list[Summary]) -> str:
             " & \\multicolumn{2}{c}{Pass all four tests (of 100)}"
             " & \\multicolumn{2}{c}{Bunching, two scales} & \\multicolumn{2}{c}{Bunching, four scales} \\\\",
             "\\cmidrule(lr){2-3}\\cmidrule(lr){4-5}\\cmidrule(lr){6-7}",
-            f"Kind & {PASS_MARK} (95\\% interval) & {STRICT_MARK} & Range & At or above & Range & At or above \\\\",
+            f"Generating model & {PASS_MARK} (95\\% interval) & {STRICT_MARK} & Range & At or above & Range & At or above \\\\",
             "\\midrule",
             *body,
             "\\bottomrule",
@@ -193,7 +193,7 @@ def supp_tests(rows: list[Summary]) -> str:
             "\\toprule",
             " & \\multicolumn{4}{c}{Surveys passing each test} & \\multicolumn{4}{c}{Surveys agreeing more closely than the real children} \\\\",
             "\\cmidrule(lr){2-5}\\cmidrule(lr){6-9}",
-            "Kind & Years & 2025 & 6--11 & 12--17 & Years & 2025 & 6--11 & 12--17 \\\\",
+            "Model & Years & 2025 & 6--11 & 12--17 & Years & 2025 & 6--11 & 12--17 \\\\",
             "\\midrule",
             *body,
             "\\bottomrule",
@@ -226,7 +226,7 @@ def supp_once(once: list[Summary], rows: list[Summary]) -> str:
             "\\toprule",
             " & \\multicolumn{2}{c}{Pass at 0.65} & \\multicolumn{2}{c}{Pass at the stricter mark} & \\\\",
             "\\cmidrule(lr){2-3}\\cmidrule(lr){4-5}",
-            "Kind & Fitted once & By age and era & Fitted once & By age and era & Bunching, fitted once (at or above) \\\\",
+            "Model & Fitted once & By age and era & Fitted once & By age and era & Bunching, fitted once (at or above) \\\\",
             "\\midrule",
             *body,
             "\\bottomrule",
@@ -308,8 +308,11 @@ def fit_rows() -> list[tuple[str, int, float]] | None:
     try:
         spread = pd.read_csv(TABLES / "mixture_spread.csv")
         comparison = pd.read_csv(TABLES / "model_comparison.csv")
+        factor_mixture = pd.read_csv(TABLES / "factor_mixture.csv")
     except FileNotFoundError:
         return None
+    tuned_path = TABLES / "tuned_fit.csv"
+    tuned = pd.read_csv(tuned_path) if tuned_path.exists() else None
 
     def spread_row(scales: int, components: int) -> tuple[int, float]:
         r = spread[(spread.scales == scales) & (spread.components == components)].iloc[0]
@@ -325,10 +328,15 @@ def fit_rows() -> list[tuple[str, int, float]] | None:
         ("Four scales, spread of three bells", *spread_row(4, 3)),
         ("Three scales", *comparison_row("latent trait", 3)),
         ("Two scales, two groups on top", *spread_row(2, 2)),
-        ("Two scales", *comparison_row("latent trait", 2)),
+        ("Two scales", *(lambda r: (int(r.n_parameters), float(r.bic)))(factor_mixture[factor_mixture.groups == 1].iloc[0])),
         ("Eight groups", *comparison_row("latent class", 8)),
         ("Six groups", *comparison_row("latent class", 6)),
         ("Four groups (ours)", *comparison_row("latent class", 4)),
+        *(
+            []
+            if tuned is None
+            else [("Four groups 10\\% closer (not fitted)", *(lambda r: (int(r.n_parameters), float(r.bic)))(tuned[tuned.separation == 0.9].iloc[0]))]
+        ),
     ]
 
 
@@ -366,6 +374,9 @@ def fit_macros(rows: list[tuple[str, int, float]]) -> str:
         "GapEight": bic["Eight groups"] - one,
         "GapOurs": bic["Four groups (ours)"] - one,
     }
+    tuned = next((b for name, b in bic.items() if name.startswith("Four groups 10")), None)
+    if tuned is not None:
+        pairs |= {"FitTuned": tuned, "GapTuned": tuned - one, "GapTunedOurs": tuned - bic["Four groups (ours)"]}
     return "\n".join(f"\\newcommand{{\\{k}}}{{{v:,d}}}" for k, v in pairs.items())
 
 
