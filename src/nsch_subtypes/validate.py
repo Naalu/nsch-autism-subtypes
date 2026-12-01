@@ -425,11 +425,16 @@ def _fit_ordinal(response: pd.Series, design: pd.DataFrame):
     return OrderedModel(response.reset_index(drop=True), design.reset_index(drop=True), distr="logit").fit(method="bfgs", disp=False, maxiter=1000)
 
 
-def _log_loss(fitted, design: pd.DataFrame, response: pd.Series) -> float:
-    """Average negative log probability a fitted model gives to the true level."""
+def child_log_losses(fitted, design: pd.DataFrame, response: pd.Series) -> np.ndarray:
+    """Each child's negative log probability under a fitted model for the level the child actually has."""
     predicted = np.asarray(fitted.model.predict(fitted.params, exog=design.to_numpy()))
     truth = response.cat.codes.to_numpy()
-    return float(-np.log(np.clip(predicted[np.arange(len(truth)), truth], 1e-12, 1)).mean())
+    return -np.log(np.clip(predicted[np.arange(len(truth)), truth], 1e-12, 1))
+
+
+def _log_loss(fitted, design: pd.DataFrame, response: pd.Series) -> float:
+    """Average negative log probability a fitted model gives to the true level."""
+    return float(child_log_losses(fitted, design, response).mean())
 
 
 def outcome_count_vs_class(
