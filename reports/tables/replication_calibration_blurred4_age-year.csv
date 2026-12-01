@@ -1,0 +1,506 @@
+data,replicate,check,ari,n
+blurred spread,0,held-out years,0.6560657805452204,4316.0
+blurred spread,0,2025 forward test,0.5506553631183545,1505.0
+blurred spread,0,age 6-11 refit,0.9084353983621224,3917.0
+blurred spread,0,age 12-17 refit,0.8342522968364667,4974.0
+blurred spread,0,second method (k-means),0.6453688372414529,8891.0
+blurred spread,1,held-out years,0.6332023776017517,4316.0
+blurred spread,1,2025 forward test,0.7930362928512423,1505.0
+blurred spread,1,age 6-11 refit,0.9009655307268574,3917.0
+blurred spread,1,age 12-17 refit,0.9126753544854411,4974.0
+blurred spread,1,second method (k-means),0.6126605439551338,8891.0
+blurred spread,2,held-out years,0.6428065107813882,4316.0
+blurred spread,2,2025 forward test,0.619203160630293,1505.0
+blurred spread,2,age 6-11 refit,0.8352622507727048,3917.0
+blurred spread,2,age 12-17 refit,0.6791935431622061,4974.0
+blurred spread,2,second method (k-means),0.6647799385207288,8891.0
+blurred spread,3,held-out years,0.6556859025569192,4316.0
+blurred spread,3,2025 forward test,0.8750008221656934,1505.0
+blurred spread,3,age 6-11 refit,0.8885714052845719,3917.0
+blurred spread,3,age 12-17 refit,0.7982284795738996,4974.0
+blurred spread,3,second method (k-means),0.6644678819878481,8891.0
+blurred spread,4,held-out years,0.558393354436273,4316.0
+blurred spread,4,2025 forward test,0.8386895334043739,1505.0
+blurred spread,4,age 6-11 refit,0.8796455505172486,3917.0
+blurred spread,4,age 12-17 refit,0.6969942489098191,4974.0
+blurred spread,4,second method (k-means),0.6541273243184157,8891.0
+blurred spread,5,held-out years,0.6635853014079214,4316.0
+blurred spread,5,2025 forward test,0.8581719377275057,1505.0
+blurred spread,5,age 6-11 refit,0.9266809680199539,3917.0
+blurred spread,5,age 12-17 refit,0.6154713442916251,4974.0
+blurred spread,5,second method (k-means),0.6122874002773572,8891.0
+blurred spread,6,held-out years,0.7591370605132473,4316.0
+blurred spread,6,2025 forward test,0.7781215666698877,1505.0
+blurred spread,6,age 6-11 refit,0.8978051362463116,3917.0
+blurred spread,6,age 12-17 refit,0.9143413395724695,4974.0
+blurred spread,6,second method (k-means),0.6330839567201925,8891.0
+blurred spread,7,held-out years,0.6843235021871319,4316.0
+blurred spread,7,2025 forward test,0.5887333084921367,1505.0
+blurred spread,7,age 6-11 refit,0.930087289466776,3917.0
+blurred spread,7,age 12-17 refit,0.7412086024879644,4974.0
+blurred spread,7,second method (k-means),0.6593464395885822,8891.0
+blurred spread,8,held-out years,0.5888253119430408,4316.0
+blurred spread,8,2025 forward test,0.5898200862921108,1505.0
+blurred spread,8,age 6-11 refit,0.890285906500859,3917.0
+blurred spread,8,age 12-17 refit,0.5818165474150132,4974.0
+blurred spread,8,second method (k-means),0.6159664186674253,8891.0
+blurred spread,9,held-out years,0.834680564488544,4316.0
+blurred spread,9,2025 forward test,0.6863441226924127,1505.0
+blurred spread,9,age 6-11 refit,0.8046214272147664,3917.0
+blurred spread,9,age 12-17 refit,0.9092631864234436,4974.0
+blurred spread,9,second method (k-means),0.6803445699590794,8891.0
+blurred spread,10,held-out years,0.6237129899839209,4316.0
+blurred spread,10,2025 forward test,0.5322622736667308,1505.0
+blurred spread,10,age 6-11 refit,0.6785557029079987,3917.0
+blurred spread,10,age 12-17 refit,0.6039311666566404,4974.0
+blurred spread,10,second method (k-means),0.6158793441703303,8891.0
+blurred spread,11,held-out years,0.7381691425857805,4316.0
+blurred spread,11,2025 forward test,0.8003548074444762,1505.0
+blurred spread,11,age 6-11 refit,0.8458572065142478,3917.0
+blurred spread,11,age 12-17 refit,0.8209887468440754,4974.0
+blurred spread,11,second method (k-means),0.6639373150864991,8891.0
+blurred spread,12,held-out years,0.5962229165728156,4316.0
+blurred spread,12,2025 forward test,0.7704889151466952,1505.0
+blurred spread,12,age 6-11 refit,0.8708083113036091,3917.0
+blurred spread,12,age 12-17 refit,0.8961653344183222,4974.0
+blurred spread,12,second method (k-means),0.6504525301479213,8891.0
+blurred spread,13,held-out years,0.6722362030713287,4316.0
+blurred spread,13,2025 forward test,0.6399082777838005,1505.0
+blurred spread,13,age 6-11 refit,0.8477400480341388,3917.0
+blurred spread,13,age 12-17 refit,0.7780387001794146,4974.0
+blurred spread,13,second method (k-means),0.5775742975090487,8891.0
+blurred spread,14,held-out years,0.8203761845377562,4316.0
+blurred spread,14,2025 forward test,0.6764418315600847,1505.0
+blurred spread,14,age 6-11 refit,0.8496345034754713,3917.0
+blurred spread,14,age 12-17 refit,0.8800027303986497,4974.0
+blurred spread,14,second method (k-means),0.6720505525238459,8891.0
+blurred spread,15,held-out years,0.6478878412324593,4316.0
+blurred spread,15,2025 forward test,0.7741986319031827,1505.0
+blurred spread,15,age 6-11 refit,0.8298828714625842,3917.0
+blurred spread,15,age 12-17 refit,0.7684139874396618,4974.0
+blurred spread,15,second method (k-means),0.6273152151481839,8891.0
+blurred spread,16,held-out years,0.6649509787080345,4316.0
+blurred spread,16,2025 forward test,0.8399648545694252,1505.0
+blurred spread,16,age 6-11 refit,0.9134960602119363,3917.0
+blurred spread,16,age 12-17 refit,0.6603283954158495,4974.0
+blurred spread,16,second method (k-means),0.6583235391675264,8891.0
+blurred spread,17,held-out years,0.6569451065036769,4316.0
+blurred spread,17,2025 forward test,0.6831876907049087,1505.0
+blurred spread,17,age 6-11 refit,0.8936353755795956,3917.0
+blurred spread,17,age 12-17 refit,0.6162327073210494,4974.0
+blurred spread,17,second method (k-means),0.6681789851057478,8891.0
+blurred spread,18,held-out years,0.7063786607118908,4316.0
+blurred spread,18,2025 forward test,0.6794471691695806,1505.0
+blurred spread,18,age 6-11 refit,0.9419562540166591,3917.0
+blurred spread,18,age 12-17 refit,0.7447194365829791,4974.0
+blurred spread,18,second method (k-means),0.6003567451403022,8891.0
+blurred spread,19,held-out years,0.6374515267109667,4316.0
+blurred spread,19,2025 forward test,0.6466687058823092,1505.0
+blurred spread,19,age 6-11 refit,0.8591120565880701,3917.0
+blurred spread,19,age 12-17 refit,0.676392038164661,4974.0
+blurred spread,19,second method (k-means),0.6273349650652426,8891.0
+blurred spread,20,held-out years,0.6995064014057752,4316.0
+blurred spread,20,2025 forward test,0.7455446227311919,1505.0
+blurred spread,20,age 6-11 refit,0.8773404008551553,3917.0
+blurred spread,20,age 12-17 refit,0.7444668144517278,4974.0
+blurred spread,20,second method (k-means),0.6453840477344123,8891.0
+blurred spread,21,held-out years,0.6396549917409454,4316.0
+blurred spread,21,2025 forward test,0.5715482371118815,1505.0
+blurred spread,21,age 6-11 refit,0.8370393314559668,3917.0
+blurred spread,21,age 12-17 refit,0.5752537950010199,4974.0
+blurred spread,21,second method (k-means),0.6423439233238366,8891.0
+blurred spread,22,held-out years,0.5639145301774203,4316.0
+blurred spread,22,2025 forward test,0.6563025499571936,1505.0
+blurred spread,22,age 6-11 refit,0.9126142642254766,3917.0
+blurred spread,22,age 12-17 refit,0.7839199114371388,4974.0
+blurred spread,22,second method (k-means),0.6515844065123301,8891.0
+blurred spread,23,held-out years,0.6859485325706068,4316.0
+blurred spread,23,2025 forward test,0.6420360350967849,1505.0
+blurred spread,23,age 6-11 refit,0.8544550112385094,3917.0
+blurred spread,23,age 12-17 refit,0.6495799048787536,4974.0
+blurred spread,23,second method (k-means),0.6417563700851947,8891.0
+blurred spread,24,held-out years,0.6468177675172264,4316.0
+blurred spread,24,2025 forward test,0.7558841018841205,1505.0
+blurred spread,24,age 6-11 refit,0.9214014190050848,3917.0
+blurred spread,24,age 12-17 refit,0.9194372715896867,4974.0
+blurred spread,24,second method (k-means),0.66034539843253,8891.0
+blurred spread,25,held-out years,0.709099913813211,4316.0
+blurred spread,25,2025 forward test,0.6837001927418748,1505.0
+blurred spread,25,age 6-11 refit,0.895431668749453,3917.0
+blurred spread,25,age 12-17 refit,0.631048120402247,4974.0
+blurred spread,25,second method (k-means),0.6232923852730581,8891.0
+blurred spread,26,held-out years,0.6703895926952841,4316.0
+blurred spread,26,2025 forward test,0.7758311061161683,1505.0
+blurred spread,26,age 6-11 refit,0.8405914369124013,3917.0
+blurred spread,26,age 12-17 refit,0.6644856315789531,4974.0
+blurred spread,26,second method (k-means),0.6407377188538267,8891.0
+blurred spread,27,held-out years,0.724504772942682,4316.0
+blurred spread,27,2025 forward test,0.7069412053999636,1505.0
+blurred spread,27,age 6-11 refit,0.8375323516974983,3917.0
+blurred spread,27,age 12-17 refit,0.8490809125101457,4974.0
+blurred spread,27,second method (k-means),0.631364106808671,8891.0
+blurred spread,28,held-out years,0.7015272442618018,4316.0
+blurred spread,28,2025 forward test,0.729533345102649,1505.0
+blurred spread,28,age 6-11 refit,0.8622489326769562,3917.0
+blurred spread,28,age 12-17 refit,0.686119418199526,4974.0
+blurred spread,28,second method (k-means),0.6584316078868792,8891.0
+blurred spread,29,held-out years,0.6821364165619218,4316.0
+blurred spread,29,2025 forward test,0.7422712757830007,1505.0
+blurred spread,29,age 6-11 refit,0.9024121594826977,3917.0
+blurred spread,29,age 12-17 refit,0.9727818621240846,4974.0
+blurred spread,29,second method (k-means),0.6359644375355347,8891.0
+blurred spread,30,held-out years,0.5791974775555772,4316.0
+blurred spread,30,2025 forward test,0.8396249384982611,1505.0
+blurred spread,30,age 6-11 refit,0.8125732446225626,3917.0
+blurred spread,30,age 12-17 refit,0.7247703154058888,4974.0
+blurred spread,30,second method (k-means),0.6551349755599175,8891.0
+blurred spread,31,held-out years,0.6644438687382332,4316.0
+blurred spread,31,2025 forward test,0.6674660746867674,1505.0
+blurred spread,31,age 6-11 refit,0.881177718589991,3917.0
+blurred spread,31,age 12-17 refit,0.6529753757980984,4974.0
+blurred spread,31,second method (k-means),0.6463640495036144,8891.0
+blurred spread,32,held-out years,0.5877467825245856,4316.0
+blurred spread,32,2025 forward test,0.6521486495758968,1505.0
+blurred spread,32,age 6-11 refit,0.9285555485543879,3917.0
+blurred spread,32,age 12-17 refit,0.6962608463478522,4974.0
+blurred spread,32,second method (k-means),0.6899742269004953,8891.0
+blurred spread,33,held-out years,0.5908809751987703,4316.0
+blurred spread,33,2025 forward test,0.777547854820542,1505.0
+blurred spread,33,age 6-11 refit,0.886731099464109,3917.0
+blurred spread,33,age 12-17 refit,0.68037596074027,4974.0
+blurred spread,33,second method (k-means),0.6206796695989353,8891.0
+blurred spread,34,held-out years,0.7391174858420455,4316.0
+blurred spread,34,2025 forward test,0.640140389336335,1505.0
+blurred spread,34,age 6-11 refit,0.8295465830288976,3917.0
+blurred spread,34,age 12-17 refit,0.6960831991183201,4974.0
+blurred spread,34,second method (k-means),0.6783975845922597,8891.0
+blurred spread,35,held-out years,0.6442770564759137,4316.0
+blurred spread,35,2025 forward test,0.7478806343479089,1505.0
+blurred spread,35,age 6-11 refit,0.8137330192755456,3917.0
+blurred spread,35,age 12-17 refit,0.8207704735276661,4974.0
+blurred spread,35,second method (k-means),0.6462377600126957,8891.0
+blurred spread,36,held-out years,0.5807844160314387,4316.0
+blurred spread,36,2025 forward test,0.7200645828610516,1505.0
+blurred spread,36,age 6-11 refit,0.8996654066313001,3917.0
+blurred spread,36,age 12-17 refit,0.611282226401141,4974.0
+blurred spread,36,second method (k-means),0.6561424990353847,8891.0
+blurred spread,37,held-out years,0.7589814337767001,4316.0
+blurred spread,37,2025 forward test,0.7367997013028691,1505.0
+blurred spread,37,age 6-11 refit,0.913795680692994,3917.0
+blurred spread,37,age 12-17 refit,0.844467335655188,4974.0
+blurred spread,37,second method (k-means),0.6184547118318934,8891.0
+blurred spread,38,held-out years,0.6526538698380411,4316.0
+blurred spread,38,2025 forward test,0.77462091503486,1505.0
+blurred spread,38,age 6-11 refit,0.9317348027605776,3917.0
+blurred spread,38,age 12-17 refit,0.7415264199004142,4974.0
+blurred spread,38,second method (k-means),0.683156128623654,8891.0
+blurred spread,39,held-out years,0.6005108965017654,4316.0
+blurred spread,39,2025 forward test,0.734363857480212,1505.0
+blurred spread,39,age 6-11 refit,0.879377482462084,3917.0
+blurred spread,39,age 12-17 refit,0.618393019900622,4974.0
+blurred spread,39,second method (k-means),0.6395067306906362,8891.0
+blurred spread,40,held-out years,0.7004586843153905,4316.0
+blurred spread,40,2025 forward test,0.6746552073599573,1505.0
+blurred spread,40,age 6-11 refit,0.9463625603501239,3917.0
+blurred spread,40,age 12-17 refit,0.616562061863623,4974.0
+blurred spread,40,second method (k-means),0.6614941072638026,8891.0
+blurred spread,41,held-out years,0.778600729569802,4316.0
+blurred spread,41,2025 forward test,0.9285789006540238,1505.0
+blurred spread,41,age 6-11 refit,0.9669344251932931,3917.0
+blurred spread,41,age 12-17 refit,0.6777368041665444,4974.0
+blurred spread,41,second method (k-means),0.6706623018589267,8891.0
+blurred spread,42,held-out years,0.7612007003312528,4316.0
+blurred spread,42,2025 forward test,0.8389140601857038,1505.0
+blurred spread,42,age 6-11 refit,0.9013025793957062,3917.0
+blurred spread,42,age 12-17 refit,0.8563291825260958,4974.0
+blurred spread,42,second method (k-means),0.6608385231355394,8891.0
+blurred spread,43,held-out years,0.7127891845368005,4316.0
+blurred spread,43,2025 forward test,0.9405737040478854,1505.0
+blurred spread,43,age 6-11 refit,0.9186136102088209,3917.0
+blurred spread,43,age 12-17 refit,0.7240672802144088,4974.0
+blurred spread,43,second method (k-means),0.6311829356120823,8891.0
+blurred spread,44,held-out years,0.5854093838828086,4316.0
+blurred spread,44,2025 forward test,0.7643511335751249,1505.0
+blurred spread,44,age 6-11 refit,0.9338386922064755,3917.0
+blurred spread,44,age 12-17 refit,0.8145656212510225,4974.0
+blurred spread,44,second method (k-means),0.6265626126787915,8891.0
+blurred spread,45,held-out years,0.7241885294613399,4316.0
+blurred spread,45,2025 forward test,0.6524173237321401,1505.0
+blurred spread,45,age 6-11 refit,0.9403709620180793,3917.0
+blurred spread,45,age 12-17 refit,0.7050463244088089,4974.0
+blurred spread,45,second method (k-means),0.600560793875839,8891.0
+blurred spread,46,held-out years,0.6643547319401178,4316.0
+blurred spread,46,2025 forward test,0.6869951000242727,1505.0
+blurred spread,46,age 6-11 refit,0.9431946702685507,3917.0
+blurred spread,46,age 12-17 refit,0.7448536969773756,4974.0
+blurred spread,46,second method (k-means),0.6354932542013884,8891.0
+blurred spread,47,held-out years,0.6268238216786833,4316.0
+blurred spread,47,2025 forward test,0.8950015016592544,1505.0
+blurred spread,47,age 6-11 refit,0.8204917770931954,3917.0
+blurred spread,47,age 12-17 refit,0.7402009409311695,4974.0
+blurred spread,47,second method (k-means),0.6711036216094225,8891.0
+blurred spread,48,held-out years,0.6707296355602859,4316.0
+blurred spread,48,2025 forward test,0.750364314717252,1505.0
+blurred spread,48,age 6-11 refit,0.9208581525033017,3917.0
+blurred spread,48,age 12-17 refit,0.6855294772075704,4974.0
+blurred spread,48,second method (k-means),0.5905661217424026,8891.0
+blurred spread,49,held-out years,0.831817264111367,4316.0
+blurred spread,49,2025 forward test,0.6521550208357567,1505.0
+blurred spread,49,age 6-11 refit,0.9387874490517711,3917.0
+blurred spread,49,age 12-17 refit,0.8957386650053281,4974.0
+blurred spread,49,second method (k-means),0.6258195270703817,8891.0
+blurred spread,50,held-out years,0.6692253624279441,4316.0
+blurred spread,50,2025 forward test,0.9024738851124717,1505.0
+blurred spread,50,age 6-11 refit,0.811045884162212,3917.0
+blurred spread,50,age 12-17 refit,0.6070833374659594,4974.0
+blurred spread,50,second method (k-means),0.666692681387095,8891.0
+blurred spread,51,held-out years,0.6739444066579017,4316.0
+blurred spread,51,2025 forward test,0.7962695672895529,1505.0
+blurred spread,51,age 6-11 refit,0.8997111795195777,3917.0
+blurred spread,51,age 12-17 refit,0.8051552850908122,4974.0
+blurred spread,51,second method (k-means),0.601425522232274,8891.0
+blurred spread,52,held-out years,0.6768741702770646,4316.0
+blurred spread,52,2025 forward test,0.6621286909215452,1505.0
+blurred spread,52,age 6-11 refit,0.8314781087338763,3917.0
+blurred spread,52,age 12-17 refit,0.8998650931603139,4974.0
+blurred spread,52,second method (k-means),0.6789676302774512,8891.0
+blurred spread,53,held-out years,0.6194272880861822,4316.0
+blurred spread,53,2025 forward test,0.8204182115278106,1505.0
+blurred spread,53,age 6-11 refit,0.7818240568368539,3917.0
+blurred spread,53,age 12-17 refit,0.7903784661890423,4974.0
+blurred spread,53,second method (k-means),0.6402794751756377,8891.0
+blurred spread,54,held-out years,0.6282951358867532,4316.0
+blurred spread,54,2025 forward test,0.6158263849490542,1505.0
+blurred spread,54,age 6-11 refit,0.8443984299263156,3917.0
+blurred spread,54,age 12-17 refit,0.5998332940979888,4974.0
+blurred spread,54,second method (k-means),0.5854548652296967,8891.0
+blurred spread,55,held-out years,0.7071363866484269,4316.0
+blurred spread,55,2025 forward test,0.7747222849449679,1505.0
+blurred spread,55,age 6-11 refit,0.9439994047650024,3917.0
+blurred spread,55,age 12-17 refit,0.8390423364682772,4974.0
+blurred spread,55,second method (k-means),0.6568846107662267,8891.0
+blurred spread,56,held-out years,0.664263980464826,4316.0
+blurred spread,56,2025 forward test,0.7599144557053213,1505.0
+blurred spread,56,age 6-11 refit,0.9049165107088286,3917.0
+blurred spread,56,age 12-17 refit,0.6863148129137104,4974.0
+blurred spread,56,second method (k-means),0.6713099253643265,8891.0
+blurred spread,57,held-out years,0.6959126098192935,4316.0
+blurred spread,57,2025 forward test,0.6800134667211671,1505.0
+blurred spread,57,age 6-11 refit,0.9274892763955108,3917.0
+blurred spread,57,age 12-17 refit,0.9529384753747919,4974.0
+blurred spread,57,second method (k-means),0.6180522224575671,8891.0
+blurred spread,58,held-out years,0.6203415794431882,4316.0
+blurred spread,58,2025 forward test,0.7688792955856852,1505.0
+blurred spread,58,age 6-11 refit,0.9593472626069761,3917.0
+blurred spread,58,age 12-17 refit,0.6581706408570498,4974.0
+blurred spread,58,second method (k-means),0.6413630943131267,8891.0
+blurred spread,59,held-out years,0.6537637259466236,4316.0
+blurred spread,59,2025 forward test,0.7505703341690478,1505.0
+blurred spread,59,age 6-11 refit,0.7720601778580506,3917.0
+blurred spread,59,age 12-17 refit,0.9199930843471454,4974.0
+blurred spread,59,second method (k-means),0.6059307787265678,8891.0
+blurred spread,60,held-out years,0.6036406246410569,4316.0
+blurred spread,60,2025 forward test,0.5362806052023151,1505.0
+blurred spread,60,age 6-11 refit,0.7963444838929621,3917.0
+blurred spread,60,age 12-17 refit,0.6267332087256656,4974.0
+blurred spread,60,second method (k-means),0.6285009747065297,8891.0
+blurred spread,61,held-out years,0.6985599174578759,4316.0
+blurred spread,61,2025 forward test,0.663818417383768,1505.0
+blurred spread,61,age 6-11 refit,0.8653175160165929,3917.0
+blurred spread,61,age 12-17 refit,0.8025490451410418,4974.0
+blurred spread,61,second method (k-means),0.6429603548537773,8891.0
+blurred spread,62,held-out years,0.6711534458603057,4316.0
+blurred spread,62,2025 forward test,0.5928268974742001,1505.0
+blurred spread,62,age 6-11 refit,0.8269091507662865,3917.0
+blurred spread,62,age 12-17 refit,0.8715081806373113,4974.0
+blurred spread,62,second method (k-means),0.6156925095232585,8891.0
+blurred spread,63,held-out years,0.7330142720586524,4316.0
+blurred spread,63,2025 forward test,0.616261573206443,1505.0
+blurred spread,63,age 6-11 refit,0.936623094430695,3917.0
+blurred spread,63,age 12-17 refit,0.6113527554099454,4974.0
+blurred spread,63,second method (k-means),0.6423188540985423,8891.0
+blurred spread,64,held-out years,0.6684919438675825,4316.0
+blurred spread,64,2025 forward test,0.6634049363384528,1505.0
+blurred spread,64,age 6-11 refit,0.947388672301522,3917.0
+blurred spread,64,age 12-17 refit,0.9407400098113538,4974.0
+blurred spread,64,second method (k-means),0.6921434441609808,8891.0
+blurred spread,65,held-out years,0.648174288713411,4316.0
+blurred spread,65,2025 forward test,0.8039395295629299,1505.0
+blurred spread,65,age 6-11 refit,0.853530469025397,3917.0
+blurred spread,65,age 12-17 refit,0.653082347636631,4974.0
+blurred spread,65,second method (k-means),0.6474719281487775,8891.0
+blurred spread,66,held-out years,0.6426362575236498,4316.0
+blurred spread,66,2025 forward test,0.6423741075119396,1505.0
+blurred spread,66,age 6-11 refit,0.7917426853263853,3917.0
+blurred spread,66,age 12-17 refit,0.6305871201566575,4974.0
+blurred spread,66,second method (k-means),0.6792543145575874,8891.0
+blurred spread,67,held-out years,0.6778095897850253,4316.0
+blurred spread,67,2025 forward test,0.6459049915837609,1505.0
+blurred spread,67,age 6-11 refit,0.8641188268258162,3917.0
+blurred spread,67,age 12-17 refit,0.5644377702626902,4974.0
+blurred spread,67,second method (k-means),0.6469011475145303,8891.0
+blurred spread,68,held-out years,0.7978111820029751,4316.0
+blurred spread,68,2025 forward test,0.9341389682174539,1505.0
+blurred spread,68,age 6-11 refit,0.8974880379021538,3917.0
+blurred spread,68,age 12-17 refit,0.7796860175095791,4974.0
+blurred spread,68,second method (k-means),0.660507076870413,8891.0
+blurred spread,69,held-out years,0.722132569690043,4316.0
+blurred spread,69,2025 forward test,0.6118972819928631,1505.0
+blurred spread,69,age 6-11 refit,0.8275499385442845,3917.0
+blurred spread,69,age 12-17 refit,0.8404621381044255,4974.0
+blurred spread,69,second method (k-means),0.636318399247248,8891.0
+blurred spread,70,held-out years,0.6136149923834878,4316.0
+blurred spread,70,2025 forward test,0.8960150150648561,1505.0
+blurred spread,70,age 6-11 refit,0.8962150103792926,3917.0
+blurred spread,70,age 12-17 refit,0.6622407072661298,4974.0
+blurred spread,70,second method (k-means),0.6794761680545554,8891.0
+blurred spread,71,held-out years,0.5858141029365593,4316.0
+blurred spread,71,2025 forward test,0.6029627293760733,1505.0
+blurred spread,71,age 6-11 refit,0.9285408990249506,3917.0
+blurred spread,71,age 12-17 refit,0.9115048017251113,4974.0
+blurred spread,71,second method (k-means),0.654106309721664,8891.0
+blurred spread,72,held-out years,0.6814889423301975,4316.0
+blurred spread,72,2025 forward test,0.7607136819915769,1505.0
+blurred spread,72,age 6-11 refit,0.9298064109003531,3917.0
+blurred spread,72,age 12-17 refit,0.8781249970556576,4974.0
+blurred spread,72,second method (k-means),0.6607220380957725,8891.0
+blurred spread,73,held-out years,0.6439036168706064,4316.0
+blurred spread,73,2025 forward test,0.5699195834529184,1505.0
+blurred spread,73,age 6-11 refit,0.9196513426811345,3917.0
+blurred spread,73,age 12-17 refit,0.5908293032308861,4974.0
+blurred spread,73,second method (k-means),0.6488644585702275,8891.0
+blurred spread,74,held-out years,0.7091747091518794,4316.0
+blurred spread,74,2025 forward test,0.6071333482012687,1505.0
+blurred spread,74,age 6-11 refit,0.8585170696936868,3917.0
+blurred spread,74,age 12-17 refit,0.8082123953540463,4974.0
+blurred spread,74,second method (k-means),0.676409967703566,8891.0
+blurred spread,75,held-out years,0.6620648335124357,4316.0
+blurred spread,75,2025 forward test,0.8886472854518033,1505.0
+blurred spread,75,age 6-11 refit,0.9354598768823019,3917.0
+blurred spread,75,age 12-17 refit,0.6037334466030254,4974.0
+blurred spread,75,second method (k-means),0.669878905190577,8891.0
+blurred spread,76,held-out years,0.6984594379663489,4316.0
+blurred spread,76,2025 forward test,0.5704876824696058,1505.0
+blurred spread,76,age 6-11 refit,0.868266492862814,3917.0
+blurred spread,76,age 12-17 refit,0.6328911717244587,4974.0
+blurred spread,76,second method (k-means),0.6260414490660385,8891.0
+blurred spread,77,held-out years,0.675198209284416,4316.0
+blurred spread,77,2025 forward test,0.6675402144872183,1505.0
+blurred spread,77,age 6-11 refit,0.867991706611476,3917.0
+blurred spread,77,age 12-17 refit,0.8953270131861,4974.0
+blurred spread,77,second method (k-means),0.6378721171977708,8891.0
+blurred spread,78,held-out years,0.6762706770029063,4316.0
+blurred spread,78,2025 forward test,0.6725019269791844,1505.0
+blurred spread,78,age 6-11 refit,0.8191847586556323,3917.0
+blurred spread,78,age 12-17 refit,0.684146818039562,4974.0
+blurred spread,78,second method (k-means),0.6488232641602278,8891.0
+blurred spread,79,held-out years,0.6027090248603661,4316.0
+blurred spread,79,2025 forward test,0.5912735901950084,1505.0
+blurred spread,79,age 6-11 refit,0.9261428233246998,3917.0
+blurred spread,79,age 12-17 refit,0.9448018783806388,4974.0
+blurred spread,79,second method (k-means),0.6539716312157007,8891.0
+blurred spread,80,held-out years,0.6956977636613846,4316.0
+blurred spread,80,2025 forward test,0.8045700253470773,1505.0
+blurred spread,80,age 6-11 refit,0.8159625822102585,3917.0
+blurred spread,80,age 12-17 refit,0.9571194656745906,4974.0
+blurred spread,80,second method (k-means),0.6561102150486533,8891.0
+blurred spread,81,held-out years,0.6960182721821118,4316.0
+blurred spread,81,2025 forward test,0.8834630169516076,1505.0
+blurred spread,81,age 6-11 refit,0.8512205327078236,3917.0
+blurred spread,81,age 12-17 refit,0.6456598124113275,4974.0
+blurred spread,81,second method (k-means),0.6364919591076543,8891.0
+blurred spread,82,held-out years,0.7325642653007092,4316.0
+blurred spread,82,2025 forward test,0.7932093321353294,1505.0
+blurred spread,82,age 6-11 refit,0.9086800585916295,3917.0
+blurred spread,82,age 12-17 refit,0.6697512373120976,4974.0
+blurred spread,82,second method (k-means),0.6309260510196784,8891.0
+blurred spread,83,held-out years,0.6283565678062868,4316.0
+blurred spread,83,2025 forward test,0.7255748912765739,1505.0
+blurred spread,83,age 6-11 refit,0.8445017076944462,3917.0
+blurred spread,83,age 12-17 refit,0.7358965585304802,4974.0
+blurred spread,83,second method (k-means),0.5982381447893632,8891.0
+blurred spread,84,held-out years,0.665446573215236,4316.0
+blurred spread,84,2025 forward test,0.7025502940234276,1505.0
+blurred spread,84,age 6-11 refit,0.8366834095038858,3917.0
+blurred spread,84,age 12-17 refit,0.7539778449850529,4974.0
+blurred spread,84,second method (k-means),0.6104575438596513,8891.0
+blurred spread,85,held-out years,0.5988549495855289,4316.0
+blurred spread,85,2025 forward test,0.5926834932486457,1505.0
+blurred spread,85,age 6-11 refit,0.622714604538272,3917.0
+blurred spread,85,age 12-17 refit,0.9536302521914669,4974.0
+blurred spread,85,second method (k-means),0.6456118188443839,8891.0
+blurred spread,86,held-out years,0.6438501001022686,4316.0
+blurred spread,86,2025 forward test,0.6909569920999835,1505.0
+blurred spread,86,age 6-11 refit,0.9073036486752547,3917.0
+blurred spread,86,age 12-17 refit,0.6410970730918053,4974.0
+blurred spread,86,second method (k-means),0.6696408022460054,8891.0
+blurred spread,87,held-out years,0.6058826658916654,4316.0
+blurred spread,87,2025 forward test,0.674354854754714,1505.0
+blurred spread,87,age 6-11 refit,0.8977175320144979,3917.0
+blurred spread,87,age 12-17 refit,0.5847823919675111,4974.0
+blurred spread,87,second method (k-means),0.6545759017024996,8891.0
+blurred spread,88,held-out years,0.6499126977224551,4316.0
+blurred spread,88,2025 forward test,0.8102137343319432,1505.0
+blurred spread,88,age 6-11 refit,0.8869706787519658,3917.0
+blurred spread,88,age 12-17 refit,0.8705934538614848,4974.0
+blurred spread,88,second method (k-means),0.6349046076939645,8891.0
+blurred spread,89,held-out years,0.6387497400051795,4316.0
+blurred spread,89,2025 forward test,0.6504724388870026,1505.0
+blurred spread,89,age 6-11 refit,0.7756395571952702,3917.0
+blurred spread,89,age 12-17 refit,0.6918491687440815,4974.0
+blurred spread,89,second method (k-means),0.6737288873333704,8891.0
+blurred spread,90,held-out years,0.7475117879057506,4316.0
+blurred spread,90,2025 forward test,0.6887262697384448,1505.0
+blurred spread,90,age 6-11 refit,0.8469911737809392,3917.0
+blurred spread,90,age 12-17 refit,0.8598076835272285,4974.0
+blurred spread,90,second method (k-means),0.6190600068181766,8891.0
+blurred spread,91,held-out years,0.7050377760606089,4316.0
+blurred spread,91,2025 forward test,0.87491787192967,1505.0
+blurred spread,91,age 6-11 refit,0.9253119377728685,3917.0
+blurred spread,91,age 12-17 refit,0.8440687440323418,4974.0
+blurred spread,91,second method (k-means),0.6401430709962771,8891.0
+blurred spread,92,held-out years,0.6291029584128315,4316.0
+blurred spread,92,2025 forward test,0.6251628561998718,1505.0
+blurred spread,92,age 6-11 refit,0.9010131435225192,3917.0
+blurred spread,92,age 12-17 refit,0.6387021687374423,4974.0
+blurred spread,92,second method (k-means),0.6176149206300394,8891.0
+blurred spread,93,held-out years,0.6777611963434632,4316.0
+blurred spread,93,2025 forward test,0.8801347525868799,1505.0
+blurred spread,93,age 6-11 refit,0.8105364431684318,3917.0
+blurred spread,93,age 12-17 refit,0.6335868675778711,4974.0
+blurred spread,93,second method (k-means),0.6711275059497771,8891.0
+blurred spread,94,held-out years,0.650176219370528,4316.0
+blurred spread,94,2025 forward test,0.6870365389975295,1505.0
+blurred spread,94,age 6-11 refit,0.9321815624525657,3917.0
+blurred spread,94,age 12-17 refit,0.711765847526827,4974.0
+blurred spread,94,second method (k-means),0.6874564138707426,8891.0
+blurred spread,95,held-out years,0.6601453421191676,4316.0
+blurred spread,95,2025 forward test,0.5760774290081397,1505.0
+blurred spread,95,age 6-11 refit,0.9506018217607923,3917.0
+blurred spread,95,age 12-17 refit,0.6476711127488948,4974.0
+blurred spread,95,second method (k-means),0.6064170361933526,8891.0
+blurred spread,96,held-out years,0.6943600456140491,4316.0
+blurred spread,96,2025 forward test,0.8218269066370778,1505.0
+blurred spread,96,age 6-11 refit,0.9020589028237476,3917.0
+blurred spread,96,age 12-17 refit,0.7827802471151699,4974.0
+blurred spread,96,second method (k-means),0.6183884293825409,8891.0
+blurred spread,97,held-out years,0.6063101763264803,4316.0
+blurred spread,97,2025 forward test,0.6210892787151528,1505.0
+blurred spread,97,age 6-11 refit,0.8551760549316508,3917.0
+blurred spread,97,age 12-17 refit,0.6539451443926951,4974.0
+blurred spread,97,second method (k-means),0.6405419567363037,8891.0
+blurred spread,98,held-out years,0.5881286736886929,4316.0
+blurred spread,98,2025 forward test,0.772793433813955,1505.0
+blurred spread,98,age 6-11 refit,0.8327439599832889,3917.0
+blurred spread,98,age 12-17 refit,0.7103365642861803,4974.0
+blurred spread,98,second method (k-means),0.6039721998772472,8891.0
+blurred spread,99,held-out years,0.6444958262083998,4316.0
+blurred spread,99,2025 forward test,0.7516401810027388,1505.0
+blurred spread,99,age 6-11 refit,0.9116249942983641,3917.0
+blurred spread,99,age 12-17 refit,0.853026823199384,4974.0
+blurred spread,99,second method (k-means),0.6419503354242063,8891.0
+real,0,held-out years,0.7089665871682167,
+real,0,2025 forward test,0.791674146038655,
+real,0,age 6-11 refit,0.7147164607546624,
+real,0,age 12-17 refit,0.7738201927548052,
+real,0,second method (k-means),0.5410819327849609,

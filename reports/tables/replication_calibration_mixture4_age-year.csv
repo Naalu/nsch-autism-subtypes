@@ -1,0 +1,506 @@
+data,replicate,check,ari,n
+two-bell spread,0,held-out years,0.6615349504787325,4316.0
+two-bell spread,0,2025 forward test,0.7513323860352848,1505.0
+two-bell spread,0,age 6-11 refit,0.8676109361220868,3917.0
+two-bell spread,0,age 12-17 refit,0.6691530209320766,4974.0
+two-bell spread,0,second method (k-means),0.530814186148666,8891.0
+two-bell spread,1,held-out years,0.7973909451536151,4316.0
+two-bell spread,1,2025 forward test,0.740520952649031,1505.0
+two-bell spread,1,age 6-11 refit,0.6965595654950486,3917.0
+two-bell spread,1,age 12-17 refit,0.7690629318947482,4974.0
+two-bell spread,1,second method (k-means),0.5446208055546605,8891.0
+two-bell spread,2,held-out years,0.7582895492406726,4316.0
+two-bell spread,2,2025 forward test,0.799226332597526,1505.0
+two-bell spread,2,age 6-11 refit,0.754430613231474,3917.0
+two-bell spread,2,age 12-17 refit,0.862420398176542,4974.0
+two-bell spread,2,second method (k-means),0.5656526645058714,8891.0
+two-bell spread,3,held-out years,0.8102896640426158,4316.0
+two-bell spread,3,2025 forward test,0.8056556815089633,1505.0
+two-bell spread,3,age 6-11 refit,0.8267111766906128,3917.0
+two-bell spread,3,age 12-17 refit,0.8677174580500784,4974.0
+two-bell spread,3,second method (k-means),0.5519395126926255,8891.0
+two-bell spread,4,held-out years,0.693882482657292,4316.0
+two-bell spread,4,2025 forward test,0.5713189570691077,1505.0
+two-bell spread,4,age 6-11 refit,0.8369560267511993,3917.0
+two-bell spread,4,age 12-17 refit,0.9066225162646928,4974.0
+two-bell spread,4,second method (k-means),0.5558447278195878,8891.0
+two-bell spread,5,held-out years,0.7120474208471954,4316.0
+two-bell spread,5,2025 forward test,0.8045379079655471,1505.0
+two-bell spread,5,age 6-11 refit,0.823604779894594,3917.0
+two-bell spread,5,age 12-17 refit,0.808278457051788,4974.0
+two-bell spread,5,second method (k-means),0.601569393157995,8891.0
+two-bell spread,6,held-out years,0.6826675790918082,4316.0
+two-bell spread,6,2025 forward test,0.7752861991057742,1505.0
+two-bell spread,6,age 6-11 refit,0.7863822528364286,3917.0
+two-bell spread,6,age 12-17 refit,0.7745029581279234,4974.0
+two-bell spread,6,second method (k-means),0.505175455081387,8891.0
+two-bell spread,7,held-out years,0.8219324170050902,4316.0
+two-bell spread,7,2025 forward test,0.7950921821786213,1505.0
+two-bell spread,7,age 6-11 refit,0.6141172336752951,3917.0
+two-bell spread,7,age 12-17 refit,0.8981692899091818,4974.0
+two-bell spread,7,second method (k-means),0.5120290087136922,8891.0
+two-bell spread,8,held-out years,0.7649948249028203,4316.0
+two-bell spread,8,2025 forward test,0.549588491512835,1505.0
+two-bell spread,8,age 6-11 refit,0.94044966927629,3917.0
+two-bell spread,8,age 12-17 refit,0.9348598276469253,4974.0
+two-bell spread,8,second method (k-means),0.4789604729095868,8891.0
+two-bell spread,9,held-out years,0.8102325194252823,4316.0
+two-bell spread,9,2025 forward test,0.8561441270097069,1505.0
+two-bell spread,9,age 6-11 refit,0.9357591396760938,3917.0
+two-bell spread,9,age 12-17 refit,0.6057001373167256,4974.0
+two-bell spread,9,second method (k-means),0.5320819705335716,8891.0
+two-bell spread,10,held-out years,0.7906573309197813,4316.0
+two-bell spread,10,2025 forward test,0.8098447744523961,1505.0
+two-bell spread,10,age 6-11 refit,0.8389120903444371,3917.0
+two-bell spread,10,age 12-17 refit,0.9722951927711079,4974.0
+two-bell spread,10,second method (k-means),0.5444842292497111,8891.0
+two-bell spread,11,held-out years,0.7931069210462385,4316.0
+two-bell spread,11,2025 forward test,0.5643267752636484,1505.0
+two-bell spread,11,age 6-11 refit,0.9112000304748679,3917.0
+two-bell spread,11,age 12-17 refit,0.7786879456876786,4974.0
+two-bell spread,11,second method (k-means),0.5468700573860518,8891.0
+two-bell spread,12,held-out years,0.8347843084156888,4316.0
+two-bell spread,12,2025 forward test,0.7544152146802191,1505.0
+two-bell spread,12,age 6-11 refit,0.772645553216453,3917.0
+two-bell spread,12,age 12-17 refit,0.9150279006247679,4974.0
+two-bell spread,12,second method (k-means),0.49692899087735193,8891.0
+two-bell spread,13,held-out years,0.8109849415194091,4316.0
+two-bell spread,13,2025 forward test,0.8728036766879186,1505.0
+two-bell spread,13,age 6-11 refit,0.7705611003949803,3917.0
+two-bell spread,13,age 12-17 refit,0.7748430643120054,4974.0
+two-bell spread,13,second method (k-means),0.5583593272619828,8891.0
+two-bell spread,14,held-out years,0.6553403794668348,4316.0
+two-bell spread,14,2025 forward test,0.7910807651810904,1505.0
+two-bell spread,14,age 6-11 refit,0.6886159501907629,3917.0
+two-bell spread,14,age 12-17 refit,0.7561341519633846,4974.0
+two-bell spread,14,second method (k-means),0.5747543873256827,8891.0
+two-bell spread,15,held-out years,0.7068105638899203,4316.0
+two-bell spread,15,2025 forward test,0.8220891791398086,1505.0
+two-bell spread,15,age 6-11 refit,0.9249685891715811,3917.0
+two-bell spread,15,age 12-17 refit,0.914078493044755,4974.0
+two-bell spread,15,second method (k-means),0.5169706687083783,8891.0
+two-bell spread,16,held-out years,0.6459165235645796,4316.0
+two-bell spread,16,2025 forward test,0.788810489953028,1505.0
+two-bell spread,16,age 6-11 refit,0.8859184619652736,3917.0
+two-bell spread,16,age 12-17 refit,0.8263506486243642,4974.0
+two-bell spread,16,second method (k-means),0.4975458871267136,8891.0
+two-bell spread,17,held-out years,0.8567849804733313,4316.0
+two-bell spread,17,2025 forward test,0.937160415805151,1505.0
+two-bell spread,17,age 6-11 refit,0.8213720436018026,3917.0
+two-bell spread,17,age 12-17 refit,0.7590855963300807,4974.0
+two-bell spread,17,second method (k-means),0.5321496703217411,8891.0
+two-bell spread,18,held-out years,0.7095152576142159,4316.0
+two-bell spread,18,2025 forward test,0.6805016946807071,1505.0
+two-bell spread,18,age 6-11 refit,0.8741282077533085,3917.0
+two-bell spread,18,age 12-17 refit,0.896667286901235,4974.0
+two-bell spread,18,second method (k-means),0.5066497246163755,8891.0
+two-bell spread,19,held-out years,0.6994196311581187,4316.0
+two-bell spread,19,2025 forward test,0.7245788025186378,1505.0
+two-bell spread,19,age 6-11 refit,0.8242136531153803,3917.0
+two-bell spread,19,age 12-17 refit,0.7424175447511199,4974.0
+two-bell spread,19,second method (k-means),0.5500753984197558,8891.0
+two-bell spread,20,held-out years,0.7252018292659045,4316.0
+two-bell spread,20,2025 forward test,0.692111186287968,1505.0
+two-bell spread,20,age 6-11 refit,0.7829134872236182,3917.0
+two-bell spread,20,age 12-17 refit,0.7807405995576646,4974.0
+two-bell spread,20,second method (k-means),0.5903271361384397,8891.0
+two-bell spread,21,held-out years,0.7952635008938519,4316.0
+two-bell spread,21,2025 forward test,0.5781789390498115,1505.0
+two-bell spread,21,age 6-11 refit,0.8638869563542145,3917.0
+two-bell spread,21,age 12-17 refit,0.8910189590346781,4974.0
+two-bell spread,21,second method (k-means),0.5426441196315165,8891.0
+two-bell spread,22,held-out years,0.823793678682703,4316.0
+two-bell spread,22,2025 forward test,0.8760563950262341,1505.0
+two-bell spread,22,age 6-11 refit,0.752644879059391,3917.0
+two-bell spread,22,age 12-17 refit,0.7114239028914818,4974.0
+two-bell spread,22,second method (k-means),0.5142818809731132,8891.0
+two-bell spread,23,held-out years,0.7595289353729177,4316.0
+two-bell spread,23,2025 forward test,0.6579526297208341,1505.0
+two-bell spread,23,age 6-11 refit,0.8398887133727972,3917.0
+two-bell spread,23,age 12-17 refit,0.696666450974183,4974.0
+two-bell spread,23,second method (k-means),0.5541520737338888,8891.0
+two-bell spread,24,held-out years,0.7353355910275045,4316.0
+two-bell spread,24,2025 forward test,0.6581961085197366,1505.0
+two-bell spread,24,age 6-11 refit,0.7400646748899642,3917.0
+two-bell spread,24,age 12-17 refit,0.7880186336760888,4974.0
+two-bell spread,24,second method (k-means),0.5584837125034742,8891.0
+two-bell spread,25,held-out years,0.5633736633141777,4316.0
+two-bell spread,25,2025 forward test,0.8175610102015413,1505.0
+two-bell spread,25,age 6-11 refit,0.8766855509546724,3917.0
+two-bell spread,25,age 12-17 refit,0.777232214757195,4974.0
+two-bell spread,25,second method (k-means),0.5744871925477342,8891.0
+two-bell spread,26,held-out years,0.725995881208194,4316.0
+two-bell spread,26,2025 forward test,0.37900365007152553,1505.0
+two-bell spread,26,age 6-11 refit,0.8575455188374361,3917.0
+two-bell spread,26,age 12-17 refit,0.8717885326652045,4974.0
+two-bell spread,26,second method (k-means),0.5493457638834737,8891.0
+two-bell spread,27,held-out years,0.5233932412554702,4316.0
+two-bell spread,27,2025 forward test,0.7983903527272682,1505.0
+two-bell spread,27,age 6-11 refit,0.6916447391305097,3917.0
+two-bell spread,27,age 12-17 refit,0.7992389507941419,4974.0
+two-bell spread,27,second method (k-means),0.4628194215352404,8891.0
+two-bell spread,28,held-out years,0.7927916527956173,4316.0
+two-bell spread,28,2025 forward test,0.7636225381192041,1505.0
+two-bell spread,28,age 6-11 refit,0.8696827321542783,3917.0
+two-bell spread,28,age 12-17 refit,0.9088262164829967,4974.0
+two-bell spread,28,second method (k-means),0.557576532603915,8891.0
+two-bell spread,29,held-out years,0.7500523945554334,4316.0
+two-bell spread,29,2025 forward test,0.6014114371996743,1505.0
+two-bell spread,29,age 6-11 refit,0.9188552386114541,3917.0
+two-bell spread,29,age 12-17 refit,0.7501752129630805,4974.0
+two-bell spread,29,second method (k-means),0.4982888255628906,8891.0
+two-bell spread,30,held-out years,0.7395753555114298,4316.0
+two-bell spread,30,2025 forward test,0.4834313320666391,1505.0
+two-bell spread,30,age 6-11 refit,0.7620532538485147,3917.0
+two-bell spread,30,age 12-17 refit,0.8350127062190352,4974.0
+two-bell spread,30,second method (k-means),0.602541951232927,8891.0
+two-bell spread,31,held-out years,0.7476330328772586,4316.0
+two-bell spread,31,2025 forward test,0.7288390371966866,1505.0
+two-bell spread,31,age 6-11 refit,0.8441105472953395,3917.0
+two-bell spread,31,age 12-17 refit,0.6986976741731075,4974.0
+two-bell spread,31,second method (k-means),0.5494289476832039,8891.0
+two-bell spread,32,held-out years,0.7661485170969672,4316.0
+two-bell spread,32,2025 forward test,0.6458119967017953,1505.0
+two-bell spread,32,age 6-11 refit,0.8526493193304817,3917.0
+two-bell spread,32,age 12-17 refit,0.9069784458623775,4974.0
+two-bell spread,32,second method (k-means),0.6110715126683863,8891.0
+two-bell spread,33,held-out years,0.7212194518915481,4316.0
+two-bell spread,33,2025 forward test,0.6534678159713564,1505.0
+two-bell spread,33,age 6-11 refit,0.8580348240419549,3917.0
+two-bell spread,33,age 12-17 refit,0.6910485782857935,4974.0
+two-bell spread,33,second method (k-means),0.5177532597167016,8891.0
+two-bell spread,34,held-out years,0.7873460508706505,4316.0
+two-bell spread,34,2025 forward test,0.8504632177529856,1505.0
+two-bell spread,34,age 6-11 refit,0.8490249917870748,3917.0
+two-bell spread,34,age 12-17 refit,0.6369985668228744,4974.0
+two-bell spread,34,second method (k-means),0.5157995449991226,8891.0
+two-bell spread,35,held-out years,0.7161922795522485,4316.0
+two-bell spread,35,2025 forward test,0.787562201715801,1505.0
+two-bell spread,35,age 6-11 refit,0.7955622143305568,3917.0
+two-bell spread,35,age 12-17 refit,0.6048282127963102,4974.0
+two-bell spread,35,second method (k-means),0.5356526721793854,8891.0
+two-bell spread,36,held-out years,0.8446945099041139,4316.0
+two-bell spread,36,2025 forward test,0.8509697995096178,1505.0
+two-bell spread,36,age 6-11 refit,0.9261248874720718,3917.0
+two-bell spread,36,age 12-17 refit,0.9493029275963978,4974.0
+two-bell spread,36,second method (k-means),0.5363617264342234,8891.0
+two-bell spread,37,held-out years,0.7955771856859004,4316.0
+two-bell spread,37,2025 forward test,0.836901498835302,1505.0
+two-bell spread,37,age 6-11 refit,0.6810403044288909,3917.0
+two-bell spread,37,age 12-17 refit,0.7698194568007029,4974.0
+two-bell spread,37,second method (k-means),0.5388655150510921,8891.0
+two-bell spread,38,held-out years,0.7012814444822267,4316.0
+two-bell spread,38,2025 forward test,0.7273867948352899,1505.0
+two-bell spread,38,age 6-11 refit,0.8412317941444147,3917.0
+two-bell spread,38,age 12-17 refit,0.7181365620035147,4974.0
+two-bell spread,38,second method (k-means),0.583383630965358,8891.0
+two-bell spread,39,held-out years,0.6985550335797744,4316.0
+two-bell spread,39,2025 forward test,0.7826269937822135,1505.0
+two-bell spread,39,age 6-11 refit,0.8498211307157032,3917.0
+two-bell spread,39,age 12-17 refit,0.9314982033573924,4974.0
+two-bell spread,39,second method (k-means),0.516667625348698,8891.0
+two-bell spread,40,held-out years,0.6966043429194012,4316.0
+two-bell spread,40,2025 forward test,0.633134843400053,1505.0
+two-bell spread,40,age 6-11 refit,0.8768586200825683,3917.0
+two-bell spread,40,age 12-17 refit,0.8038948545283434,4974.0
+two-bell spread,40,second method (k-means),0.5260641092399804,8891.0
+two-bell spread,41,held-out years,0.8035901629980792,4316.0
+two-bell spread,41,2025 forward test,0.74076226353344,1505.0
+two-bell spread,41,age 6-11 refit,0.8967766972077578,3917.0
+two-bell spread,41,age 12-17 refit,0.7837983253517739,4974.0
+two-bell spread,41,second method (k-means),0.577995908734922,8891.0
+two-bell spread,42,held-out years,0.8112284131774078,4316.0
+two-bell spread,42,2025 forward test,0.6948144235576037,1505.0
+two-bell spread,42,age 6-11 refit,0.6059838177322519,3917.0
+two-bell spread,42,age 12-17 refit,0.7577166224740093,4974.0
+two-bell spread,42,second method (k-means),0.5066235209881673,8891.0
+two-bell spread,43,held-out years,0.6743542824023524,4316.0
+two-bell spread,43,2025 forward test,0.7748031125311186,1505.0
+two-bell spread,43,age 6-11 refit,0.7751214640238973,3917.0
+two-bell spread,43,age 12-17 refit,0.6455559773173479,4974.0
+two-bell spread,43,second method (k-means),0.6037390910778717,8891.0
+two-bell spread,44,held-out years,0.6580329393499689,4316.0
+two-bell spread,44,2025 forward test,0.7346528719146763,1505.0
+two-bell spread,44,age 6-11 refit,0.7992098143185119,3917.0
+two-bell spread,44,age 12-17 refit,0.7943278240553243,4974.0
+two-bell spread,44,second method (k-means),0.5448727301657625,8891.0
+two-bell spread,45,held-out years,0.8291801952111932,4316.0
+two-bell spread,45,2025 forward test,0.8568801077720555,1505.0
+two-bell spread,45,age 6-11 refit,0.7896552631380532,3917.0
+two-bell spread,45,age 12-17 refit,0.6204328022548431,4974.0
+two-bell spread,45,second method (k-means),0.504429532494072,8891.0
+two-bell spread,46,held-out years,0.7886531729139824,4316.0
+two-bell spread,46,2025 forward test,0.6985876361876411,1505.0
+two-bell spread,46,age 6-11 refit,0.8082337123611535,3917.0
+two-bell spread,46,age 12-17 refit,0.8146510769591677,4974.0
+two-bell spread,46,second method (k-means),0.5198618124986796,8891.0
+two-bell spread,47,held-out years,0.7014198335675553,4316.0
+two-bell spread,47,2025 forward test,0.8365766131353453,1505.0
+two-bell spread,47,age 6-11 refit,0.8194219546340983,3917.0
+two-bell spread,47,age 12-17 refit,0.7919549182918731,4974.0
+two-bell spread,47,second method (k-means),0.5778831068034453,8891.0
+two-bell spread,48,held-out years,0.6973443453879543,4316.0
+two-bell spread,48,2025 forward test,0.7389669153738725,1505.0
+two-bell spread,48,age 6-11 refit,0.768342893265582,3917.0
+two-bell spread,48,age 12-17 refit,0.7858660998694904,4974.0
+two-bell spread,48,second method (k-means),0.5493118990995788,8891.0
+two-bell spread,49,held-out years,0.599061393858425,4316.0
+two-bell spread,49,2025 forward test,0.7426209830412998,1505.0
+two-bell spread,49,age 6-11 refit,0.8724607719065561,3917.0
+two-bell spread,49,age 12-17 refit,0.8876910580283741,4974.0
+two-bell spread,49,second method (k-means),0.5443980078703228,8891.0
+two-bell spread,50,held-out years,0.6955056284215887,4316.0
+two-bell spread,50,2025 forward test,0.8633657464057631,1505.0
+two-bell spread,50,age 6-11 refit,0.8537783069071823,3917.0
+two-bell spread,50,age 12-17 refit,0.9339873140428685,4974.0
+two-bell spread,50,second method (k-means),0.5828274103278791,8891.0
+two-bell spread,51,held-out years,0.6248761241333071,4316.0
+two-bell spread,51,2025 forward test,0.9182035330351397,1505.0
+two-bell spread,51,age 6-11 refit,0.7775976195113949,3917.0
+two-bell spread,51,age 12-17 refit,0.7889822142874209,4974.0
+two-bell spread,51,second method (k-means),0.5995645594521347,8891.0
+two-bell spread,52,held-out years,0.788043010566095,4316.0
+two-bell spread,52,2025 forward test,0.8021441095068508,1505.0
+two-bell spread,52,age 6-11 refit,0.7505550921730727,3917.0
+two-bell spread,52,age 12-17 refit,0.8216669951798509,4974.0
+two-bell spread,52,second method (k-means),0.5663994311957354,8891.0
+two-bell spread,53,held-out years,0.5684045951195993,4316.0
+two-bell spread,53,2025 forward test,0.5328289642382779,1505.0
+two-bell spread,53,age 6-11 refit,0.6870615121190619,3917.0
+two-bell spread,53,age 12-17 refit,0.7879647067469538,4974.0
+two-bell spread,53,second method (k-means),0.5340591180611848,8891.0
+two-bell spread,54,held-out years,0.7333310645423226,4316.0
+two-bell spread,54,2025 forward test,0.8944185511765915,1505.0
+two-bell spread,54,age 6-11 refit,0.7286318298705627,3917.0
+two-bell spread,54,age 12-17 refit,0.7895972251422658,4974.0
+two-bell spread,54,second method (k-means),0.5407670721001303,8891.0
+two-bell spread,55,held-out years,0.8294252993806711,4316.0
+two-bell spread,55,2025 forward test,0.8132665396638479,1505.0
+two-bell spread,55,age 6-11 refit,0.8345209054263452,3917.0
+two-bell spread,55,age 12-17 refit,0.9177398011016138,4974.0
+two-bell spread,55,second method (k-means),0.544369692620495,8891.0
+two-bell spread,56,held-out years,0.6919722651409717,4316.0
+two-bell spread,56,2025 forward test,0.7376894119943656,1505.0
+two-bell spread,56,age 6-11 refit,0.8221585987792498,3917.0
+two-bell spread,56,age 12-17 refit,0.8353918706773558,4974.0
+two-bell spread,56,second method (k-means),0.5095768368843594,8891.0
+two-bell spread,57,held-out years,0.8964815138461598,4316.0
+two-bell spread,57,2025 forward test,0.6445150570909465,1505.0
+two-bell spread,57,age 6-11 refit,0.832714224497213,3917.0
+two-bell spread,57,age 12-17 refit,0.7569908807504795,4974.0
+two-bell spread,57,second method (k-means),0.5630314279000292,8891.0
+two-bell spread,58,held-out years,0.6996385418623887,4316.0
+two-bell spread,58,2025 forward test,0.7287972590159113,1505.0
+two-bell spread,58,age 6-11 refit,0.7561058081672529,3917.0
+two-bell spread,58,age 12-17 refit,0.8761410289567276,4974.0
+two-bell spread,58,second method (k-means),0.548567505493348,8891.0
+two-bell spread,59,held-out years,0.7110164039887635,4316.0
+two-bell spread,59,2025 forward test,0.7357323157471761,1505.0
+two-bell spread,59,age 6-11 refit,0.780425424573064,3917.0
+two-bell spread,59,age 12-17 refit,0.7461902348952546,4974.0
+two-bell spread,59,second method (k-means),0.5852364725409033,8891.0
+two-bell spread,60,held-out years,0.557381935686549,4316.0
+two-bell spread,60,2025 forward test,0.586468569580625,1505.0
+two-bell spread,60,age 6-11 refit,0.6904001480611567,3917.0
+two-bell spread,60,age 12-17 refit,0.6575482805598998,4974.0
+two-bell spread,60,second method (k-means),0.5078198255248244,8891.0
+two-bell spread,61,held-out years,0.8235310473021813,4316.0
+two-bell spread,61,2025 forward test,0.7929074125373486,1505.0
+two-bell spread,61,age 6-11 refit,0.7452849396392559,3917.0
+two-bell spread,61,age 12-17 refit,0.641862451576787,4974.0
+two-bell spread,61,second method (k-means),0.5807195751810122,8891.0
+two-bell spread,62,held-out years,0.665156693186444,4316.0
+two-bell spread,62,2025 forward test,0.7629054917474017,1505.0
+two-bell spread,62,age 6-11 refit,0.9627014387598605,3917.0
+two-bell spread,62,age 12-17 refit,0.7806414221741267,4974.0
+two-bell spread,62,second method (k-means),0.482567886902948,8891.0
+two-bell spread,63,held-out years,0.7515865247686445,4316.0
+two-bell spread,63,2025 forward test,0.7220951312576936,1505.0
+two-bell spread,63,age 6-11 refit,0.7939803272402765,3917.0
+two-bell spread,63,age 12-17 refit,0.7235958588763735,4974.0
+two-bell spread,63,second method (k-means),0.5957346199563314,8891.0
+two-bell spread,64,held-out years,0.8760932766235757,4316.0
+two-bell spread,64,2025 forward test,0.8709994535008196,1505.0
+two-bell spread,64,age 6-11 refit,0.897972184465018,3917.0
+two-bell spread,64,age 12-17 refit,0.8341302437259505,4974.0
+two-bell spread,64,second method (k-means),0.5563770428703826,8891.0
+two-bell spread,65,held-out years,0.7732518620454929,4316.0
+two-bell spread,65,2025 forward test,0.8295577847386397,1505.0
+two-bell spread,65,age 6-11 refit,0.9019187159572382,3917.0
+two-bell spread,65,age 12-17 refit,0.8185500028072197,4974.0
+two-bell spread,65,second method (k-means),0.5478870942065883,8891.0
+two-bell spread,66,held-out years,0.6246635276023517,4316.0
+two-bell spread,66,2025 forward test,0.7945362518100484,1505.0
+two-bell spread,66,age 6-11 refit,0.8612818227890267,3917.0
+two-bell spread,66,age 12-17 refit,0.8210576826345949,4974.0
+two-bell spread,66,second method (k-means),0.549157517692869,8891.0
+two-bell spread,67,held-out years,0.8448563968302519,4316.0
+two-bell spread,67,2025 forward test,0.8788821436492867,1505.0
+two-bell spread,67,age 6-11 refit,0.9120973437182788,3917.0
+two-bell spread,67,age 12-17 refit,0.8024723420257209,4974.0
+two-bell spread,67,second method (k-means),0.5288165701602164,8891.0
+two-bell spread,68,held-out years,0.740174730624354,4316.0
+two-bell spread,68,2025 forward test,0.6097406448430216,1505.0
+two-bell spread,68,age 6-11 refit,0.7428419955650473,3917.0
+two-bell spread,68,age 12-17 refit,0.6248947331171303,4974.0
+two-bell spread,68,second method (k-means),0.597067238029756,8891.0
+two-bell spread,69,held-out years,0.6670151891300007,4316.0
+two-bell spread,69,2025 forward test,0.7925149180998303,1505.0
+two-bell spread,69,age 6-11 refit,0.7899388541713822,3917.0
+two-bell spread,69,age 12-17 refit,0.8794963782075081,4974.0
+two-bell spread,69,second method (k-means),0.5793351195972357,8891.0
+two-bell spread,70,held-out years,0.7370303900101779,4316.0
+two-bell spread,70,2025 forward test,0.6661522064428268,1505.0
+two-bell spread,70,age 6-11 refit,0.9041605258418665,3917.0
+two-bell spread,70,age 12-17 refit,0.9127406110539531,4974.0
+two-bell spread,70,second method (k-means),0.536029428530666,8891.0
+two-bell spread,71,held-out years,0.8822778074654927,4316.0
+two-bell spread,71,2025 forward test,0.8911879831457302,1505.0
+two-bell spread,71,age 6-11 refit,0.9342702502042037,3917.0
+two-bell spread,71,age 12-17 refit,0.8454145528902771,4974.0
+two-bell spread,71,second method (k-means),0.5524653187942976,8891.0
+two-bell spread,72,held-out years,0.5940358357246884,4316.0
+two-bell spread,72,2025 forward test,0.7315495960832371,1505.0
+two-bell spread,72,age 6-11 refit,0.8944486339443211,3917.0
+two-bell spread,72,age 12-17 refit,0.872612441203718,4974.0
+two-bell spread,72,second method (k-means),0.5161590410728586,8891.0
+two-bell spread,73,held-out years,0.5868058955952111,4316.0
+two-bell spread,73,2025 forward test,0.678316562178808,1505.0
+two-bell spread,73,age 6-11 refit,0.7021192145148709,3917.0
+two-bell spread,73,age 12-17 refit,0.7418266164378864,4974.0
+two-bell spread,73,second method (k-means),0.532504192482268,8891.0
+two-bell spread,74,held-out years,0.7507890802207275,4316.0
+two-bell spread,74,2025 forward test,0.7755442786718816,1505.0
+two-bell spread,74,age 6-11 refit,0.9292796806798859,3917.0
+two-bell spread,74,age 12-17 refit,0.8557291846097856,4974.0
+two-bell spread,74,second method (k-means),0.5483563387514055,8891.0
+two-bell spread,75,held-out years,0.8085080171044509,4316.0
+two-bell spread,75,2025 forward test,0.9104878657071375,1505.0
+two-bell spread,75,age 6-11 refit,0.8463611429356162,3917.0
+two-bell spread,75,age 12-17 refit,0.700425531895542,4974.0
+two-bell spread,75,second method (k-means),0.6001146693424144,8891.0
+two-bell spread,76,held-out years,0.7699152023082513,4316.0
+two-bell spread,76,2025 forward test,0.7561105995041336,1505.0
+two-bell spread,76,age 6-11 refit,0.7292402943798354,3917.0
+two-bell spread,76,age 12-17 refit,0.840299377119938,4974.0
+two-bell spread,76,second method (k-means),0.5744067227999048,8891.0
+two-bell spread,77,held-out years,0.7453358037279735,4316.0
+two-bell spread,77,2025 forward test,0.6961827721289389,1505.0
+two-bell spread,77,age 6-11 refit,0.8543019852048462,3917.0
+two-bell spread,77,age 12-17 refit,0.7655029338074206,4974.0
+two-bell spread,77,second method (k-means),0.5561675014172736,8891.0
+two-bell spread,78,held-out years,0.7988885700131233,4316.0
+two-bell spread,78,2025 forward test,0.7021527160087758,1505.0
+two-bell spread,78,age 6-11 refit,0.9183181476779182,3917.0
+two-bell spread,78,age 12-17 refit,0.7092169767005512,4974.0
+two-bell spread,78,second method (k-means),0.5697763957026419,8891.0
+two-bell spread,79,held-out years,0.8445608855429233,4316.0
+two-bell spread,79,2025 forward test,0.7218040920652239,1505.0
+two-bell spread,79,age 6-11 refit,0.8725361030207981,3917.0
+two-bell spread,79,age 12-17 refit,0.8511468912970555,4974.0
+two-bell spread,79,second method (k-means),0.5329019788528613,8891.0
+two-bell spread,80,held-out years,0.6951350166469887,4316.0
+two-bell spread,80,2025 forward test,0.8768888274455279,1505.0
+two-bell spread,80,age 6-11 refit,0.8595603524944067,3917.0
+two-bell spread,80,age 12-17 refit,0.8404416704425679,4974.0
+two-bell spread,80,second method (k-means),0.5645502025342015,8891.0
+two-bell spread,81,held-out years,0.5444481075164127,4316.0
+two-bell spread,81,2025 forward test,0.6656680670954945,1505.0
+two-bell spread,81,age 6-11 refit,0.8508906451209034,3917.0
+two-bell spread,81,age 12-17 refit,0.6635520174492902,4974.0
+two-bell spread,81,second method (k-means),0.5081208053323585,8891.0
+two-bell spread,82,held-out years,0.8085407932075696,4316.0
+two-bell spread,82,2025 forward test,0.7059387283073679,1505.0
+two-bell spread,82,age 6-11 refit,0.7699668234884136,3917.0
+two-bell spread,82,age 12-17 refit,0.8496799800909075,4974.0
+two-bell spread,82,second method (k-means),0.5633204334396603,8891.0
+two-bell spread,83,held-out years,0.7739021781947367,4316.0
+two-bell spread,83,2025 forward test,0.8039430335637737,1505.0
+two-bell spread,83,age 6-11 refit,0.9204104637775591,3917.0
+two-bell spread,83,age 12-17 refit,0.7486092833761142,4974.0
+two-bell spread,83,second method (k-means),0.5161517985717885,8891.0
+two-bell spread,84,held-out years,0.8147689415986212,4316.0
+two-bell spread,84,2025 forward test,0.7508110677432808,1505.0
+two-bell spread,84,age 6-11 refit,0.9620992187802273,3917.0
+two-bell spread,84,age 12-17 refit,0.5778001477582537,4974.0
+two-bell spread,84,second method (k-means),0.4980367617845019,8891.0
+two-bell spread,85,held-out years,0.6205765715677443,4316.0
+two-bell spread,85,2025 forward test,0.7131253702229702,1505.0
+two-bell spread,85,age 6-11 refit,0.8404743974680005,3917.0
+two-bell spread,85,age 12-17 refit,0.7269221256945321,4974.0
+two-bell spread,85,second method (k-means),0.503655188344389,8891.0
+two-bell spread,86,held-out years,0.7085058752570247,4316.0
+two-bell spread,86,2025 forward test,0.7278939700492176,1505.0
+two-bell spread,86,age 6-11 refit,0.8372208023110946,3917.0
+two-bell spread,86,age 12-17 refit,0.7771735507095634,4974.0
+two-bell spread,86,second method (k-means),0.5283449570214489,8891.0
+two-bell spread,87,held-out years,0.7148388882650052,4316.0
+two-bell spread,87,2025 forward test,0.5721317918017499,1505.0
+two-bell spread,87,age 6-11 refit,0.8320979839037101,3917.0
+two-bell spread,87,age 12-17 refit,0.8398688905858284,4974.0
+two-bell spread,87,second method (k-means),0.5642839360128823,8891.0
+two-bell spread,88,held-out years,0.6287088106075946,4316.0
+two-bell spread,88,2025 forward test,0.8449631045563016,1505.0
+two-bell spread,88,age 6-11 refit,0.8275300735941431,3917.0
+two-bell spread,88,age 12-17 refit,0.7378835875905704,4974.0
+two-bell spread,88,second method (k-means),0.5022460486776937,8891.0
+two-bell spread,89,held-out years,0.7304623871915583,4316.0
+two-bell spread,89,2025 forward test,0.7238240401588826,1505.0
+two-bell spread,89,age 6-11 refit,0.9319892831598047,3917.0
+two-bell spread,89,age 12-17 refit,0.6706641201188073,4974.0
+two-bell spread,89,second method (k-means),0.47727987548953626,8891.0
+two-bell spread,90,held-out years,0.8930466662851836,4316.0
+two-bell spread,90,2025 forward test,0.6611658637350831,1505.0
+two-bell spread,90,age 6-11 refit,0.6963415004827486,3917.0
+two-bell spread,90,age 12-17 refit,0.916306530163391,4974.0
+two-bell spread,90,second method (k-means),0.5201939755431473,8891.0
+two-bell spread,91,held-out years,0.7761882356260827,4316.0
+two-bell spread,91,2025 forward test,0.6438752011138843,1505.0
+two-bell spread,91,age 6-11 refit,0.830023855623125,3917.0
+two-bell spread,91,age 12-17 refit,0.8722329990758738,4974.0
+two-bell spread,91,second method (k-means),0.5847107897262398,8891.0
+two-bell spread,92,held-out years,0.8397359398734834,4316.0
+two-bell spread,92,2025 forward test,0.8808911435457667,1505.0
+two-bell spread,92,age 6-11 refit,0.8986855835098198,3917.0
+two-bell spread,92,age 12-17 refit,0.8872398232052177,4974.0
+two-bell spread,92,second method (k-means),0.5799645117649236,8891.0
+two-bell spread,93,held-out years,0.7812169699799393,4316.0
+two-bell spread,93,2025 forward test,0.7095663296750175,1505.0
+two-bell spread,93,age 6-11 refit,0.9270682018189703,3917.0
+two-bell spread,93,age 12-17 refit,0.7988718186734325,4974.0
+two-bell spread,93,second method (k-means),0.4998521852012983,8891.0
+two-bell spread,94,held-out years,0.5581187849910328,4316.0
+two-bell spread,94,2025 forward test,0.813926614594846,1505.0
+two-bell spread,94,age 6-11 refit,0.8113096029149912,3917.0
+two-bell spread,94,age 12-17 refit,0.9462593679405145,4974.0
+two-bell spread,94,second method (k-means),0.5628998134018149,8891.0
+two-bell spread,95,held-out years,0.8484710551932786,4316.0
+two-bell spread,95,2025 forward test,0.689894090133554,1505.0
+two-bell spread,95,age 6-11 refit,0.7985688514393109,3917.0
+two-bell spread,95,age 12-17 refit,0.8802424337612356,4974.0
+two-bell spread,95,second method (k-means),0.5621115567708954,8891.0
+two-bell spread,96,held-out years,0.7704193195237787,4316.0
+two-bell spread,96,2025 forward test,0.7769746467319855,1505.0
+two-bell spread,96,age 6-11 refit,0.91648573029029,3917.0
+two-bell spread,96,age 12-17 refit,0.7486981377800588,4974.0
+two-bell spread,96,second method (k-means),0.5450767996195439,8891.0
+two-bell spread,97,held-out years,0.7679674511682146,4316.0
+two-bell spread,97,2025 forward test,0.8905729443734212,1505.0
+two-bell spread,97,age 6-11 refit,0.8796702469623368,3917.0
+two-bell spread,97,age 12-17 refit,0.7699764062849681,4974.0
+two-bell spread,97,second method (k-means),0.5719411818700635,8891.0
+two-bell spread,98,held-out years,0.7826003646526715,4316.0
+two-bell spread,98,2025 forward test,0.7186942879517295,1505.0
+two-bell spread,98,age 6-11 refit,0.8615430481860349,3917.0
+two-bell spread,98,age 12-17 refit,0.6300355737480597,4974.0
+two-bell spread,98,second method (k-means),0.5298972108589433,8891.0
+two-bell spread,99,held-out years,0.8333051266741647,4316.0
+two-bell spread,99,2025 forward test,0.7253056984586913,1505.0
+two-bell spread,99,age 6-11 refit,0.9528496249829312,3917.0
+two-bell spread,99,age 12-17 refit,0.8790975027021865,4974.0
+two-bell spread,99,second method (k-means),0.6181594297467722,8891.0
+real,0,held-out years,0.7089665871682167,
+real,0,2025 forward test,0.791674146038655,
+real,0,age 6-11 refit,0.7147164607546624,
+real,0,age 12-17 refit,0.7738201927548052,
+real,0,second method (k-means),0.5410819327849609,
