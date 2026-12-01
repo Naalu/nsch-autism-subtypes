@@ -1,0 +1,53 @@
+\section*{Tables}
+
+\begin{table}[h]
+\centering
+\caption{Replication and clumping in six kinds of simulated survey. Replication: surveys (of 100) passing all four tests at the pre-set mark (ARI 0.65) and at a stricter mark just above the real children's lowest score (0.71); and, for each test, how many of the 100 surveys the real children score above. Clumping: range over 50 surveys and how many reach the real children's score (94). The real children pass all four tests and score 0.71, 0.79, 0.71 and 0.77. ``Fitted'' says whether each model was fitted within each cell of age band by survey era or once to all children.}
+\label{tab:replication}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llcccccccc}
+\toprule
+ & & \multicolumn{2}{c}{Pass all four} & \multicolumn{4}{c}{Real children score above} & \multicolumn{2}{c}{Clumping} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-8}\cmidrule(lr){9-10}
+Kind & Fitted & 0.65 & 0.71 & Years & 2025 & 6--11 & 12--17 & Range & $\geq 94$ \\
+\midrule
+Four types like ours & by cell & 96 & 69 & 27 & 35 & 1 & 10 & 138--206 & 50 \\
+Six overlapping types & by cell & 24 & 8 & 83 & 75 & 8 & 28 & 64--123 & 3 \\
+Eight overlapping types & by cell & 46 & 19 & 64 & 76 & 17 & 10 & 69--117 & 14 \\
+No types: smooth bell & by cell & 79 & 47 & 23 & 70 & 6 & 16 & 27--71 & 0 \\
+No types: two bells & once & 84 & 64 & 14 & 57 & 1 & 4 & 46--92 & 0 \\
+No types: blurred copy & once & 94 & 78 & 6 & 37 & 4 & 2 & 128--198 & 50 \\
+\bottomrule
+\end{tabular}
+\\[3pt]
+\begin{minipage}{0.95\linewidth}\footnotesize
+Years: groups from 2016 to 2021 against groups from 2022 to 2024. 2025: groups from 2016 to 2024 against groups from 2025. 6--11 and 12--17: each age band refit against all children. ARI, adjusted Rand index.
+\end{minipage}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Fit of group, scale and mixture models to the 8,891 children of 2016 to 2024, by the Bayesian information criterion (BIC; lower is better). Differences above 10 are usually read as strong evidence.}
+\label{tab:fit}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Model & Parameters & BIC & Difference \\
+\midrule
+Four scales, spread of two bells & 89 & 104,857 & $-20$ \\
+Four scales, one bell & 84 & 104,877 & 0 \\
+Four scales, spread of three bells & 94 & 104,900 & 23 \\
+Three scales & 69 & 105,095 & 218 \\
+Two scales, two groups on top & 56 & 105,283 & 406 \\
+Two scales & 53 & 105,290 & 413 \\
+Eight groups & 151 & 105,655 & 778 \\
+Six groups & 113 & 105,780 & 902 \\
+Four groups (ours) & 75 & 106,427 & 1,550 \\
+\bottomrule
+\end{tabular}
+\\[3pt]
+\begin{minipage}{0.8\linewidth}\footnotesize
+Difference: from four scales with one bell. The four-scale fits are boundary solutions (one scale is ADHD alone with a very steep slope); another four-scale fit reached 104,909. Groups beyond eight (nine to twelve) fit worse than eight.
+\end{minipage}
+\end{table}

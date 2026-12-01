@@ -1,0 +1,132 @@
+% Supporting information for "Subtypes or scales? Co-occurring diagnoses in autistic children".
+% Build: `latexmk -pdf supplement.tex` here. Every value comes from a table in ../reports/tables/
+% or from the site data files built from the same results.
+
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{../reports/figures/results/}{../reports/figures/}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+
+\begin{document}
+\begin{center}
+{\large\bfseries Supporting information\par}
+\smallskip
+Subtypes or scales? Co-occurring diagnoses in autistic children\\
+Chris Reger and Haley Berger
+\end{center}
+
+\begin{table}[h]
+\centering
+\caption{Children per survey year. Selected: aged 6 to 17 with current autism. Complete: no missing condition flag, the sample the models are fit to. 2025 is held out.}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Year & All children & Aged 6--17 & Selected & Complete \\
+\midrule
+2016 & 50,212 & 35,718 & 1,008 & 922 \\
+2017 & 21,599 & 15,438 & 494 & 456 \\
+2018 & 30,530 & 21,954 & 687 & 619 \\
+2019 & 29,433 & 21,259 & 693 & 643 \\
+2020 & 42,777 & 30,636 & 1,030 & 953 \\
+2021 & 50,892 & 30,173 & 1,085 & 982 \\
+2022 & 54,103 & 34,362 & 1,355 & 1,248 \\
+2023 & 55,162 & 33,638 & 1,464 & 1,333 \\
+2024 & 51,375 & 37,534 & 1,894 & 1,735 \\
+\midrule
+2016--2024 & 386,083 & 260,712 & 9,710 & 8,891 \\
+2025 & 45,139 & 33,039 & 1,660 & 1,505 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Most likely group by sex, 2016 to 2024 (unweighted shares of each sex).}
+\small
+\begin{tabular}{lrr}
+\toprule
+Group & Girls ($n=2{,}066$) & Boys ($n=6{,}825$) \\
+\midrule
+Fewer reported diagnoses & 26\% & 34\% \\
+Developmental and language & 27\% & 30\% \\
+Mental health and behavior & 28\% & 20\% \\
+Both kinds & 18\% & 17\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Every agreement check at $K=4$: adjusted Rand index (ARI) with a 95\% interval from 500 resamples of children with both labelings held fixed. Pass mark 0.65. The four replication tests and their simulated ranges are in Table~1 and Figure~3 of the paper.}
+\small
+\begin{tabular}{lll}
+\toprule
+Check & Real & Simulated range of $k$-means agreement \\
+\midrule
+Held-out years & 0.71 (0.68--0.73) & \\
+2025 forward test & 0.79 (0.76--0.82) & \\
+Ages 6--11 refit & 0.71 (0.69--0.74) & \\
+Ages 12--17 refit & 0.77 (0.76--0.79) & \\
+$k$-means, same $K$ & 0.54 & four types 0.49--0.66; smooth bell 0.47--0.61; \\
+ & & two bells 0.45--0.60; blurred copy 0.51--0.74 \\
+``Ever told'' items in place of ``currently has'' & 0.66 (0.64--0.67) & \\
+Survey-weighted fit & 0.77 (0.76--0.79) & \\
+Refit keeping children with blanks & 0.98 (0.98--0.99) & \\
+Bootstrap, least stable group (mean Jaccard) & 0.91 & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{How fair a copy the simulated surveys are: facts anyone can count, in the real children and across 20 simulated surveys with no types (smooth bell) and 20 with four types like ours.}
+\small
+\begin{tabular}{lccc}
+\toprule
+Fact & Real & No types & Four types \\
+\midrule
+Diagnoses per child, mean & 3.85 & 3.81--3.90 & 3.83--3.92 \\
+Share with none of the 18 & 5.8\% & 5.3--6.2\% & 3.8--4.5\% \\
+Distinct answer patterns & 1,347 & 1,300--1,407 & 1,322--1,436 \\
+Children with exactly ADHD and anxiety & 147 & 158--201 & 127--181 \\
+Mean gap in pair rates from the real survey & & 0.0026 & 0.0033 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Prediction of each answer for the 2025 children, from models fit on 2016 to 2024 and adjusted for age, sex and survey year: percentage improvement in log loss over a model that knows only the number of conditions (positive is better).}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Predictor & Severity & Missed care & Emergency visits \\
+\midrule
+Group label & 0.9 & $-1.7$ & $-2.6$ \\
+Group probabilities & 3.1 & $-0.6$ & $-1.8$ \\
+Count and group label & 3.9 & 0.8 & 0.4 \\
+Count and group probabilities & 4.5 & 1.0 & 0.4 \\
+Two scale positions & 4.4 & 0.8 & $-1.0$ \\
+Two scale positions and group label & 4.7 & 0.8 & $-0.9$ \\
+All 18 flags & 4.9 & 1.8 & 1.7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% [RESULT NEEDED: Table S6, three-scale replication and clumping (overnight runs of steps 15 and 18 with three scales)]
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.75\textwidth]{loadings.png}
+\caption{Slopes of the two-scale latent trait model, with 95\% intervals from 50 bootstrap refits. Each condition loads mainly on one scale; behavior problems load on both.}
+\end{figure}
+
+\end{document}

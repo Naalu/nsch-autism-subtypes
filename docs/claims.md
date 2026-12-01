@@ -112,7 +112,7 @@ Fit favors scales, but it only ranks the models it is given, and many groups can
 | Claim | Number | Source |
 |---|---|---|
 | Prediction on 2025, scored by log loss against a model that knows only how many diagnoses a child has | group label: severity +0.9%, missed care −1.7%, emergency visits −2.6% | `outcome_heldout_2025.csv` |
-| The two scale positions beat the group label on all three | +4.4%, +0.9%, −1.0% | `outcome_heldout_2025.csv` |
+| The two scale positions beat the group label on all three | +4.4%, +0.8%, −1.0% | `outcome_heldout_2025.csv` |
 | Went without needed care in the past year, weighted, 95% intervals | both 24.8% (20.9–28.7), about one in four; fewer diagnoses 7.5% (5.7–9.3), about one in fourteen | `extras.json` outcomes.forgone_care |
 | The same rise by count of diagnoses | 4.8% (0–1), 9.3% (2–3), 11.3% (4–5), 20.9% (6+) | `extras.json` outcomes.forgone_care.by_count |
 | Litman and colleagues (2025, Nature Genetics): four classes from 239 features of 5,392 SPARK children; checked by refits on halves and replication in SSC; compared with shuffled data, not with scales; genetic differences between classes | | Litman et al. 2025 |

@@ -29,7 +29,7 @@ help:
 	@echo "make figures    redraw the results figures from existing outputs"
 	@echo "make compare    our code against StepMix (saved fits), scikit-learn and SciPy (refit; about 5 minutes)"
 	@echo "make overview   the data-overview figures (needs data/interim from 'make download')"
-	@echo "make paper      build paper/main.pdf from the committed figures (needs LaTeX)"
+	@echo "make paper      build paper/main.pdf and paper/supplement.pdf from the committed figures (needs LaTeX)"
 	@echo "make download   steps 1 and 2 from the Census files (about 60 MB; not needed for anything else)"
 	@echo "make all        fit + sweep"
 	@echo "Options: BACKEND=$(BACKEND) STARTS=$(STARTS) NBOOT=$(NBOOT) KS='$(KS)' K=$(K) JOBS=$(JOBS)"
@@ -67,6 +67,7 @@ site-data:
 
 figures:
 	$(PY) scripts/make_results_figures.py --results $(FIT_RESULTS)
+	$(PY) scripts/make_paper_figures.py
 
 compare:
 	$(PY) scripts/compare_backends.py
@@ -76,8 +77,7 @@ overview:
 	$(PY) scripts/make_data_overview.py
 
 paper:
-	cd paper && latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
-	@n=$$(grep -l 'begin{stub}' paper/sections/*.tex | wc -l); echo "sections with text still to write: $$n"
+	cd paper && latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex && latexmk -pdf -interaction=nonstopmode -halt-on-error supplement.tex
 
 test:
 	uv run pytest -q -m "not slow"
