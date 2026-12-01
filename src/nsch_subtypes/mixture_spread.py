@@ -49,7 +49,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from nsch_subtypes.latent_trait import MAX_SLOPE, LatentTraitResult, _e_step, _polish, _quadrature_grid
+from nsch_subtypes.latent_trait import MAX_INTERCEPT, MAX_SLOPE, LatentTraitResult, _e_step, _polish, _quadrature_grid
 
 
 @dataclass
@@ -118,6 +118,7 @@ def _update_items(slopes, intercepts, design, node_weight, node_success, max_slo
             if np.abs(step).max() < 1e-7:
                 break
         beta[:n_dims] = np.clip(beta[:n_dims], -max_slope, max_slope)
+        beta[n_dims] = np.clip(beta[n_dims], -MAX_INTERCEPT, MAX_INTERCEPT)  # see latent_trait.MAX_INTERCEPT
         slopes[j], intercepts[j] = beta[:n_dims], beta[n_dims]
 
 

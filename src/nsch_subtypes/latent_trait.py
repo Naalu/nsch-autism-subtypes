@@ -52,6 +52,13 @@ from numpy.polynomial.hermite_e import hermegauss
 # the dimension. Larger values only arise when a dimension collapses onto one
 # item (a Heywood case).
 MAX_SLOPE = 10.0
+# Intercepts are bounded too, far outside any fitted value (the largest seen in a
+# converged fit is about 36). Without a bound, a fit on a few thousand children
+# can run an intercept off to infinity: a Newton step overshoots, the next one
+# overshoots further, and the likelihood collapses. This happened to the
+# four-scale fit for ages 12 to 17 in 2022 to 2024. Fits that never come near
+# the bound are unchanged by it.
+MAX_INTERCEPT = 50.0
 
 
 @dataclass
@@ -181,7 +188,7 @@ def _polish(distinct, counts, slopes, intercepts, nodes, prior, design, gtol: fl
 
     start = np.column_stack([slopes, intercepts]).ravel()
     slope_bound = (-max_slope, max_slope) if np.isfinite(max_slope) else (None, None)
-    bounds = [slope_bound] * n_dims + [(None, None)]  # per item: D slopes, then the intercept
+    bounds = [slope_bound] * n_dims + [(-MAX_INTERCEPT, MAX_INTERCEPT)]  # per item: D slopes, then the intercept
     result = minimize(objective, start, jac=True, method="L-BFGS-B", bounds=bounds * n_items, options={"maxiter": 5000, "gtol": gtol})
     beta = result.x.reshape(n_items, n_dims + 1)
     gradient = objective(result.x)[1].reshape(n_items, n_dims + 1)
@@ -263,6 +270,7 @@ def fit_latent_trait(
                 if np.abs(step).max() < 1e-7:
                     break
             beta[:n_dims] = np.clip(beta[:n_dims], -max_slope, max_slope)
+            beta[n_dims] = np.clip(beta[n_dims], -MAX_INTERCEPT, MAX_INTERCEPT)
             slopes[j], intercepts[j] = beta[:n_dims], beta[n_dims]
 
     # EM for this model crawls near the optimum (the likelihood can still be

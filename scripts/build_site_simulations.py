@@ -79,8 +79,18 @@ KINDS = (
     ("four_types_age_year", "replication_calibration_types4_age-year.csv", "4 types", "Four types, changing with age and survey era"),
     ("six_types_age_year", "replication_calibration_types6_age-year.csv", "6 types", "Six types, changing with age and survey era"),
     ("eight_types_age_year", "replication_calibration_types8_age-year.csv", "8 types", "Eight types, changing with age and survey era"),
-    ("blurred_scales", "replication_calibration_blurred4.csv", "blurred spread", "No types: four scales, spread blurred from the real children's, fitted once to all the children"),
-    ("two_bells", "replication_calibration_mixture4.csv", "two-bell spread", "No types: four scales, spread a mix of two bells, fitted once to all the children"),
+    (
+        "blurred_scales",
+        "replication_calibration_blurred4.csv",
+        "blurred spread",
+        "No types: four scales, spread blurred from the real children's, fitted once to all the children",
+    ),
+    (
+        "two_bells",
+        "replication_calibration_mixture4.csv",
+        "two-bell spread",
+        "No types: four scales, spread a mix of two bells, fitted once to all the children",
+    ),
 )
 
 

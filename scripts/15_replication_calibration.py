@@ -73,18 +73,24 @@ on four scales with a lopsided spread: the four-scale model is fitted to the
 real children, their spread along the scales is estimated with no assumed
 shape, blurred (``--blur-width``, as step 18 does), and children are drawn
 from it. This is the replication check for the story's "scales with an
-uneven spread". Outputs are named replication_calibration_blurred4.*.
+uneven spread". With ``--depend-on age-year`` the model, the spread and the
+blur are fitted separately in each age band and survey era, as the other
+matched kinds are. Outputs are named replication_calibration_blurred4.*
+(``_blurred4_age-year.*`` when fitted by cell).
 
 Scales with a two-bell spread
 -----------------------------
 ``--mixture-scales`` simulates only sets from the four-scale model whose
-spread is a mix of two bell curves (step 21), fitted to all the children.
-Outputs are named replication_calibration_mixture4.*.
+spread is a mix of two bell curves (step 21), fitted to all the children,
+or separately in each age band and survey era with ``--depend-on age-year``.
+Outputs are named replication_calibration_mixture4.* (``_mixture4_age-year.*``
+when fitted by cell).
 
 Usage::
 
     python scripts/15_replication_calibration.py --results results_k4 --k 4
     python scripts/15_replication_calibration.py --results results_k4 --k 4 --scales 4 --depend-on age-year --replicates 100
+    python scripts/15_replication_calibration.py --results results_k4 --k 4 --mixture-scales --depend-on age-year --replicates 100
     python scripts/15_replication_calibration.py --results results_k4 --k 4 --replicates 2 --n-starts 5 --kmeans-starts 20 --kmeans-seeds 1   # quicker
 """
 
@@ -194,6 +200,15 @@ def simulate_classes_by_cell(models: dict, cells: np.ndarray, n_flags: int, seed
     return out
 
 
+def simulate_each_cell(draw, models: dict, cells: np.ndarray, n_flags: int, seed: int) -> np.ndarray:
+    """Draw every child's answers with ``draw(model, n, seed)``, using the model fitted to the child's own cell."""
+    out = np.zeros((len(cells), n_flags), dtype=np.uint8)
+    for cell, model in models.items():
+        rows = np.flatnonzero(cells == cell)
+        out[rows] = draw(model, len(rows), seed + 7919 * cell)
+    return out
+
+
 def real_values(results_dir: Path) -> dict[str, float | None]:
     """The real checks' ARIs from the step outputs in ``results_dir``; None where a step has not run."""
     values = {}
@@ -258,17 +273,23 @@ def main() -> None:
     if args.mixture_scales:
         from nsch_subtypes.mixture_spread import fit_latent_trait_mixture, simulate_mixture_spread
 
-        stem += "_mixture4"
-        log("fitting four scales with a two-bell spread")
-        mixture = fit_latent_trait_mixture(X, fit_latent_trait(X, n_dims=4, seed=args.seed), n_components=2, seed=args.seed)
-        log(f"   shares {mixture.shares.round(3).tolist()}, BIC {mixture.bic():.1f}")
+        stem += "_mixture4" + ("" if args.depend_on == "none" else f"_{args.depend_on}")
+        log(f"fitting four scales with a two-bell spread, in {len(np.unique(cells))} cell(s)")
+        mixtures = {}
+        for cell in np.unique(cells):
+            Xc = X[cells == cell]
+            mixtures[int(cell)] = fit_latent_trait_mixture(Xc, fit_latent_trait(Xc, n_dims=4, seed=args.seed), n_components=2, seed=args.seed)
+            log(f"   cell {cell}: shares {mixtures[int(cell)].shares.round(3).tolist()}, BIC {mixtures[int(cell)].bic():.1f}")
     elif args.blurred_scales:
         step18 = importlib.import_module("18_smooth_nulls")
-        stem += "_blurred4"
-        log("fitting four scales and the real children's free-shape spread along them, then blurring it")
-        trait4 = fit_latent_trait(X, n_dims=4, seed=args.seed)
-        spread = fit_latent_density(trait4, X, n_points=11)
-        blurred = step18.blur_axes(spread.nodes, spread.weights, args.blur_width)
+        stem += "_blurred4" + ("" if args.depend_on == "none" else f"_{args.depend_on}")
+        log(f"fitting four scales and the real children's free-shape spread along them, then blurring it, in {len(np.unique(cells))} cell(s)")
+        copies = {}
+        for cell in np.unique(cells):
+            Xc = X[cells == cell]
+            trait4 = fit_latent_trait(Xc, n_dims=4, seed=args.seed)
+            spread = fit_latent_density(trait4, Xc, n_points=11)
+            copies[int(cell)] = (trait4, spread.nodes, step18.blur_axes(spread.nodes, spread.weights, args.blur_width))
     elif args.types_k is not None:
         stem += f"_types{args.types_k}" + ("" if args.depend_on == "none" else f"_{args.depend_on}")
         log(f"fitting {args.types_k}-class models within each cell, to simulate sets with types")
@@ -281,15 +302,20 @@ def main() -> None:
         if args.mixture_scales:
             simulated = {
                 "two-bell spread": (
-                    simulate_mixture_spread(mixture, X.shape[0], seed=args.seed + 1300 + r),
-                    simulate_mixture_spread(mixture, X_2025.shape[0], seed=args.seed + 1400 + r),
+                    simulate_each_cell(simulate_mixture_spread, mixtures, cells, X.shape[1], seed=args.seed + 1300 + r),
+                    simulate_each_cell(simulate_mixture_spread, mixtures, cells_2025, X.shape[1], seed=args.seed + 1400 + r),
                 )
             }
         elif args.blurred_scales:
+
+            def draw_copy(copy, n, seed):
+                trait4, nodes, weights = copy
+                return step18.simulate_from_grid(trait4, nodes, weights, n, seed=seed)
+
             simulated = {
                 "blurred spread": (
-                    step18.simulate_from_grid(trait4, spread.nodes, blurred, X.shape[0], seed=args.seed + 1100 + r),
-                    step18.simulate_from_grid(trait4, spread.nodes, blurred, X_2025.shape[0], seed=args.seed + 1200 + r),
+                    simulate_each_cell(draw_copy, copies, cells, X.shape[1], seed=args.seed + 1100 + r),
+                    simulate_each_cell(draw_copy, copies, cells_2025, X.shape[1], seed=args.seed + 1200 + r),
                 )
             }
         elif args.types_k is not None:
