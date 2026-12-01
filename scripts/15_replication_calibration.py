@@ -86,16 +86,36 @@ or separately in each age band and survey era with ``--depend-on age-year``.
 Outputs are named replication_calibration_mixture4.* (``_mixture4_age-year.*``
 when fitted by cell).
 
+Types moved toward each other
+-----------------------------
+``--separation s`` (with ``--types-k``) moves every class's condition rates
+a fraction ``s`` of the way from its cell's overall rates: 1 keeps the fitted
+types, 0 makes every class identical (no types and no co-occurrence beyond
+chance), and values between give types that overlap more. Class sizes and
+each condition's overall rate in the cell stay as fitted. Each simulated set
+uses the same random draws at every ``s``, so the sets differ only in how far
+apart the types are. Outputs gain ``_sep<s>``.
+
+Running a kind in pieces
+------------------------
+``--replicate-start N`` numbers the first simulated set N, so ``--replicates
+5 --replicate-start 20`` makes sets 20 to 24, exactly the sets 20 to 24 of a
+single long run (every set's seed comes from its number). Outputs gain
+``_from<N>``; ``scripts/merge_shards.py`` joins the pieces into the file a
+single run writes. This is how ``hpc/`` spreads a kind across a cluster.
+
 Usage::
 
     python scripts/15_replication_calibration.py --results results_k4 --k 4
     python scripts/15_replication_calibration.py --results results_k4 --k 4 --scales 4 --depend-on age-year --replicates 100
     python scripts/15_replication_calibration.py --results results_k4 --k 4 --mixture-scales --depend-on age-year --replicates 100
+    python scripts/15_replication_calibration.py --results results_k4 --k 4 --types-k 4 --depend-on age-year --separation 0.5 --replicates 100
     python scripts/15_replication_calibration.py --results results_k4 --k 4 --replicates 2 --n-starts 5 --kmeans-starts 20 --kmeans-seeds 1   # quicker
 """
 
 from __future__ import annotations
 
+import dataclasses
 import importlib
 import json
 from pathlib import Path
@@ -200,6 +220,18 @@ def simulate_classes_by_cell(models: dict, cells: np.ndarray, n_flags: int, seed
     return out
 
 
+def separate(model, s: float):
+    """The class model with every class's condition rates moved a fraction ``s`` of the way from the overall rates.
+
+    The overall rate of each condition (class sizes times class rates) is the
+    same at every ``s``, so only how far apart the classes sit changes.
+    """
+    sizes = np.asarray(model.class_sizes, dtype=float)
+    rates = np.asarray(model.condition_rates, dtype=float)
+    overall = (sizes / sizes.sum()) @ rates
+    return dataclasses.replace(model, condition_rates=overall[None, :] + s * (rates - overall[None, :]))
+
+
 def simulate_each_cell(draw, models: dict, cells: np.ndarray, n_flags: int, seed: int) -> np.ndarray:
     """Draw every child's answers with ``draw(model, n, seed)``, using the model fitted to the child's own cell."""
     out = np.zeros((len(cells), n_flags), dtype=np.uint8)
@@ -250,10 +282,16 @@ def main() -> None:
     parser.add_argument("--blurred-scales", action="store_true", help="simulate only sets from four scales with a blurred real spread (see the docstring)")
     parser.add_argument("--mixture-scales", action="store_true", help="simulate only sets from four scales with a two-bell spread (see the docstring)")
     parser.add_argument("--blur-width", type=float, default=1.0, help="with --blurred-scales, how far to blur the real spread, in scale units")
+    parser.add_argument(
+        "--separation", type=float, default=None, help="with --types-k, move the types this fraction of the way from the overall rates (see the docstring)"
+    )
+    parser.add_argument("--replicate-start", type=int, default=None, help="number the first simulated set this, to run a kind in pieces (see the docstring)")
     parser.add_argument("--n-starts", type=int, default=20)
     parser.add_argument("--kmeans-starts", type=int, default=200, help="k-means starts per seed, as in step 4")
     parser.add_argument("--kmeans-seeds", type=int, default=5, help="k-means seeds per dataset; the lowest-inertia solution is scored, as in step 4")
     args = parser.parse_args()
+    if args.separation is not None and args.types_k is None:
+        parser.error("--separation needs --types-k")
 
     backend = backend_or_exit(args.backend, "lca", "kmeans")
     k = resolve_k(args)
@@ -294,11 +332,18 @@ def main() -> None:
         stem += f"_types{args.types_k}" + ("" if args.depend_on == "none" else f"_{args.depend_on}")
         log(f"fitting {args.types_k}-class models within each cell, to simulate sets with types")
         type_models = {int(cell): backend["lca"](X[cells == cell], args.types_k, n_starts=args.n_starts, seed=args.seed) for cell in np.unique(cells)}
+        if args.separation is not None:
+            stem += f"_sep{args.separation:g}"
+            type_models = {cell: separate(model, args.separation) for cell, model in type_models.items()}
+            log(f"   types moved to {args.separation:g} of their fitted distance from each cell's overall rates")
     elif not main_run:
         stem += f"_scales{args.scales}" + ("" if args.depend_on == "none" else f"_{args.depend_on}")
+    first = args.replicate_start or 0
+    if args.replicate_start is not None:
+        stem += f"_from{first:03d}"
 
     rows = []
-    for r in range(args.replicates):
+    for r in range(first, first + args.replicates):
         if args.mixture_scales:
             simulated = {
                 "two-bell spread": (
@@ -383,6 +428,8 @@ def main() -> None:
                 "types_k": args.types_k,
                 "blurred_scales": args.blurred_scales,
                 "mixture_scales": args.mixture_scales,
+                "separation": args.separation,
+                "replicate_start": first,
                 "blur_width": args.blur_width,
                 "n_starts": args.n_starts,
                 "kmeans_starts": args.kmeans_starts,

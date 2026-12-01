@@ -78,6 +78,21 @@ D-scale latent trait models, and writes ``lumpiness_scales.csv`` (or
 ``lumpiness_scales_age-year.csv`` with ``--depend-on age-year``, the
 comparison that matches the age-and-era type sets).
 
+``--mixture-2d`` and ``--blurred-2d`` also take ``--depend-on age-year``: the
+two-bell model, or the four-scale model and its blurred spread, is then fitted
+within each age band and survey era and every child is drawn from the model
+for the child's own cell, as step 15 does. Outputs gain ``_age-year``.
+
+Options shared by these four kinds
+----------------------------------
+``--separation s`` (with ``--class-k``) moves the types a fraction ``s`` of
+the way apart from the overall rates, as in step 15; outputs gain
+``_sep<s>``. ``--measure-scales D`` scores clumping on D scales instead of
+two (the four-scale measure uses an 11-point grid a side, as ``--direct``
+does); outputs gain ``_measure<D>``. ``--replicate-start N`` numbers the
+first set N so a kind can run in pieces, as in step 15; outputs gain
+``_from<N>`` and ``scripts/merge_shards.py`` joins them.
+
 Outputs, under ``--results``::
 
     smooth_nulls.csv     one row per (data, replicate): improvement, uncertain_share
@@ -165,6 +180,34 @@ def score(name: str, replicate: int, X: np.ndarray, fit_lca, k: int, n_starts: i
     return {"data": name, "replicate": replicate, "improvement": density.improvement, "uncertain_share": uncertain}
 
 
+def clumping(fake: np.ndarray, measure_scales: int, seed: int) -> float:
+    """The clumping score of one simulated set: refit the latent trait model on ``measure_scales`` scales and take the free-shape gain."""
+    n_points = 41 if measure_scales == 2 else 11
+    return fit_latent_density(fit_latent_trait(fake, n_dims=measure_scales, seed=seed), fake, n_points=n_points).improvement
+
+
+def stem_for(base: str, args) -> str:
+    """The output name for a kind, with the options that change what it holds."""
+    stem = base + ("" if args.depend_on == "none" else f"_{args.depend_on}")
+    if args.separation is not None:
+        stem += f"_sep{args.separation:g}"
+    if args.measure_scales != 2:
+        stem += f"_measure{args.measure_scales}"
+    if args.replicate_start is not None:
+        stem += f"_from{args.replicate_start:03d}"
+    return stem
+
+
+def summarize(out: pd.DataFrame, args, results_dir) -> None:
+    """Write a kind's table and its min, median and max by kind, with the settings."""
+    stem = stem_for(out.attrs["base"], args)
+    out.to_csv(results_dir / f"{stem}.csv", index=False)
+    summary = {name: [float(g.min()), float(g.median()), float(g.max())] for name, g in out.groupby("data")["improvement"]}
+    settings = {"depend_on": args.depend_on, "separation": args.separation, "measure_scales": args.measure_scales, "replicate_start": args.replicate_start or 0}
+    save_json({"replicates": int(out.groupby("data").size().max()), **settings, "summary": summary}, results_dir / f"{stem}.json")
+    log(f"wrote {stem}.csv and {stem}.json to {results_dir}")
+
+
 def main() -> None:
     parser = make_parser("Lumpiness and class uncertainty for data with no groups that are not bell-shaped")
     parser.add_argument("--k", type=int, default=None, help="number of classes (default: step 13's choice)")
@@ -174,13 +217,22 @@ def main() -> None:
     parser.add_argument("--class-k", type=int, nargs="+", default=None, help="score lumpiness for sets from these J-class models and stop")
     parser.add_argument("--scales-k", type=int, nargs="+", default=None, help="score lumpiness for no-type sets from these D-scale models and stop")
     parser.add_argument(
-        "--depend-on", choices=("none", "age-year"), default="none", help="with --class-k or --scales-k, fit the models within age band and survey era cells"
+        "--depend-on",
+        choices=("none", "age-year"),
+        default="none",
+        help="with --class-k, --scales-k, --mixture-2d or --blurred-2d, fit the models within age band and survey era cells",
     )
     parser.add_argument("--direct", type=int, default=None, help="measure lumpiness on this many scales directly and stop (see the module docstring)")
     parser.add_argument("--mixture-2d", type=int, default=None, help="score N sets from the four-scale two-bell model on the two-scale measure and stop")
     parser.add_argument("--blurred-2d", type=int, default=None, help="score N sets from the blurred four-scale spread on the two-scale measure and stop")
     parser.add_argument("--direct-width", type=float, default=1.0, help="blur width for --direct, in standard deviations of a scale")
+    parser.add_argument("--separation", type=float, default=None, help="with --class-k, move the types this fraction of the way apart (see the docstring)")
+    parser.add_argument("--measure-scales", type=int, default=2, help="with the four kinds above, score clumping on this many scales")
+    parser.add_argument("--replicate-start", type=int, default=None, help="number the first simulated set this, to run a kind in pieces")
     args = parser.parse_args()
+    if args.separation is not None and not args.class_k:
+        parser.error("--separation needs --class-k")
+    first = args.replicate_start or 0
 
     if args.class_k:
         table, flags = load_analysis(MAIN_YEARS)
@@ -190,25 +242,21 @@ def main() -> None:
         rows = []
         for j in args.class_k:
             if args.depend_on == "none":
-                model = load_lca_fit(args.results, j, table, flags)
+                models = {0: load_lca_fit(args.results, j, table, flags)}
             else:
                 log(f"fitting {j}-class models within {len(np.unique(cells))} age and era cells")
                 models = {int(c): fit_lca(X[cells == c], j, n_starts=args.n_starts, seed=args.seed) for c in np.unique(cells)}
-            for r in range(args.replicates):
+            if args.separation is not None:
+                models = {c: step15.separate(m, args.separation) for c, m in models.items()}
+            for r in range(first, first + args.replicates):
                 seed = args.seed + 3000 + 100 * j + r
-                if args.depend_on == "none":
-                    fake = simulate_classes(model.class_sizes, model.condition_rates, X.shape[0], seed=seed)
-                else:
-                    fake = step15.simulate_classes_by_cell(models, cells, X.shape[1], seed=seed)
-                gain = fit_latent_density(fit_latent_trait(fake, n_dims=2, seed=args.seed), fake).improvement
+                fake = step15.simulate_classes_by_cell(models, cells, X.shape[1], seed=seed)
+                gain = clumping(fake, args.measure_scales, args.seed)
                 rows.append({"data": f"{j} types", "replicate": r, "improvement": gain})
                 log(f"   {j} types {r}: lumpiness {gain:.1f}")
         out = pd.DataFrame(rows)
-        stem = "lumpiness_types" + ("" if args.depend_on == "none" else f"_{args.depend_on}")
-        out.to_csv(args.results / f"{stem}.csv", index=False)
-        summary = {name: [float(g.min()), float(g.median()), float(g.max())] for name, g in out.groupby("data")["improvement"]}
-        save_json({"replicates": args.replicates, "depend_on": args.depend_on, "summary": summary}, args.results / f"{stem}.json")
-        log(f"wrote {stem}.csv and {stem}.json to {args.results}")
+        out.attrs["base"] = "lumpiness_types"
+        summarize(out, args, args.results)
         return
 
     if args.scales_k:
@@ -219,61 +267,52 @@ def main() -> None:
         for d in args.scales_k:
             log(f"fitting {d}-scale models within {len(np.unique(cells))} cell(s)")
             traits = {int(c): fit_latent_trait(X[cells == c], n_dims=d, seed=args.seed) for c in np.unique(cells)}
-            for r in range(args.replicates):
+            for r in range(first, first + args.replicates):
                 fake = step15.simulate_by_cell(traits, cells, X.shape[1], seed=args.seed + 5000 + 100 * d + r)
-                gain = fit_latent_density(fit_latent_trait(fake, n_dims=2, seed=args.seed), fake).improvement
+                gain = clumping(fake, args.measure_scales, args.seed)
                 rows.append({"data": f"{d} scales", "replicate": r, "improvement": gain})
                 log(f"   {d} scales {r}: lumpiness {gain:.1f}")
         out = pd.DataFrame(rows)
-        stem = "lumpiness_scales" + ("" if args.depend_on == "none" else f"_{args.depend_on}")
-        out.to_csv(args.results / f"{stem}.csv", index=False)
-        summary = {name: [float(g.min()), float(g.median()), float(g.max())] for name, g in out.groupby("data")["improvement"]}
-        save_json({"replicates": args.replicates, "depend_on": args.depend_on, "summary": summary}, args.results / f"{stem}.json")
-        log(f"wrote {stem}.csv and {stem}.json to {args.results}")
+        out.attrs["base"] = "lumpiness_scales"
+        summarize(out, args, args.results)
         return
 
-    if args.mixture_2d:
-        from nsch_subtypes.mixture_spread import fit_latent_trait_mixture, simulate_mixture_spread
-
+    if args.mixture_2d or args.blurred_2d:
         table, flags = load_analysis(MAIN_YEARS)
         X = to_flag_matrix(table, flags)
-        log("fitting four scales with a two-bell spread")
-        mixture = fit_latent_trait_mixture(X, fit_latent_trait(X, n_dims=4, seed=args.seed), n_components=2, seed=args.seed)
-        log(f"   shares {mixture.shares.round(3).tolist()}, BIC {mixture.bic():.1f}")
-        rows = []
-        for r in range(args.mixture_2d):
-            fake = simulate_mixture_spread(mixture, X.shape[0], seed=args.seed + 6000 + r)
-            gain = fit_latent_density(fit_latent_trait(fake, n_dims=2, seed=args.seed), fake).improvement
-            rows.append({"data": "four scales, two-bell spread", "replicate": r, "improvement": gain})
-            log(f"   two-bell {r}: lumpiness {gain:.1f} on two scales")
-        out = pd.DataFrame(rows)
-        out.to_csv(args.results / "lumpiness_mixture2_2d.csv", index=False)
-        g = out["improvement"]
-        save_json({"sets": len(out), "min": float(g.min()), "median": float(g.median()), "max": float(g.max())}, args.results / "lumpiness_mixture2_2d.json")
-        log(f"wrote lumpiness_mixture2_2d.csv: {g.min():.1f} to {g.max():.1f}")
-        return
+        cells = step15.strata(table, args.depend_on)
+        models = {}
+        if args.mixture_2d:
+            from nsch_subtypes.mixture_spread import fit_latent_trait_mixture, simulate_mixture_spread
 
-    if args.blurred_2d:
-        table, flags = load_analysis(MAIN_YEARS)
-        X = to_flag_matrix(table, flags)
-        n = X.shape[0]
-        trait4 = fit_latent_trait(X, n_dims=4, seed=args.seed)
-        spread = fit_latent_density(trait4, X, n_points=11)
-        blurred = blur_axes(spread.nodes, spread.weights, args.direct_width)
+            name, base, count, offset, draw = "four scales, two-bell spread", "lumpiness_mixture2_2d", args.mixture_2d, 6000, simulate_mixture_spread
+            log(f"fitting four scales with a two-bell spread, in {len(np.unique(cells))} cell(s)")
+            for c in np.unique(cells):
+                Xc = X[cells == c]
+                models[int(c)] = fit_latent_trait_mixture(Xc, fit_latent_trait(Xc, n_dims=4, seed=args.seed), n_components=2, seed=args.seed)
+                log(f"   cell {c}: shares {models[int(c)].shares.round(3).tolist()}, BIC {models[int(c)].bic():.1f}")
+        else:
+
+            def draw(copy, n, seed):
+                trait4, nodes, weights = copy
+                return simulate_from_grid(trait4, nodes, weights, n, seed=seed)
+
+            name, base, count, offset = "four scales, blurred real spread", "lumpiness_blurred4_2d", args.blurred_2d, 4000
+            log(f"fitting four scales and their blurred free-shape spread, in {len(np.unique(cells))} cell(s)")
+            for c in np.unique(cells):
+                Xc = X[cells == c]
+                trait4 = fit_latent_trait(Xc, n_dims=4, seed=args.seed)
+                spread = fit_latent_density(trait4, Xc, n_points=11)
+                models[int(c)] = (trait4, spread.nodes, blur_axes(spread.nodes, spread.weights, args.direct_width))
         rows = []
-        for r in range(args.blurred_2d):
-            fake = simulate_from_grid(trait4, spread.nodes, blurred, n, seed=args.seed + 4000 + r)
-            gain = fit_latent_density(fit_latent_trait(fake, n_dims=2, seed=args.seed), fake).improvement
-            rows.append({"data": "four scales, blurred real spread", "replicate": r, "improvement": gain})
-            log(f"   blurred {r}: lumpiness {gain:.1f} on two scales")
+        for r in range(first, first + count):
+            fake = step15.simulate_each_cell(draw, models, cells, X.shape[1], seed=args.seed + offset + r)
+            gain = clumping(fake, args.measure_scales, args.seed)
+            rows.append({"data": name, "replicate": r, "improvement": gain})
+            log(f"   {name} {r}: lumpiness {gain:.1f} on {args.measure_scales} scales")
         out = pd.DataFrame(rows)
-        out.to_csv(args.results / "lumpiness_blurred4_2d.csv", index=False)
-        g = out["improvement"]
-        save_json(
-            {"width": args.direct_width, "sets": len(out), "min": float(g.min()), "median": float(g.median()), "max": float(g.max())},
-            args.results / "lumpiness_blurred4_2d.json",
-        )
-        log(f"wrote lumpiness_blurred4_2d.csv: {g.min():.1f} to {g.max():.1f}")
+        out.attrs["base"] = base
+        summarize(out, args, args.results)
         return
 
     if args.direct:

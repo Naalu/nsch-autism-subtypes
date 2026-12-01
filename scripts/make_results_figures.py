@@ -683,6 +683,11 @@ def report_output_directories(main_results: Path, reports_root: Path) -> tuple[P
     return reports_root / "figures" / "results", reports_root / "tables"
 
 
+def whole(folder: Path, pattern: str) -> list[Path]:
+    """Files matching ``pattern``, leaving out the pieces of a run split across a cluster (``_from<N>``), which merge_shards.py joins."""
+    return sorted(p for p in folder.glob(pattern) if "_from" not in p.stem)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Results figures")
     parser.add_argument("--k", type=int, default=None, help="the K to draw (default: the choice from step 13)")
@@ -959,10 +964,10 @@ def main() -> None:
     for source in (
         kdir / "method_comparison.csv",
         kdir / "replication_calibration.csv",
-        *sorted(kdir.glob("replication_calibration_scales*.csv")),
-        *sorted(kdir.glob("replication_calibration_types*.csv")),
-        kdir / "replication_calibration_blurred4.csv",
-        kdir / "replication_calibration_mixture4.csv",
+        *whole(kdir, "replication_calibration_scales*.csv"),
+        *whole(kdir, "replication_calibration_types*.csv"),
+        *whole(kdir, "replication_calibration_blurred4*.csv"),
+        *whole(kdir, "replication_calibration_mixture4*.csv"),
         kdir / "shares_by_year.csv",
         kdir / "loadings_2d.csv",
         kdir / "model_comparison.csv",
@@ -978,11 +983,11 @@ def main() -> None:
         main_dir / "factor_mixture_heldout.csv",
         main_dir / "factor_mixture_calibration.csv",
         main_dir / "smooth_nulls.csv",
-        *sorted(main_dir.glob("lumpiness_direct_scales*.csv")),
-        *sorted(main_dir.glob("lumpiness_types*.csv")),
-        *sorted(main_dir.glob("lumpiness_scales*.csv")),
-        main_dir / "lumpiness_blurred4_2d.csv",
-        main_dir / "lumpiness_mixture2_2d.csv",
+        *whole(main_dir, "lumpiness_direct_scales*.csv"),
+        *whole(main_dir, "lumpiness_types*.csv"),
+        *whole(main_dir, "lumpiness_scales*.csv"),
+        *whole(main_dir, "lumpiness_blurred4_2d*.csv"),
+        *whole(main_dir, "lumpiness_mixture2_2d*.csv"),
         main_dir / "spread_matched.json",
         main_dir / "mixture_bunch.json",
         main_dir / "null_checks_summary.json",
