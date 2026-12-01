@@ -23,7 +23,7 @@ What each sentence rests on:
 |---|---|---|
 | Less bunched than the fitted four-group model | two scales: real 94 below all 50 surveys (138 to 206); four scales: real 228.6 below all 50 (234 to 422); replication: 73, 65, 99 and 90 of 100 surveys agree more closely than the real children | no |
 | More bunched than smooth models almost ever produce | surveys at or above the real score: smooth bell 0 of 50 and 1 of 50; three scales 0 of 50; two bells 1 of 50 and 0 of 50 (two scales, then four) | the four-scale measure and the two-bell model were added after the first results |
-| Four groups about 10% closer match on two scales | separation 0.9: 67 to 121, 53 of 100 at or above 94 | yes: 0.9 was picked because it matches, so this match is by construction |
+| Four groups about 10% closer match on two scales | separation 0.9: 67 to 121, 55 of 100 at or above the real score | yes: 0.9 was picked because it matches, so this match is by construction |
 | So tuned, they match on four scales | 121 to 278, 12 of 50 at or above 228.6 | no: not used to pick 0.9 |
 | ... and replicate much as the real children do | 65 of 100 pass; 36, 20, 90 and 67 of 100 agree more closely than the real children | no: not used to pick 0.9 |
 | Eight groups come close on both | two scales 69 to 117 (14 of 50 at or above); four scales 219 to 387 (48 of 50 at or above); 46 of 100 pass | no |
@@ -42,7 +42,7 @@ One word for each idea, used the same way on the site and in the paper, each def
 | types, subtypes | the question: whether the groups are real divisions among children. Used only for that question and for other studies' claims, never as a name for our groups |
 | what is sorted | the other diagnoses a parent reports for an autistic child (18 yes-or-no answers). Never "types of autism" |
 | scales | continuous quantities a child has more or less of; no groups. Pictures show two (developmental and language; mental health and behavior); the best-fitting scale model has four. "Dimensions" appears once in the paper, to tie to that literature |
-| bunched, bunching score | how unevenly children are spread along the scales. The score is how much better the answers fit when the spread may have lumps than when it must be one smooth bell (a log-likelihood gain), measured on two scales (real 94) and on four (real 228.6) |
+| bunched, bunching score | how unevenly children are spread along the scales. The score is how much better the answers fit when the spread may have lumps than when it must be one smooth bell (a log-likelihood gain), measured on two scales (real 94; 93.58 before rounding, the value every count uses) and on four (real 228.6) |
 | matches | the real children's score falls inside the range of that kind's simulated surveys and away from its edge. Tables give the range and how many surveys score at or above the real children, so 50 of 50 and 0 of 50 are both misses |
 | simulated survey | 8,891 made-up children, each keeping a real child's age band and survey year, with answers drawn from a model fitted to the real children within that age band and era |
 | four groups as fitted | our four-group model fitted within each age band and era, treated as true |
@@ -135,12 +135,12 @@ Surveys of 100 that pass all four tests, every kind fitted within age band and e
 
 Bunching, every kind fitted within age band and era. "At or above" counts simulated surveys scoring at least the real children's score; a kind matches when the real score sits inside its range, away from the edge.
 
-| Kind | Two scales (real 94): range | At or above 94 | Four scales (real 228.6): range | At or above 228.6 | Source (`lumpiness_...`) |
+| Kind | Two scales (real 94): range | At or above the real score | Four scales (real 228.6): range | At or above 228.6 | Source (`lumpiness_...`) |
 |---|---|---|---|---|---|
 | Four groups as fitted | 138 to 206 | 50 of 50 | 234 to 422 | 50 of 50 | `types_age-year.csv`, `types_age-year_measure4.csv` |
 | at 0.95 of their separation | 87 to 159 | 99 of 100 | not run | | `types_age-year_sep0.95.csv` |
-| at 0.925 | 75 to 140 | 90 of 100 | not run | | `..._sep0.925.csv` |
-| at 0.9 (the tuned groups) | 67 to 121 | 53 of 100 | 121 to 278 | 12 of 50 | `..._sep0.9.csv`, `..._sep0.9_measure4.csv` |
+| at 0.925 | 75 to 140 | 91 of 100 | not run | | `..._sep0.925.csv` |
+| at 0.9 (the tuned groups) | 67 to 121 | 55 of 100 | 121 to 278 | 12 of 50 | `..._sep0.9.csv`, `..._sep0.9_measure4.csv` |
 | at 0.85 | 50 to 98 | 1 of 100 | not run | | `..._sep0.85.csv` |
 | at 0.8, 0.7, 0.6 | 32 to 75; 14 to 42; 6 to 21 | 0 of 100 each | not run | | `..._sep0.8.csv`, `0.7`, `0.6` |
 | Eight groups | 69 to 117 | 14 of 50 | 219 to 387 | 48 of 50 | `types_age-year.csv`, `..._measure4.csv` |

@@ -1,28 +1,22 @@
 """The figures that compare the real children with every kind of simulated survey.
 
 ``make_results_figures.py`` draws the figures that come straight from the
-model fits. This script draws the four that need the matched simulation
-tables in ``reports/tables/`` (steps 15 and 18) or the outcome rates the site
-builder writes: the four replication tests against every kind of simulated
-survey, the two checks side by side, missed care by group and by count, and
-the replication pass rate against clumping as four types are pulled toward
-each other.
-It does no analysis; every value is read from a committed table.
-
-Reads::
-
-    reports/tables/checks_by_k.csv                          the real children's scores (K = 4)
-    reports/tables/replication_calibration_*.csv            each kind's replication scores
-    reports/tables/lumpiness_*.csv                          each kind's clumping score
-    reports/tables/latent_density.csv                       the real children's clumping score
-    site/static/data/extras.json                            missed care by group and by count (build_site_extras.py)
+model fits. This script draws the ones that need the matched simulation
+tables in ``reports/tables/`` (steps 15, 18, 23 and 24) or the outcome rates
+the site builder writes. Every count comes from
+``nsch_subtypes.matched_kinds``, the code the site and the paper's tables use,
+so a figure cannot disagree with them. It does no analysis.
 
 Writes to ``reports/figures/results/``::
 
-    replication_by_kind.png   each replication test: real score against every kind's 100 surveys
-    two_checks.png            lowest replication score and clumping score, every kind
-    separation.png            replication pass rate against clumping, with four types pulled together step by step
-    missed_care.png           went without needed care, by group and by number of diagnoses
+    separation.png            replication pass rate against two-scale bunching, four groups pulled together step by step (main)
+    bunching_by_kind.png      bunching on two and on four scales, every kind, real children marked (main)
+    replication_by_kind.png   each replication test: real score against every kind's 100 surveys (supplement)
+    pass_by_mark.png          share of surveys passing all four tests as the pass mark rises (supplement)
+    missed_care.png           went without needed care, by group and by number of diagnoses (main)
+    missed_care_within.png    the same by number of diagnoses inside each group (supplement)
+
+No figure carries a title inside the image; captions are in the paper.
 
 Usage::
 
@@ -32,7 +26,6 @@ Usage::
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
 
 import matplotlib
 
@@ -42,108 +35,90 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 from _common import REPO, log  # noqa: E402
+from nsch_subtypes.matched_kinds import CHECKS, PASS_MARK, STRICT_MARK, TUNED, Summary, replication_scores, summarize  # noqa: E402
 
 TABLES = REPO / "reports" / "tables"
 OUT = REPO / "reports" / "figures" / "results"
-PASS_MARK = 0.65
-CHECKS = ["held-out years", "2025 forward test", "age 6-11 refit", "age 12-17 refit"]
 CHECK_TITLES = {
     "held-out years": "Groups from 2016-21 against groups from 2022-24",
-    "2025 forward test": "Groups from 2016-24 against groups from 2025",
+    "2025 forward test": "Frozen groups against a fresh fit on 2025",
     "age 6-11 refit": "Ages 6-11 refit against all children",
     "age 12-17 refit": "Ages 12-17 refit against all children",
 }
-TYPES = "#1e3a8a"
-SCALES = "#2f855a"
+GROUPS_INK = "#1e3a8a"
+SCALES_INK = "#2f855a"
 INK = "#1c2230"
 GROUP_COLORS = ["#969ba8", "#0b78a8", "#6b46c1", "#bf5a2a"]
 GROUP_NAMES = ["Fewer reported diagnoses", "Developmental and language", "Mental health and behavior", "Both kinds"]
+# Marker and fill for each kind: shape carries identity in grayscale, color only the family.
+STYLE = {
+    "four_groups": ("s", True),
+    "sep_0_9": ("s", False),
+    "eight_groups": ("^", False),
+    "six_groups": ("D", False),
+    "three_scales": ("v", False),
+    "two_bells": ("P", True),
+    "smooth_bell": ("o", False),
+    "blurred_copy": ("o", True),
+}
+SHORT = {
+    "four_groups": "Four groups as fitted",
+    "sep_0_9": "Four groups, 10% closer (tuned)",
+    "eight_groups": "Eight groups",
+    "six_groups": "Six groups",
+    "three_scales": "No groups: three scales",
+    "two_bells": "No groups: two bells",
+    "smooth_bell": "No groups: smooth bell",
+    "blurred_copy": "No groups: blurred copy",
+}
+SHOWN = list(SHORT)  # the kinds drawn in the by-kind figures, in this order
 
 
-@dataclass
-class Kind:
-    """One kind of simulated survey: where its scores are and how it is drawn."""
-
-    label: str
-    color: str
-    marker: str
-    filled: bool
-    replication: str | None  # file name and data label, "file.csv:label"
-    clumping: str | None
+def color(s: Summary) -> str:
+    return GROUPS_INK if s.kind.family == "groups" else SCALES_INK
 
 
-KINDS = [
-    Kind("Four types like ours", TYPES, "s", True, "replication_calibration_types4_age-year.csv:", "lumpiness_types_age-year.csv:4 types"),
-    Kind("Six overlapping types", TYPES, "D", False, "replication_calibration_types6_age-year.csv:", "lumpiness_types_age-year.csv:6 types"),
-    Kind("Eight overlapping types", TYPES, "^", False, "replication_calibration_types8_age-year.csv:", "lumpiness_types_age-year.csv:8 types"),
-    Kind("No types: blurred copy of the real spread", SCALES, "o", True, "replication_calibration_blurred4.csv:", "lumpiness_blurred4_2d.csv:"),
-    Kind("No types: spread of two bells", SCALES, "P", True, "replication_calibration_mixture4.csv:", "lumpiness_mixture2_2d.csv:"),
-    Kind("No types: smooth bell", SCALES, "o", False, "replication_calibration_scales4_age-year.csv:", "lumpiness_scales_age-year.csv:4 scales"),
-]
-
-
-def read(spec: str | None, column: str) -> pd.DataFrame | None:
-    """Rows of a table, optionally only those whose ``data`` column has the given label."""
-    if spec is None:
-        return None
-    name, label = spec.split(":")
-    path = TABLES / name
-    if not path.exists():
-        log(f"   {name} not found; leaving that kind out")
-        return None
-    table = pd.read_csv(path)
-    table = table[table["data"] != "real"]  # step 15 tables also carry the real children's scores
-    return table[table["data"] == label] if label else table
-
-
-def replication(kind: Kind) -> pd.DataFrame | None:
-    """Scores by replicate (rows) and check (columns)."""
-    rows = read(kind.replication, "ari")
-    if rows is None:
-        return None
-    wide = rows.pivot_table(index="replicate", columns="check", values="ari")
-    return wide[[c for c in CHECKS if c in wide.columns]]
-
-
-def clumping(kind: Kind) -> np.ndarray | None:
-    rows = read(kind.clumping, "improvement")
-    return None if rows is None else rows["improvement"].to_numpy()
-
-
-def jitter(n: int, seed: int = 0) -> np.ndarray:
+def jitter(n: int, seed: int) -> np.ndarray:
     return np.random.default_rng(seed).uniform(-0.22, 0.22, n)
 
 
-def strip(ax, y: float, values: np.ndarray, kind: Kind, size: float = 16) -> None:
+def strip(ax, y: float, values, s: Summary, size: float = 14) -> None:
+    marker, filled = STYLE[s.kind.key]
     ax.scatter(
         values,
-        y + jitter(len(values), int(y * 10)),
+        y + jitter(len(values), 17 + int(y * 10)),
         s=size,
-        marker=kind.marker,
-        facecolors=kind.color if kind.filled else "none",
-        edgecolors=kind.color,
+        marker=marker,
+        facecolors=color(s) if filled else "none",
+        edgecolors=color(s),
         linewidths=0.8,
         alpha=0.7,
         zorder=2,
     )
 
 
-def replication_by_kind(real: dict[str, float]) -> None:
-    kinds = [(k, replication(k)) for k in KINDS]
-    kinds = [(k, r) for k, r in kinds if r is not None]
-    fig, axes = plt.subplots(2, 2, figsize=(9.5, 6.6), sharex=True, sharey=True)
+def shown(rows: list[Summary]) -> list[Summary]:
+    by_key = {s.kind.key: s for s in rows}
+    return [by_key[k] for k in SHOWN if k in by_key]
+
+
+def replication_by_kind(real: dict, rows: list[Summary]) -> None:
+    kinds = [(s, replication_scores(TABLES, s.kind)) for s in shown(rows)]
+    kinds = [(s, r) for s, r in kinds if r is not None]
+    fig, axes = plt.subplots(2, 2, figsize=(9.5, 7.0), sharex=True, sharey=True)
     for ax, check in zip(axes.flat, CHECKS, strict=True):
-        ax.axvspan(0.3, PASS_MARK, color="#1c2230", alpha=0.05, zorder=0)
+        ax.axvspan(0.15, PASS_MARK, color=INK, alpha=0.05, zorder=0)
         ax.axvline(PASS_MARK, color=INK, linestyle=":", linewidth=1)
-        for i, (kind, scores) in enumerate(kinds):
-            strip(ax, i, scores[check].to_numpy(), kind)
-        ax.axvline(real[check], color=INK, linewidth=2.2, zorder=3)
+        for i, (s, scores) in enumerate(kinds):
+            strip(ax, i, scores[check].to_numpy(), s)
+        value = real["replication"][check]
+        ax.axvline(value, color=INK, linewidth=2.2, zorder=3)
         ax.set_title(CHECK_TITLES[check], fontsize=9.5, loc="left")
         ax.set_xlim(0.3, 1.0)
-        ax.set_yticks(range(len(kinds)), [k.label for k, _ in kinds], fontsize=8.5)
-        ax.text(real[check] + 0.01, 0.99, f"real {real[check]:.2f}", ha="left", va="top", fontsize=8, color=INK, transform=ax.get_xaxis_transform())
+        ax.set_yticks(range(len(kinds)), [SHORT[s.kind.key] for s, _ in kinds], fontsize=8.5)
+        ax.text(value + 0.01, 0.99, f"real {value:.2f}", ha="left", va="top", fontsize=8, color=INK, transform=ax.get_xaxis_transform())
         ax.spines[["top", "right"]].set_visible(False)
-    axes[0, 0].set_ylim(len(kinds) - 0.5, -0.9)  # shared: first kind at the top, room for the label
+    axes[0, 0].set_ylim(len(kinds) - 0.5, -0.9)  # shared axis: first kind at the top, room for the label
     for ax in axes[1]:
         ax.set_xlabel("Adjusted Rand index between the two sortings")
     fig.tight_layout()
@@ -151,129 +126,132 @@ def replication_by_kind(real: dict[str, float]) -> None:
     plt.close(fig)
 
 
-def two_checks(real: dict[str, float], real_clumping: float) -> None:
-    rows = []
-    for kind in KINDS:
-        scores = replication(kind)
-        lowest = scores.min(axis=1).to_numpy() if scores is not None else None
-        rows.append((kind, lowest, clumping(kind)))
-    rows.sort(key=lambda r: -np.median(r[2]) if r[2] is not None else 0)
-    fig, (left, right) = plt.subplots(1, 2, figsize=(9.5, 4.2), sharey=True, gridspec_kw={"width_ratios": [1, 1.15]})
-    for i, (kind, lowest, clump) in enumerate(rows):
-        if lowest is not None:
-            strip(left, i, lowest, kind)
-        else:
-            left.text(0.32, i, "not run", va="center", fontsize=8, style="italic", color="#555")
-        if clump is not None:
-            strip(right, i, clump, kind)
-            reach = int((clump >= real_clumping).sum())
-            right.text(228, i, f"{reach} of {len(clump)}", va="center", fontsize=8, color=INK)
-    lowest_real = min(real[c] for c in CHECKS)
-    left.axvspan(0.3, PASS_MARK, color="#1c2230", alpha=0.05)
-    left.axvline(PASS_MARK, color=INK, linestyle=":", linewidth=1)
-    left.axvline(lowest_real, color=INK, linewidth=2.2)
-    right.axvline(real_clumping, color=INK, linewidth=2.2)
-    left.set_xlim(0.3, 1.0)
-    right.set_xlim(0, 225)
-    left.set_yticks(range(len(rows)), [r[0].label for r in rows], fontsize=8.5)
-    left.invert_yaxis()
-    left.set_xlabel("Replication: lowest of the four tests (ARI)")
-    right.set_xlabel("Clumping score (log-likelihood gain over a bell)")
-    left.set_title(f"Real children {lowest_real:.2f}", fontsize=9, loc="left")
-    right.set_title(f"Real children {real_clumping:.0f}; at right, surveys at or above {real_clumping:.0f}", fontsize=9, loc="left")
-    for ax in (left, right):
+def bunching_by_kind(real: dict, rows: list[Summary]) -> None:
+    kinds = shown(rows)
+    fig, axes = plt.subplots(1, 2, figsize=(9.5, 4.4), sharey=True)
+    for ax, key, value, limit, title in (
+        (axes[0], "bunching2", real["bunching2"], 220, "Two scales"),
+        (axes[1], "bunching4", real["bunching4"], 440, "Four scales"),
+    ):
+        for i, s in enumerate(kinds):
+            b = getattr(s, key)
+            if b is None:
+                ax.text(limit * 0.02, i, "not run", va="center", fontsize=8, style="italic", color="#555")
+                continue
+            strip(ax, i, b["values"], s)
+            ax.text(limit * 1.01, i, f"{b['at_or_above']} of {b['n']}", va="center", fontsize=8, color=INK, clip_on=False)
+        ax.axvline(value, color=INK, linewidth=2.2, zorder=3)
+        ax.text(
+            value + limit * 0.01,
+            0.99,
+            f"real {value:.0f}" if key == "bunching2" else f"real {value:.1f}",
+            ha="left",
+            va="top",
+            fontsize=8,
+            transform=ax.get_xaxis_transform(),
+        )
+        ax.set_xlim(0, limit)
+        ax.set_title(title, fontsize=9.5, loc="left")
+        ax.text(limit * 1.01, -0.75, "At or above\nthe real score", fontsize=7.5, color="#555", va="bottom", clip_on=False)
+        ax.set_xlabel("Bunching score (log-likelihood gain over one bell)")
         ax.spines[["top", "right"]].set_visible(False)
-    fig.tight_layout()
-    fig.savefig(OUT / "two_checks.png", dpi=300)
+    axes[0].set_yticks(range(len(kinds)), [SHORT[s.kind.key] for s in kinds], fontsize=8.5)
+    axes[0].set_ylim(len(kinds) - 0.5, -0.9)
+    fig.tight_layout(w_pad=5)
+    fig.savefig(OUT / "bunching_by_kind.png", dpi=300)
     plt.close(fig)
 
 
-SEPARATIONS = [0.6, 0.7, 0.8, 0.85, 0.9, 0.925, 0.95]
-# Kinds placed beside the separation path, all fitted within age band and era.
-SEPARATION_OTHERS = [
-    Kind("Six types", TYPES, "D", False, "replication_calibration_types6_age-year.csv:", "lumpiness_types_age-year.csv:6 types"),
-    Kind("Eight types", TYPES, "^", False, "replication_calibration_types8_age-year.csv:", "lumpiness_types_age-year.csv:8 types"),
-    Kind("Smooth bell", SCALES, "o", False, "replication_calibration_scales4_age-year.csv:", "lumpiness_scales_age-year.csv:4 scales"),
-    Kind("Three scales", SCALES, "v", False, "replication_calibration_scales3_age-year.csv:", "lumpiness_scales_age-year.csv:3 scales"),
-    Kind("Two bells", SCALES, "P", True, "replication_calibration_mixture4_age-year.csv:", "lumpiness_mixture2_2d_age-year.csv:"),
-    Kind("Blurred copy", SCALES, "o", True, "replication_calibration_blurred4_age-year.csv:", "lumpiness_blurred4_2d_age-year.csv:"),
-]
+def pass_by_mark(real: dict, rows: list[Summary]) -> None:
+    marks = np.round(np.arange(0.5, 0.851, 0.01), 2)
+    fig, ax = plt.subplots(figsize=(7.5, 4.4))
+    real_lowest = min(real["replication"].values())
+    for s in shown(rows):
+        scores = replication_scores(TABLES, s.kind)
+        if scores is None:
+            continue
+        lowest = scores.min(axis=1).to_numpy()
+        share = [100 * (lowest >= m).mean() for m in marks]
+        marker, filled = STYLE[s.kind.key]
+        ax.plot(
+            marks,
+            share,
+            color=color(s),
+            linewidth=1.2,
+            marker=marker,
+            markersize=4,
+            markevery=5,
+            markerfacecolor=color(s) if filled else "white",
+            label=SHORT[s.kind.key],
+        )
+    ax.axvline(PASS_MARK, color=INK, linestyle=":", linewidth=1)
+    ax.axvline(real_lowest, color=INK, linewidth=2)
+    ax.text(PASS_MARK - 0.004, 102, f"pass mark {PASS_MARK}", ha="right", fontsize=8)
+    ax.text(real_lowest + 0.004, 102, f"real children's lowest score {real_lowest:.3f}", ha="left", fontsize=8)
+    ax.set_xlim(0.5, 0.85)
+    ax.set_ylim(-2, 108)
+    ax.set_xlabel("Pass mark (adjusted Rand index), applied to all four tests")
+    ax.set_ylabel("Surveys passing all four tests (%)")
+    ax.legend(fontsize=7.5, frameon=False, loc="lower left")
+    ax.spines[["top", "right"]].set_visible(False)
+    fig.tight_layout()
+    fig.savefig(OUT / "pass_by_mark.png", dpi=300)
+    plt.close(fig)
 
 
-def pass_rate(kind: Kind) -> tuple[int, int] | None:
-    """Surveys passing all four tests at the pass mark, and the number of surveys."""
-    scores = replication(kind)
-    if scores is None:
-        return None
-    return int((scores.min(axis=1) >= PASS_MARK).sum()), len(scores)
-
-
-def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
-    """95% Wilson interval for k of n, as percentages."""
-    p = k / n
-    centre = (p + z * z / (2 * n)) / (1 + z * z / n)
-    half = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
-    return 100 * (centre - half), 100 * (centre + half)
-
-
-def place(ax, kind: Kind, x: np.ndarray, k: int, n: int, size: float = 42) -> tuple[float, float]:
-    """One kind: median clumping and pass rate, with the clumping range and a 95% interval on the rate."""
-    xm, y = float(np.median(x)), 100 * k / n
-    low, high = wilson(k, n)
-    ax.plot([x.min(), x.max()], [y, y], color=kind.color, linewidth=0.8, alpha=0.45, zorder=1)
-    ax.plot([xm, xm], [low, high], color=kind.color, linewidth=0.8, alpha=0.45, zorder=1)
-    ax.scatter([xm], [y], s=size, marker=kind.marker, facecolors=kind.color if kind.filled else "white", edgecolors=kind.color, linewidths=1.2, zorder=3)
+def place(ax, s: Summary, size: float = 42) -> tuple[float, float]:
+    """One kind: median two-scale bunching and pass rate, with the bunching range and the 95% interval on the rate."""
+    b = s.bunching2
+    xm, y = b["median"], 100 * s.passing / s.surveys
+    low, high = (100 * v for v in s.pass_interval)
+    c = color(s)
+    marker, filled = STYLE.get(s.kind.key, ("s", True))
+    ax.plot([b["low"], b["high"]], [y, y], color=c, linewidth=0.8, alpha=0.45, zorder=1)
+    ax.plot([xm, xm], [low, high], color=c, linewidth=0.8, alpha=0.45, zorder=1)
+    ax.scatter([xm], [y], s=size, marker=marker, facecolors=c if filled else "white", edgecolors=c, linewidths=1.2, zorder=3)
     return xm, y
 
 
-def separation(real_clumping: float) -> None:
-    """Replication pass rate against clumping: four types pulled toward each other, and the other kinds."""
+def separation(real: dict, rows: list[Summary]) -> None:
+    """Replication pass rate against two-scale bunching: four groups pulled toward each other, and the other kinds."""
     fig, ax = plt.subplots(figsize=(8.2, 5.2))
-    path = []
-    steps = [(s, f"replication_calibration_types4_age-year_sep{s:g}.csv:", f"lumpiness_types_age-year_sep{s:g}.csv:4 types") for s in SEPARATIONS]
-    steps.append((1.0, "replication_calibration_types4_age-year.csv:", "lumpiness_types_age-year.csv:4 types"))
-    for s, rep, clump in steps:
-        kind = Kind(f"{s:g}", TYPES, "s", True, rep, clump)
-        rate, x = pass_rate(kind), clumping(kind)
-        if rate is None or x is None:
+    path = sorted((s for s in rows if s.kind.separation is not None and s.bunching2 and s.surveys), key=lambda s: s.kind.separation)
+    points = [(s, *place(ax, s)) for s in path]
+    ax.plot([p[1] for p in points], [p[2] for p in points], color=GROUPS_INK, linewidth=1.6, zorder=2)
+    for s, xm, y in points:
+        label = "1 (as fitted)" if s.kind.separation == 1.0 else f"{s.kind.separation:g}"
+        ax.annotate(label, (xm, y), xytext=(-6, 7), textcoords="offset points", ha="right", fontsize=8, color=GROUPS_INK)
+    ax.text(
+        3,
+        101,
+        "Squares: four groups pulled toward\neach other; the number is the share\nof their fitted distance kept",
+        fontsize=8.5,
+        color=GROUPS_INK,
+        va="top",
+    )
+    for s in rows:
+        if s.kind.separation is not None or s.bunching2 is None or not s.surveys:
             continue
-        xm, y = place(ax, kind, x, *rate)
-        path.append((s, xm, y))
-    if path:
-        ax.plot([p[1] for p in path], [p[2] for p in path], color=TYPES, linewidth=1.6, zorder=2)
-        for s, xm, y in path:
-            label = "1 (as fitted)" if s == 1.0 else f"{s:g}"
-            ax.annotate(label, (xm, y), xytext=(-6, 7), textcoords="offset points", ha="right", fontsize=8, color=TYPES)
-        ax.text(
-            3,
-            101,
-            "Squares: four types pulled toward\neach other; the number is the share\nof their fitted distance kept",
-            fontsize=8.5,
-            color=TYPES,
-            va="top",
-        )
-    for kind in SEPARATION_OTHERS:
-        rate, x = pass_rate(kind), clumping(kind)
-        if rate is None or x is None:
-            continue
-        xm, y = place(ax, kind, x, *rate)
-        if kind.label == "Eight types":  # its label goes right of the real children's line, with a leader
+        xm, y = place(ax, s)
+        name = SHORT[s.kind.key].replace("No groups: ", "")
+        name = name[0].upper() + name[1:]
+        if s.kind.key == "eight_groups":  # label goes right of the real children's line, with a leader
             ax.annotate(
-                kind.label,
+                name,
                 (xm, y),
                 xytext=(32, -14),
                 textcoords="offset points",
                 fontsize=8,
-                color=kind.color,
-                arrowprops={"arrowstyle": "-", "color": kind.color, "linewidth": 0.6},
+                color=color(s),
+                arrowprops={"arrowstyle": "-", "color": color(s), "linewidth": 0.6},
             )
         else:
-            ax.annotate(kind.label, (xm, y), xytext=(7, -10), textcoords="offset points", fontsize=8, color=kind.color)
-    ax.axvline(real_clumping, color=INK, linewidth=2, zorder=0)
-    ax.text(real_clumping + 3, 2, f"Real children {real_clumping:.0f}", fontsize=8.5, color=INK, va="bottom")
+            ax.annotate(name, (xm, y), xytext=(7, -10), textcoords="offset points", fontsize=8, color=color(s))
+    ax.axvline(real["bunching2"], color=INK, linewidth=2, zorder=0)
+    ax.text(real["bunching2"] + 3, 2, f"Real children {real['bunching2']:.0f}", fontsize=8.5, color=INK, va="bottom")
     ax.set_xlim(0, 215)
     ax.set_ylim(-3, 104)
-    ax.set_xlabel("Clumping score on two scales (median of the simulated surveys; line shows their range)")
+    ax.set_xlabel("Bunching score on two scales (median of the simulated surveys; line shows their range)")
     ax.set_ylabel(f"Surveys passing all four replication tests (%, at {PASS_MARK})")
     ax.spines[["top", "right"]].set_visible(False)
     fig.tight_layout()
@@ -290,9 +268,9 @@ def missed_care() -> None:
     ]
     fig, axes = plt.subplots(1, 2, figsize=(9.5, 2.8), sharex=True)
     for ax, (title, items) in zip(axes, panels, strict=True):
-        for i, (_, row, color) in enumerate(items):
-            ax.plot([row["low"] * 100, row["high"] * 100], [i, i], color=color, linewidth=1.6)
-            ax.plot(row["share"] * 100, i, "o", color=color, markersize=6)
+        for i, (_, row, c) in enumerate(items):
+            ax.plot([row["low"] * 100, row["high"] * 100], [i, i], color=c, linewidth=1.6)
+            ax.plot(row["share"] * 100, i, "o", color=c, markersize=6)
             ax.text(row["high"] * 100 + 0.8, i, f"{row['share'] * 100:.1f}%", va="center", fontsize=8.5)
         ax.set_yticks(range(len(items)), [label for label, _, _ in items], fontsize=8.5)
         ax.invert_yaxis()
@@ -305,17 +283,48 @@ def missed_care() -> None:
     plt.close(fig)
 
 
+def missed_care_within() -> None:
+    path = TABLES / "forgone_care_by_group_count.csv"
+    if not path.exists():
+        log("   forgone_care_by_group_count.csv not found (step 24); skipping missed_care_within.png")
+        return
+    table = pd.read_csv(path).dropna(subset=["share"])
+    bands = ["0 or 1", "2 or 3", "4 or 5", "6 or more"]
+    fig, ax = plt.subplots(figsize=(7.5, 3.6))
+    for g, name in enumerate(GROUP_NAMES):
+        rows = table[table["group"] == name].set_index("count").reindex(bands).dropna(subset=["share"])
+        x = np.array([bands.index(b) for b in rows.index]) + (g - 1.5) * 0.08
+        ax.errorbar(
+            x,
+            rows["share"] * 100,
+            yerr=[(rows["share"] - rows["low"]) * 100, (rows["high"] - rows["share"]) * 100],
+            color=GROUP_COLORS[g],
+            marker="os^D"[g],
+            markersize=5,
+            linewidth=1.4,
+            capsize=0,
+            label=name,
+        )
+    ax.set_xticks(range(len(bands)), [f"{b} diagnoses" for b in bands], fontsize=8.5)
+    ax.set_ylabel("Went without needed care (%, weighted)")
+    ax.set_ylim(0, 36)
+    ax.legend(fontsize=8, frameon=False, loc="upper left")
+    ax.spines[["top", "right"]].set_visible(False)
+    fig.tight_layout()
+    fig.savefig(OUT / "missed_care_within.png", dpi=300)
+    plt.close(fig)
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    checks = pd.read_csv(TABLES / "checks_by_k.csv").set_index("K").loc[4]
-    real = {c: float(checks[c]) for c in CHECKS}
-    density = pd.read_csv(TABLES / "latent_density.csv")
-    real_clumping = float(density.loc[density["data"] == "real", "improvement"].iloc[0])
-    replication_by_kind(real)
-    two_checks(real, real_clumping)
+    real, rows = summarize(TABLES)
+    separation(real, rows)
+    bunching_by_kind(real, rows)
+    replication_by_kind(real, rows)
+    pass_by_mark(real, rows)
     missed_care()
-    separation(real_clumping)
-    log(f"wrote replication_by_kind.png, two_checks.png, missed_care.png and separation.png to {OUT}")
+    missed_care_within()
+    log(f"wrote the paper figures to {OUT}; tuned separation {TUNED}, stricter mark {STRICT_MARK}")
 
 
 if __name__ == "__main__":

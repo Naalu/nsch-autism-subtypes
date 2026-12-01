@@ -51,6 +51,17 @@ so it runs in a second) and writes them in one file the pages read:
 ``direct``
     Lumpiness measured on four scales directly (step 18 ``--direct 4``): the
     real value and every bell-shaped and blurred set with no groups.
+``matched``
+    Every kind fitted within age band and survey era, from
+    ``nsch_subtypes.matched_kinds`` (the code the paper's tables use): the
+    pass mark and stricter mark, the real children's scores, and for each
+    kind its label, family, separation, pass counts with a 95% interval,
+    passes on each test, surveys agreeing more closely than the real
+    children, and bunching on two and four scales (every survey's score,
+    range, and how many score at or above the real children). Counts are
+    computed here from the full-precision tables; the pages show them as
+    given and never recount from rounded scores. ``fitted_once`` holds the
+    same for the kinds fitted once to all children (a sensitivity check).
 
 Usage::
 
@@ -65,6 +76,7 @@ from pathlib import Path
 import pandas as pd
 
 from _common import REPO, log, make_parser, save_json
+from nsch_subtypes.matched_kinds import FITTED_ONCE, PASS_MARK, STRICT_MARK, Summary, summarize
 from nsch_subtypes.site_data import assert_no_identifiers, rounded
 from nsch_subtypes.validate import ARI_PASS
 
@@ -100,6 +112,37 @@ def scores_by_check(table: pd.DataFrame, name: str) -> dict[str, list[float]]:
     return {check: rows.loc[rows["check"] == check, "ari"].tolist() for check in CHECKS}
 
 
+def kind_payload(s: Summary) -> dict:
+    """One kind for the pages: counts as computed from the tables, and every survey's scores for the charts."""
+    return {
+        "key": s.kind.key,
+        "label": s.kind.label,
+        "family": s.kind.family,
+        "separation": s.kind.separation,
+        "note": s.kind.note,
+        "surveys": s.surveys,
+        "pass": s.passing,
+        "pass_strict": s.passing_strict,
+        "pass_interval": list(s.pass_interval),
+        "each_test": s.each_test,
+        "above_real": s.above_real,
+        "bunching2": s.bunching2,
+        "bunching4": s.bunching4,
+    }
+
+
+def matched_payload(tables: Path) -> dict:
+    real, rows = summarize(tables)
+    _, once = summarize(tables, FITTED_ONCE)
+    return {
+        "pass_mark": PASS_MARK,
+        "strict_mark": STRICT_MARK,
+        "real": real,
+        "kinds": [kind_payload(s) for s in rows],
+        "fitted_once": [kind_payload(s) for s in once],
+    }
+
+
 def main() -> None:
     parser = make_parser("Write simulations.json for the site from the simulation tables")
     parser.add_argument("--tables", type=Path, default=REPO / "reports" / "tables", help="the committed summary tables")
@@ -133,7 +176,10 @@ def main() -> None:
             break
 
     path = args.tables / "lumpiness_scales_age-year.csv"
-    lumpy_scales = pd.read_csv(path)["improvement"].tolist() if path.exists() else None
+    lumpy_scales = None
+    if path.exists():
+        table = pd.read_csv(path)
+        lumpy_scales = table.loc[table["data"] == "4 scales", "improvement"].tolist()
 
     path = args.tables / "lumpiness_blurred4_2d.csv"
     lumpy_blurred = pd.read_csv(path)["improvement"].tolist() if path.exists() else None
@@ -185,6 +231,7 @@ def main() -> None:
             "spread_fit": spread_fit,
             "copy": copy,
             "direct": direct,
+            "matched": matched_payload(args.tables),
         }
     )
     assert_no_identifiers(payload)

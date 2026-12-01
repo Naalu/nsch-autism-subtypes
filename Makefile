@@ -68,6 +68,7 @@ site-data:
 figures:
 	$(PY) scripts/make_results_figures.py --results $(FIT_RESULTS)
 	$(PY) scripts/make_paper_figures.py
+	$(PY) scripts/make_paper_tables.py
 
 compare:
 	$(PY) scripts/compare_backends.py
