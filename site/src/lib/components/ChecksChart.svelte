@@ -110,19 +110,10 @@
 	</div>
 
 	{#each rows as row}
-		{@const none = passing(row.noGroups)}
-		{@const types = passing(row.fourGroups)}
-		{@const above = row.noGroups.filter((v) => v > row.real).length}
-		{@const aboveTypes = row.fourGroups.filter((v) => v > row.real).length}
 		<div class="row">
 			<div class="label">
 				<p>{row.label}</p>
-				<p class="counts">
-					Real children: <strong>{two(row.real)}, {row.real >= mark ? 'pass' : 'fail'}</strong>. Surveys passing: {none} of {row.noGroups.length}
-					{names.none}; {types} of {row.fourGroups.length}
-					{names.types}{#if row.eight}; {passing(row.eight)} of {row.eight.length} {names.eight}{/if}. Agreeing more closely than the real
-					children: {above}, {aboveTypes}{#if row.eight}&nbsp;and {row.eight.filter((v) => v > row.real).length}{/if}, in the same order.
-				</p>
+				<p class="counts">Real children <strong>{two(row.real)}, {row.real >= mark ? 'pass' : 'fail'}</strong></p>
 			</div>
 			<svg
 				viewBox="0 0 {W} {H}"
@@ -202,7 +193,7 @@
 	</p>
 
 	<details>
-		<summary>The values as a table</summary>
+		<summary>The values as a table, with counts at the chosen mark</summary>
 		<table>
 			<thead>
 				<tr>
@@ -216,9 +207,12 @@
 					<tr>
 						<th scope="row">{row.label}</th>
 						<td>{two(row.real)}</td>
-						<td>{two(Math.min(...row.noGroups))} to {two(Math.max(...row.noGroups))}</td>
-						<td>{two(Math.min(...row.fourGroups))} to {two(Math.max(...row.fourGroups))}</td>
-						{#if row.eight}<td>{two(Math.min(...row.eight))} to {two(Math.max(...row.eight))}</td>{/if}
+						{#each [row.noGroups, row.fourGroups, ...(row.eight ? [row.eight] : [])] as scores}
+							<td
+								>{two(Math.min(...scores))} to {two(Math.max(...scores))}; {passing(scores)} of {scores.length} pass; {scores.filter((v) => v > row.real)
+									.length} agree more closely than the real children</td
+							>
+						{/each}
 					</tr>
 				{/each}
 			</tbody>
@@ -418,7 +412,8 @@
 			grid-template-columns: minmax(0, 1fr);
 			gap: 0.2rem;
 		}
-		.axis-title {
+		.axis-title,
+		.nudge {
 			display: none;
 		}
 	}

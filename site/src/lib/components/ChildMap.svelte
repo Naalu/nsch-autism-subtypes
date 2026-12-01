@@ -254,9 +254,9 @@
 <figure class="map">
 	<div class="frame" class:compact>
 		{#if compact}
-			<p class="y-top">More mental-health and behavioral diagnoses, toward the top</p>
+			<p class="y-top">↑ More mental-health and behavioral diagnoses</p>
 		{:else}
-			<p class="y-label" style:height="{size}px"><span>Fewer</span><span>More mental-health and behavioral diagnoses</span></p>
+			<p class="y-label" style:height="{size}px"><span></span><span>More mental-health and behavioral diagnoses →</span></p>
 		{/if}
 		<div class="column" bind:clientWidth={width}>
 			<!-- The map is a canvas that answers the pointer and the arrow keys; no native element
@@ -309,7 +309,7 @@
 				{/if}
 			</div>
 			<p class="x-label" style:width="{size}px">
-				<span>Fewer</span><span class="more">More developmental and language diagnoses</span>
+				<span></span><span class="more">More developmental and language diagnoses →</span>
 			</p>
 			{#if description && compact}
 				<div class="tip static" class:pinned={pinned !== null}>{@render details()}</div>

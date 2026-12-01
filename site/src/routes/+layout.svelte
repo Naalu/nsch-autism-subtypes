@@ -27,8 +27,8 @@
 		{/each}
 	</nav>
 	<p class="notice">
-		Built from public survey answers, with no name, year, age or place attached to any child. Nothing here can tell you which group,
-		if any, a particular child is in.
+		Built from public survey answers. The data files behind these pages give each child only their answers and a place on the map,
+		with no name, home, age or survey year. Nothing here can tell you which group, if any, a particular child is in.
 	</p>
 </header>
 

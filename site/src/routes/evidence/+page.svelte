@@ -8,7 +8,7 @@
 	import ReplicationStrip from '#lib/components/ReplicationStrip.svelte';
 	import SeparationPath from '#lib/components/SeparationPath.svelte';
 	import type { Bunching, MatchedKind } from '#lib/data.ts';
-	import { improvementOverCount, kindOf, lowestOf, matchedRows, mixtureRows } from '#lib/evidence.ts';
+	import { kindOf, lowestOf, matchedRows, mixtureRows, verdictOf } from '#lib/evidence.ts';
 	import { percent, WORLD } from '#lib/groups.ts';
 	import { resolve } from '$app/paths';
 
@@ -54,27 +54,31 @@
 	const reach = (b: Bunching | null) => (b ? `${b.at_or_above} of ${b.n}` : '');
 	const where = (b: Bunching | null) => {
 		if (!b) return '';
-		const share = b.at_or_above / b.n;
-		return share === 1 ? 'below every survey' : share === 0 ? 'above every survey' : share >= 0.9 ? 'near the low end' : share <= 0.1 ? 'near the high end' : 'inside the range';
+		const v = verdictOf(b);
+		return v === 'matches' ? 'Matches' : v === 'too bunched' ? 'Too bunched' : 'Too smooth';
 	};
 	const mixture = $derived(mixtureRows(data.evidence.mixture));
 
-	// Outcomes predicted for 2025, with intervals from 200 refits (step 23).
-	const gains = $derived(
-		Object.fromEntries(
-			['severity', 'forgone_care', 'er_visits'].map((o) => {
-				const found = improvementOverCount(data.outcomes.heldout_2025, o);
-				const of = (m: string) => found.find((r) => r.model === m)!.percent;
-				return [o, { label: of('class'), scores: of('factor scores'), all: of('all 18 flags') }];
-			})
-		)
-	);
+	// Outcomes predicted for 2025, with 95% intervals from 200 refits (step 23).
+	const pred = (outcome: string, model: string) => sim.prediction?.find((r) => r.outcome === outcome && r.model === model);
+	const BAR_MODELS = [
+		{ model: 'class', name: 'Group label' },
+		{ model: 'both', name: 'Count and group label' },
+		{ model: 'factor scores', name: 'Two scale positions' },
+		{ model: 'all 18 flags', name: 'All 18 answers' }
+	];
 	const gainRows = $derived(
 		[
 			{ label: 'Parent chose "severe" for the child\'s autism', key: 'severity' },
 			{ label: 'Needed health care and did not get it', key: 'forgone_care' },
 			{ label: 'Visited an emergency room in the past year', key: 'er_visits' }
-		].map((r) => ({ label: r.label, group: gains[r.key].label, scales: gains[r.key].scores, all: gains[r.key].all }))
+		].map((r) => ({
+			label: r.label,
+			bars: BAR_MODELS.map(({ model, name }) => {
+				const found = pred(r.key, model)!;
+				return { name, value: found.improvement, low: found.refit_low, high: found.refit_high };
+			})
+		}))
 	);
 	const PREDICTORS: [string, string][] = [
 		['class', 'Group label'],
@@ -86,7 +90,6 @@
 		['all 18 flags', 'All 18 diagnoses']
 	];
 	const OUTCOME_KEYS = ['severity', 'forgone_care', 'er_visits'];
-	const pred = (outcome: string, model: string) => sim.prediction?.find((r) => r.outcome === outcome && r.model === model);
 	const signed = (x: number) => `${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.abs(x).toFixed(1)}`;
 	const GROUP_ORDER = ['Fewer reported diagnoses', 'Developmental and language', 'Mental health and behavior', 'Both kinds'];
 	const COUNT_BANDS = ['0 or 1', '2 or 3', '4 or 5', '6 or more'];
@@ -378,12 +381,16 @@
 		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 		<div class="table-wrap" role="region" aria-label="Bunching by kind; scrolls sideways on small screens" tabindex="0">
 			<table>
-				<caption>Bunching on two and four scales: range across the simulated surveys, how many reach the real children, and where the real children sit</caption>
+				<caption>
+					Bunching on two and four scales: range across the simulated surveys, how many reach the real children, and the verdict. A
+					kind matches when at least one survey in ten scores on each side of the real children; we set this rule after the first
+					results.
+				</caption>
 				<thead>
 					<tr>
-						<th scope="col">Kind</th><th scope="col">Two scales</th><th scope="col">At or above</th><th scope="col">Real children</th><th scope="col"
+						<th scope="col">Kind</th><th scope="col">Two scales</th><th scope="col">At or above</th><th scope="col">Verdict</th><th scope="col"
 							>Four scales</th
-						><th scope="col">At or above</th><th scope="col">Real children</th>
+						><th scope="col">At or above</th><th scope="col">Verdict</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -405,12 +412,14 @@
 		<p class="prose after-figure">
 			Four groups as fitted bunch far more than the real children on both measures; smooth models with no groups bunch less, with at
 			most one survey in 50 reaching the real children. Four groups 10% closer were chosen because their two-scale bunching matches;
-			on four scales, which was not used to choose them, the real children sit inside their range, and their replication matches the
-			real children's. Eight groups come close on both measures, from opposite sides. The blurred copy matches on four scales and
-			bunches more than the real children on two; it starts from the real children's own spread, so part of its match is built in. A
-			group model and a scale model with a lumpy spread can imitate each other closely, so these checks lean toward overlapping groups
-			without ruling out uneven scales. What would overturn this: real children bunching as much as the four groups as fitted, or no
-			more than a smooth bell.
+			on four scales, which was not used to choose them, they match too, and their replication matches the real children's. Three
+			kinds match on one measure only: eight groups on two scales (too bunched on four), six groups on four (too smooth on two), and
+			the blurred copy on four (too bunched on two; it starts from the real children's own spread, so part of its match is built in).
+			Bunching measures how far the spread departs from one bell, and that alone does not show groups: a scale model with a lopsided or
+			lumpy spread can imitate a few overlapping groups closely (Bauer and Curran 2003), so these checks lean toward overlapping groups
+			without ruling out uneven scales. The four-scale fits also end on a boundary, with one scale that is ADHD alone, which may
+			affect the four-scale score. What would overturn this: real children bunching as much as the four groups as fitted, or no more
+			than a smooth bell.
 		</p>
 		<h3 id="mixture">Scales with groups on top</h3>
 		<p class="prose">
@@ -433,7 +442,7 @@
 	<section aria-labelledby="fit">
 		<h2 id="fit">Fit: scales against groups</h2>
 		<p class="prose">
-			The Bayesian information criterion (lower is better) for latent trait models with two to five scales and latent class models
+			The Bayesian information criterion (lower is better) for latent trait models with one to five scales and latent class models
 			with one to eight groups, on the same 18 answers. Among these, four scales fit best ({count(bic['4'])}); the best number of groups scores
 			{count(bestClassBic)}. Kass and Raftery (1995) describe a difference above 10 as very strong evidence; the gap is
 			{count(bestClassBic - bic['4'])}. Eight groups is the best of the group models. Nine to twelve groups, fitted the same way
@@ -467,6 +476,7 @@
 						<th scope="col">Check</th>
 						<th scope="col">Four groups as fitted</th>
 						<th scope="col">Four groups 10% closer</th>
+						<th scope="col">Eight groups</th>
 						<th scope="col">Blurred copy (no groups)</th>
 						<th scope="col">Smooth models (no groups)</th>
 					</tr>
@@ -476,6 +486,7 @@
 						<th scope="row">Replication: surveys passing all four tests</th>
 						<td>{kindOf(matched, 'four_groups').pass} of 100; most agree more closely than the real children</td>
 						<td>{kindOf(matched, 'sep_0_9').pass} of 100; real children mid-range</td>
+						<td>{kindOf(matched, 'eight_groups').pass} of 100</td>
 						<td>{kindOf(matched, 'blurred_copy').pass} of 100</td>
 						<td>{['smooth_bell', 'three_scales', 'two_bells'].map((k) => kindOf(matched, k).pass).join(', ')} of 100</td>
 					</tr>
@@ -483,6 +494,7 @@
 						<th scope="row">Bunching, two scales</th>
 						<td>Too bunched ({reach(kindOf(matched, 'four_groups').bunching2)} at or above)</td>
 						<td>Matches, by construction</td>
+						<td>{where(kindOf(matched, 'eight_groups').bunching2)} ({reach(kindOf(matched, 'eight_groups').bunching2)} at or above)</td>
 						<td>Too bunched ({reach(kindOf(matched, 'blurred_copy').bunching2)} at or above)</td>
 						<td>Too smooth (at most 1 of 50)</td>
 					</tr>
@@ -490,15 +502,25 @@
 						<th scope="row">Bunching, four scales</th>
 						<td>Too bunched ({reach(kindOf(matched, 'four_groups').bunching4)})</td>
 						<td>Matches ({reach(kindOf(matched, 'sep_0_9').bunching4)} at or above)</td>
+						<td>{where(kindOf(matched, 'eight_groups').bunching4)} ({reach(kindOf(matched, 'eight_groups').bunching4)} at or above)</td>
 						<td>Matches ({reach(kindOf(matched, 'blurred_copy').bunching4)} at or above)</td>
 						<td>Too smooth (at most 1 of 50)</td>
 					</tr>
 					<tr>
+						<th scope="row">Fit score (lower is better)</th>
+						<td>{count(data.evidence.model_comparison.find((m) => m.family === 'latent class' && m.size === 4)?.bic ?? NaN)}</td>
+						<td>None: a simulation setting, never fitted to the children</td>
+						<td>{count(bestClassBic)}</td>
+						<td>None: not a fitted model</td>
+						<td>Four scales {count(bic['4'])}{#if sim.spread_fit?.['2']}; two bells {count(sim.spread_fit['2'])}{/if}</td>
+					</tr>
+					<tr>
 						<th scope="row">Overall</th>
 						<td>Ruled out</td>
-						<td>Consistent with every check; one of them by construction</td>
-						<td>Not ruled out: matches one bunching measure</td>
-						<td>Ruled out by bunching</td>
+						<td>Consistent with bunching and replication, one of them by construction</td>
+						<td>Matches one bunching measure</td>
+						<td>Matches one bunching measure</td>
+						<td>Ruled out by bunching; preferred by fit</td>
 					</tr>
 				</tbody>
 			</table>
@@ -659,7 +681,7 @@
 			<li>Replication here is across years and ages of one survey with one questionnaire, which is easier to pass than replication in an independent sample.</li>
 			<li>Simulated comparisons rest on 100 surveys for replication and 50 to 100 for bunching; a pass count near 50 is uncertain by about 10 either way.</li>
 			<li>The separation of 0.9 was chosen to match one bunching measure. Its match on that measure is built in; its four-scale bunching and its replication are the tests.</li>
-			<li>Every simulated survey was sorted into four groups, so the number of overlapping groups is not settled. Eight come close.</li>
+			<li>Every simulated survey was sorted into four groups, so the number of overlapping groups is not settled. Six and eight groups each match on one bunching measure.</li>
 			<li>A group model and a scale model with a lumpy spread can imitate each other, especially with 18 yes-or-no answers. Only one lumpy scale model was tried, and no model with both groups and scales inside each group.</li>
 			<li>On the ages 6 to 11 refit most surveys of every kind agree more closely than the real children: no model here captures how the age bands differ.</li>
 			<li>Latent class analysis assumes diagnoses are unrelated within a group; where that fails it adds groups to absorb the association, one way a smooth spread comes out as groups.</li>

@@ -191,3 +191,15 @@ export function matchedRows(matched: Matched, keys: { circles: string; squares: 
 		eight: keys.open ? sorted(keys.open, check) : undefined
 	}));
 }
+
+/**
+ * The one match rule, shared with `matched_kinds.verdict` in Python: a kind matches on a bunching
+ * measure when at least one survey in ten scores at or above the real children and at least one
+ * in ten below them. Set after the first results; every table shows the counts it is applied to.
+ */
+export type Verdict = 'matches' | 'too bunched' | 'too smooth';
+export function verdictOf(b: { at_or_above: number; n: number }): Verdict {
+	if (b.at_or_above < 0.1 * b.n) return 'too smooth';
+	if (b.n - b.at_or_above < 0.1 * b.n) return 'too bunched';
+	return 'matches';
+}

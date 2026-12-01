@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Evidence, Years } from './data.ts';
-import { againstRange, checkRows, dominant, improvementOverCount, position, shapeRanges, sharesByGroup } from './evidence.ts';
+import { againstRange, checkRows, dominant, improvementOverCount, position, shapeRanges, sharesByGroup, verdictOf } from './evidence.ts';
 
 const replication: Evidence['replication'] = {
 	real: [
@@ -83,5 +83,16 @@ describe('improvementOverCount', () => {
 		expect(out[0].percent).toBeCloseTo(1);
 		expect(out[1].percent).toBeCloseTo(-5);
 		expect(Number.isNaN(out[3].percent)).toBe(true);
+	});
+});
+
+describe('verdictOf', () => {
+	it('matches only with at least one survey in ten on each side', () => {
+		expect(verdictOf({ at_or_above: 55, n: 100 })).toBe('matches');
+		expect(verdictOf({ at_or_above: 5, n: 50 })).toBe('matches');
+		expect(verdictOf({ at_or_above: 45, n: 50 })).toBe('matches');
+		expect(verdictOf({ at_or_above: 3, n: 50 })).toBe('too smooth');
+		expect(verdictOf({ at_or_above: 48, n: 50 })).toBe('too bunched');
+		expect(verdictOf({ at_or_above: 91, n: 100 })).toBe('too bunched');
 	});
 });

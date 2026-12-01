@@ -36,6 +36,8 @@
 
 html {
 	-webkit-text-size-adjust: 100%;
+	/* Leave room for the story's sticky step bar when a link or script scrolls something into view. */
+	scroll-padding-top: 3.5rem;
 }
 
 body {

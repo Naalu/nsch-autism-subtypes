@@ -51,7 +51,7 @@
 		<line x1={x(real)} x2={x(real)} y1="0" y2={rows.length * ROW + 18} stroke="#1c2230" stroke-width="2.5" />
 		<text x={x(real) + 6} y={rows.length * ROW + 30} class="real">{realLabel} {Math.round(real)}</text>
 	</svg>
-	<figcaption>Clumping score of every survey made by computer, one mark per survey, with the middle one ticked. The black line is the real children.</figcaption>
+	<figcaption>Bunching score of every simulated survey, one mark per survey, with the middle one ticked. The black line is the real children.</figcaption>
 </figure>
 
 <style>

@@ -232,15 +232,33 @@ def summarize(tables: Path, kinds: tuple[Kind, ...] = MATCHED) -> tuple[dict, li
     return real, out
 
 
+MATCH_SHARE = 0.1  # a kind matches when at least this share of its surveys falls on each side of the real children
+
+
+def verdict(at_or_above: int, n: int) -> str:
+    """The one match rule used on the site and in the paper.
+
+    A kind matches on a measure when at least one survey in ten scores at or above the real
+    children and at least one in ten scores below them. Otherwise its surveys are too bunched
+    (nearly all above) or too smooth (nearly all below). The rule was set after the first
+    results, and every table shows the counts it is applied to.
+    """
+    if at_or_above < MATCH_SHARE * n:
+        return "too smooth"
+    if n - at_or_above < MATCH_SHARE * n:
+        return "too bunched"
+    return "matches"
+
+
 def position(at_or_above: int, n: int) -> str:
-    """Where the real children sit in a kind's bunching range, in words."""
-    share = at_or_above / n
-    if share == 1:
+    """Where the real children sit in a kind's bunching range, in words, on the same rule as `verdict`."""
+    if at_or_above == n:
         return "below every survey"
-    if share == 0:
+    if at_or_above == 0:
         return "above every survey"
-    if share >= 0.9:
+    found = verdict(at_or_above, n)
+    if found == "too bunched":
         return "near the low end"
-    if share <= 0.1:
+    if found == "too smooth":
         return "near the high end"
     return "inside the range"

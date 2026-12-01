@@ -26,8 +26,8 @@ test('the opening is in the HTML before any script runs', async ({ browser }) =>
 	const page = await context.newPage();
 	await page.goto('./');
 	await expect(page.getByRole('heading', { level: 1 })).toContainText(/Our four groups replicated\. So did \d+ of 100 simulated surveys with no groups/);
-	await expect(page.getByText(/So\s+did most surveys we simulated in which children have no groups at\s+all/)).toBeVisible();
-	await expect(page.getByRole('img', { name: /^Replication pass rate against bunching/ })).toHaveCount(1);
+	await expect(page.getByText(/So did \d+ to \d+ of every 100 surveys we simulated with no groups/)).toBeVisible();
+	await expect(page.locator('#apart figure.strips').getByRole('img')).toHaveCount(16);
 	await expect(page.getByText(/have\s+exactly those answers/)).toBeVisible();
 	await expect(page.getByText('nothing here can tell you which group your child is in')).toBeVisible();
 	await context.close();
@@ -96,13 +96,14 @@ test('methods: the year figure steps through the survey years', async ({ page })
 	await expect(figure.locator('output')).toHaveText('2021', { timeout: 3000 });
 });
 
-test('the separation figure and the scorecard show every kind and pass an accessibility scan', async ({ page }) => {
+test('the bunching figure shows every kind with its verdicts and passes an accessibility scan', async ({ page }) => {
 	await page.goto('./');
-	const figure = page.locator('#apart figure.separation');
-	await expect(figure.getByRole('img')).toHaveCount(1);
-	await figure.getByText('The values as a table').click();
-	await expect(figure.getByRole('row')).toHaveCount(15);
-	await expect(page.locator('#apart .scorecard')).toContainText('Matches, by construction');
+	const figure = page.locator('#apart figure.strips');
+	await expect(figure.locator('tbody tr')).toHaveCount(8);
+	await expect(figure).toContainText('Matches, by construction');
+	await expect(figure).toContainText('Too bunched');
+	await expect(figure).toContainText('Too smooth');
+	await expect(page.locator('figure.separation')).toHaveCount(0);
 	const results = await new AxeBuilder({ page }).include('#apart').analyze();
 	expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
 });
@@ -119,8 +120,9 @@ test('the story steps are in the HTML with their numbers', async ({ browser }) =
 	await expect(tests).toContainText(/\d+ of 100\s+surveys\s+with no groups \(two bells\)/);
 	const apart = page.locator('#apart');
 	await expect(apart.getByRole('img')).not.toHaveCount(0);
-	await expect(apart.locator('.scorecard')).toContainText('Too bunched');
-	await expect(page.getByText(/The evidence leans toward overlapping groups but\s+does not rule out unevenly bunched scales/)).toBeVisible();
+	await expect(apart.locator('figure.strips')).toContainText('Too bunched');
+	await expect(apart).toContainText(/A third check points the other way/);
+	await expect(page.locator('#meaning .conclusion')).toContainText(/leaves open groups that\s+overlap and scales that are filled unevenly/);
 	await expect(page.getByRole('link', { name: 'study in Nature Genetics' })).toHaveAttribute('href', /s41588-025-02224-z/);
 	await context.close();
 });

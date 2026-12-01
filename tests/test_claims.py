@@ -87,3 +87,24 @@ def test_bunching_table_matches(summaries):
             assert numbers(count_cell) == [b["at_or_above"], b["n"]], row[0]
         checked += 1
     assert checked >= 10
+
+
+# The verdicts the story, Evidence and claims state in words, under the one match rule.
+STATED_VERDICTS = {
+    "four_groups": ("too bunched", "too bunched"),
+    "sep_0_9": ("matches", "matches"),
+    "eight_groups": ("matches", "too bunched"),
+    "six_groups": ("too smooth", "matches"),
+    "blurred_copy": ("too bunched", "matches"),
+    "two_bells": ("too smooth", "too smooth"),
+    "smooth_bell": ("too smooth", "too smooth"),
+}
+
+
+def test_stated_verdicts_follow_the_rule(summaries):
+    from nsch_subtypes.matched_kinds import verdict
+
+    for key, (two, four) in STATED_VERDICTS.items():
+        s = summaries[key]
+        assert verdict(s.bunching2["at_or_above"], s.bunching2["n"]) == two, key
+        assert verdict(s.bunching4["at_or_above"], s.bunching4["n"]) == four, key
