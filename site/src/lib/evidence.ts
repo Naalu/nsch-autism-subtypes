@@ -1,7 +1,7 @@
 /**
  * Small pure helpers that turn the evidence files into what the story's figures draw.
  */
-import type { CheckResult, Evidence, Simulations, Years } from './data.ts';
+import type { CheckResult, Evidence, Matched, MatchedKind, Simulations, Years } from './data.ts';
 
 /** The replication checks the story shows, in order, with plain-language labels. */
 export const CHECKS = [
@@ -163,4 +163,31 @@ export function improvementOverCount(heldout: { outcome: string; model: string; 
 		const row = heldout.find((r) => r.outcome === outcome && r.model === model);
 		return { model, label, percent: row ? (-100 * row.vs_count) / base.test_log_loss : NaN };
 	});
+}
+
+/** A matched kind by key; throws when the data file lacks it, so a missing run fails the build instead of showing a gap. */
+export function kindOf(matched: Matched, key: string): MatchedKind {
+	const found = matched.kinds.find((k) => k.key === key) ?? matched.fitted_once.find((k) => k.key === key);
+	if (!found) throw new Error(`simulations.json has no matched kind "${key}"`);
+	return found;
+}
+
+/** For each survey of a kind, its lowest score across the four replication tests. */
+export function lowestOf(kind: MatchedKind): number[] {
+	const scores = kind.scores!;
+	const checks = Object.keys(scores);
+	return scores[checks[0]].map((_, i) => Math.min(...checks.map((c) => scores[c][i])));
+}
+
+/** Chart rows for the replication tests: the real score and three matched kinds' scores, sorted. */
+export function matchedRows(matched: Matched, keys: { circles: string; squares: string; open?: string }): CheckRow[] {
+	const sorted = (key: string, check: string) => [...kindOf(matched, key).scores![check]].sort((a, b) => a - b);
+	return Object.keys(matched.real.replication).map((check) => ({
+		key: check,
+		label: CHECKS.find((c) => c.key === check)?.label ?? check,
+		real: matched.real.replication[check],
+		noGroups: sorted(keys.circles, check),
+		fourGroups: sorted(keys.squares, check),
+		eight: keys.open ? sorted(keys.open, check) : undefined
+	}));
 }

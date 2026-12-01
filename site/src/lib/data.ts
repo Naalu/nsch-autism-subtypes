@@ -196,6 +196,53 @@ export interface Simulations {
 		labels: Record<string, { unsure_share: number; row_top_probability: number; row_stays: number; resamples: number }>;
 	} | null;
 	direct: { scales: number; real: number; bell: number[]; smooth: number[] } | null;
+	/** Every kind fitted within age band and survey era, with counts computed from the full-precision tables. */
+	matched: Matched;
+	/** 2025 prediction: each model's percent improvement over the count, with 95% intervals from 200 refits (step 23). */
+	prediction: { outcome: string; model: string; improvement: number; refit_low: number; refit_high: number; test_low: number; test_high: number }[] | null;
+	/** Missed care by number of diagnoses within each group (step 24); share is null where too few children. */
+	care_within: { group: string; count: string; share: number | null; low: number | null; high: number | null; n: number }[] | null;
+	/** Who the children are, all and by group (step 24). */
+	sample: { characteristic: string; level: string; group: string; share: number; low: number; high: number; n: number }[] | null;
+}
+
+/** Bunching on one measure for one kind: every survey's score, the range, and how many reach the real children. */
+export interface Bunching {
+	n: number;
+	low: number;
+	median: number;
+	high: number;
+	at_or_above: number;
+	values: number[];
+}
+
+export interface MatchedKind {
+	key: string;
+	label: string;
+	family: 'groups' | 'scales';
+	/** Share of the fitted distance between groups kept (1 for the fitted model); null for kinds without groups. */
+	separation: number | null;
+	note: string;
+	/** Every survey's score on each replication test, by survey. */
+	scores: Record<string, number[]> | null;
+	surveys: number;
+	pass: number;
+	pass_strict: number;
+	/** 95% interval on the pass share (0 to 1). */
+	pass_interval: [number, number];
+	each_test: Record<string, number>;
+	/** Surveys agreeing more closely than the real children, each test. */
+	above_real: Record<string, number>;
+	bunching2: Bunching | null;
+	bunching4: Bunching | null;
+}
+
+export interface Matched {
+	pass_mark: number;
+	strict_mark: number;
+	real: { replication: Record<string, number>; bunching2: number; bunching4: number };
+	kinds: MatchedKind[];
+	fitted_once: MatchedKind[];
 }
 
 export type DataFile =

@@ -1,10 +1,10 @@
 <!--
-	The story's central chart. One row per replication check on a shared scale of agreement:
-	the real children as an ink bar, every simulated set with no types as an open circle,
-	every set built from four types as a filled square. The reader can move the pass mark;
-	the tallies above the chart and beside each row are recounted as it moves, so the reader
-	sees for themselves that the usual mark passes most children with no types and that a
-	mark strict enough to fail them fails the real children too.
+	The replication chart. One row per test on a shared scale of agreement: the real children
+	as an ink bar and three kinds of simulated survey (green open circles for a kind with no
+	groups, navy filled squares and navy open squares for two kinds with groups). Each kind's
+	name comes from `names`. The reader can move the pass mark; the tallies above the chart and
+	beside each row are recounted as it moves. At the fixed mark the tallies equal the counts
+	in simulations.json, because the scores carry six decimals.
 -->
 <script lang="ts">
 	import type { CheckRow } from '#lib/evidence.ts';
@@ -17,8 +17,18 @@
 		lowest: { none: number[]; types: number[]; eight?: number[] };
 		/** The pass mark fixed before any model was fit. */
 		fixed: number;
+		/** What each marker stands for, as a noun phrase that follows "surveys" ("with no groups: two bells"). */
+		names?: { none: string; types: string; eight?: string };
+		/** The third series' marker: an open triangle, or an open square for a version of the four groups. */
+		third?: 'triangle' | 'square';
 	}
-	let { rows, lowest, fixed }: Props = $props();
+	let {
+		rows,
+		lowest,
+		fixed,
+		names = { none: 'with no types (scales)', types: 'with four types like ours', eight: 'with eight overlapping types' },
+		third = 'triangle'
+	}: Props = $props();
 
 	const id = $props.id();
 	const DOMAIN: [number, number] = [0.3, 1.0];
@@ -43,14 +53,14 @@
 	<div class="tally" aria-live="polite" style:--cols={lowest.eight ? 4 : 3}>
 		<p><span class="big">{realPasses} of {rows.length}</span> tests passed by the <strong>real children</strong></p>
 		<p>
-			<span class="big">{passing(lowest.none)} of {sets}</span> surveys with <strong>no types</strong> (scales) pass all {rows.length}
+			<span class="big">{passing(lowest.none)} of {sets}</span> surveys <strong>{names.none}</strong> pass all {rows.length}
 		</p>
 		<p>
-			<span class="big">{passing(lowest.types)} of {sets}</span> surveys with <strong>four types like ours</strong> pass all {rows.length}
+			<span class="big">{passing(lowest.types)} of {lowest.types.length}</span> surveys <strong>{names.types}</strong> pass all {rows.length}
 		</p>
 		{#if lowest.eight}
 			<p>
-				<span class="big">{passing(lowest.eight)} of {lowest.eight.length}</span> surveys with <strong>eight overlapping types</strong> pass all
+				<span class="big">{passing(lowest.eight)} of {lowest.eight.length}</span> surveys <strong>{names.eight}</strong> pass all
 				{rows.length}
 			</p>
 		{/if}
@@ -72,13 +82,19 @@
 		<li><svg viewBox="0 0 14 14" aria-hidden="true"><rect x="5.5" y="0" width="3" height="14" fill="var(--ink)" /></svg>The real children</li>
 		<li>
 			<svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="4" fill="none" stroke={WORLD.scales} stroke-width="1.6" /></svg>One
-			survey with no types (scales)
+			survey {names.none}
 		</li>
-		<li><svg viewBox="0 0 14 14" aria-hidden="true"><rect x="3" y="3" width="8" height="8" fill={WORLD.types} /></svg>One survey with four types like ours</li>
+		<li><svg viewBox="0 0 14 14" aria-hidden="true"><rect x="3" y="3" width="8" height="8" fill={WORLD.types} /></svg>One survey {names.types}</li>
 		{#if lowest.eight}
 			<li>
-				<svg viewBox="0 0 14 14" aria-hidden="true"><polygon points="7,2 12,11 2,11" fill="none" stroke={WORLD.types} stroke-width="1.4" /></svg>One survey
-				with eight overlapping types
+				<svg viewBox="0 0 14 14" aria-hidden="true"
+					>{#if third === 'square'}<rect x="3" y="3" width="8" height="8" fill="#fff" stroke={WORLD.types} stroke-width="1.4" />{:else}<polygon
+							points="7,2 12,11 2,11"
+							fill="none"
+							stroke={WORLD.types}
+							stroke-width="1.4"
+						/>{/if}</svg
+				>One survey {names.eight}
 			</li>
 		{/if}
 		<li><svg viewBox="0 0 14 14" aria-hidden="true"><line x1="7" x2="7" y1="0" y2="14" class="pass" /></svg>Pass mark</li>
@@ -102,15 +118,16 @@
 			<div class="label">
 				<p>{row.label}</p>
 				<p class="counts">
-					Real children: <strong>{two(row.real)}, {row.real >= mark ? 'pass' : 'fail'}</strong>. No types: {none} of {row.noGroups.length} surveys
-					pass. Four types: {types} of {row.fourGroups.length}.{#if row.eight}&nbsp;Eight types: {passing(row.eight)} of {row.eight.length}.{/if}
-					Scoring above the real children: {above} no-type and {aboveTypes} four-type surveys.
+					Real children: <strong>{two(row.real)}, {row.real >= mark ? 'pass' : 'fail'}</strong>. Surveys passing: {none} of {row.noGroups.length}
+					{names.none}; {types} of {row.fourGroups.length}
+					{names.types}{#if row.eight}; {passing(row.eight)} of {row.eight.length} {names.eight}{/if}. Agreeing more closely than the real
+					children: {above}, {aboveTypes}{#if row.eight}&nbsp;and {row.eight.filter((v) => v > row.real).length}{/if}, in the same order.
 				</p>
 			</div>
 			<svg
 				viewBox="0 0 {W} {H}"
 				role="img"
-				aria-label="{row.label}: real children {two(row.real)}, lower than {above} of the {row.noGroups.length} surveys with no types; surveys with no types {two(Math.min(...row.noGroups))} to {two(Math.max(...row.noGroups))}; surveys with four types {two(Math.min(...row.fourGroups))} to {two(Math.max(...row.fourGroups))}"
+				aria-label="{row.label}: real children {two(row.real)}; surveys {names.none} {two(Math.min(...row.noGroups))} to {two(Math.max(...row.noGroups))}; surveys {names.types} {two(Math.min(...row.fourGroups))} to {two(Math.max(...row.fourGroups))}{row.eight ? `; surveys ${names.eight} ${two(Math.min(...row.eight))} to ${two(Math.max(...row.eight))}` : ''}"
 			>
 				<rect x={PAD} y="2" width={Math.max(x(mark) - PAD, 0)} height={H - 4} class="failzone" />
 				{#each TICKS as tick}
@@ -146,16 +163,32 @@
 				{/each}
 				{#each row.eight ?? [] as v, i}
 					{@const y = 58 + (((i * 3) % 4) - 1.5) * 2}
-					<polygon
-						points="{x(row.real)},{y - 3} {x(row.real) + 3},{y + 2.5} {x(row.real) - 3},{y + 2.5}"
-						fill="none"
-						stroke={WORLD.types}
-						stroke-width="1"
-						stroke-opacity={v >= mark ? 0.9 : 0.35}
-						class="mark"
-						style:--dx="{x(v) - x(row.real)}px"
-						style:--delay="{800 + i * 8}ms"
-					/>
+					{#if third === 'square'}
+						<rect
+							x={x(row.real) - 2.6}
+							y={y - 2.6}
+							width="5.2"
+							height="5.2"
+							fill="#fff"
+							stroke={WORLD.types}
+							stroke-width="1"
+							stroke-opacity={v >= mark ? 0.9 : 0.35}
+							class="mark"
+							style:--dx="{x(v) - x(row.real)}px"
+							style:--delay="{800 + i * 8}ms"
+						/>
+					{:else}
+						<polygon
+							points="{x(row.real)},{y - 3} {x(row.real) + 3},{y + 2.5} {x(row.real) - 3},{y + 2.5}"
+							fill="none"
+							stroke={WORLD.types}
+							stroke-width="1"
+							stroke-opacity={v >= mark ? 0.9 : 0.35}
+							class="mark"
+							style:--dx="{x(v) - x(row.real)}px"
+							style:--delay="{800 + i * 8}ms"
+						/>
+					{/if}
 				{/each}
 				<line x1={x(mark)} x2={x(mark)} y1="0" y2={H} class="pass" />
 				<rect x={x(row.real) - 1.75} y="12" width="3.5" height={H - 14} fill="var(--ink)" />
@@ -173,8 +206,8 @@
 		<table>
 			<thead>
 				<tr>
-					<th scope="col">Check</th><th scope="col">Real</th><th scope="col">No types</th><th scope="col">Four types</th>{#if lowest.eight}<th scope="col"
-							>Eight types</th
+					<th scope="col">Test</th><th scope="col">Real</th><th scope="col">Surveys {names.none}</th><th scope="col">Surveys {names.types}</th>{#if lowest.eight}<th
+							scope="col">Surveys {names.eight}</th
 						>{/if}
 				</tr>
 			</thead>

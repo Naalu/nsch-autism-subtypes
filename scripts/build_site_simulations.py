@@ -62,6 +62,10 @@ so it runs in a second) and writes them in one file the pages read:
     computed here from the full-precision tables; the pages show them as
     given and never recount from rounded scores. ``fitted_once`` holds the
     same for the kinds fitted once to all children (a sensitivity check).
+``prediction``, ``care_within``, ``sample``
+    Step 23's intervals for the 2025 prediction results, and step 24's
+    missed care by count within each group and who the children are, as
+    rows of their tables (left out when a table is missing).
 
 Usage::
 
@@ -76,7 +80,8 @@ from pathlib import Path
 import pandas as pd
 
 from _common import REPO, log, make_parser, save_json
-from nsch_subtypes.matched_kinds import FITTED_ONCE, PASS_MARK, STRICT_MARK, Summary, summarize
+from nsch_subtypes.matched_kinds import CHECKS as MATCHED_CHECKS
+from nsch_subtypes.matched_kinds import FITTED_ONCE, PASS_MARK, STRICT_MARK, Summary, replication_scores, summarize
 from nsch_subtypes.site_data import assert_no_identifiers, rounded
 from nsch_subtypes.validate import ARI_PASS
 
@@ -112,9 +117,20 @@ def scores_by_check(table: pd.DataFrame, name: str) -> dict[str, list[float]]:
     return {check: rows.loc[rows["check"] == check, "ari"].tolist() for check in CHECKS}
 
 
-def kind_payload(s: Summary) -> dict:
+DIGITS = 6  # enough that no survey's lowest score crosses the pass mark when rounded (at 4, one fitted-once survey did)
+
+
+def kind_payload(s: Summary, tables: Path) -> dict:
     """One kind for the pages: counts as computed from the tables, and every survey's scores for the charts."""
+    scores = replication_scores(tables, s.kind)
+    by_check = {c: [round(float(v), DIGITS) for v in scores[c]] for c in MATCHED_CHECKS} if scores is not None else None
+    if by_check is not None:
+        # The pages draw from these rounded scores; a recount from them must give the same pass count.
+        recount = sum(all(by_check[c][i] >= PASS_MARK for c in MATCHED_CHECKS) for i in range(len(scores)))
+        if recount != s.passing:
+            raise SystemExit(f"{s.kind.key}: rounding the scores changes the pass count ({recount} against {s.passing})")
     return {
+        "scores": by_check,
         "key": s.kind.key,
         "label": s.kind.label,
         "family": s.kind.family,
@@ -138,8 +154,8 @@ def matched_payload(tables: Path) -> dict:
         "pass_mark": PASS_MARK,
         "strict_mark": STRICT_MARK,
         "real": real,
-        "kinds": [kind_payload(s) for s in rows],
-        "fitted_once": [kind_payload(s) for s in once],
+        "kinds": [kind_payload(s, tables) for s in rows],
+        "fitted_once": [kind_payload(s, tables) for s in once],
     }
 
 
@@ -231,9 +247,16 @@ def main() -> None:
             "spread_fit": spread_fit,
             "copy": copy,
             "direct": direct,
-            "matched": matched_payload(args.tables),
         }
     )
+    payload["matched"] = rounded(matched_payload(args.tables), DIGITS)
+    for key, name in (
+        ("prediction", "outcome_heldout_2025_intervals.csv"),
+        ("care_within", "forgone_care_by_group_count.csv"),
+        ("sample", "sample_by_group.csv"),
+    ):
+        path = args.tables / name
+        payload[key] = rounded(pd.read_csv(path).to_dict(orient="records")) if path.exists() else None
     assert_no_identifiers(payload)
     args.out.mkdir(parents=True, exist_ok=True)
     save_json(payload, args.out / "simulations.json")
