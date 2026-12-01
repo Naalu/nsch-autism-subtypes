@@ -104,6 +104,22 @@ single long run (every set's seed comes from its number). Outputs gain
 ``_from<N>``; ``scripts/merge_shards.py`` joins the pieces into the file a
 single run writes. This is how ``hpc/`` spreads a kind across a cluster.
 
+``--bell-gap g`` (with ``--mixture-scales``) moves the two bells apart
+(g > 1) or together (g < 1) around their weighted center before simulating
+(``mixture_spread.separate_bells``); outputs gain ``_gap<g>``. It is the
+scale-model counterpart of ``--separation``.
+
+``--select-k`` also applies the stability rule that chose K for the real
+children to the 2016 to 2024 part of every simulated set: for K = 2, 3, ...
+it fits K groups (``--n-starts`` starts), refits ``--stability-boot``
+resamples (``--stability-starts`` starts each), and records each K's least
+stable group (mean Jaccard). The chosen K is the largest K whose groups all
+reach 0.75; the search stops after two unstable K in a row or at
+``--select-k-max``. Rows with check ``stability K=<k>`` hold the least stable
+group's Jaccard and the row ``selected K`` holds the choice, so the whole
+pipeline (choose K, then replicate) can be scored against the real children,
+who chose K = 4 and passed all four tests. Outputs gain ``_selectk``.
+
 Usage::
 
     python scripts/15_replication_calibration.py --results results_k4 --k 4
@@ -127,7 +143,7 @@ from _common import MAIN_YEARS, backend_or_exit, load_analysis, load_lca_fit, lo
 from nsch_subtypes.data import to_flag_matrix
 from nsch_subtypes.latent_trait import fit_latent_density, fit_latent_trait, simulate_latent_trait
 from nsch_subtypes.lca import simulate_classes
-from nsch_subtypes.validate import ARI_PASS, adjusted_rand_index, class_probabilities, match_classes, relabel_to_match
+from nsch_subtypes.validate import ARI_PASS, JACCARD_STABLE, adjusted_rand_index, bootstrap_stability, class_probabilities, match_classes, relabel_to_match
 
 FIT_YEARS = range(2016, 2022)  # step 5's model A
 HELD_OUT_YEARS = range(2022, 2025)  # step 5's model B and the children both label
@@ -241,6 +257,31 @@ def simulate_each_cell(draw, models: dict, cells: np.ndarray, n_flags: int, seed
     return out
 
 
+def select_k(X: np.ndarray, fit_lca, k_max: int, n_starts: int, n_boot: int, boot_starts: int, seed: int) -> tuple[int, list[tuple[int, float]]]:
+    """The stability rule of step 6 on one dataset: the largest K whose groups all have mean bootstrap Jaccard >= 0.75.
+
+    K runs from 2 up; the search stops after two unstable K in a row (as for the
+    real children, unstable at K = 5 to 8) or at ``k_max``. Returns the chosen K
+    (1 if no K is stable) and each K tried with its least stable group's Jaccard.
+    """
+    chosen, misses, tried = 1, 0, []
+    for k in range(2, k_max + 1):
+        reference = fit_lca(X, k, n_starts=n_starts, seed=seed)
+
+        def refit(resampled: np.ndarray, n_classes: int) -> np.ndarray:
+            return fit_lca(resampled, n_classes, n_starts=boot_starts, seed=seed).labels
+
+        least = float(bootstrap_stability(X, reference.labels, refit, k, n_boot=n_boot, seed=seed + 1).mean.min())
+        tried.append((k, least))
+        if least >= JACCARD_STABLE:
+            chosen, misses = k, 0
+        else:
+            misses += 1
+            if misses == 2:
+                break
+    return chosen, tried
+
+
 def real_values(results_dir: Path) -> dict[str, float | None]:
     """The real checks' ARIs from the step outputs in ``results_dir``; None where a step has not run."""
     values = {}
@@ -286,12 +327,19 @@ def main() -> None:
         "--separation", type=float, default=None, help="with --types-k, move the types this fraction of the way from the overall rates (see the docstring)"
     )
     parser.add_argument("--replicate-start", type=int, default=None, help="number the first simulated set this, to run a kind in pieces (see the docstring)")
+    parser.add_argument("--bell-gap", type=float, default=None, help="with --mixture-scales, multiply the gap between the two bells by this (see docstring)")
+    parser.add_argument("--select-k", action="store_true", help="also apply the stability rule for K to every simulated set (see the docstring)")
+    parser.add_argument("--select-k-max", type=int, default=8, help="with --select-k, the largest K tried")
+    parser.add_argument("--stability-boot", type=int, default=50, help="with --select-k, bootstrap resamples per K")
+    parser.add_argument("--stability-starts", type=int, default=5, help="with --select-k, random starts per bootstrap refit")
     parser.add_argument("--n-starts", type=int, default=20)
     parser.add_argument("--kmeans-starts", type=int, default=200, help="k-means starts per seed, as in step 4")
     parser.add_argument("--kmeans-seeds", type=int, default=5, help="k-means seeds per dataset; the lowest-inertia solution is scored, as in step 4")
     args = parser.parse_args()
     if args.separation is not None and args.types_k is None:
         parser.error("--separation needs --types-k")
+    if args.bell_gap is not None and not args.mixture_scales:
+        parser.error("--bell-gap needs --mixture-scales")
 
     backend = backend_or_exit(args.backend, "lca", "kmeans")
     k = resolve_k(args)
@@ -309,7 +357,7 @@ def main() -> None:
     main_run = args.scales == 2 and args.depend_on == "none" and args.types_k is None and not args.blurred_scales and not args.mixture_scales
     stem = "replication_calibration"
     if args.mixture_scales:
-        from nsch_subtypes.mixture_spread import fit_latent_trait_mixture, simulate_mixture_spread
+        from nsch_subtypes.mixture_spread import fit_latent_trait_mixture, separate_bells, simulate_mixture_spread
 
         stem += "_mixture4" + ("" if args.depend_on == "none" else f"_{args.depend_on}")
         log(f"fitting four scales with a two-bell spread, in {len(np.unique(cells))} cell(s)")
@@ -318,6 +366,10 @@ def main() -> None:
             Xc = X[cells == cell]
             mixtures[int(cell)] = fit_latent_trait_mixture(Xc, fit_latent_trait(Xc, n_dims=4, seed=args.seed), n_components=2, seed=args.seed)
             log(f"   cell {cell}: shares {mixtures[int(cell)].shares.round(3).tolist()}, BIC {mixtures[int(cell)].bic():.1f}")
+        if args.bell_gap is not None:
+            stem += f"_gap{args.bell_gap:g}"
+            mixtures = {cell: separate_bells(model, args.bell_gap) for cell, model in mixtures.items()}
+            log(f"   bells moved to {args.bell_gap:g} times their fitted distance apart")
     elif args.blurred_scales:
         step18 = importlib.import_module("18_smooth_nulls")
         stem += "_blurred4" + ("" if args.depend_on == "none" else f"_{args.depend_on}")
@@ -338,6 +390,8 @@ def main() -> None:
             log(f"   types moved to {args.separation:g} of their fitted distance from each cell's overall rates")
     elif not main_run:
         stem += f"_scales{args.scales}" + ("" if args.depend_on == "none" else f"_{args.depend_on}")
+    if args.select_k:
+        stem += "_selectk"
     first = args.replicate_start or 0
     if args.replicate_start is not None:
         stem += f"_from{first:03d}"
@@ -387,6 +441,12 @@ def main() -> None:
             for check, (ari, n) in scores.items():
                 rows.append({"data": name, "replicate": r, "check": check, "ari": ari, "n": n})
             log(f"   {name} {r}: " + ", ".join(f"{check} {ari:.3f}" for check, (ari, _) in scores.items()))
+            if args.select_k:
+                chosen, tried = select_k(fake, backend["lca"], args.select_k_max, args.n_starts, args.stability_boot, args.stability_starts, args.seed + r)
+                for kk, least in tried:
+                    rows.append({"data": name, "replicate": r, "check": f"stability K={kk}", "ari": least, "n": fake.shape[0]})
+                rows.append({"data": name, "replicate": r, "check": "selected K", "ari": float(chosen), "n": fake.shape[0]})
+                log(f"   {name} {r}: stability rule chooses K={chosen} (" + ", ".join(f"K={kk} {least:.2f}" for kk, least in tried) + ")")
 
     results = pd.DataFrame(rows)
     real = real_values(args.results)

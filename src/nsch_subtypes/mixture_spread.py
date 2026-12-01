@@ -45,6 +45,7 @@ Parameters: those of the latent trait model, plus K - 1 shares and
 
 from __future__ import annotations
 
+import dataclasses
 from dataclasses import dataclass
 
 import numpy as np
@@ -269,6 +270,20 @@ def fit_latent_trait_mixture(
         n_children=X.shape[0],
         max_slope=max_slope,
     )
+
+
+def separate_bells(result: MixtureSpreadResult, gap: float) -> MixtureSpreadResult:
+    """The same model with its bells moved apart (gap > 1) or together (gap < 1).
+
+    The weighted center of the bells, their shares, their round shape and every
+    item parameter stay as fitted; each bell's center moves along the line from
+    the weighted center, so the distance between bells is ``gap`` times the
+    fitted distance. This is the scale-model counterpart of pulling groups
+    toward each other (``separate`` in step 15): one dial, with the fitted model
+    at 1, that makes the children's spread more or less uneven.
+    """
+    center = (result.shares / result.shares.sum()) @ result.means
+    return dataclasses.replace(result, means=center + gap * (result.means - center))
 
 
 def simulate_mixture_spread(result: MixtureSpreadResult, n: int, seed: int = 0) -> np.ndarray:

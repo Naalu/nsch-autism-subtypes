@@ -191,6 +191,8 @@ def stem_for(base: str, args) -> str:
     stem = base + ("" if args.depend_on == "none" else f"_{args.depend_on}")
     if args.separation is not None:
         stem += f"_sep{args.separation:g}"
+    if getattr(args, "bell_gap", None) is not None:
+        stem += f"_gap{args.bell_gap:g}"
     if args.measure_scales != 2:
         stem += f"_measure{args.measure_scales}"
     if args.replicate_start is not None:
@@ -203,7 +205,13 @@ def summarize(out: pd.DataFrame, args, results_dir) -> None:
     stem = stem_for(out.attrs["base"], args)
     out.to_csv(results_dir / f"{stem}.csv", index=False)
     summary = {name: [float(g.min()), float(g.median()), float(g.max())] for name, g in out.groupby("data")["improvement"]}
-    settings = {"depend_on": args.depend_on, "separation": args.separation, "measure_scales": args.measure_scales, "replicate_start": args.replicate_start or 0}
+    settings = {
+        "depend_on": args.depend_on,
+        "separation": args.separation,
+        "bell_gap": getattr(args, "bell_gap", None),
+        "measure_scales": args.measure_scales,
+        "replicate_start": args.replicate_start or 0,
+    }
     save_json({"replicates": int(out.groupby("data").size().max()), **settings, "summary": summary}, results_dir / f"{stem}.json")
     log(f"wrote {stem}.csv and {stem}.json to {results_dir}")
 
@@ -227,11 +235,16 @@ def main() -> None:
     parser.add_argument("--blurred-2d", type=int, default=None, help="score N sets from the blurred four-scale spread on the two-scale measure and stop")
     parser.add_argument("--direct-width", type=float, default=1.0, help="blur width for --direct, in standard deviations of a scale")
     parser.add_argument("--separation", type=float, default=None, help="with --class-k, move the types this fraction of the way apart (see the docstring)")
+    parser.add_argument(
+        "--bell-gap", type=float, default=None, help="with --mixture-2d, multiply the distance between the two bells by this (mixture_spread.separate_bells)"
+    )
     parser.add_argument("--measure-scales", type=int, default=2, help="with the four kinds above, score clumping on this many scales")
     parser.add_argument("--replicate-start", type=int, default=None, help="number the first simulated set this, to run a kind in pieces")
     args = parser.parse_args()
     if args.separation is not None and not args.class_k:
         parser.error("--separation needs --class-k")
+    if args.bell_gap is not None and not args.mixture_2d:
+        parser.error("--bell-gap needs --mixture-2d")
     first = args.replicate_start or 0
 
     if args.class_k:
@@ -283,7 +296,7 @@ def main() -> None:
         cells = step15.strata(table, args.depend_on)
         models = {}
         if args.mixture_2d:
-            from nsch_subtypes.mixture_spread import fit_latent_trait_mixture, simulate_mixture_spread
+            from nsch_subtypes.mixture_spread import fit_latent_trait_mixture, separate_bells, simulate_mixture_spread
 
             name, base, count, offset, draw = "four scales, two-bell spread", "lumpiness_mixture2_2d", args.mixture_2d, 6000, simulate_mixture_spread
             log(f"fitting four scales with a two-bell spread, in {len(np.unique(cells))} cell(s)")
@@ -291,6 +304,9 @@ def main() -> None:
                 Xc = X[cells == c]
                 models[int(c)] = fit_latent_trait_mixture(Xc, fit_latent_trait(Xc, n_dims=4, seed=args.seed), n_components=2, seed=args.seed)
                 log(f"   cell {c}: shares {models[int(c)].shares.round(3).tolist()}, BIC {models[int(c)].bic():.1f}")
+            if args.bell_gap is not None:
+                models = {c: separate_bells(m, args.bell_gap) for c, m in models.items()}
+                log(f"   bells moved to {args.bell_gap:g} times their fitted distance apart")
         else:
 
             def draw(copy, n, seed):

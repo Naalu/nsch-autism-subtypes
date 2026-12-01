@@ -8,9 +8,9 @@ checks that each simulated set appears exactly once and that no set is
 missing between the first and the last, and writes ``<stem>.csv`` and
 ``<stem>.json`` in the form a single run writes them.
 
-Step 15 tables carry the real children's values as rows with ``data`` equal
-to ``real``; every piece repeats them, so they are kept once. Step 18 tables
-hold only simulated sets.
+Step 15 and step 26 tables carry the real children's values as rows with
+``data`` equal to ``real``; pieces may repeat them, so they are kept once.
+Step 18 tables hold only simulated sets.
 
 The pieces are left in place; delete them once the merged files are checked.
 
@@ -76,8 +76,8 @@ def merge(results: Path, stem: str) -> None:
     first_json = parts[0].with_suffix(".json")
     meta = json.loads(first_json.read_text()) if first_json.exists() else {}
     n_sets = int(counts["nunique"].max())
-    if "check" in table:  # step 15
-        meta["simulated_ranges"] = ranges(simulated, ["data", "check"], "ari")
+    if "check" in table:  # step 15 (agreement scores) or step 26 (BIC of each fitted model)
+        meta["simulated_ranges"] = ranges(simulated, ["data", "check"], "ari" if "ari" in table else "bic")
         meta.setdefault("settings", {})["replicates"] = n_sets
         meta["settings"]["replicate_start"] = int(counts["min"].min())
         meta.pop("reading", None)
