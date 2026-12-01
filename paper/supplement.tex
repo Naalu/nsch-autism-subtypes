@@ -11,6 +11,7 @@
 \usepackage{booktabs}
 \usepackage[font=small,labelfont=bf]{caption}
 \usepackage[hidelinks]{hyperref}
+\input{generated/numbers}
 \graphicspath{{../reports/figures/results/}{../reports/figures/}}
 \renewcommand{\thetable}{S\arabic{table}}
 \renewcommand{\thefigure}{S\arabic{figure}}
@@ -49,6 +50,13 @@ Year & All children & Aged 6--17 & Selected & Complete \\
 
 \begin{table}[h]
 \centering
+\caption{Who the children are, 2016 to 2024, all and by most likely group: shares weighted to US autistic children aged 6 to 17. Models were fit without weights.}
+\small
+\input{generated/supp_sample}
+\end{table}
+
+\begin{table}[h]
+\centering
 \caption{Most likely group by sex, 2016 to 2024 (unweighted shares of each sex).}
 \small
 \begin{tabular}{lrr}
@@ -65,19 +73,20 @@ Both kinds & 18\% & 17\% \\
 
 \begin{table}[h]
 \centering
-\caption{Every agreement check at $K=4$: adjusted Rand index (ARI) with a 95\% interval from 500 resamples of children with both labelings held fixed. Pass mark 0.65. The four replication tests and their simulated ranges are in Table~1 and Figure~3 of the paper.}
+\caption{Every agreement check at $K=4$: adjusted Rand index (ARI) with a 95\% interval from 500 resamples of children with both labelings held fixed. Pass mark 0.65. The four replication tests and their simulated ranges are in Table~1 of the paper and Supplementary Table S7.}
 \small
 \begin{tabular}{lll}
 \toprule
-Check & Real & Simulated range of $k$-means agreement \\
+Check & Real & $k$-means agreement in simulated surveys \\
 \midrule
 Held-out years & 0.71 (0.68--0.73) & \\
 2025 forward test & 0.79 (0.76--0.82) & \\
 Ages 6--11 refit & 0.71 (0.69--0.74) & \\
 Ages 12--17 refit & 0.77 (0.76--0.79) & \\
-$k$-means, same $K$ & 0.54 & four types 0.49--0.66; smooth bell 0.47--0.61; \\
+$k$-means, same $K$ & 0.54 & pilot surveys fitted once: \\
+ & & four groups 0.49--0.66; smooth bell 0.47--0.61; \\
  & & two bells 0.45--0.60; blurred copy 0.51--0.74 \\
-``Ever told'' items in place of ``currently has'' & 0.66 (0.64--0.67) & \\
+``Ever told'' items for ``currently has'' & 0.66 (0.64--0.67) & \\
 Survey-weighted fit & 0.77 (0.76--0.79) & \\
 Refit keeping children with blanks & 0.98 (0.98--0.99) & \\
 Bootstrap, least stable group (mean Jaccard) & 0.91 & \\
@@ -87,11 +96,11 @@ Bootstrap, least stable group (mean Jaccard) & 0.91 & \\
 
 \begin{table}[h]
 \centering
-\caption{How fair a copy the simulated surveys are: facts anyone can count, in the real children and across 20 simulated surveys with no types (smooth bell) and 20 with four types like ours.}
+\caption{How fair a copy the pilot simulated surveys are, fitted once to all children: facts anyone can count, in the real children and across 20 simulated surveys with no groups (smooth bell) and 20 with our four groups.}
 \small
 \begin{tabular}{lccc}
 \toprule
-Fact & Real & No types & Four types \\
+Fact & Real & No groups & Four groups \\
 \midrule
 Diagnoses per child, mean & 3.85 & 3.81--3.90 & 3.83--3.92 \\
 Share with none of the 18 & 5.8\% & 5.3--6.2\% & 3.8--4.5\% \\
@@ -104,29 +113,57 @@ Mean gap in pair rates from the real survey & & 0.0026 & 0.0033 \\
 
 \begin{table}[h]
 \centering
-\caption{Prediction of each answer for the 2025 children, from models fit on 2016 to 2024 and adjusted for age, sex and survey year: percentage improvement in log loss over a model that knows only the number of conditions (positive is better).}
+\caption{The separation sweep: four groups with every group's condition rates moved toward the overall rates, keeping the stated share of their fitted distance (1 is as fitted). Pass: surveys of 100 passing all four tests at \PassMark, with a 95\% Wilson interval; stricter: at \StrictMark. Each test: surveys passing the held-out-year, 2025, ages 6--11 and ages 12--17 tests. Bunching: range and surveys at or above the real children; bold where the kind matches.}
 \small
-\begin{tabular}{lrrr}
-\toprule
-Predictor & Severity & Missed care & Emergency visits \\
-\midrule
-Group label & 0.9 & $-1.7$ & $-2.6$ \\
-Group probabilities & 3.1 & $-0.6$ & $-1.8$ \\
-Count and group label & 3.9 & 0.8 & 0.4 \\
-Count and group probabilities & 4.5 & 1.0 & 0.4 \\
-Two scale positions & 4.4 & 0.8 & $-1.0$ \\
-Two scale positions and group label & 4.7 & 0.8 & $-0.9$ \\
-All 18 flags & 4.9 & 1.8 & 1.7 \\
-\bottomrule
-\end{tabular}
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{\input{generated/supp_sweep}}
 \end{table}
 
-% [RESULT NEEDED: Table S6, three-scale replication and clumping (overnight runs of steps 15 and 18 with three scales)]
+\begin{table}[h]
+\centering
+\caption{Each replication test for every kind fitted within age band and survey era: surveys (of 100) passing the test, and surveys agreeing more closely than the real children.}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{\input{generated/supp_tests}}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Sensitivity: the pilot kinds, fitted once to all children instead of within age band and survey era, beside the matched versions used in the paper.}
+\small
+\resizebox{\textwidth}{!}{\input{generated/supp_once}}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Prediction of each answer for the 2025 children, from models fit on 2016 to 2024 and adjusted for age, sex and survey year: percentage improvement in log loss over a model that knows only the number of conditions (positive is better), with 95\% intervals from 200 refits on resampled children (groups and scales held fixed).}
+\small
+\input{generated/supp_prediction}
+\end{table}
+
 
 \begin{figure}[h]
 \centering
 \includegraphics[width=0.75\textwidth]{loadings.png}
 \caption{Slopes of the two-scale latent trait model, with 95\% intervals from 50 bootstrap refits. Each condition loads mainly on one scale; behavior problems load on both.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{replication_by_kind.png}
+\caption{Each replication test for the real children (black line) and for 100 simulated surveys of each kind (one mark per survey), every kind fitted within age band and survey era. Navy: kinds with groups; green: kinds without. Dotted line and shading: the pre-set pass mark (adjusted Rand index \PassMark) and the failing region.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.85\textwidth]{pass_by_mark.png}
+\caption{Surveys of each kind passing all four tests as the pass mark moves. Vertical lines: the pre-set mark (\PassMark) and the stricter mark (\StrictMark), just above the real children's lowest score.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{missed_care_within.png}
+\caption{Missed care by number of reported conditions inside each group, weighted, with 95\% design-based intervals. Bands with no children in a group are empty.}
 \end{figure}
 
 \end{document}

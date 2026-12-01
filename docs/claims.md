@@ -16,7 +16,7 @@ Short forms, each a cut of the paragraph and nothing more:
 | Under the headline | The groups sort autistic children by the other diagnoses their parents report, such as ADHD and anxiety. Finding the same groups again is the test subtype studies treat as their strongest. Here it cannot tell whether children come in types. |
 | Lede, after the headline | So did 41 to 68 of every 100 surveys we simulated with no groups, depending on how those children were built. |
 | One-sentence verdict (opening and step 4) | Real children's diagnoses bunch more than smooth scales allow and less than our four groups imply. Bunching leans toward groups that overlap, the fit score prefers scales, and replication cannot tell the two apart. |
-| Paper lay summary | Studies sort autistic children into subtypes and check them by finding the same groups again in new data. We sorted 8,891 children by the other diagnoses their parents reported and found that simulated surveys with no groups in them often pass that check too. A second check suggests the children fall into groups that overlap, but this survey cannot rule out continuous scales instead. |
+| Paper lay summary | Studies sort autistic children into subtypes and check them by finding the same groups again in new data. We sorted 8,891 children in a US survey by the other diagnoses their parents reported and found that simulated surveys with no groups in them often pass that check too. A second check suggests the children fall into groups that overlap, while a standard measure of fit prefers smooth differences of degree, so this survey cannot tell the two apart. |
 
 What each sentence rests on:
 

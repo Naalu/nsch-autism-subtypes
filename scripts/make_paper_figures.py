@@ -35,7 +35,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 from _common import REPO, log  # noqa: E402
-from nsch_subtypes.matched_kinds import CHECKS, PASS_MARK, STRICT_MARK, TUNED, Summary, replication_scores, summarize  # noqa: E402
+from nsch_subtypes.matched_kinds import CHECKS, PASS_MARK, STRICT_MARK, TUNED, Summary, replication_scores, summarize, verdict  # noqa: E402
 
 TABLES = REPO / "reports" / "tables"
 OUT = REPO / "reports" / "figures" / "results"
@@ -139,7 +139,9 @@ def bunching_by_kind(real: dict, rows: list[Summary]) -> None:
                 ax.text(limit * 0.02, i, "not run", va="center", fontsize=8, style="italic", color="#555")
                 continue
             strip(ax, i, b["values"], s)
-            ax.text(limit * 1.01, i, f"{b['at_or_above']} of {b['n']}", va="center", fontsize=8, color=INK, clip_on=False)
+            matches = verdict(b["at_or_above"], b["n"]) == "matches"
+            label = f"{b['at_or_above']} of {b['n']}" + (", matches" if matches else "")
+            ax.text(limit * 1.01, i, label, va="center", fontsize=8, color=INK, fontweight="bold" if matches else "normal", clip_on=False)
         ax.axvline(value, color=INK, linewidth=2.2, zorder=3)
         ax.text(
             value + limit * 0.01,
