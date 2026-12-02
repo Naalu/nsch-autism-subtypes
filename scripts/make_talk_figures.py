@@ -38,8 +38,8 @@ GROUP_COLORS = ["#80868f", "#0b78a8", "#6b46c1", "#bf5a2a"]
 HUMP = {"two_bells", "gap_1_4", "twobells"}
 DPI = 250
 
-TICK = 13
-LABEL = 15
+TICK = 14
+LABEL = 16
 BIG = 18
 
 
@@ -53,7 +53,7 @@ def setup_fonts(folder: Path | None) -> None:
             font_manager.fontManager.addfont(str(ttf))
     plt.rcParams.update(
         {
-            "font.family": "IBM Plex Sans",
+            "font.family": ["IBM Plex Sans", "DejaVu Sans"],
             "font.size": LABEL,
             "axes.facecolor": BG,
             "figure.facecolor": BG,
@@ -243,7 +243,7 @@ def replay(out: Path) -> None:
         frames.append(Image.open(buf).convert("RGB"))
         durations.append(60)
     durations[0] = 900
-    durations[-1] = 4000
+    durations[-1] = 8000
     pal = [im.quantize(colors=64, method=Image.Quantize.MEDIANCUT) for im in frames]
     pal[0].save(out / "05_replay.gif", save_all=True, append_images=pal[1:], duration=durations, loop=0,
                 optimize=True, disposal=1)
@@ -266,7 +266,7 @@ def replication(out: Path) -> None:
         ("age 12-17 refit", "Ages 12–17 refit (same children)"),
     ]
     fig, ax = plt.subplots(figsize=(8.88, 3.6))
-    fig.subplots_adjust(left=0.43, right=0.97, top=0.9, bottom=0.17)
+    fig.subplots_adjust(left=0.45, right=0.97, top=0.9, bottom=0.19)
     lo, hi = 0.4, 1.0
     ys = list(range(len(rows) + 1))[::-1]
     for y, (key, name) in zip(ys, rows):
@@ -280,9 +280,9 @@ def replication(out: Path) -> None:
     ax.plot([lo, km], [y, y], color=RULE, lw=1.5, zorder=1)
     ax.scatter([km], [y], s=150, facecolor=BG, edgecolor=INK2, lw=1.6, zorder=3)
     ax.text(km + 0.025, y, f"{km:.2f}", va="center", fontsize=LABEL, color=INK2)
-    ax.text(-0.02, y + 0.12, "k-means, a second method", transform=ax.get_yaxis_transform(), ha="right",
+    ax.text(-0.02, y + 0.12, "k-means, swapped in later", transform=ax.get_yaxis_transform(), ha="right",
             va="center", fontsize=LABEL, color=INK2)
-    ax.text(-0.02, y - 0.3, "not one of the four tests", transform=ax.get_yaxis_transform(), ha="right",
+    ax.text(-0.02, y - 0.3, "0.49 to 0.66 on group surveys too", transform=ax.get_yaxis_transform(), ha="right",
             va="center", fontsize=TICK, color=INK2)
     ax.plot([-0.75, 1.0], [0.5, 0.5], transform=ax.get_yaxis_transform(), color=RULE, lw=1, clip_on=False)
     ax.axvline(mark, color=INK2, lw=1.2, ls=(0, (4, 3)), zorder=2)
@@ -359,7 +359,7 @@ def separation(out: Path) -> None:
         ys = [k["pass"] for k in sweep]
         if step == 2:
             ax.axhspan(lo_ng, hi_ng, color=GREEN, alpha=0.14, lw=0, zorder=0)
-            ordered = sorted(nogroups, key=lambda k: k["pass"])
+            ordered = sorted([k for k in nogroups if k["key"] != "gap_1_4"], key=lambda k: k["pass"])
             slots = [k["pass"] for k in ordered]
             for _ in range(50):  # spread the labels so that none overlap
                 for j in range(1, len(slots)):
@@ -382,7 +382,7 @@ def separation(out: Path) -> None:
                     fontsize=TICK, color=NAVY,
                     arrowprops=dict(arrowstyle="-", color=NAVY, lw=1, shrinkA=2, shrinkB=6))
         low = kinds["sep_0_8"]
-        ax.annotate(f"Twenty percent closer: {low['pass']}", xy=(0.8, low["pass"]), xytext=(0.62, 30),
+        ax.annotate(f"Twenty percent closer: {low['pass']}", xy=(0.8, low["pass"]), xytext=(0.585, 26),
                     fontsize=TICK, color=NAVY,
                     arrowprops=dict(arrowstyle="-", color=NAVY, lw=1, shrinkA=2, shrinkB=6))
         top = kinds["four_groups"]
@@ -415,31 +415,32 @@ def choose_k(out: Path) -> None:
     }
     groups = {"four_groups", "sep_0_9"}
     rows = sims["select_k"]
-    fig, ax = plt.subplots(figsize=(8.88, 3.75))
-    fig.subplots_adjust(left=0.36, right=0.95, top=0.97, bottom=0.17)
-    for i, r in enumerate(rows):
-        y = len(rows) - 1 - i + (0.35 if r["key"] in groups else 0)
-        color = NAVY if r["key"] in groups else GREEN
-        v = r["chose_four_and_pass"]
-        hump = r["key"] in HUMP
-        ax.barh(y, v, height=0.62, color=BG if hump else color, edgecolor=color, hatch="////" if hump else None,
-                lw=1.4 if hump else 0, alpha=1 if r["key"] in groups or hump else 0.85)
-        ax.text(v + 1.5, y, str(v), va="center", fontsize=LABEL, fontweight="bold", color=color)
-        ax.text(-2, y - 0.05, names[r["key"]], ha="right", va="center", fontsize=LABEL, color=INK)
-    ax.text(-2, len(rows) - 1 + 0.35 + 0.62, "Built with groups", ha="right", va="center", fontsize=TICK,
-            color=NAVY, fontweight="bold")
-    ax.text(-2, len(rows) - 3 + 0.62, "Built without groups", ha="right", va="center", fontsize=TICK,
-            color=GREEN, fontweight="bold")
-    ax.set_xlim(0, 105)
-    ax.set_ylim(-0.5, len(rows) + 0.5)
-    ax.set_yticks([])
-    ax.spines["left"].set_visible(False)
-    ax.set_xticks([0, 25, 50, 75, 100])
-    ax.set_xlabel("Surveys that chose four groups and then passed all four tests, of 100", fontsize=TICK,
-                  color=INK2)
-    ax.grid(axis="x", color=RULE, lw=0.8)
-    ax.set_axisbelow(True)
-    save(fig, out, "09_choose_k")
+    for step in (1, 2):
+        fig, ax = plt.subplots(figsize=(8.88, 3.75))
+        fig.subplots_adjust(left=0.41, right=0.95, top=0.97, bottom=0.17)
+        for i, r in enumerate(rows):
+            y = len(rows) - 1 - i + (0.35 if r["key"] in groups else 0)
+            color = NAVY if r["key"] in groups else GREEN
+            v = r["chose_four_and_pass"]
+            show = step == 2 or r["key"] in groups
+            if show:
+                ax.barh(y, v, height=0.62, color=color, alpha=1 if r["key"] in groups else 0.85, lw=0)
+                ax.text(v + 1.5, y, str(v), va="center", fontsize=LABEL, fontweight="bold", color=color)
+            ax.text(-2, y - 0.05, names[r["key"]], ha="right", va="center", fontsize=LABEL, color=INK)
+        ax.text(-2, len(rows) - 1 + 0.35 + 0.62, "Built with groups", ha="right", va="center", fontsize=TICK,
+                color=NAVY, fontweight="bold")
+        ax.text(-2, len(rows) - 3 + 0.62, "Built without groups", ha="right", va="center", fontsize=TICK,
+                color=GREEN, fontweight="bold")
+        ax.set_xlim(0, 105)
+        ax.set_ylim(-0.5, len(rows) + 0.5)
+        ax.set_yticks([])
+        ax.spines["left"].set_visible(False)
+        ax.set_xticks([0, 25, 50, 75, 100])
+        ax.set_xlabel("Of 100 surveys: chose four groups, then passed all four tests", fontsize=TICK,
+                      color=INK2)
+        ax.grid(axis="x", color=RULE, lw=0.8)
+        ax.set_axisbelow(True)
+        save(fig, out, f"09_choose_k_{step}")
 
 
 # ---------------------------------------------------------------- slides 10 and 11: strips
@@ -451,7 +452,7 @@ def strips(out: Path, name: str, rows, real: dict, panels, values, xlim, ticks, 
     for show_real in real_steps:
         fig, axes = plt.subplots(1, len(panels), figsize=(8.88, 3.75), sharey=True)
         axes = list(axes) if len(panels) > 1 else [axes]
-        fig.subplots_adjust(left=0.3, right=0.98, top=0.86, bottom=0.17, wspace=0.12)
+        fig.subplots_adjust(left=0.34, right=0.955, top=0.86, bottom=0.17, wspace=0.2)
         for ax, (pkey, ptitle), (lo, hi), tks in zip(axes, panels, xlim, ticks):
             for i, (key, label, family, bold, *rest) in enumerate(rows):
                 faded = bool(rest and rest[0])
@@ -461,22 +462,22 @@ def strips(out: Path, name: str, rows, real: dict, panels, values, xlim, ticks, 
                     continue
                 jit = [((j * 37) % 17 / 16 - 0.5) * 0.42 for j in range(len(vs))]
                 if family == "groups":
-                    ax.scatter(vs, [y + d for d in jit], marker="s", s=18, color=NAVY, alpha=0.18 if faded else 0.55,
+                    ax.scatter(vs, [y + d for d in jit], marker="s", s=18, color=NAVY, alpha=0.3 if faded else 0.55,
                                lw=0)
                 else:
                     ax.scatter(vs, [y + d for d in jit], marker="o", s=22,
                                facecolor=GREEN if key in HUMP else "none", edgecolor=GREEN,
-                               alpha=0.22 if faded else (0.6 if key in HUMP else 0.85), lw=1)
+                               alpha=0.35 if faded else (0.6 if key in HUMP else 0.85), lw=1)
                 ax.axhline(y, color=RULE, lw=0.6, zorder=0)
             if zero:
                 ax.axvline(0, color=INK2, lw=0.9, ls=(0, (2, 2)), zorder=0)
             if show_real:
                 rv = real[pkey]
                 ax.axvline(rv, color=INK, lw=2.6, zorder=4)
-                right = (rv - lo) / (hi - lo) > 0.6
+                right = (rv - lo) / (hi - lo) > 0.5
                 ax.text(rv + (-1 if right else 1) * (hi - lo) * 0.015, len(rows) - 0.45, real_label(rv),
                         ha="right" if right else "left", va="bottom", fontsize=TICK, fontweight="bold", color=INK)
-            ax.set_title(ptitle, fontsize=LABEL, loc="left", pad=22, color=INK, fontweight="bold")
+            ax.set_title(ptitle, fontsize=TICK + 1, loc="left", pad=22, color=INK, fontweight="bold")
             ax.set_xlim(lo, hi)
             ax.set_xticks(tks)
             ax.set_xticklabels([signed(t) if zero else f"{t:,}" for t in tks])
@@ -490,8 +491,8 @@ def strips(out: Path, name: str, rows, real: dict, panels, values, xlim, ticks, 
             if r[3]:
                 tick.set_fontweight("bold")
             if len(r) > 4 and r[4]:
-                tick.set_alpha(0.55)
-        fig.text(0.3 + 0.68 / 2, 0.03, xlabel, ha="center", fontsize=TICK, color=INK2)
+                tick.set_alpha(0.75)
+        fig.text(0.34 + 0.64 / 2, 0.03, xlabel, ha="center", fontsize=TICK, color=INK2)
         save(fig, out, name if len(real_steps) == 1 else f"{name}_{1 if not show_real else 2}")
 
 
@@ -526,10 +527,10 @@ def fit(out: Path) -> None:
         ("bell", "Smooth bell", "scales", False),
     ]
     strips(out, "11_fit", rows, f["real"],
-           [("four", "Four groups minus four scales"), ("eight", "Eight groups minus four scales")],
+           [("four", "Four groups vs four scales"), ("eight", "Eight groups vs four scales")],
            lambda key, panel: f["generators"][key][panel]["values"],
-           [(-1000, 2100), (-500, 1400)], [[-1000, 0, 1000, 2000], [0, 1000]],
-           "BIC gap per simulated survey: left of 0 favors groups, right of 0 favors scales",
+           [(-1000, 2100), (-1000, 2100)], [[-1000, 0, 1000, 2000], [0, 1000, 2000]],
+           "BIC gap per simulated survey:   \u2190 favors groups   |   favors scales \u2192",
            lambda v: f"Real children {signed(v)}", real_steps=(False, True), zero=True)
 
 
@@ -540,36 +541,69 @@ def care(out: Path) -> None:
     o = load("extras.json")["outcomes"]["forgone_care"]
     pred = [r for r in load("simulations.json")["prediction"] if r["outcome"] == "forgone_care"]
     label = next(r for r in pred if r["model"] == "class")
-    group_names = ["Fewer\nreported", "Develop-\nmental", "Mental\nhealth", "Both"]
-    fig, axes = plt.subplots(1, 2, figsize=(8.88, 3.6), sharey=True)
-    fig.subplots_adjust(left=0.1, right=0.98, top=0.84, bottom=0.2, wspace=0.12)
-    panels = [
-        (axes[0], "By group", group_names, o["by_group"], GROUP_COLORS),
-        (axes[1], "By number of diagnoses", [r["label"] for r in o["by_count"]], o["by_count"],
-         None),
-    ]
-    for ax, title, names, rows, colors in panels:
-        xs = range(len(rows))
-        shares = [r["share"] * 100 for r in rows]
-        if colors is None:
-            ax.bar(xs, shares, color=BG, edgecolor=INK2, lw=1.8, width=0.66)
-        else:
-            ax.bar(xs, shares, color=colors, width=0.66)
-        for x, r, s in zip(xs, rows, shares):
-            ax.plot([x, x], [r["low"] * 100, r["high"] * 100], color=INK, lw=1.2)
-            ax.text(x, r["high"] * 100 + 1, f"{s:.1f}%", ha="center", va="bottom", fontsize=TICK, color=INK)
-        ax.set_xticks(list(xs))
-        ax.set_xticklabels(names, fontsize=12)
-        ax.set_title(title, fontsize=LABEL, loc="left", fontweight="bold", pad=12)
-        ax.grid(axis="y", color=RULE, lw=0.8)
-        ax.set_axisbelow(True)
-        ax.tick_params(axis="x", length=0)
-    axes[0].set_ylim(0, 33)
-    axes[0].set_yticks([0, 10, 20, 30])
-    axes[0].set_yticklabels(["0", "10%", "20%", "30%"])
-    axes[0].set_ylabel("Missed care, past year", fontsize=TICK, color=INK2)
-    save(fig, out, "12_care")
+    group_names = ["Fewer\nreported", "Develop.\nand language", "Mental health\nand behavior", "Both"]
+    for step in (1, 2):
+        fig, axes = plt.subplots(1, 2, figsize=(8.88, 3.6), sharey=True, gridspec_kw={"width_ratios": [1.3, 1]})
+        fig.subplots_adjust(left=0.1, right=0.98, top=0.84, bottom=0.2, wspace=0.1)
+        panels = [
+            (axes[0], "By group", group_names, o["by_group"], GROUP_COLORS),
+            (axes[1], "By number of diagnoses", [r["label"] for r in o["by_count"]], o["by_count"], None),
+        ]
+        for n, (ax, title, names, rows, colors) in enumerate(panels):
+            ax.grid(axis="y", color=RULE, lw=0.8)
+            ax.set_axisbelow(True)
+            ax.tick_params(axis="x", length=0)
+            if step == 1 and n == 1:
+                ax.set_xticks([])
+                ax.spines["bottom"].set_color(BG)
+                continue
+            xs = range(len(rows))
+            shares = [r["share"] * 100 for r in rows]
+            if colors is None:
+                ax.bar(xs, shares, color=BG, edgecolor=INK2, lw=1.8, width=0.66)
+            else:
+                ax.bar(xs, shares, color=colors, width=0.66)
+            for x, r, sh in zip(xs, rows, shares):
+                ax.plot([x, x], [r["low"] * 100, r["high"] * 100], color=INK, lw=1.2)
+                ax.text(x, r["high"] * 100 + 1, f"{sh:.1f}%", ha="center", va="bottom", fontsize=TICK, color=INK)
+            ax.set_xticks(list(xs))
+            ax.set_xticklabels(names, fontsize=12)
+            ax.set_title(title, fontsize=LABEL, loc="left", fontweight="bold", pad=12)
+        axes[0].set_ylim(0, 33)
+        axes[0].set_yticks([0, 10, 20, 30])
+        axes[0].set_yticklabels(["0", "10%", "20%", "30%"])
+        axes[0].set_ylabel("Missed care, past year", fontsize=TICK, color=INK2)
+        save(fig, out, f"12_care_{step}")
     print(f"label in place of count: {label['improvement']:.1f}% ({label['refit_low']:.1f} to {label['refit_high']:.1f})")
+
+
+# ---------------------------------------------------------------- closing: the four verdicts
+
+
+def verdict(out: Path) -> None:
+    """The four checks and what each one said, in the order of the talk."""
+    m = load("simulations.json")["matched"]
+    ng = [k["pass"] for k in m["kinds"] if k["family"] == "scales"]
+    ck = max(r["chose_four_and_pass"] for r in m["select_k"] if r["key"] not in ("four_groups", "sep_0_9"))
+    rows = [
+        ("1  Replication", f"surveys with no groups pass {min(ng)} to {max(ng)} times in 100", "can't tell", INK2),
+        ("2  Number of groups", f"no-group surveys still end like ours up to {ck} in 100", "can't tell", INK2),
+        ("3  Bunching", "tuned models with and without groups both match", "can't tell", INK2),
+        ("4  Fit score", "real children past every survey built with groups", "favors scales", GREEN),
+    ]
+    fig = plt.figure(figsize=(8.88, 2.3))
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.set_xlim(0, 8.88)
+    ax.set_ylim(2.3, 0)
+    ax.axis("off")
+    for i, (name, what, said, color) in enumerate(rows):
+        y = 0.3 + i * 0.55
+        ax.text(0.05, y, name, fontsize=17, fontweight="bold", va="center", color=INK)
+        ax.text(2.55, y, what, fontsize=15, va="center", color=INK2)
+        ax.text(8.83, y, said, fontsize=17, fontweight="bold", va="center", ha="right", color=color)
+        if i < 3:
+            ax.plot([0.05, 8.83], [y + 0.275, y + 0.275], color=RULE, lw=0.9)
+    save(fig, out, "14_verdict")
 
 
 # ---------------------------------------------------------------- backup: the fit table
@@ -607,7 +641,8 @@ def main() -> None:
     args = ap.parse_args()
     setup_fonts(args.fonts)
     args.out.mkdir(parents=True, exist_ok=True)
-    for make in (fit_table, litman, answers, child_map, replay, replication, design, separation, choose_k, bunching, fit, care):
+    for make in (fit_table, litman, answers, child_map, replay, replication, design, separation, choose_k, bunching, fit, care,
+                 verdict):
         make(args.out)
     child_map(args.out, rings=False)
 
