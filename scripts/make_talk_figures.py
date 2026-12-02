@@ -135,7 +135,7 @@ def answers(out: Path) -> None:
     ax.set_xlim(0, 8.88)
     ax.set_ylim(2.05, 0)
     ax.axis("off")
-    xs = [0.1, 2.35, 5.15, 7.15]
+    xs = [0.1, 2.6, 5.35, 7.25]
     for x, (head, flags) in zip(xs, columns):
         ax.text(x, 0.12, head, fontsize=TICK, color=INK2, va="center")
         for j, f in enumerate(flags):
