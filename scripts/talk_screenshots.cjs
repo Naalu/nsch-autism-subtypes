@@ -1,0 +1,27 @@
+const { chromium } = require('playwright'); const out = process.argv[2];
+(async () => {
+  const b = await chromium.launch(); const base = 'http://localhost:4173/nsch-autism-subtypes/';
+  const p = await b.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 2 });
+  await p.goto(base); await p.getByRole('application').waitFor(); await p.waitForTimeout(1200);
+  await p.screenshot({ path: `${out}/first.png` });
+  await p.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 500) { scrollTo(0, y); await new Promise(r => setTimeout(r, 110)); } });
+  await p.waitForTimeout(1500);
+  await p.addStyleTag({ content: 'nav.guide{position:static !important}' });
+  const shot = async (sel, name) => { try { await p.locator(sel).first().screenshot({ path: `${out}/${name}.png` }); console.log('ok', name); } catch (e) { console.log('FAIL', name, e.message.split('\n')[0]); } };
+  await shot('#child', 'child');
+  await shot('#child figure.flip', 'flip');
+  await shot('[role=application]', 'map');
+  await shot('#tests figure.checks', 'checks');
+  await shot('#tests', 'tests');
+  await shot('#apart', 'apart');
+  await shot('figure.fit-strips', 'fitstrips');
+  await shot('#fit', 'fit');
+  await shot('figure.care', 'care');
+  await shot('#meaning', 'meaning');
+  await p.goto(base + 'explore/'); await p.getByRole('application').waitFor(); await p.waitForTimeout(1500);
+  await p.screenshot({ path: `${out}/explore.png` });
+  await p.screenshot({ path: `${out}/explore-full.png`, fullPage: true });
+  await p.goto(base + 'evidence/'); await p.waitForTimeout(1000);
+  await p.screenshot({ path: `${out}/evidence.png` });
+  await b.close();
+})();
