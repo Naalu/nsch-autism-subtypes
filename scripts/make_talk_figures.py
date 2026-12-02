@@ -140,7 +140,7 @@ def answers(out: Path) -> None:
     ax.axis("off")
     xs = [0.05, 2.4, 5.1, 7.1]
     for x, (head, flags) in zip(xs, columns):
-        ax.text(x, 0.12, head, fontsize=TICK, color=INK2, va="center")
+        ax.text(x, 0.12, head, fontsize=13, color=INK2, va="center")
         for j, f in enumerate(flags):
             y = 0.5 + j * 0.33
             on = f in EXAMPLE
@@ -148,7 +148,7 @@ def answers(out: Path) -> None:
                 ax.scatter([x + 0.07], [y], s=60, color=INK)
             else:
                 ax.plot([x + 0.01, x + 0.13], [y, y], color=FAINT, lw=1.6)
-            ax.text(x + 0.24, y, SHORT[f], fontsize=TICK, va="center", color=INK if on else INK2,
+            ax.text(x + 0.24, y, SHORT[f], fontsize=13, va="center", color=INK if on else INK2,
                     fontweight="bold" if on else "normal")
     save(fig, out, "03_answers")
 
