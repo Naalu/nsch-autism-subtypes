@@ -26,6 +26,8 @@ STRICT_MARK = 0.7095  # just above the real children's lowest score (0.709); cho
 REAL_BUNCHING_4 = "lumpiness_direct_scales4.csv"  # holds the real children's four-scale score
 SEPARATIONS = (0.6, 0.7, 0.8, 0.85, 0.9, 0.925, 0.95)
 TUNED = 0.9  # the separation chosen because its two-scale bunching matches the real children's
+BELL_GAPS = (1.1, 1.2, 1.3, 1.4, 1.5, 2.0)  # the two bells moved apart (second round of cluster runs)
+BELL_TUNED = 1.4  # the smallest gap at which the two bells match on both bunching measures
 
 
 @dataclass(frozen=True)
@@ -40,6 +42,7 @@ class Kind:
     bunching4: str | None
     separation: float | None = None
     note: str = ""
+    gap: float | None = None  # two bells moved apart: the multiple of the fitted distance between them
 
 
 def _sep(s: float) -> Kind:
@@ -111,6 +114,26 @@ MATCHED: tuple[Kind, ...] = (
         note="inherits the real children's own estimated spread",
     ),
 )
+
+
+def _gap(g: float) -> Kind:
+    """Two bells by age and era, moved apart to ``g`` times their fitted distance (steps 15 and 18 --bell-gap)."""
+    return Kind(
+        f"gap_{g:g}".replace(".", "_"),
+        f"No groups: two bells {round(100 * (g - 1))}% further apart",
+        "scales",
+        f"replication_calibration_mixture4_age-year_gap{g:g}.csv",
+        f"lumpiness_mixture2_2d_age-year_gap{g:g}.csv",
+        f"lumpiness_mixture2_2d_age-year_gap{g:g}_measure4.csv",
+        gap=g,
+    )
+
+
+# The scale model's own tuned setting, the counterpart of the groups' separation sweep.
+BELL_SWEEP: tuple[Kind, ...] = tuple(_gap(g) for g in BELL_GAPS)
+BELL_APART = _gap(BELL_TUNED)
+MATCHED = (*MATCHED, BELL_APART)
+
 FITTED_ONCE: tuple[Kind, ...] = (
     Kind("four_groups_once", "Four groups, fitted once", "groups", "replication_calibration.csv:4 classes", "lumpiness_types.csv:4 types", None),
     Kind("four_scales_once", "No groups: smooth bell, fitted once", "scales", "replication_calibration_scales4.csv:continuum", None, f"{REAL_BUNCHING_4}:bell"),
@@ -262,3 +285,91 @@ def position(at_or_above: int, n: int) -> str:
     if found == "too smooth":
         return "near the high end"
     return "inside the range"
+
+
+# Second round: the stability rule for K inside every simulated survey (step 15 --select-k).
+SELECT_K = {
+    "four_groups": "replication_calibration_types4_age-year_selectk.csv",
+    "sep_0_9": "replication_calibration_types4_age-year_sep0.9_selectk.csv",
+    "two_bells": "replication_calibration_mixture4_age-year_selectk.csv",
+    "smooth_bell": "replication_calibration_scales4_age-year_selectk.csv",
+    "three_scales": "replication_calibration_scales3_age-year_selectk.csv",
+    "blurred_copy": "replication_calibration_blurred4_age-year_selectk.csv",
+}
+
+
+@dataclass
+class SelectK:
+    """What the whole pipeline (choose K by stability, then replicate) gives in one kind's surveys."""
+
+    key: str
+    surveys: int
+    chose: dict  # K -> surveys whose stability rule chose it
+    chose_four: int
+    chose_four_and_pass: int  # the real children's result: K = 4 chosen and all four tests passed
+    rerun_pass: int  # all four tests passed in this rerun (cell models refitted; compare with the first run)
+    interval: tuple[float, float]
+
+
+def select_k(tables: Path) -> list[SelectK]:
+    """One :class:`SelectK` per kind whose --select-k table is present."""
+    out = []
+    for key, name in SELECT_K.items():
+        path = Path(tables) / name
+        if not path.exists():
+            continue
+        table = pd.read_csv(path)
+        wide = table[table["data"] != "real"].pivot_table(index="replicate", columns="check", values="ari")
+        chosen = wide["selected K"].round().astype(int)
+        passed = (wide[list(CHECKS)] >= PASS_MARK).all(axis=1)
+        both = int(((chosen == 4) & passed).sum())
+        out.append(
+            SelectK(
+                key,
+                len(wide),
+                {int(k): int(n) for k, n in chosen.value_counts().sort_index().items()},
+                int((chosen == 4).sum()),
+                both,
+                int(passed.sum()),
+                wilson(both, len(wide)),
+            )
+        )
+    return out
+
+
+# Second round: the fit score under known truth (step 26).
+FIT_GENERATORS = {
+    "groups": "Four groups as fitted",
+    "tuned": "Four groups 10% closer",
+    "bell": "No groups: four scales, one bell",
+    "twobells": "No groups: four scales, two bells",
+}
+
+
+def fit_calibration(tables: Path) -> tuple[dict, dict]:
+    """The real children's BIC gaps and, per generating model, the range of the same gaps in its surveys.
+
+    A gap is a group model's BIC minus four scales' BIC, so a positive gap favors scales.
+    Returns ``(real, by_generator)``; each generator maps ``"four"`` and ``"eight"`` to
+    ``{"n", "low", "median", "high", "at_or_above"}`` (surveys whose gap is at least the real one).
+    """
+    real: dict = {}
+    out: dict = {}
+    for key in FIT_GENERATORS:
+        path = Path(tables) / f"fit_calibration_{key}.csv"
+        if not path.exists():
+            continue
+        wide = pd.read_csv(path).pivot_table(index=["data", "replicate"], columns="check", values="bic")
+        gaps = {"four": wide["4 groups"] - wide["four scales"], "eight": wide["8 groups"] - wide["four scales"]}
+        real = {name: float(g.loc["real"].iloc[0]) for name, g in gaps.items()}
+        out[key] = {
+            name: {
+                "n": int(len(g.loc[key])),
+                "low": float(g.loc[key].min()),
+                "median": float(g.loc[key].median()),
+                "high": float(g.loc[key].max()),
+                "at_or_above": int((g.loc[key] >= real[name]).sum()),
+            }
+            for name, g in gaps.items()
+        }
+    return real, out

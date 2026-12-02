@@ -108,3 +108,40 @@ def test_stated_verdicts_follow_the_rule(summaries):
         s = summaries[key]
         assert verdict(s.bunching2["at_or_above"], s.bunching2["n"]) == two, key
         assert verdict(s.bunching4["at_or_above"], s.bunching4["n"]) == four, key
+
+
+def _table_after(heading: str) -> list[list[str]]:
+    """Rows of the first Markdown table whose header line starts with ``heading``."""
+    lines = CLAIMS.read_text().splitlines()
+    start = next(i for i, line in enumerate(lines) if line.startswith(heading))
+    rows = []
+    for line in lines[start + 2 :]:
+        if not line.startswith("|"):
+            break
+        rows.append([cell.strip() for cell in line.strip("|").split("|")])
+    return rows
+
+
+def test_second_round_select_k_table():
+    from nsch_subtypes.matched_kinds import select_k
+
+    found = {s.key: s for s in select_k(TABLES)}
+    order = ["four_groups", "sep_0_9", "two_bells", "smooth_bell", "three_scales", "blurred_copy"]
+    rows = _table_after("| Kind | Stability rule chose")
+    assert len(rows) == len(order)
+    for key, row in zip(order, rows, strict=True):
+        s = found[key]
+        assert row[1] == ", ".join(f"{k} ({n})" for k, n in s.chose.items()), key
+        assert int(row[2]) == s.chose_four_and_pass, key
+        assert int(row[3]) == s.rerun_pass, key
+
+
+def test_second_round_fit_table():
+    from nsch_subtypes.matched_kinds import fit_calibration
+
+    real, found = fit_calibration(TABLES)
+    rows = _table_after("| Surveys from | Four groups minus four scales")
+    for key, row in zip(["groups", "tuned", "bell", "twobells"], rows, strict=False):
+        low, high = round(found[key]["four"]["low"]), round(found[key]["four"]["high"])
+        assert row[1].startswith(f"{low:+,d} to {high:+,d}".replace("-", "−")), key
+    assert rows[-1][1] == f"{round(real['four']):+,d}"
