@@ -229,8 +229,8 @@ def replay(out: Path) -> None:
             n = seq[:shown].count(g)
             ax.text(0.05, 0.28 + j * 0.42, f"{n}", fontsize=22, fontweight="bold", color=GROUP_COLORS[g], va="center")
             ax.text(0.68, 0.28 + j * 0.42, names[g], fontsize=LABEL, color=INK, va="center")
-        ax.text(4.55, 0.70, f"of {shown} redraws", fontsize=TICK, color=INK2, va="center", ha="right")
-        size, gap, top = 0.19, 0.02, 1.05
+        ax.text(0.05, 0.28 + 2 * 0.42 - 0.08, f"of {len(seq)} redraws of the families", fontsize=TICK, color=INK2, va="center")
+        size, gap, top = 0.19, 0.02, 1.18
         for i in range(len(seq)):
             r, c = divmod(i, cols)
             x, y = 0.05 + c * (size + gap), top + r * (size + gap)
@@ -321,7 +321,7 @@ def design(out: Path) -> None:
 
         box(0.02, 1.35, 1.75, 1.0, "8,891 real\nchildren", INK, bold=True)
         box(2.35, 2.1, 2.65, 1.5, "\nfour as fitted, pulled\ncloser, six or eight", NAVY, size=14)
-        box(2.35, 0.02, 2.65, 1.85, "\nsmooth bell, three scales,\nblurred copy, two bells\n(one small hump)", GREEN, size=14)
+        box(2.35, 0.02, 2.65, 1.85, "\nsmooth bell, three scales,\nblurred copy, two bells\n(one small subgroup)", GREEN, size=14)
         ax.text(2.49, 3.32, "With groups", color=NAVY, fontsize=LABEL, fontweight="bold", va="center")
         ax.text(2.49, 1.62, "No groups", color=GREEN, fontsize=LABEL, fontweight="bold", va="center")
         arrow(1.79, 2.0, 2.33, 2.75)
@@ -339,7 +339,7 @@ def design(out: Path) -> None:
 # ---------------------------------------------------------------- slide 8: separation
 
 
-NG_NAMES = {"three_scales": "Three scales", "two_bells": "Two bells (small hump)", "smooth_bell": "Smooth bell",
+NG_NAMES = {"three_scales": "Three scales", "two_bells": "Two bells (small subgroup)", "smooth_bell": "Smooth bell",
             "blurred_copy": "Blurred copy", "gap_1_4": "Two bells, 40% further apart"}
 
 
@@ -408,7 +408,7 @@ def choose_k(out: Path) -> None:
     names = {
         "four_groups": "Four groups as fitted",
         "sep_0_9": "Four groups, ten percent closer",
-        "two_bells": "Two bells (small hump)",
+        "two_bells": "Two bells (small subgroup)",
         "smooth_bell": "Smooth bell",
         "three_scales": "Three scales",
         "blurred_copy": "Blurred copy",
@@ -500,21 +500,26 @@ def bunching(out: Path) -> None:
     sims = load("simulations.json")["matched"]
     kinds = {k["key"]: k for k in sims["kinds"]}
     rows = [
-        ("four_groups", "Four groups as fitted", "groups", False, True),
-        ("sep_0_9", "Ten percent closer (tuned)", "groups", True, False),
-        ("smooth_bell", "Smooth bell", "scales", False, True),
-        ("two_bells", "Two bells (small hump)", "scales", False, True),
-        ("gap_1_4", "Two bells, 40% apart (tuned)", "scales", True, False),
+        ("four_groups", "Four groups as fitted", "groups", False),
+        ("sep_0_9", "Ten percent closer (tuned)", "groups", True),
+        ("smooth_bell", "Smooth bell", "scales", False),
+        ("two_bells", "Two bells (small subgroup)", "scales", False),
+        ("gap_1_4", "Two bells pushed apart (tuned)", "scales", True),
     ]
+    tuned = {"sep_0_9", "gap_1_4"}
+    real = {"bunching2": sims["real"]["bunching2"]}
 
-    def values(key, panel):
+    def values(key, panel, show_tuned=True):
         b = kinds[key][panel]
-        return b["values"] if b else None
+        if not b or (key in tuned and not show_tuned):
+            return None
+        return b["values"]
 
-    strips(out, "10_bunching", rows, {"bunching2": sims["real"]["bunching2"]},
-           [("bunching2", "")], values, [(0, 230)], [[0, 50, 100, 150, 200]],
-           "Bunching on two scales: how far the spread departs from one bell",
-           lambda v: f"Real children {v:,.0f}", real_steps=(False, True))
+    common = dict(panels=[("bunching2", "")], xlim=[(0, 230)], ticks=[[0, 50, 100, 150, 200]],
+                  xlabel="Bunching on two scales: how far the spread departs from one bell",
+                  real_label=lambda v: f"Real children {v:,.0f}")
+    strips(out, "10_bunching_1", rows, real, values=lambda k, p: values(k, p, False), real_steps=(False,), **common)
+    strips(out, "10_bunching_2", rows, real, values=values, real_steps=(True,), **common)
 
 
 def fit(out: Path) -> None:
@@ -523,7 +528,7 @@ def fit(out: Path) -> None:
         ("groups", "Four groups as fitted", "groups", False),
         ("tuned", "Ten percent closer", "groups", False),
         ("eight", "Eight groups", "groups", False),
-        ("twobells", "Two bells (small hump)", "scales", False),
+        ("twobells", "Two bells (small subgroup)", "scales", False),
         ("bell", "Smooth bell", "scales", False),
     ]
     strips(out, "11_fit", rows, f["real"],
@@ -586,9 +591,9 @@ def verdict(out: Path) -> None:
     ng = [k["pass"] for k in m["kinds"] if k["family"] == "scales"]
     ck = max(r["chose_four_and_pass"] for r in m["select_k"] if r["key"] not in ("four_groups", "sep_0_9"))
     rows = [
-        ("1  Replication", f"surveys with no groups pass {min(ng)} to {max(ng)} times in 100", "can't tell", INK2),
-        ("2  Number of groups", f"no-group surveys still end like ours up to {ck} in 100", "can't tell", INK2),
-        ("3  Bunching", "tuned models with and without groups both match", "can't tell", INK2),
+        ("1  Replication", f"surveys with no groups pass {min(ng)} to {max(ng)} times in 100", "weak", INK2),
+        ("2  Number of groups", f"no-group surveys still end like ours up to {ck} in 100", "weak", INK2),
+        ("3  Bunching", "tuned models with and without groups both match", "can't decide", INK2),
         ("4  Fit score", "real children past every survey built with groups", "favors scales", GREEN),
     ]
     fig = plt.figure(figsize=(8.88, 2.3))
