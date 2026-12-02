@@ -188,9 +188,18 @@ def select_k_payload(s) -> dict:
 
 
 def fit_payload(tables: Path) -> dict | None:
-    """BIC gaps (group model minus four scales; positive favors scales), real and in each generator's surveys."""
+    """BIC gaps (group model minus four scales; positive favors scales), real and in each generator's surveys.
+
+    Each generator also carries every survey's gaps (``values``), for the story's strip chart."""
     real, by_generator = fit_calibration(tables)
-    return {"real": real, "generators": by_generator} if by_generator else None
+    if not by_generator:
+        return None
+    for gen, summary in by_generator.items():
+        wide = pd.read_csv(tables / f"fit_calibration_{gen}.csv").pivot_table(index=["data", "replicate"], columns="check", values="bic")
+        for k, name in ((4, "four"), (8, "eight")):
+            gaps = (wide[f"{k} groups"] - wide["four scales"]).loc[gen]
+            summary[name]["values"] = [round(float(v), 1) for v in gaps.to_numpy()]
+    return {"real": real, "generators": by_generator}
 
 
 def main() -> None:

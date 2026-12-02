@@ -341,6 +341,7 @@ def select_k(tables: Path) -> list[SelectK]:
 FIT_GENERATORS = {
     "groups": "Four groups as fitted",
     "tuned": "Four groups 10% closer",
+    "eight": "Eight groups as fitted",
     "bell": "No groups: four scales, one bell",
     "twobells": "No groups: four scales, two bells",
 }

@@ -31,6 +31,7 @@
 	const others = $derived(matched.kinds.filter((k) => k.separation === null && drawable(k)));
 	const pct = (k: MatchedKind) => (100 * k.pass) / k.surveys;
 	const short = (k: MatchedKind) => {
+		if (k.key === 'gap_1_4') return 'Two bells, 40% apart';
 		const name = k.label.replace('No groups: ', '');
 		return name[0].toUpperCase() + name.slice(1);
 	};
@@ -43,7 +44,8 @@
 		smooth_bell: [-9, 17, 'end'],
 		six_groups: [8, 15, 'start'],
 		eight_groups: [44, 20, 'start'],
-		blurred_copy: [8, 15, 'start']
+		blurred_copy: [8, 15, 'start'],
+		gap_1_4: [9, -9, 'start']
 	};
 	const color = (k: MatchedKind) => (k.family === 'groups' ? WORLD.types : WORLD.scales);
 	const describe = (k: MatchedKind) =>
@@ -107,6 +109,8 @@
 				<polygon points="{cx - 6},{cy - 5} {cx + 6},{cy - 5} {cx},{cy + 6}" fill="#fff" stroke={color(k)} stroke-width="1.6" class="mark"
 					><title>{describe(k)}</title></polygon
 				>
+			{:else if k.key === 'gap_1_4'}
+				<path d="M{cx - 2} {cy - 6}h4v4h4v4h-4v4h-4v-4h-4v-4h4z" fill="#fff" stroke={color(k)} stroke-width="1.4" class="mark"><title>{describe(k)}</title></path>
 			{:else if k.key === 'two_bells'}
 				<path d="M{cx - 2} {cy - 6}h4v4h4v4h-4v4h-4v-4h-4v-4h4z" fill={color(k)} class="mark"><title>{describe(k)}</title></path>
 			{:else}
@@ -144,6 +148,9 @@
 		<span class="key"><svg viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="2" width="10" height="10" fill={WORLD.types} /></svg>Four groups,
 			pulled toward each other; the number is the share of their fitted distance kept. Open square: 0.9, chosen because its
 			bunching matches the real children's.</span
+		>
+		<span class="key"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M5 1h4v4h4v4h-4v4h-4v-4h-4v-4h4z" fill="#fff" stroke={WORLD.scales} stroke-width="1.3" /></svg
+			>Open cross: two bells moved 40% further apart, chosen the same way.</span
 		>
 		<span class="key"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="#fff" stroke={WORLD.scales} stroke-width="1.6" /></svg>Green:
 			no groups.</span

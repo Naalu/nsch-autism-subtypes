@@ -208,11 +208,11 @@ SCALE_NAMES = {"developmental-language": "Developmental and language scale", "me
 
 
 def axis_names(slopes: np.ndarray, flags: list[str]) -> list[str]:
-    """Label each latent dimension by its role and the three marker conditions with the steepest slopes on it."""
+    """Label each latent dimension by its role and the two marker conditions with the steepest slopes on it."""
     names = []
     for d, role in enumerate(axis_roles(slopes, flags)):
         markers = DEVELOPMENTAL if role == "developmental-language" else PSYCHIATRIC
-        top = sorted(markers, key=lambda f: -abs(slopes[flags.index(f), d]))[:3]
+        top = sorted(markers, key=lambda f: -abs(slopes[flags.index(f), d]))[:2]
         names.append(f"{SCALE_NAMES.get(role, role)} ({', '.join(SHORT_LABELS.get(f, f) for f in top)})")
     return names
 
@@ -752,7 +752,7 @@ def main() -> None:
         ax.plot([min(xs) - 0.45, max(xs) + 0.45], [-0.75, -0.75], color=color, lw=3, clip_on=False)
     fig.colorbar(image, ax=ax, fraction=0.025, pad=0.02, label="share of the group with the condition")
     fig.tight_layout()
-    fig.savefig(out_dir / "classes.png", dpi=170)
+    fig.savefig(out_dir / "classes.png", dpi=170, bbox_inches="tight")
     plt.close(fig)
 
     # ---- 2. severity by class ----------------------------------------------------------------------
@@ -804,7 +804,7 @@ def main() -> None:
                 error_kw={"lw": 0.8, "ecolor": INK, "capsize": 1.5},
             )
         ax.set_yticks(y)
-        ax.set_yticklabels(loadings["condition"], fontsize=8)
+        ax.set_yticklabels([FIGURE_LABELS.get(c, c) for c in loadings["condition"]], fontsize=8)
         ax.axvline(0, color=INK, lw=0.8)
         ax.set_xlabel("slope (how strongly the condition depends on each axis)")
         ax.legend(frameon=False, fontsize=8, ncol=2, loc="upper center", bbox_to_anchor=(0.5, -0.1))

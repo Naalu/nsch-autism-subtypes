@@ -141,7 +141,7 @@ def test_second_round_fit_table():
 
     real, found = fit_calibration(TABLES)
     rows = _table_after("| Surveys from | Four groups minus four scales")
-    for key, row in zip(["groups", "tuned", "bell", "twobells"], rows, strict=False):
+    for key, row in zip(["groups", "tuned", "eight", "bell", "twobells"], rows, strict=False):
         low, high = round(found[key]["four"]["low"]), round(found[key]["four"]["high"])
         assert row[1].startswith(f"{low:+,d} to {high:+,d}".replace("-", "−")), key
     assert rows[-1][1] == f"{round(real['four']):+,d}"

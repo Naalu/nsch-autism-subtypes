@@ -11,6 +11,7 @@ Writes to ``reports/figures/results/``::
 
     separation.png            replication pass rate against two-scale bunching, four groups pulled together step by step (main)
     bunching_by_kind.png      bunching on two and on four scales, every kind, real children marked (main)
+    fit_calibration.png       BIC gap of four and of eight groups over four scales, every survey of each generating model (main)
     replication_by_kind.png   each replication test: real score against every kind's 100 surveys (supplement)
     pass_by_mark.png          share of surveys passing all four tests as the pass mark rises (supplement)
     missed_care.png           went without needed care, by group and by number of diagnoses (main)
@@ -35,7 +36,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 from _common import REPO, log  # noqa: E402
-from nsch_subtypes.matched_kinds import CHECKS, PASS_MARK, STRICT_MARK, TUNED, Summary, replication_scores, summarize, verdict  # noqa: E402
+from nsch_subtypes.matched_kinds import BELL_SWEEP, CHECKS, PASS_MARK, STRICT_MARK, TUNED, Summary, replication_scores, summarize, verdict  # noqa: E402
 
 TABLES = REPO / "reports" / "tables"
 OUT = REPO / "reports" / "figures" / "results"
@@ -166,6 +167,61 @@ def bunching_by_kind(real: dict, rows: list[Summary]) -> None:
     plt.close(fig)
 
 
+FIT_ROWS = [  # generating model of step 26, label, marker style key (for shape and family color)
+    ("groups", "Four groups as fitted", "four_groups"),
+    ("tuned", "Four groups, 10% closer", "sep_0_9"),
+    ("eight", "Eight groups as fitted", "eight_groups"),
+    ("twobells", "No groups: two bells", "two_bells"),
+    ("bell", "No groups: smooth bell", "smooth_bell"),
+]
+
+
+def fit_calibration_figure() -> None:
+    """Every simulated survey's BIC gap (group model minus four scales; positive favors scales), by generating model."""
+    tables = {gen: TABLES / f"fit_calibration_{gen}.csv" for gen, _, _ in FIT_ROWS}
+    rows = [(gen, label, style) for gen, label, style in FIT_ROWS if tables[gen].exists()]
+    if not rows:
+        log("   no fit_calibration tables (step 26); skipping fit_calibration.png")
+        return
+    gaps, real = {}, {}
+    for gen, _, _ in rows:
+        wide = pd.read_csv(tables[gen]).pivot_table(index=["data", "replicate"], columns="check", values="bic")
+        for k, name in ((4, "four"), (8, "eight")):
+            gap = wide[f"{k} groups"] - wide["four scales"]
+            gaps[(gen, name)] = gap.loc[gen].to_numpy()
+            if "real" in gap.index.get_level_values(0):
+                real[name] = float(gap.loc["real"].iloc[0])
+    fig, axes = plt.subplots(1, 2, figsize=(9.5, 3.4), sharey=True)
+    for ax, name, title in ((axes[0], "four", "Four groups minus four scales"), (axes[1], "eight", "Eight groups minus four scales")):
+        for i, (gen, _, style) in enumerate(rows):
+            marker, filled = STYLE[style]
+            c = GROUPS_INK if style in ("four_groups", "sep_0_9", "eight_groups") else SCALES_INK
+            values = gaps[(gen, name)]
+            ax.scatter(
+                values,
+                i + jitter(len(values), 31 + i),
+                s=14,
+                marker=marker,
+                facecolors=c if filled else "none",
+                edgecolors=c,
+                linewidths=0.8,
+                alpha=0.7,
+                zorder=2,
+            )
+        ax.axvline(0, color="#999", linewidth=0.8, zorder=1)
+        ax.axvline(real[name], color=INK, linewidth=2.2, zorder=3)
+        ax.text(real[name] + 30, 0.99, f"real {real[name]:+,.0f}", ha="left", va="top", fontsize=8, transform=ax.get_xaxis_transform())
+        ax.set_xlim(-1000, 2100)
+        ax.set_title(title, fontsize=9.5, loc="left")
+        ax.set_xlabel("BIC gap (above 0 favors scales)")
+        ax.spines[["top", "right"]].set_visible(False)
+    axes[0].set_yticks(range(len(rows)), [label for _, label, _ in rows], fontsize=8.5)
+    axes[0].set_ylim(len(rows) - 0.5, -0.9)
+    fig.tight_layout(w_pad=3)
+    fig.savefig(OUT / "fit_calibration.png", dpi=300)
+    plt.close(fig)
+
+
 def pass_by_mark(real: dict, rows: list[Summary]) -> None:
     marks = np.round(np.arange(0.5, 0.851, 0.01), 2)
     fig, ax = plt.subplots(figsize=(7.5, 4.4))
@@ -209,14 +265,14 @@ def place(ax, s: Summary, size: float = 42) -> tuple[float, float]:
     xm, y = b["median"], 100 * s.passing / s.surveys
     low, high = (100 * v for v in s.pass_interval)
     c = color(s)
-    marker, filled = STYLE.get(s.kind.key, ("s", True))
+    marker, filled = STYLE.get(s.kind.key, ("P", False) if s.kind.key.startswith("gap_") else ("s", True))
     ax.plot([b["low"], b["high"]], [y, y], color=c, linewidth=0.8, alpha=0.45, zorder=1)
     ax.plot([xm, xm], [low, high], color=c, linewidth=0.8, alpha=0.45, zorder=1)
     ax.scatter([xm], [y], s=size, marker=marker, facecolors=c if filled else "white", edgecolors=c, linewidths=1.2, zorder=3)
     return xm, y
 
 
-def separation(real: dict, rows: list[Summary]) -> None:
+def separation(real: dict, rows: list[Summary], bells: list[Summary]) -> None:
     """Replication pass rate against two-scale bunching: four groups pulled toward each other, and the other kinds."""
     fig, ax = plt.subplots(figsize=(8.2, 5.2))
     path = sorted((s for s in rows if s.kind.separation is not None and s.bunching2 and s.surveys), key=lambda s: s.kind.separation)
@@ -233,15 +289,24 @@ def separation(real: dict, rows: list[Summary]) -> None:
         color=GROUPS_INK,
         va="top",
     )
+    # The two bells moved apart: the same kind of path for a model without groups, labeled by the gap factor.
+    two_bells = next((s for s in rows if s.kind.key == "two_bells"), None)
+    bell_path = [s for s in [two_bells, *sorted(bells, key=lambda s: s.kind.gap)] if s is not None and s.bunching2 and s.surveys]
+    if len(bell_path) > 1:
+        xs = [s.bunching2["median"] for s in bell_path]
+        ys = [100 * s.passing / s.surveys for s in bell_path]
+        ax.plot(xs, ys, color=SCALES_INK, linewidth=1.2, linestyle="--", zorder=2)
+        ax.scatter(xs[1:], ys[1:], s=30, marker="P", facecolors="white", edgecolors=SCALES_INK, linewidths=1.1, zorder=3)
+        for s, x, y in zip(bell_path[1:], xs[1:], ys[1:], strict=True):
+            if s.kind.gap in (1.4, 2.0):  # label the tuned setting and the far end; the dashed line carries the rest
+                ax.annotate(f"two bells \u00d7{s.kind.gap:g}", (x, y), xytext=(6, 5), textcoords="offset points", fontsize=7.5, color=SCALES_INK)
     for s in rows:
-        if s.kind.separation is not None or s.bunching2 is None or not s.surveys:
+        if s.kind.separation is not None or s.bunching2 is None or not s.surveys or s.kind.key == "gap_1_4":
             continue
         xm, y = place(ax, s)
         name = SHORT[s.kind.key].replace("No groups: ", "")
         name = name[0].upper() + name[1:]
-        if s.kind.key == "gap_1_4":  # sits beside the tuned groups; label to the right, clear of eight groups
-            ax.annotate("Two bells, 40% apart", (xm, y), xytext=(9, 2), textcoords="offset points", fontsize=8, color=color(s))
-        elif s.kind.key == "eight_groups":  # label goes right of the real children's line, with a leader
+        if s.kind.key == "eight_groups":  # label goes right of the real children's line, with a leader
             ax.annotate(
                 name,
                 (xm, y),
@@ -252,7 +317,10 @@ def separation(real: dict, rows: list[Summary]) -> None:
                 arrowprops={"arrowstyle": "-", "color": color(s), "linewidth": 0.6},
             )
         else:
-            ax.annotate(name, (xm, y), xytext=(7, -10), textcoords="offset points", fontsize=8, color=color(s))
+            offset = (4, 12) if s.kind.key == "two_bells" else (7, -10)  # two bells sits at the start of its dashed path
+            ax.annotate(
+                name, (xm, y), xytext=offset, textcoords="offset points", fontsize=8, color=color(s), ha="center" if s.kind.key == "two_bells" else "left"
+            )
     ax.axvline(real["bunching2"], color=INK, linewidth=2, zorder=0)
     ax.text(real["bunching2"] + 3, 2, f"Real children {real['bunching2']:.0f}", fontsize=8.5, color=INK, va="bottom")
     ax.set_xlim(0, 215)
@@ -324,8 +392,10 @@ def missed_care_within() -> None:
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     real, rows = summarize(TABLES)
-    separation(real, rows)
+    _, bells = summarize(TABLES, BELL_SWEEP)
+    separation(real, rows, bells)
     bunching_by_kind(real, rows)
+    fit_calibration_figure()
     replication_by_kind(real, rows)
     pass_by_mark(real, rows)
     missed_care()

@@ -29,7 +29,7 @@
 		'Group label': { fill: WORLD.types, stroke: WORLD.types },
 		'Count and group label': { fill: '#fff', stroke: WORLD.types },
 		'Two scale positions': { fill: WORLD.scales, stroke: WORLD.scales },
-		'All 18 answers': { fill: INK, stroke: INK }
+		'All 18 answers': { fill: '#8a8f99', stroke: '#8a8f99' } // grey: black is kept for the real children everywhere
 	};
 	const signed = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}%`;
 	const height = (row: Row) => row.bars.length * BAR + 16;

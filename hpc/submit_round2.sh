@@ -49,7 +49,7 @@ for g in 1.1 1.2 1.3 1.4 1.5 2; do
 done
 
 # C. The fit score under known truth: 50 surveys from each generating model, five per piece.
-for gen in groups tuned bell twobells; do
+for gen in groups tuned bell twobells eight; do  # eight reads step 3's lca_k8.npz from results/
     run "fit_${gen}" 10 5 02:30:00 8G "${S26[@]}" --generator "$gen" --replicates @PER@
 done
 

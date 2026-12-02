@@ -21,6 +21,9 @@ What happens here
                    the overall rates (``separate`` in step 15)
      ``bell``      four scales with one normal spread
      ``twobells``  four scales with a spread of two normals (the BIC-best model)
+     ``eight``     eight groups as fitted (step 3, K = 8; the best group model by BIC).
+                   Its fit is read from ``--eight-results`` (default ``results``),
+                   since ``results_k4`` holds only K = 4
 2. Simulate ``--replicates`` surveys of 8,891 children from it; survey r uses
    seed ``--seed + 2600 + r`` (and ``--replicate-start`` numbers the first, as
    in steps 15 and 18, so a run can be split across a cluster).
@@ -44,6 +47,7 @@ Usage::
 from __future__ import annotations
 
 import importlib
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -53,7 +57,7 @@ from nsch_subtypes.data import to_flag_matrix
 from nsch_subtypes.latent_trait import fit_latent_trait, simulate_latent_trait
 from nsch_subtypes.lca import simulate_classes
 
-GENERATORS = ("groups", "tuned", "bell", "twobells")
+GENERATORS = ("groups", "tuned", "bell", "twobells", "eight")
 TUNED = 0.9
 
 
@@ -74,6 +78,7 @@ def main() -> None:
     parser.add_argument("--replicates", type=int, default=5, help="simulated surveys")
     parser.add_argument("--replicate-start", type=int, default=None, help="number the first simulated survey this, to run in pieces")
     parser.add_argument("--n-starts", type=int, default=10, help="random starts for each group model")
+    parser.add_argument("--eight-results", type=Path, default=Path("results"), help="folder with step 3's lca_k8.npz (generator eight)")
     parser.add_argument("--skip-real", action="store_true", help="do not refit the real children (pieces after the first)")
     args = parser.parse_args()
 
@@ -83,8 +88,8 @@ def main() -> None:
     n = X.shape[0]
 
     log(f"fitting the '{args.generator}' generating model to the {n} children of 2016 to 2024")
-    if args.generator in ("groups", "tuned"):
-        model = load_lca_fit(args.results, 4, table, flags)
+    if args.generator in ("groups", "tuned", "eight"):
+        model = load_lca_fit(args.eight_results, 8, table, flags) if args.generator == "eight" else load_lca_fit(args.results, 4, table, flags)
         if args.generator == "tuned":
             model = importlib.import_module("15_replication_calibration").separate(model, TUNED)
 

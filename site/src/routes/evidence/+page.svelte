@@ -1,4 +1,5 @@
 <script lang="ts">
+	import BunchingStrips from '#lib/components/BunchingStrips.svelte';
 	import Checklist from '#lib/components/Checklist.svelte';
 	import ChecksChart from '#lib/components/ChecksChart.svelte';
 	import FitBars from '#lib/components/FitBars.svelte';
@@ -126,11 +127,26 @@
 	const FIT_NAMES: Record<string, string> = {
 		groups: 'Four groups as fitted',
 		tuned: 'Four groups 10% closer',
+		eight: 'Eight groups as fitted',
 		bell: 'No groups: smooth bell',
 		twobells: 'No groups: two bells'
 	};
 	const whole = (x: number) => `${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.abs(Math.round(x)).toLocaleString('en-US')}`;
 	const fitCal = $derived(matched.fit);
+	// Every kind's bunching on both measures, groups from most bunched to least, then the kinds without groups.
+	const STRIP_ROWS = [
+		{ key: 'four_groups', name: 'Four groups as fitted' },
+		{ key: 'sep_0_9', name: 'Four groups 10% closer', note: 'distance chosen to match on two scales' },
+		{ key: 'eight_groups', name: 'Eight groups' },
+		{ key: 'six_groups', name: 'Six groups' },
+		{ key: 'gap_1_4', name: 'No groups: two bells 40% further apart', note: 'distance chosen to match on both' },
+		{ key: 'blurred_copy', name: 'No groups: blurred copy', note: "the real children's own spread, blurred" },
+		{ key: 'two_bells', name: 'No groups: two bells', note: 'four scales; a small second bell' },
+		{ key: 'smooth_bell', name: 'No groups: smooth bell', note: 'four scales' },
+		{ key: 'three_scales', name: 'No groups: three scales', note: 'one smooth bell' }
+	];
+	const paramsOf = (family: string, size: number) => data.evidence.model_comparison.find((m) => m.family === family && m.size === size)?.n_parameters ?? 0;
+	const fewerParams = $derived(paramsOf('latent class', 8) - paramsOf('latent trait', 4));
 	const bellsApart = $derived(kindOf(matched, 'gap_1_4'));
 	const younger = $derived(matched.kinds.filter((k) => k.scores).map((k) => k.above_real['age 6-11 refit']));
 </script>
@@ -475,6 +491,7 @@
 				</tbody>
 			</table>
 		</div>
+		<BunchingStrips {matched} rows={STRIP_ROWS} construction={{ sep_0_9: ['bunching2'], gap_1_4: ['bunching2', 'bunching4'] }} />
 		<SeparationPath {matched} />
 		<p class="prose after-figure">
 			Scale models can be tuned the same way. Moving the two bells of the two-bell model apart around their shared middle, with every
@@ -539,7 +556,7 @@
 		<h3 id="fit-calibration">The fit score under known truth</h3>
 		<p class="prose">
 			A gap of this size would mean little if group models lost to scales even on data that has groups. So in a second round
-			(<code>scripts/26_fit_calibration.py</code>) we simulated 50 surveys of {count(v('children'))} children from each of four models
+			(<code>scripts/26_fit_calibration.py</code>) we simulated 50 surveys of {count(v('children'))} children from each of five models
 			fitted once to all the children, and fitted four scales with one bell, four groups and eight groups (10 starts) to each, as to
 			the real children. The gap is the group model's score minus four scales' score; positive favors scales.
 		</p>
@@ -568,11 +585,14 @@
 				</table>
 			</div>
 			<p class="prose">
-				Surveys from four groups, as fitted or 10% closer, favor four groups every time; surveys from one or two bells favor four
-				scales every time, by more than a thousand points. The real children's gaps fall with the scale surveys for four groups and,
-				for eight, between the two families: larger than in any survey with groups and smaller than in any without. So the fit score,
-				unlike replication and bunching, separates groups whose diagnoses are independent within each group from scales, and it places
-				the real children with scales. Groups with scales inside each were not simulated; such a model could fit as well as scales.
+				Surveys from four groups, as fitted or 10% closer, favor four groups every time. Surveys from eight groups favor four scales
+				over four groups, but by far less than the real children, and put eight groups and four scales close together. Surveys from
+				one or two bells favor four scales over both group models. The real children's gap over four groups falls with the scale
+				surveys; over eight groups it is larger than in any survey with groups and a little smaller than in any without, so no model
+				reproduces it exactly. The fit score, unlike replication and bunching, separates latent classes (groups whose diagnoses are
+				independent within each group) from scales, and places the real children with scales. Groups with scales inside each were not
+				simulated; such a model could fit as well as scales. Four scales also reach a higher log-likelihood than eight groups with {fewerParams}
+				fewer parameters, so the gap is not only the penalty for size.
 			</p>
 		{/if}
 		<h3 id="verdict">The verdict, check by check</h3>
@@ -632,8 +652,8 @@
 						<th scope="row">Fit score under known truth: does the real gap fall with this kind's surveys?</th>
 						<td>No: its surveys always favor groups</td>
 						<td>No: its surveys always favor groups</td>
-						<td>Yes, as two bells</td>
-						<td>Not run</td>
+						<td>Not run at this setting (two bells as fitted: yes)</td>
+						<td>No: its surveys favor scales far less</td>
 						<td>Not run</td>
 						<td>Yes (smooth bell and two bells)</td>
 					</tr>
@@ -642,7 +662,7 @@
 						<td>Ruled out</td>
 						<td>Matches replication and bunching; ruled out by the calibrated fit score</td>
 						<td>Matches replication and bunching, both by construction; consistent with fit</td>
-						<td>Matches one bunching measure; fit between groups and scales</td>
+						<td>Matches one bunching measure; ruled out by the calibrated fit score</td>
 						<td>Matches one bunching measure</td>
 						<td>Too smooth on bunching; consistent with fit</td>
 					</tr>

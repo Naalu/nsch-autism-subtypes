@@ -69,7 +69,7 @@ new. Submit with `bash hpc/submit_round2.sh --account=ACCOUNT`, then
 |---|---|---|
 | A. Choose K inside every simulated survey (100 per model): four groups as fitted, 10% closer, smooth bell, three scales, two bells, blurred copy | step 15 `--select-k` (stability rule: K = 2 up, 50 resamples each, largest K whose groups all reach Jaccard 0.75) | `results_k4/replication_calibration_<model>_age-year[_sep0.9]_selectk.csv`, with rows `stability K=<k>` and `selected K` beside the four tests |
 | B. Two bells moved apart by a gap factor g = 1.1, 1.2, 1.3, 1.4, 1.5 and 2 (a smoke test put g = 1.5 above the real bunching): replication (100) and bunching on two and four scales (50 each) | step 15 `--mixture-scales --bell-gap g`; step 18 `--mixture-2d --bell-gap g [--measure-scales 4]` | `results_k4/replication_calibration_mixture4_age-year_gap<g>.csv`, `results/lumpiness_mixture2_2d_age-year_gap<g>[_measure4].csv` |
-| C. The fit score under known truth: four scales, four groups and eight groups fitted to 50 surveys from each of groups, tuned groups, one bell and two bells (pooled fits, as in Table 2) | step 26 `--generator <name>` | `results_k4/fit_calibration_<name>.csv` |
+| C. The fit score under known truth: four scales, four groups and eight groups fitted to 50 surveys from each of groups, tuned groups, eight groups, one bell and two bells (pooled fits, as in Table 2; eight groups was run later in the cloud copy) | step 26 `--generator <name>` | `results_k4/fit_calibration_<name>.csv` |
 
 About 460 array tasks in all; each finishes well inside its time limit on one
 core. Copy the merged files listed by `merge.sh` back to the same folders.

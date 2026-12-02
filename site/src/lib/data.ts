@@ -77,7 +77,7 @@ export interface Evidence {
 	replication: { real: CheckResult[]; simulated: CheckResult[] };
 	shape: { data: 'real' | 'continuum' | 'classes'; replicate: number; improvement: number }[];
 	checks_by_k: Record<string, number>[];
-	model_comparison: { family: 'latent class' | 'latent trait'; size: number; bic: number; at_bound: boolean }[];
+	model_comparison: { family: 'latent class' | 'latent trait'; size: number; n_parameters: number; bic: number; at_bound: boolean }[];
 	stability: { real: { k: number; min_jaccard: number }[]; simulated?: { data: string; k: number; min_jaccard: number }[] };
 	mixture: {
 		real: { version: string; groups: number; log_likelihood_gain: number; confidently_placed: number; group_shares: string }[];
@@ -268,6 +268,8 @@ export interface Gap {
 	median: number;
 	high: number;
 	at_or_above: number;
+	/** Every survey's gap. */
+	values: number[];
 }
 
 export interface FitCalibration {
