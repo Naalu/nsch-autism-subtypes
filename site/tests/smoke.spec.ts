@@ -27,7 +27,7 @@ test('the opening is in the HTML before any script runs', async ({ browser }) =>
 	await page.goto('./');
 	await expect(page.getByRole('heading', { level: 1 })).toContainText(/Our four groups replicated\. So did \d+ of 100 simulated surveys with no groups/);
 	await expect(page.getByText(/So did \d+ to \d+ of every 100 surveys we simulated with no groups/)).toBeVisible();
-	await expect(page.locator('#apart figure.strips').getByRole('img')).toHaveCount(16);
+	await expect(page.locator('#apart figure.strips').getByRole('img')).toHaveCount(18);
 	await expect(page.getByText(/have\s+exactly those answers/)).toBeVisible();
 	await expect(page.getByText('nothing here can tell you which group your child is in')).toBeVisible();
 	await context.close();
@@ -99,7 +99,7 @@ test('methods: the year figure steps through the survey years', async ({ page })
 test('the bunching figure shows every kind with its verdicts and passes an accessibility scan', async ({ page }) => {
 	await page.goto('./');
 	const figure = page.locator('#apart figure.strips');
-	await expect(figure.locator('tbody tr')).toHaveCount(8);
+	await expect(figure.locator('tbody tr')).toHaveCount(9);
 	await expect(figure).toContainText('Matches, by construction');
 	await expect(figure).toContainText('Too bunched');
 	await expect(figure).toContainText('Too smooth');
@@ -121,8 +121,11 @@ test('the story steps are in the HTML with their numbers', async ({ browser }) =
 	const apart = page.locator('#apart');
 	await expect(apart.getByRole('img')).not.toHaveCount(0);
 	await expect(apart.locator('figure.strips')).toContainText('Too bunched');
-	await expect(apart).toContainText(/A third check points the other way/);
-	await expect(page.locator('#meaning .conclusion')).toContainText(/leaves open groups that\s+overlap and scales that are filled unevenly/);
+	await expect(apart).toContainText(/two bells of the two-bell model 40% further apart/);
+	const fit = page.locator('#fit');
+	await expect(fit.locator('table.fit-table tbody tr')).toHaveCount(5);
+	await expect(fit).toContainText(/falls among\s+the surveys without groups/);
+	await expect(page.locator('#meaning .conclusion')).toContainText(/The fit\s+score can, and it favors scales/);
 	await expect(page.getByRole('link', { name: 'study in Nature Genetics' })).toHaveAttribute('href', /s41588-025-02224-z/);
 	await context.close();
 });
@@ -148,10 +151,10 @@ test('every page is reachable under the subpath', async ({ page }) => {
 	}
 });
 
-test('the guide lists the four steps, jumps to one and marks where the reader is', async ({ page }) => {
+test('the guide lists the five steps, jumps to one and marks where the reader is', async ({ page }) => {
 	await page.goto('./');
 	const guide = page.getByRole('navigation', { name: 'Steps of the story' });
-	await expect(guide.getByRole('link')).toHaveCount(4);
+	await expect(guide.getByRole('link')).toHaveCount(5);
 	await guide.getByRole('link', { name: /Replication passes without groups/ }).click();
 	await expect(page.locator('#tests')).toBeInViewport();
 	await expect(guide.locator('[aria-current="step"]')).toContainText('Replication passes without groups');

@@ -243,6 +243,37 @@ export interface Matched {
 	real: { replication: Record<string, number>; bunching2: number; bunching4: number };
 	kinds: MatchedKind[];
 	fitted_once: MatchedKind[];
+	/** Second round: the stability rule chooses K inside each survey, then the four tests run on four groups. */
+	select_k: SelectK[];
+	/** Second round: BIC gaps over four scales (positive favors scales), real and in each generator's surveys. */
+	fit: FitCalibration | null;
+}
+
+export interface SelectK {
+	key: string;
+	surveys: number;
+	/** Surveys whose stability rule chose each K. */
+	chose: Record<string, number>;
+	chose_four: number;
+	/** The real children's result: K = 4 chosen and all four tests passed. */
+	chose_four_and_pass: number;
+	/** All four tests passed in this rerun (scale models refitted; slightly different surveys). */
+	rerun_pass: number;
+	interval: [number, number];
+}
+
+export interface Gap {
+	n: number;
+	low: number;
+	median: number;
+	high: number;
+	at_or_above: number;
+}
+
+export interface FitCalibration {
+	real: { four: number; eight: number };
+	/** groups, tuned, bell, twobells. */
+	generators: Record<string, { four: Gap; eight: Gap }>;
 }
 
 export type DataFile =

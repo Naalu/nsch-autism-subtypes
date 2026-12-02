@@ -15,9 +15,10 @@
 		/** Kinds to show, top to bottom, each with the name printed on its row. */
 		rows: { key: string; name: string; note?: string }[];
 		/** The kind whose two-scale match was chosen, marked "by construction". */
-		tunedKey?: string;
+		/** Kinds whose setting was chosen to match, and the measures on which that match is built in. */
+		construction?: Record<string, string[]>;
 	}
-	let { matched, rows, tunedKey = 'sep_0_9' }: Props = $props();
+	let { matched, rows, construction = { sep_0_9: ['bunching2'] } }: Props = $props();
 
 	const W = 240;
 	const H = 30;
@@ -114,7 +115,7 @@
 							{#if b}
 								{@const v = verdictOf(b)}
 								<span class="verdict" class:ok={v === 'matches'}
-									>{v === 'matches' ? 'Matches' : v === 'too bunched' ? 'Too bunched' : 'Too smooth'}{k.key === tunedKey && m.key === 'bunching2'
+									>{v === 'matches' ? 'Matches' : v === 'too bunched' ? 'Too bunched' : 'Too smooth'}{construction[k.key]?.includes(m.key)
 										? ', by construction'
 										: ''} <span class="count">({words(b)})</span></span
 								>

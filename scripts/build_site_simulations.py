@@ -62,6 +62,10 @@ so it runs in a second) and writes them in one file the pages read:
     computed here from the full-precision tables; the pages show them as
     given and never recount from rounded scores. ``fitted_once`` holds the
     same for the kinds fitted once to all children (a sensitivity check).
+    ``select_k`` holds the second round's whole-pipeline counts (K chosen by
+    the stability rule inside each survey, then the four tests), and ``fit``
+    the BIC gaps of four and eight groups over four scales, real and in the
+    surveys of each generating model of step 26.
 ``prediction``, ``care_within``, ``sample``
     Step 23's intervals for the 2025 prediction results, and step 24's
     missed care by count within each group and who the children are, as
@@ -81,7 +85,16 @@ import pandas as pd
 
 from _common import REPO, log, make_parser, save_json
 from nsch_subtypes.matched_kinds import CHECKS as MATCHED_CHECKS
-from nsch_subtypes.matched_kinds import FITTED_ONCE, PASS_MARK, STRICT_MARK, Summary, replication_scores, summarize
+from nsch_subtypes.matched_kinds import (
+    FITTED_ONCE,
+    PASS_MARK,
+    STRICT_MARK,
+    Summary,
+    fit_calibration,
+    replication_scores,
+    select_k,
+    summarize,
+)
 from nsch_subtypes.site_data import assert_no_identifiers, rounded
 from nsch_subtypes.validate import ARI_PASS
 
@@ -156,7 +169,28 @@ def matched_payload(tables: Path) -> dict:
         "real": real,
         "kinds": [kind_payload(s, tables) for s in rows],
         "fitted_once": [kind_payload(s, tables) for s in once],
+        "select_k": [select_k_payload(s) for s in select_k(tables)],
+        "fit": fit_payload(tables),
     }
+
+
+def select_k_payload(s) -> dict:
+    """The whole pipeline in one kind's surveys: K chosen by the stability rule, then the four tests."""
+    return {
+        "key": s.key,
+        "surveys": s.surveys,
+        "chose": {str(k): n for k, n in s.chose.items()},
+        "chose_four": s.chose_four,
+        "chose_four_and_pass": s.chose_four_and_pass,
+        "rerun_pass": s.rerun_pass,
+        "interval": list(s.interval),
+    }
+
+
+def fit_payload(tables: Path) -> dict | None:
+    """BIC gaps (group model minus four scales; positive favors scales), real and in each generator's surveys."""
+    real, by_generator = fit_calibration(tables)
+    return {"real": real, "generators": by_generator} if by_generator else None
 
 
 def main() -> None:

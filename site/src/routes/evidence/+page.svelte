@@ -110,6 +110,28 @@
 	] as const;
 	const bic = $derived(extras.scales_bic);
 	const bestClassBic = $derived(Math.min(...data.evidence.model_comparison.filter((m) => m.family === 'latent class').map((m) => m.bic)));
+	// Second round: K chosen inside each survey, and the fit score under known truth.
+	const SELECT_NAMES: Record<string, string> = {
+		four_groups: 'Four groups as fitted',
+		sep_0_9: 'Four groups 10% closer',
+		two_bells: 'No groups: two bells',
+		smooth_bell: 'No groups: smooth bell',
+		three_scales: 'No groups: three scales',
+		blurred_copy: 'No groups: blurred copy'
+	};
+	const chosen = (c: Record<string, number>) =>
+		Object.entries(c)
+			.map(([k, n]) => `${k}: ${n}`)
+			.join(', ');
+	const FIT_NAMES: Record<string, string> = {
+		groups: 'Four groups as fitted',
+		tuned: 'Four groups 10% closer',
+		bell: 'No groups: smooth bell',
+		twobells: 'No groups: two bells'
+	};
+	const whole = (x: number) => `${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.abs(Math.round(x)).toLocaleString('en-US')}`;
+	const fitCal = $derived(matched.fit);
+	const bellsApart = $derived(kindOf(matched, 'gap_1_4'));
 	const younger = $derived(matched.kinds.filter((k) => k.scores).map((k) => k.above_real['age 6-11 refit']));
 </script>
 
@@ -129,6 +151,7 @@
 			<a href="#sample">Who the children are</a>
 			<a href="#simulations">The simulated children</a>
 			<a href="#replication">Replication</a>
+			<a href="#choose-k">Choosing the number</a>
 			<a href="#checklist">The checklist</a>
 			<a href="#bunching">Bunching</a>
 			<a href="#fit">Fit</a>
@@ -318,6 +341,50 @@
 			bands differ. What would overturn the claim: realistic simulated surveys with no groups failing these tests at the rate the real
 			children pass them.
 		</p>
+		<h3 id="choose-k">Choosing the number of groups inside each survey</h3>
+		<p class="prose">
+			The tests above sort every survey into four groups, but a real study chooses how many to keep. In a second round we ran the whole
+			pipeline in 100 surveys of each kind: the stability rule chose the number (the largest at which every group keeps a mean
+			bootstrap Jaccard of at least 0.75, trying 2 upward, stopping after two failures in a row or at 8, with 50 resamples of 5 starts
+			each), and the four tests ran on four groups. A survey ends as the real children did when the rule chose four and all four tests
+			passed. For this round the cell models were refitted on other hardware; the group models gave the same surveys, and the scale
+			models slightly different ones, so the last column sets this run's pass count beside the first.
+		</p>
+		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+		<div class="table-wrap" role="region" aria-label="Choosing the number of groups; scrolls sideways on small screens" tabindex="0">
+			<table>
+				<caption>Surveys (of 100) by the number of groups the stability rule chose, and how many ended as the real children did</caption>
+				<thead>
+					<tr>
+						<th scope="col">Kind</th><th scope="col">Number chosen: surveys</th><th scope="col">Chose four</th><th scope="col"
+							>Four and all pass</th
+						><th scope="col">95% interval</th><th scope="col">All pass, this run (first run)</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<th scope="row">Real children</th>
+						<td class="num">4</td><td class="num">yes</td><td class="num">yes</td><td></td><td class="num">pass</td>
+					</tr>
+					{#each matched.select_k as r (r.key)}
+						<tr>
+							<th scope="row">{SELECT_NAMES[r.key] ?? r.key}</th>
+							<td class="num">{chosen(r.chose)}</td>
+							<td class="num">{r.chose_four}</td>
+							<td class="num">{r.chose_four_and_pass}</td>
+							<td class="num">{Math.round(100 * r.interval[0])} to {Math.round(100 * r.interval[1])}</td>
+							<td class="num">{r.rerun_pass} ({kindOf(matched, r.key).pass})</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		</div>
+		<p class="prose">
+			Choosing the number separates the kinds more than the four tests alone: surveys with groups choose four every time, and surveys
+			without groups more often choose five or six. It does not settle the question, since the real result (four stable groups that
+			pass) still came from up to {Math.max(...matched.select_k.filter((r) => !['four_groups', 'sep_0_9'].includes(r.key)).map((r) => r.chose_four_and_pass))}
+			of 100 surveys without groups. Code: <code>scripts/15_replication_calibration.py --select-k</code>.
+		</p>
 		<h3 id="once">Sensitivity: models fitted once to all children</h3>
 		<p class="prose">
 			Fitted once to everyone instead of by age band and era, the simulated surveys are more uniform and pass more often. These were
@@ -410,14 +477,23 @@
 		</div>
 		<SeparationPath {matched} />
 		<p class="prose after-figure">
+			Scale models can be tuned the same way. Moving the two bells of the two-bell model apart around their shared middle, with every
+			slope and both shares as fitted, raises their bunching: at 1.3 times the fitted distance they match on two scales and stay
+			slightly too smooth on four, at 1.4 they match on both ({reach(bellsApart.bunching2)} and {reach(bellsApart.bunching4)} at or
+			above), and at 1.5 and 2 they bunch too much. The 1.4 setting is the row "{bellsApart.label}" above; {bellsApart.pass} of 100
+			of its surveys pass replication. The full sweep is Supplementary Table S10 of the paper (<code>--bell-gap</code> in steps 15
+			and 18).
+		</p>
+		<p class="prose after-figure">
 			Four groups as fitted bunch far more than the real children on both measures; smooth models with no groups bunch less, with at
 			most one survey in 50 reaching the real children. Four groups 10% closer were chosen because their two-scale bunching matches;
-			on four scales, which was not used to choose them, they match too, and their replication matches the real children's. Three
+			on four scales, which was not used to choose them, they match too, and their replication matches the real children's. The two
+			bells moved 40% apart, chosen the same way, match on both as well. Three
 			kinds match on one measure only: eight groups on two scales (too bunched on four), six groups on four (too smooth on two), and
 			the blurred copy on four (too bunched on two; it starts from the real children's own spread, so part of its match is built in).
 			Bunching measures how far the spread departs from one bell, and that alone does not show groups: a scale model with a lopsided or
-			lumpy spread can imitate a few overlapping groups closely (Bauer and Curran 2003), so these checks lean toward overlapping groups
-			without ruling out uneven scales. The four-scale fits also end on a boundary, with one scale that is ADHD alone, which may
+			lumpy spread can imitate a few overlapping groups closely (Bauer and Curran 2003), and here a tuned version of each matches, so
+			bunching cannot tell them apart. The four-scale fits also end on a boundary, with one scale that is ADHD alone, which may
 			affect the four-scale score. What would overturn this: real children bunching as much as the four groups as fitted, or no more
 			than a smooth bell.
 		</p>
@@ -460,12 +536,45 @@
 			</p>
 		{/if}
 		<FitBars evidence={data.evidence} scales={bic} />
-		<p class="prose after-figure">
-			Fit and bunching point in somewhat different directions, and need not conflict. Fit compares whole models: a group model whose
-			groups sit too far apart, as ours do, loses to scales even if some grouping exists. Bunching asks only how lumpy the spread is.
-			A latent class model with enough groups can also imitate a latent trait model, so fit alone cannot rule groups out (Bauer and
-			Curran 2003 show how non-normality alone produces apparent classes).
+		<h3 id="fit-calibration">The fit score under known truth</h3>
+		<p class="prose">
+			A gap of this size would mean little if group models lost to scales even on data that has groups. So in a second round
+			(<code>scripts/26_fit_calibration.py</code>) we simulated 50 surveys of {count(v('children'))} children from each of four models
+			fitted once to all the children, and fitted four scales with one bell, four groups and eight groups (10 starts) to each, as to
+			the real children. The gap is the group model's score minus four scales' score; positive favors scales.
 		</p>
+		{#if fitCal}
+			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+			<div class="table-wrap" role="region" aria-label="Fit score calibration; scrolls sideways on small screens" tabindex="0">
+				<table>
+					<caption>Fit-score gap over four scales across 50 surveys of each model: lowest, median and highest</caption>
+					<thead>
+						<tr><th scope="col">Surveys built from</th><th scope="col">Four groups</th><th scope="col">Eight groups</th></tr>
+					</thead>
+					<tbody>
+						{#each Object.entries(fitCal.generators) as [key, g] (key)}
+							<tr>
+								<th scope="row">{FIT_NAMES[key] ?? key}</th>
+								<td class="num">{whole(g.four.low)}, {whole(g.four.median)}, {whole(g.four.high)}</td>
+								<td class="num">{whole(g.eight.low)}, {whole(g.eight.median)}, {whole(g.eight.high)}</td>
+							</tr>
+						{/each}
+						<tr>
+							<th scope="row">Real children</th>
+							<td class="num">{whole(fitCal.real.four)}</td>
+							<td class="num">{whole(fitCal.real.eight)}</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+			<p class="prose">
+				Surveys from four groups, as fitted or 10% closer, favor four groups every time; surveys from one or two bells favor four
+				scales every time, by more than a thousand points. The real children's gaps fall with the scale surveys for four groups and,
+				for eight, between the two families: larger than in any survey with groups and smaller than in any without. So the fit score,
+				unlike replication and bunching, separates groups whose diagnoses are independent within each group from scales, and it places
+				the real children with scales. Groups with scales inside each were not simulated; such a model could fit as well as scales.
+			</p>
+		{/if}
 		<h3 id="verdict">The verdict, check by check</h3>
 		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 		<div class="table-wrap" role="region" aria-label="Verdict by check and description; scrolls sideways on small screens" tabindex="0">
@@ -476,6 +585,7 @@
 						<th scope="col">Check</th>
 						<th scope="col">Four groups as fitted</th>
 						<th scope="col">Four groups 10% closer</th>
+						<th scope="col">Two bells 40% apart (no groups)</th>
 						<th scope="col">Eight groups</th>
 						<th scope="col">Blurred copy (no groups)</th>
 						<th scope="col">Smooth models (no groups)</th>
@@ -486,6 +596,7 @@
 						<th scope="row">Replication: surveys passing all four tests</th>
 						<td>{kindOf(matched, 'four_groups').pass} of 100; most agree more closely than the real children</td>
 						<td>{kindOf(matched, 'sep_0_9').pass} of 100; real children mid-range</td>
+						<td>{bellsApart.pass} of 100</td>
 						<td>{kindOf(matched, 'eight_groups').pass} of 100</td>
 						<td>{kindOf(matched, 'blurred_copy').pass} of 100</td>
 						<td>{['smooth_bell', 'three_scales', 'two_bells'].map((k) => kindOf(matched, k).pass).join(', ')} of 100</td>
@@ -493,6 +604,7 @@
 					<tr>
 						<th scope="row">Bunching, two scales</th>
 						<td>Too bunched ({reach(kindOf(matched, 'four_groups').bunching2)} at or above)</td>
+						<td>Matches, by construction</td>
 						<td>Matches, by construction</td>
 						<td>{where(kindOf(matched, 'eight_groups').bunching2)} ({reach(kindOf(matched, 'eight_groups').bunching2)} at or above)</td>
 						<td>Too bunched ({reach(kindOf(matched, 'blurred_copy').bunching2)} at or above)</td>
@@ -502,6 +614,7 @@
 						<th scope="row">Bunching, four scales</th>
 						<td>Too bunched ({reach(kindOf(matched, 'four_groups').bunching4)})</td>
 						<td>Matches ({reach(kindOf(matched, 'sep_0_9').bunching4)} at or above)</td>
+						<td>Matches, by construction ({reach(bellsApart.bunching4)} at or above)</td>
 						<td>{where(kindOf(matched, 'eight_groups').bunching4)} ({reach(kindOf(matched, 'eight_groups').bunching4)} at or above)</td>
 						<td>Matches ({reach(kindOf(matched, 'blurred_copy').bunching4)} at or above)</td>
 						<td>Too smooth (at most 1 of 50)</td>
@@ -510,17 +623,28 @@
 						<th scope="row">Fit score (lower is better)</th>
 						<td>{count(data.evidence.model_comparison.find((m) => m.family === 'latent class' && m.size === 4)?.bic ?? NaN)}</td>
 						<td>None: a simulation setting, never fitted to the children</td>
+						<td>None: a simulation setting, never fitted to the children</td>
 						<td>{count(bestClassBic)}</td>
 						<td>None: not a fitted model</td>
 						<td>Four scales {count(bic['4'])}{#if sim.spread_fit?.['2']}; two bells {count(sim.spread_fit['2'])}{/if}</td>
 					</tr>
 					<tr>
+						<th scope="row">Fit score under known truth: does the real gap fall with this kind's surveys?</th>
+						<td>No: its surveys always favor groups</td>
+						<td>No: its surveys always favor groups</td>
+						<td>Yes, as two bells</td>
+						<td>Not run</td>
+						<td>Not run</td>
+						<td>Yes (smooth bell and two bells)</td>
+					</tr>
+					<tr>
 						<th scope="row">Overall</th>
 						<td>Ruled out</td>
-						<td>Consistent with bunching and replication, one of them by construction</td>
+						<td>Matches replication and bunching; ruled out by the calibrated fit score</td>
+						<td>Matches replication and bunching, both by construction; consistent with fit</td>
+						<td>Matches one bunching measure; fit between groups and scales</td>
 						<td>Matches one bunching measure</td>
-						<td>Matches one bunching measure</td>
-						<td>Ruled out by bunching; preferred by fit</td>
+						<td>Too smooth on bunching; consistent with fit</td>
 					</tr>
 				</tbody>
 			</table>
@@ -667,7 +791,9 @@
 			<code>--depend-on</code> and <code>--types-k</code>), <code>scripts/14_shape_and_stability.py</code> and
 			<code>scripts/18_smooth_nulls.py</code> (bunching, with <code>--class-k</code> for surveys with more groups), and
 			<code>scripts/19_null_checks.py</code> (how fair a copy the simulated surveys are). <code>--separation</code> pulls groups together,
-			<code>--measure-scales 4</code> scores bunching on four scales, and <code>hpc/</code> runs any of them in pieces on a cluster. All in
+			<code>--measure-scales 4</code> scores bunching on four scales, <code>--bell-gap</code> moves the two bells apart,
+			<code>--select-k</code> chooses the number of groups inside each survey, <code>scripts/26_fit_calibration.py</code> calibrates
+			the fit score, and <code>hpc/</code> runs any of them in pieces on a cluster. All in
 			the <a href={REPO}>repository</a> under the MIT license.
 		</p>
 	</section>
@@ -680,9 +806,9 @@
 			<li>Models are fit without survey weights and describe the surveyed children; weights enter the group shares and the outcome rates.</li>
 			<li>Replication here is across years and ages of one survey with one questionnaire, which is easier to pass than replication in an independent sample.</li>
 			<li>Simulated comparisons rest on 100 surveys for replication and 50 to 100 for bunching; a pass count near 50 is uncertain by about 10 either way.</li>
-			<li>The separation of 0.9 was chosen to match one bunching measure. Its match on that measure is built in; its four-scale bunching and its replication are the tests.</li>
-			<li>Every simulated survey was sorted into four groups, so the number of overlapping groups is not settled. Six and eight groups each match on one bunching measure.</li>
-			<li>A group model and a scale model with a lumpy spread can imitate each other, especially with 18 yes-or-no answers. Only one lumpy scale model was tried, and no model with both groups and scales inside each group.</li>
+			<li>The separation of 0.9 and the bell distance of 1.4 were chosen to match bunching, so those matches are built in. The bell sweep was added after a first round of review.</li>
+			<li>Choosing the number of groups inside simulated surveys used 50 resamples per number instead of the 200 used on the real children, and the refitted scale models of that round gave slightly different surveys.</li>
+			<li>The fit score was calibrated with models fitted once to all the children, and with four group and scale models only. No model with both groups and scales inside each group was simulated, and such a model could fit as well as scales.</li>
 			<li>On the ages 6 to 11 refit most surveys of every kind agree more closely than the real children: no model here captures how the age bands differ.</li>
 			<li>Latent class analysis assumes diagnoses are unrelated within a group; where that fails it adds groups to absorb the association, one way a smooth spread comes out as groups.</li>
 			<li>No autistic people or families took part in designing this, and it has not been peer reviewed.</li>

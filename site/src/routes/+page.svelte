@@ -19,13 +19,14 @@
 	const REPO = 'https://github.com/Naalu/nsch-autism-subtypes';
 	const LITMAN = 'https://doi.org/10.1038/s41588-025-02224-z';
 	const STEINLEY = 'https://doi.org/10.1037/1082-989X.9.3.386';
-	const TOTAL = 4;
+	const TOTAL = 5;
 	const evidence = (anchor: string) => `${resolve('evidence/')}#${anchor}`;
 
 	const steps = [
 		{ id: 'child', label: 'One child, two labels' },
 		{ id: 'tests', label: 'Replication passes without groups' },
-		{ id: 'apart', label: 'Bunching falls in between' },
+		{ id: 'apart', label: 'Bunching cannot decide' },
+		{ id: 'fit', label: 'The fit score can' },
 		{ id: 'meaning', label: 'What it means' }
 	];
 
@@ -60,7 +61,9 @@
 	const blurred = $derived(kind('blurred_copy'));
 	const sixGroups = $derived(kind('six_groups'));
 	const eightGroups = $derived(kind('eight_groups'));
-	const noGroups = $derived(matched.kinds.filter((k) => k.family === 'scales' && k.scores));
+	const bellsApart = $derived(kind('gap_1_4'));
+	// The four unmoved models without groups; the bells moved apart are a tuned setting, shown beside them.
+	const noGroups = $derived(matched.kinds.filter((k) => k.family === 'scales' && k.scores && k.key !== 'gap_1_4'));
 	const smoothModels = $derived([smooth, threeScales, twoBells]);
 	const noGroupPass = $derived(noGroups.map((k) => k.pass));
 	const sweep = (s: number) => matched.kinds.find((k) => k.separation === s)!;
@@ -80,6 +83,7 @@
 		{ key: 'sep_0_9', name: 'Four groups 10% closer', note: 'distance chosen to match on two scales' },
 		{ key: 'eight_groups', name: 'Eight groups' },
 		{ key: 'six_groups', name: 'Six groups' },
+		{ key: 'gap_1_4', name: 'No groups: two bells 40% further apart', note: 'distance chosen to match on both' },
 		{ key: 'blurred_copy', name: 'No groups: blurred copy', note: "the real children's own spread, blurred" },
 		{ key: 'two_bells', name: 'No groups: two bells', note: 'four scales; a small second bell' },
 		{ key: 'smooth_bell', name: 'No groups: smooth bell', note: 'four scales' },
@@ -93,6 +97,21 @@
 	const span = (xs: number[]) => (Math.min(...xs) === Math.max(...xs) ? `${Math.min(...xs)}` : `${Math.min(...xs)} to ${Math.max(...xs)}`);
 	const range = (b: Bunching | null) => (b ? `${Math.round(b.low)} to ${Math.round(b.high)}` : 'not run');
 	const reach = (b: Bunching | null) => (b ? `${b.at_or_above} of ${b.n}` : '');
+
+	// Second round: the stability rule chooses K inside each survey (step 15 --select-k), and the fit score under known truth (step 26).
+	const chooseK = (key: string) => matched.select_k.find((r) => r.key === key)!;
+	const NO_GROUP_KEYS = ['two_bells', 'smooth_bell', 'three_scales', 'blurred_copy'];
+	const noGroupEnd = $derived(NO_GROUP_KEYS.map((k) => chooseK(k).chose_four_and_pass));
+	const noGroupFour = $derived(NO_GROUP_KEYS.map((k) => chooseK(k).chose_four));
+	const fit = $derived(matched.fit!);
+	const gen = (key: string) => fit.generators[key];
+	const whole = (v: number) => `${v > 0 ? '+' : v < 0 ? '\u2212' : ''}${Math.abs(Math.round(v)).toLocaleString('en-US')}`;
+	const FIT_ROWS = [
+		{ key: 'groups', name: 'Four groups as fitted', family: 'groups' },
+		{ key: 'tuned', name: 'Four groups 10% closer', family: 'groups' },
+		{ key: 'bell', name: 'No groups: smooth bell', family: 'scales' },
+		{ key: 'twobells', name: 'No groups: two bells', family: 'scales' }
+	];
 
 	// How many of the four tests the real children pass at the stricter mark.
 	const strictFails = $derived(realScores.filter((v) => v < STRICT).length);
@@ -174,15 +193,17 @@
 		<h1>Our four groups replicated. So did {twoBells.pass} of {twoBells.surveys} simulated surveys with no groups in them.</h1>
 		<p class="standfirst">
 			The groups sort autistic children by the other diagnoses their parents report, such as ADHD and anxiety. Finding the same
-			groups again is the test subtype studies treat as their strongest. Here it cannot tell whether children come in types.
+			groups again is the test subtype studies treat as their strongest. Here it cannot tell whether children come in types. The
+			standard fit score, checked the same way, can, and it favors differences of degree.
 		</p>
 		<p class="lede">
 			In 2025 a widely reported study in Nature Genetics announced four subtypes of autism, and studies like it rest on replication:
 			build the groups again from other children and see whether they come back. We sorted {n} autistic children into four groups,
 			and ours came back. So did {span(noGroupPass)} of every 100 surveys we simulated with no groups, depending on how those
-			children were built. A second check, of how tightly children bunch together, places the real children between our four
-			groups and smooth scales. Only groups that overlap match it, at a setting tuned to one of its two measures; the standard
-			fit score prefers scales; and replication cannot decide between them.
+			children were built. Choosing the number of groups inside each survey did not settle it, and neither did a check of how
+			tightly children bunch together, which tuned versions of both pictures match. The standard fit score did. In simulated
+			surveys built from groups it always favored groups; for the real children it favors a few continuous scales, by a margin
+			that only surveys without groups produce.
 		</p>
 		<p class="byline">
 			By Chris Reger and Haley Berger, graduate students at Northern Arizona University, for a course on finding groups in data. A
@@ -344,6 +365,20 @@
 			{sixGroups.pass} times. What it cannot do is tell groups that overlap a little from no groups at all.
 		</p>
 		<p class="prose">
+			Real studies also choose how many groups to keep, and above every survey was sorted into four. So we ran the whole pipeline in
+			every survey: choose the number of groups by the same stability rule we used on the real children, then run the four tests.
+			Surveys with our four groups chose four every time, and {chooseK('four_groups').chose_four_and_pass} of 100 ended as the real
+			children did, with four stable groups that pass ({chooseK('sep_0_9').chose_four_and_pass} with the groups 10% closer). Without
+			groups the rule chose four in {span(noGroupFour)} of 100 and otherwise mostly five or six, and {span(noGroupEnd)} of 100 ended
+			like the real children. That widens the gap between groups and no groups without closing it.<Note label="About these runs"
+				>The rule kept the largest number of groups at which every group comes back when the children are resampled, trying 2 upward
+				and stopping after two failures in a row, with 50 resamples per number instead of the 200 used on the real children. For
+				these runs the models behind the scale surveys were refitted on other hardware, so their surveys differ slightly from the ones
+				above: passing all four tests, {list(NO_GROUP_KEYS.map((k) => `${chooseK(k).rerun_pass} (${kind(k).pass} before)`))}. Tables
+				on <a href={evidence('choose-k')}>Evidence</a>.</Note
+			>
+		</p>
+		<p class="prose">
 			Where the real children land says one more thing. On the test of the children aged 6 to 11, {four.above_real[YOUNGER]} of 100
 			surveys with our four groups as fitted agree more closely than the real children, and on the held-out years
 			{four.above_real['held-out years']}: our own model says these children should replicate better than they do.<Note
@@ -365,7 +400,7 @@
 
 	<section class="wide step" id="apart" aria-labelledby="apart-h">
 		<p class="role">3 of {TOTAL}</p>
-		<h2 id="apart-h">Bunching falls in between</h2>
+		<h2 id="apart-h">Bunching cannot decide</h2>
 		<p class="prose">
 			If children came in a few distinct groups, most would pile up at a few spots, with few in between. If they varied smoothly,
 			they would spread out the way heights do. Our second check gives every survey a <strong>bunching score</strong>: fit the
@@ -385,7 +420,7 @@
 			What to look for: in each row, does the black line fall among the marks? Squares are surveys with groups, circles surveys with
 			none.
 		</p>
-		<BunchingStrips {matched} rows={STRIP_ROWS} />
+		<BunchingStrips {matched} rows={STRIP_ROWS} construction={{ sep_0_9: ['bunching2'], gap_1_4: ['bunching2', 'bunching4'] }} />
 		<p class="prose">
 			Our four groups as fitted bunch far more than the real children: every one of their surveys scores above them, on both
 			measures. The smooth models bunch less: at most one survey in 50 reaches the real children. Between them, groups that overlap
@@ -395,36 +430,83 @@
 			{word(midRange(tuned))} of the four tests.
 		</p>
 		<p class="prose">
-			Three other kinds each match on one measure and miss on the other. Eight groups match on two scales and bunch too much on
-			four; six groups match on four scales and bunch too little on two. The blurred copy of the real children's own spread, a model with no groups, matches on four
-			scales and bunches too much on two; it starts from the children's own spread, so part of that match is built in. So a few
-			overlapping groups fit the bunching best, but the number of groups is not settled: every simulated survey was sorted into four.
+			A picture with no groups can be tuned the same way. Move the two bells of the two-bell model 40% further apart and they match
+			on both measures ({reach(bellsApart.bunching2)} and {reach(bellsApart.bunching4)} surveys at or above the real children), and
+			{bellsApart.pass} of 100 pass replication. We chose that distance after trying several, so both matches are built in.<Note
+				label="The bell sweep"
+				>The two bells' centers move apart around their shared middle; every slope and both shares stay as fitted. At 1.3 times the
+				fitted distance the bells match on two scales and stay slightly too smooth on four; at 1.5 they bunch too much on two; at 2
+				they bunch too much on both. Full table on <a href={evidence('bunching')}>Evidence</a>.</Note
+			>
 		</p>
 		<p class="prose">
-			A third check points the other way. The standard fit score (the Bayesian information criterion) prefers four scales to any
-			number of groups from 1 to 12, our four groups by {gapFour} points, where a gap of 10 already counts as very strong evidence. Fit and
-			bunching ask different things: fit compares whole models, while bunching asks only how unevenly children are spread along
-			the scales. The groups 10% closer fit the children's answers worse than our four groups as fitted, as any setting other than
-			the fitted one must: they show how much the children bunch, and do not account for their answers better. And an uneven spread need not mean groups. A scale model whose spread is lopsided or lumpy can produce almost the
-			same answers as a few overlapping groups, especially with 18 yes-or-no questions, and we tried only one such model.<Note
-				label="The fit scores"
+			Three other kinds each match on one measure and miss on the other. Eight groups match on two scales and bunch too much on
+			four; six groups match on four scales and bunch too little on two. The blurred copy of the real children's own spread matches
+			on four scales and bunches too much on two; it starts from the children's own spread, so part of that match is built in. So
+			bunching shows that the children are spread unevenly, and cannot say whether that unevenness is a few overlapping groups or
+			scales filled unevenly. With 18 yes-or-no questions the two can produce almost the same answers.
+		</p>
+	</section>
+
+	<section class="wide step" id="fit" aria-labelledby="fit-h">
+		<p class="role">4 of {TOTAL}</p>
+		<h2 id="fit-h">The fit score can</h2>
+		<p class="prose">
+			The standard fit score (the Bayesian information criterion) asks how well a whole model accounts for every child's answers,
+			with a penalty for its size. It prefers four scales to any number of groups from 1 to 12, our four groups by {gapFour} points.
+			A score that always prefers scales would mean little, so we checked it like the others: 50 surveys from each of four models,
+			each fitted with four scales, four groups and eight groups, exactly as the real children were.
+		</p>
+		<div class="fit-wrap">
+			<table class="fit-table">
+				<caption>Four groups' fit score minus four scales' (positive favors scales), across 50 simulated surveys of each model.</caption>
+				<thead>
+					<tr><th scope="col">Surveys built from</th><th scope="col">Lowest</th><th scope="col">Highest</th></tr>
+				</thead>
+				<tbody>
+					{#each FIT_ROWS as r (r.key)}
+						<tr>
+							<th scope="row">{r.name}</th>
+							<td>{whole(gen(r.key).four.low)}</td>
+							<td>{whole(gen(r.key).four.high)}</td>
+						</tr>
+					{/each}
+					<tr class="real">
+						<th scope="row">The real children</th>
+						<td colspan="2">{whole(fit.real.four)}</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+		<p class="prose">
+			In every survey built from our four groups, as fitted or 10% closer, four groups fit better than four scales. In every survey
+			built from one or two bells, four scales fit better, by {whole(Math.min(gen('bell').four.low, gen('twobells').four.low))} to
+			{whole(Math.max(gen('bell').four.high, gen('twobells').four.high))} points. The real children's {whole(fit.real.four)} falls among
+			the surveys without groups. Eight groups give the same answer: the real gap of {whole(fit.real.eight)} is larger than in any
+			survey with groups and smaller than in any without.<Note label="The fit scores"
 				>Lower is better.{#if sim.spread_fit?.['2']}&nbsp;Four scales with two bells {Math.round(sim.spread_fit['2']).toLocaleString('en-US')},{/if}
 				four scales {Math.round(scalesBic).toLocaleString('en-US')}, eight groups {Math.round(bestGroups.bic).toLocaleString('en-US')} (worse
-				by {fitGap}), our four groups {Math.round(fourGroups.bic).toLocaleString('en-US')} (worse by {gapFour}). A group model whose groups
-				sit too far apart loses to scales even if groups exist, and fit only ranks the models it is given. We fitted no model with
-				both groups and scales inside each group. Details on <a href={evidence('fit')}>Evidence</a>.</Note
+				by {fitGap}), our four groups {Math.round(fourGroups.bic).toLocaleString('en-US')} (worse by {gapFour}). For these checks each
+				model was fitted once to all the children instead of by age band and era. Details on <a href={evidence('fit')}>Evidence</a>.</Note
 			>
+		</p>
+		<p class="prose">
+			So among the models we tried, scales filled unevenly describe these children better than groups. One kind of model was not
+			tried: groups with scales inside each, where children in a group still differ by degree. Such a model could fit as well as
+			scales, and nothing here rules it out. The two-bell model is itself close to one: its smaller bell, about one child in eight
+			with almost no developmental, learning or attention diagnoses, could be read as a small group, as an uneven spread, or as
+			parents answering no to most of the list.
 		</p>
 	</section>
 
 	<section class="wide step" id="meaning" aria-labelledby="meaning-h">
-		<p class="role">4 of {TOTAL}</p>
+		<p class="role">5 of {TOTAL}</p>
 		<h2 id="meaning-h">What it means</h2>
 		<p class="prose conclusion">
-			Real children's diagnoses bunch more than smooth scales allow and less than our four groups imply. Groups that overlap match on
-			bunching, at a setting tuned to one measure, while the fit score prefers scales; replication, the usual test, cannot tell
-			the two apart. So the evidence rules out our four groups as fitted and smooth bell-shaped scales, and leaves open groups that
-			overlap and scales that are filled unevenly.
+			Real children's diagnoses bunch more than smooth scales allow and less than our four groups imply. Overlapping groups and
+			unevenly filled scales match that bunching equally well, and replication, the usual test, cannot tell them apart. The fit
+			score can, and it favors scales: these diagnoses are better described as a few continuous scales, filled unevenly, than as
+			groups.
 		</p>
 		<p class="prose">
 			None of this means autism has no subtypes, or that it has them. What we sorted is a list of diagnoses parents report, and such
@@ -492,8 +574,8 @@
 			matched to the real data, and report both. <a href={evidence('recipe')}>The recipe</a> and every number are on the Evidence page.
 		</p>
 		<p class="prose">
-			For clinicians: a group describes a child's reported diagnoses. With groups that overlap this much, it is a description and
-			cannot classify the child.
+			For clinicians: a group describes a child's reported diagnoses. It cannot classify the child, and a count of diagnoses
+			predicts as well.
 		</p>
 		<p class="prose ending">
 			And for the parent of a child with ADHD and anxiety: nothing here can tell you which group your child is in, because for
@@ -572,6 +654,38 @@
 	}
 	.defs li + li {
 		margin-top: 0.4rem;
+	}
+	.fit-wrap {
+		max-width: 34rem;
+		margin: 1.5rem 0 1rem;
+		overflow-x: auto;
+	}
+	.fit-table {
+		border-collapse: collapse;
+		width: 100%;
+		font-size: var(--step--1);
+		font-variant-numeric: tabular-nums;
+	}
+	.fit-table caption {
+		text-align: left;
+		color: var(--ink-2);
+		margin-bottom: 0.5rem;
+	}
+	.fit-table th,
+	.fit-table td {
+		padding: 0.35rem 0.6rem;
+		border-bottom: 1px solid var(--rule);
+		text-align: right;
+	}
+	.fit-table th[scope='row'],
+	.fit-table thead th:first-child {
+		text-align: left;
+		font-weight: 400;
+	}
+	.fit-table tr.real th,
+	.fit-table tr.real td {
+		font-weight: 700;
+		border-bottom: none;
 	}
 	.gains {
 		max-width: 34rem;
