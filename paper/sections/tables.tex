@@ -6,10 +6,10 @@
 \label{tab:kinds}
 \small
 \setlength{\tabcolsep}{4pt}
-\input{generated/table_kinds}
+\resizebox{\textwidth}{!}{\input{generated/table_kinds}}
 \\[3pt]
 \begin{minipage}{0.95\linewidth}\footnotesize
-$^{a}$ Every group's condition rates moved 10\% of the way toward the overall rates; this setting was chosen because its two-scale bunching matches, so that match is by construction. $^{b}$ The real children's own spread on four scales, blurred; part of any match is built in. Three scales was not scored on four scales. ARI, adjusted Rand index.
+$^{a}$ Every group's condition rates moved 10\% of the way toward the overall rates; this setting was chosen because its two-scale bunching matches, so that match is by construction. $^{b}$ The real children's own spread on four scales, blurred; part of any match is built in. $^{c}$ The two bells of the two-bell scale model moved apart around their weighted center to 1.4 times their fitted distance; this setting was chosen from the sweep in Supplementary Table S10 because it matches on both bunching measures, so those matches are by construction. Three scales was not scored on four scales. ARI, adjusted Rand index.
 \end{minipage}
 \end{table}
 
@@ -22,5 +22,18 @@ $^{a}$ Every group's condition rates moved 10\% of the way toward the overall ra
 \\[3pt]
 \begin{minipage}{0.8\linewidth}\footnotesize
 Difference: from four scales with one bell. The four-scale fits are boundary solutions (one scale is ADHD alone with a very steep slope); a second four-scale fit reached 104,909. Groups beyond eight (nine to twelve) fit worse than eight.
+\end{minipage}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{The whole pipeline and the fit score under known truth. Left: in 100 surveys from each generating model, the number of groups the stability rule chose (largest $K$ at which every group has mean bootstrap Jaccard of at least 0.75), and how many surveys ended as the real children did, choosing four groups and passing all four replication tests. Right: in 50 surveys from each model, the BIC of four groups and of eight groups minus that of four scales with one bell (positive favors scales), as a range across surveys.}
+\label{tab:calibration}
+\small
+\setlength{\tabcolsep}{4pt}
+\input{generated/table_calibration}
+\\[3pt]
+\begin{minipage}{0.95\linewidth}\footnotesize
+$^{a}$ As in Table~\ref{tab:kinds}. $^{b}$ The real children's own spread on four scales, blurred. Scale-model surveys on the left come from a rerun whose surveys differ slightly from those of Table~\ref{tab:kinds} (Supplementary note). The fit score was not run for three scales or the blurred copy. BIC, Bayesian information criterion.
 \end{minipage}
 \end{table}

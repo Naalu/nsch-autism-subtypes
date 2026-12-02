@@ -141,6 +141,16 @@ Mean gap in pair rates from the real survey & & 0.0026 & 0.0033 \\
 \input{generated/supp_prediction}
 \end{table}
 
+\begin{table}[h]
+\centering
+\caption{The two-bell sweep: the two bells of the two-bell scale model moved apart around their weighted center by the stated factor (1 is as fitted), the counterpart of the separation sweep for groups. Columns as in Supplementary Table S6; replication from 100 surveys, bunching from 50.}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{\input{generated/supp_bells}}
+\end{table}
+
+\paragraph{A rerun of the scale models.} The models behind each simulated survey were refitted for the second round of runs on other hardware, and the surveys from scale models changed. Passing all four tests, of 100: smooth bell \RerunSmoothBell{} (first run \PassSmoothBell), two bells \RerunTwoBells{} (\PassTwoBells), three scales \RerunThreeScales{} (\PassThreeScales), blurred copy \RerunBlurredCopy{} (\PassBlurredCopy). The group models gave the same surveys (\RerunFourGroups{} and \RerunTuned). Table~1 of the paper reports the first run; the choice-of-$K$ results in Table~3 come from the rerun.
+
 
 \begin{figure}[h]
 \centering
