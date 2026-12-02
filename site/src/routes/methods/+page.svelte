@@ -89,7 +89,7 @@
 			<li>
 				<strong>Latent trait models</strong> with 1 to 5 continuous dimensions, on the same likelihood: each condition's chance rises
 				smoothly with the child's position on the dimensions. Two dimensions give the developmental-language and mental-health scales
-				the pictures are drawn on; four fit best, adding smaller scales for medical conditions and for hearing and vision.
+				the pictures are drawn on; four fit best: one for ADHD alone, one for anxiety and depression, one for developmental and learning diagnoses, and one for medical conditions with hearing and vision.
 			</li>
 			<li>
 				<strong>Factor mixture models</strong>: the two-dimensional trait model with 2 to 4 groups on top, each group with its own
