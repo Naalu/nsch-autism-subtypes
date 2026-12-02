@@ -56,6 +56,10 @@ def merge(results: Path, stem: str) -> None:
         raise SystemExit(f"no pieces named {stem}_from*.csv in {results}")
     tables = [pd.read_csv(p) for p in parts]
     table = pd.concat(tables, ignore_index=True)
+    if "data" not in table or "replicate" not in table:
+        # Pieces of another kind (step 23's outcome_refit_draws, which step 23 joins itself) share the _from naming.
+        print(f"{stem}: not a step 15, 18 or 26 table (no data and replicate columns); skipped")
+        return
     is_real = table["data"] == "real"
     simulated = table[~is_real]
 
