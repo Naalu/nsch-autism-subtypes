@@ -108,6 +108,93 @@ def litman(out: Path) -> None:
     save(fig, out, "02_litman")
 
 
+# ---------------------------------------------------------------- slides 3 and 4: the answers and the map
+
+SHORT = {
+    "adhd": "ADHD", "anxiety": "Anxiety", "depression": "Depression", "behavior": "Behavior problems",
+    "dev_delay": "Developmental delay", "intellectual": "Intellectual disability",
+    "speech": "Speech or language disorder", "learning": "Learning disability", "tourette": "Tourette syndrome",
+    "asthma": "Asthma", "epilepsy": "Epilepsy", "headache": "Headaches", "heart": "Heart condition",
+    "cerebral_palsy": "Cerebral palsy", "blood": "Blood disorder", "down_syndrome": "Down syndrome",
+    "deafness": "Hearing problems", "blindness": "Vision problems",
+}
+EXAMPLE = {"adhd", "anxiety"}
+CORNER = ["fewer\ndiagnoses", "developmental\nand language", "mental health\nand behavior", "both"]
+
+
+def answers(out: Path) -> None:
+    """The 18 diagnoses as the site lists them, one child's answers marked, with how common each is."""
+    columns = [
+        ("Mental health and behavior", ["adhd", "anxiety", "depression", "behavior"]),
+        ("Developmental and language", ["dev_delay", "intellectual", "speech", "learning"]),
+        ("Other conditions", ["tourette", "asthma", "epilepsy", "headache", "heart"]),
+        ("", ["cerebral_palsy", "blood", "down_syndrome", "deafness", "blindness"]),
+    ]
+    fig = plt.figure(figsize=(8.88, 2.05))
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.set_xlim(0, 8.88)
+    ax.set_ylim(2.05, 0)
+    ax.axis("off")
+    xs = [0.1, 2.35, 5.15, 7.15]
+    for x, (head, flags) in zip(xs, columns):
+        ax.text(x, 0.12, head, fontsize=TICK, color=INK2, va="center")
+        for j, f in enumerate(flags):
+            y = 0.5 + j * 0.33
+            on = f in EXAMPLE
+            if on:
+                ax.scatter([x + 0.07], [y], s=60, color=INK)
+            else:
+                ax.plot([x + 0.01, x + 0.13], [y, y], color=FAINT, lw=1.6)
+            ax.text(x + 0.24, y, SHORT[f], fontsize=TICK, va="center", color=INK if on else INK2,
+                    fontweight="bold" if on else "normal")
+    save(fig, out, "03_answers")
+
+
+def child_map(out: Path) -> None:
+    """Every child on the two scales, colored by group as on the site; ringed, ADHD and anxiety only."""
+    ch = load("children.json")
+    pr = load("profiles.json")
+    model = load("model.json")
+    target = "".join("1" if c["flag"] in EXAMPLE else "0" for c in model["conditions"])
+    fig = plt.figure(figsize=(4.1, 3.85))
+    ax = fig.add_axes([0.07, 0.07, 0.9, 0.9])
+    xs, ys, cols, alphas, ring_x, ring_y = [], [], [], [], [], []
+    order = []
+    for i in range(ch["n"]):
+        p = ch["profile"][i]
+        probs = pr["class_probabilities"][p]
+        g = max(range(4), key=lambda k: probs[k])
+        sure = probs[g] >= 0.8
+        order.append((sure, i, g))
+        if pr["answers"][p] == target:
+            ring_x.append(ch["x"][i])
+            ring_y.append(ch["y"][i])
+    order.sort()
+    for sure, i, g in order:
+        xs.append(ch["x"][i])
+        ys.append(ch["y"][i])
+        cols.append(GROUP_COLORS[g])
+        alphas.append(0.8 if sure else 0.25)
+    ax.scatter(xs, ys, s=2.2, c=cols, alpha=alphas, lw=0)
+    ax.scatter(ring_x, ring_y, s=16, facecolor="none", edgecolor=INK, lw=0.8)
+    lim = 3.6
+    ax.set_xlim(-lim, lim)
+    ax.set_ylim(-lim, lim)
+    ax.set_xticks([])
+    ax.set_yticks([])
+    for side in ("left", "bottom"):
+        ax.spines[side].set_color(RULE)
+    for g, cls in enumerate(model["classes"]):
+        right, top = cls["center"][0] > 0, cls["center"][1] > 0
+        ax.text(lim * (0.97 if right else -0.97), lim * (0.95 if top else -0.95),
+                f"{CORNER[g]} {cls['weighted_share'] * 100:.0f}%",
+                ha="right" if right else "left", va="top" if top else "bottom", fontsize=12, color=GROUP_COLORS[g],
+                fontweight="bold", linespacing=1.15)
+    ax.set_xlabel("More developmental and language diagnoses", fontsize=11, color=INK2, loc="right", labelpad=3)
+    ax.set_ylabel("More mental health diagnoses", fontsize=11, color=INK2, loc="top", labelpad=3)
+    save(fig, out, "04_map")
+
+
 # ---------------------------------------------------------------- slide 5: replication
 
 
@@ -398,7 +485,7 @@ def main() -> None:
     args = ap.parse_args()
     setup_fonts(args.fonts)
     args.out.mkdir(parents=True, exist_ok=True)
-    for make in (litman, replication, design, separation, choose_k, bunching, fit, care):
+    for make in (litman, answers, child_map, replication, design, separation, choose_k, bunching, fit, care):
         make(args.out)
 
 
