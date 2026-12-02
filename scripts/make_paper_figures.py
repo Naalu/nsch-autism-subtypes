@@ -58,6 +58,7 @@ STYLE = {
     "six_groups": ("D", False),
     "three_scales": ("v", False),
     "two_bells": ("P", True),
+    "gap_1_4": ("P", False),
     "smooth_bell": ("o", False),
     "blurred_copy": ("o", True),
 }
@@ -67,6 +68,7 @@ SHORT = {
     "eight_groups": "Eight groups",
     "six_groups": "Six groups",
     "three_scales": "No groups: three scales",
+    "gap_1_4": "No groups: two bells, 40% apart (tuned)",
     "two_bells": "No groups: two bells",
     "smooth_bell": "No groups: smooth bell",
     "blurred_copy": "No groups: blurred copy",
@@ -237,7 +239,9 @@ def separation(real: dict, rows: list[Summary]) -> None:
         xm, y = place(ax, s)
         name = SHORT[s.kind.key].replace("No groups: ", "")
         name = name[0].upper() + name[1:]
-        if s.kind.key == "eight_groups":  # label goes right of the real children's line, with a leader
+        if s.kind.key == "gap_1_4":  # sits beside the tuned groups; label to the right, clear of eight groups
+            ax.annotate("Two bells, 40% apart", (xm, y), xytext=(9, 2), textcoords="offset points", fontsize=8, color=color(s))
+        elif s.kind.key == "eight_groups":  # label goes right of the real children's line, with a leader
             ax.annotate(
                 name,
                 (xm, y),
