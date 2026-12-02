@@ -504,6 +504,35 @@ def care(out: Path) -> None:
     print(f"label in place of count: {label['improvement']:.1f}% ({label['refit_low']:.1f} to {label['refit_high']:.1f})")
 
 
+# ---------------------------------------------------------------- backup: the fit table
+
+
+def fit_table(out: Path) -> None:
+    """The paper's model-comparison table (written by make_paper_tables.py), redrawn for a backup slide."""
+    tex = (ROOT / "paper" / "generated" / "table_fit.tex").read_text()
+    keep = ["Four scales, spread of two bells", "Four scales, one bell", "Three scales", "Two scales, two groups on top",
+            "Eight groups", "Four groups (ours)"]
+    rows = []
+    for line in tex.splitlines():
+        cells = [c.strip().replace("$-$", "−").replace("\\", "").strip() for c in line.split("&")]
+        if len(cells) == 5 and cells[0] in keep:
+            rows.append([cells[0], cells[1], cells[3], cells[4]])
+    fig = plt.figure(figsize=(8.88, 2.9))
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.set_xlim(0, 8.88)
+    ax.set_ylim(len(rows) + 1, 0)
+    ax.axis("off")
+    cols = [(0.1, "left"), (5.6, "right"), (7.0, "right"), (8.75, "right")]
+    for (x, ha), head in zip(cols, ["Model", "Parameters", "BIC", "Difference"]):
+        ax.text(x, 0.5, head, ha=ha, va="center", fontsize=LABEL, fontweight="bold")
+    ax.plot([0.1, 8.75], [0.95, 0.95], color=INK2, lw=1)
+    for i, row in enumerate(rows):
+        color = GREEN if "scales" in row[0] else NAVY
+        for (x, ha), val in zip(cols, row):
+            ax.text(x, i + 1.45, val, ha=ha, va="center", fontsize=LABEL, color=color if ha == "left" else INK)
+    save(fig, out, "15_fit_table")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--fonts", type=Path, default=None, help="folder of IBM Plex Sans .ttf files")
@@ -511,7 +540,7 @@ def main() -> None:
     args = ap.parse_args()
     setup_fonts(args.fonts)
     args.out.mkdir(parents=True, exist_ok=True)
-    for make in (litman, answers, child_map, replication, design, separation, choose_k, bunching, fit, care):
+    for make in (fit_table, litman, answers, child_map, replication, design, separation, choose_k, bunching, fit, care):
         make(args.out)
     child_map(args.out, rings=False)
 
