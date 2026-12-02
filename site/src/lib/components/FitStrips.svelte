@@ -83,7 +83,7 @@
 	{/each}
 	<figcaption>
 		One mark per simulated survey (50 of each model, each model fitted once to all the children): the group model's fit score minus
-		four scales'. A gap of 10 already counts as very strong evidence. The black line is the real children.
+		four scales'. Two fits of the same model can differ by a few dozen points. The black line is the real children.
 	</figcaption>
 </figure>
 

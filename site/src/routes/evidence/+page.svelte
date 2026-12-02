@@ -537,7 +537,7 @@
 		<p class="prose">
 			The Bayesian information criterion (lower is better) for latent trait models with one to five scales and latent class models
 			with one to eight groups, on the same 18 answers. Among these, four scales fit best ({count(bic['4'])}); the best number of groups scores
-			{count(bestClassBic)}. Kass and Raftery (1995) describe a difference above 10 as very strong evidence; the gap is
+			{count(bestClassBic)}. Kass and Raftery (1995) describe a difference above 10 as very strong evidence, though two fits of the same four-scale model differed by more than that; the gap is
 			{count(bestClassBic - bic['4'])}. Eight groups is the best of the group models. Nine to twelve groups, fitted the same way
 			(<code>scripts/03_fit_lca.py --k-min 9 --k-max 12</code>), score worse: 105,710, 105,779, 105,860 and 105,942.
 		</p>
@@ -718,8 +718,8 @@
 		{#if sim.care_within}
 			<h3 id="care-within">Missed care inside each group</h3>
 			<p class="prose">
-				Going without needed care rises with the number of diagnoses inside each group too, so the group differences are largely the
-				count's. Weighted, with design-based 95% intervals; cells with fewer than 30 children are left blank.
+				Going without needed care rises with the number of diagnoses inside most groups too, clearly in the mental health and behavior
+				group and with overlapping intervals elsewhere, so much of the group difference is the count's. Weighted, with design-based 95% intervals; cells with fewer than 30 children are left blank.
 			</p>
 			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 			<div class="table-wrap" role="region" aria-label="Missed care by count within group; scrolls sideways on small screens" tabindex="0">

@@ -198,7 +198,7 @@
 
 <article>
 	<section class="opening wide">
-		<h1>Our four groups replicated. So did {twoBells.pass} of {twoBells.surveys} simulated surveys with no groups in them.</h1>
+		<h1>Our four groups replicated. So did {span(noGroupPass)} of every 100 simulated surveys with no groups in them.</h1>
 		<p class="standfirst">
 			The groups sort autistic children by the other diagnoses their parents report, such as ADHD and anxiety. Finding the same
 			groups again is the test subtype studies treat as their strongest. Here it cannot tell whether children come in types. A
@@ -211,7 +211,7 @@
 			children were built. Two other checks did not settle it either: letting each survey choose its own number of groups,
 			and measuring how tightly children bunch, which tuned versions of both pictures match. A standard fit score did. In surveys
 			built from four or eight groups it never favored scales as strongly as the real children do; in surveys without groups it
-			did. That rules out groups whose members differ only by chance. Groups whose members also differ by degree were not tested.
+			did. That rules out latent classes, groups in which a child's diagnoses are unrelated once you know the group. Groups whose members also differ by degree were not tested.
 		</p>
 		<p class="byline">
 			By Chris Reger and Haley Berger, graduate students at Northern Arizona University, for a course on finding groups in data. A
@@ -341,8 +341,7 @@
 				blurred copy of the real children's own spread.
 			</li>
 			<li>
-				<strong>About two bells</strong>: it fits a little better than one bell (by less than two fits of one bell differ), and the
-				headline uses it. We added it after seeing our first results. Its smaller bell holds
+				<strong>About two bells</strong>: it fits a little better than one bell, by less than two fits of one bell differ. We added it after seeing our first results. Its smaller bell holds
 				about one child in {sim.bunch ? word(Math.round(sim.bunch.n_children / sim.bunch.n_bunch)) : 'eight'}, mostly children
 				reported with few developmental diagnoses. Some readers will call that a small group. Children in it still differ only by
 				degree along the scales, so we count it with the models without groups and show the smooth bells beside it.<Note
@@ -461,7 +460,7 @@
 		<h2 id="fit-h">The fit score tells them apart</h2>
 		<p class="prose">
 			The standard fit score (the Bayesian information criterion) asks how well a whole model accounts for every child's answers,
-			with a penalty for its size; a gap of 10 already counts as very strong evidence. It prefers four scales to any number of
+			with a penalty for its size. Two fits of the same model can differ by a few dozen points, so only gaps in the hundreds matter here. It prefers four scales to any number of
 			groups from 1 to 12: our four groups by {gapFour} points, and eight groups, the best number, by {fitGap}. A score that always
 			prefers scales would mean little, so we checked it like the others. We built 50 surveys from each of five models and fitted
 			four scales, four groups and eight groups to every survey and to the real children with the same settings.
@@ -500,8 +499,8 @@
 		<p class="prose conclusion">
 			Replication, the usual test for subtypes, passes with or without groups, and so does a check of how tightly children bunch.
 			The fit score can tell scales from the usual kind of group, and it favors scales: among the models we tried, these diagnoses
-			are better described as a few continuous scales, perhaps with one small group on them, than as groups whose members differ
-			only by chance. Groups whose members also differ by degree remain untested.
+			are better described as a few continuous scales, perhaps with one small group on them, than as latent classes, groups in which a
+			child's diagnoses are unrelated once you know the group. Groups whose members also differ by degree remain untested.
 		</p>
 		<p class="prose">
 			None of this means autism has no subtypes, or that it has them. What we sorted is a list of diagnoses parents report, and such
@@ -538,7 +537,7 @@
 		</p>
 		<CareDots byGroup={care} groupNames={names} byCount={extras.outcomes.forgone_care.by_count} />
 		<p class="prose">
-			The rise with the count holds inside {word(rising)} of the four groups: in the {names[2]} group, for example, from {list(
+			The rise with the count holds inside {word(rising)} of the four groups, though only in the {names[2]} group do the intervals clearly separate: from {list(
 				within('Mental health and behavior').map((r) => `${percent(r.share ?? 0)} (${r.count})`)
 			)} diagnoses. These rates are not adjusted for insurance or income, and children with more diagnoses need more care, so they
 			have more to miss. Still, it is a reason for clinics and insurers to look at access to care for these children, and it needs no
