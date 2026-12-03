@@ -98,6 +98,8 @@
 	const SAMPLE_GROUPS = ['All children', ...GROUP_ORDER];
 	const sampleChars = $derived([...new Set((sim.sample ?? []).map((r) => r.characteristic))]);
 	const sampleLevels = (c: string) => [...new Set((sim.sample ?? []).filter((r) => r.characteristic === c).map((r) => r.level))];
+	// A share above zero that rounds to 0 prints as "<1" so a rare category does not read as empty.
+	const samplePct = (share: number | undefined) => (share && share < 0.005 ? '<1' : String(Math.round(100 * (share ?? 0))));
 	const sampleCell = (c: string, level: string, group: string) => sim.sample?.find((r) => r.characteristic === c && r.level === level && r.group === group);
 
 	const copy = $derived(sim.copy);
@@ -201,7 +203,7 @@
 							{#each sampleLevels(c) as level}
 								<tr>
 									<th scope="row">{level}</th>
-									{#each SAMPLE_GROUPS as g}<td class="num">{Math.round(100 * (sampleCell(c, level, g)?.share ?? 0))}</td>{/each}
+									{#each SAMPLE_GROUPS as g}<td class="num">{samplePct(sampleCell(c, level, g)?.share)}</td>{/each}
 								</tr>
 							{/each}
 						{/each}
