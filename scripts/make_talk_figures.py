@@ -102,7 +102,7 @@ def litman(out: Path) -> None:
     xs = [0.25 + i * 2.2 for i in range(len(steps))]
     y = 1.6
     ax.plot([xs[0], xs[-1]], [y, y], color=RULE, lw=2.5, zorder=1)
-    for x, (text, key) in zip(xs, steps):
+    for x, (text, key) in zip(xs, steps, strict=True):
         ax.scatter([x], [y], s=300 if key else 130, color=INK if key else FAINT, zorder=2, edgecolor=BG, linewidth=2)
         ax.text(
             x - 0.1, y - 0.38, text, ha="left", va="top", fontsize=17 if key else 15,
@@ -139,7 +139,7 @@ def answers(out: Path) -> None:
     ax.set_ylim(2.05, 0)
     ax.axis("off")
     xs = [0.05, 2.4, 5.1, 7.1]
-    for x, (head, flags) in zip(xs, columns):
+    for x, (head, flags) in zip(xs, columns, strict=True):
         ax.text(x, 0.12, head, fontsize=13, color=INK2, va="center")
         for j, f in enumerate(flags):
             y = 0.5 + j * 0.33
@@ -216,7 +216,7 @@ def replay(out: Path) -> None:
     seq = f["sequence"]
     names = {0: "fewer reported diagnoses", 1: "developmental and language", 2: "mental health and behavior", 3: "both"}
     order = sorted(set(seq), key=lambda g: -seq.count(g))
-    cols, rows_n = 20, len(seq) // 20
+    cols = 20
     per_frame = 5
     frames, durations = [], []
     for shown in list(range(0, len(seq) + 1, per_frame)):
@@ -269,7 +269,7 @@ def replication(out: Path) -> None:
     fig.subplots_adjust(left=0.45, right=0.97, top=0.9, bottom=0.19)
     lo, hi = 0.4, 1.0
     ys = list(range(len(rows) + 1))[::-1]
-    for y, (key, name) in zip(ys, rows):
+    for y, (key, name) in zip(ys, rows, strict=False):
         v = real[key]
         ax.plot([lo, v], [y, y], color=RULE, lw=1.5, zorder=1)
         ax.scatter([v], [y], s=150, color=INK, zorder=3)
@@ -309,13 +309,13 @@ def design(out: Path) -> None:
         ax.set_ylim(0, 3.7)
         ax.axis("off")
 
-        def box(x, y, w, h, text, color, bold=False, size=LABEL):
+        def box(x, y, w, h, text, color, bold=False, size=LABEL, ax=ax):
             ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0,rounding_size=0.08",
                                         facecolor=BG, edgecolor=color, lw=1.6))
             ax.text(x + 0.14, y + h / 2, text, ha="left", va="center", fontsize=size, color=INK,
                     fontweight="bold" if bold else "normal", linespacing=1.25)
 
-        def arrow(x0, y0, x1, y1):
+        def arrow(x0, y0, x1, y1, ax=ax):
             ax.annotate("", xy=(x1, y1), xytext=(x0, y0),
                         arrowprops=dict(arrowstyle="-|>", color=INK2, lw=1.4, mutation_scale=14, shrinkA=0, shrinkB=0))
 
@@ -367,7 +367,7 @@ def separation(out: Path) -> None:
                         slots[j] = slots[j - 1] + 11
                 shift = (sum(k["pass"] for k in ordered) - sum(slots)) / len(slots)
                 slots = [v + shift for v in slots]
-            for k, ly in zip(ordered, slots):
+            for k, ly in zip(ordered, slots, strict=True):
                 ax.plot([1.02, 1.035], [k["pass"], k["pass"]], color=GREEN, lw=2.2, clip_on=False,
                         solid_capstyle="butt")
                 ax.plot([1.037, 1.058], [k["pass"], ly], color=GREEN, lw=0.8, clip_on=False)
@@ -453,8 +453,8 @@ def strips(out: Path, name: str, rows, real: dict, panels, values, xlim, ticks, 
         fig, axes = plt.subplots(1, len(panels), figsize=(8.88, 3.75), sharey=True)
         axes = list(axes) if len(panels) > 1 else [axes]
         fig.subplots_adjust(left=0.34, right=0.955, top=0.86, bottom=0.17, wspace=0.2)
-        for ax, (pkey, ptitle), (lo, hi), tks in zip(axes, panels, xlim, ticks):
-            for i, (key, label, family, bold, *rest) in enumerate(rows):
+        for ax, (pkey, ptitle), (lo, hi), tks in zip(axes, panels, xlim, ticks, strict=True):
+            for i, (key, _label, family, _bold, *rest) in enumerate(rows):
                 faded = bool(rest and rest[0])
                 y = len(rows) - 1 - i
                 vs = values(key, pkey)
@@ -486,7 +486,7 @@ def strips(out: Path, name: str, rows, real: dict, panels, values, xlim, ticks, 
             ax.set_ylim(-0.6, len(rows) - 0.4)
         axes[0].set_yticks(range(len(rows)))
         axes[0].set_yticklabels([r[1] for r in rows][::-1], fontsize=TICK)
-        for tick, r in zip(axes[0].get_yticklabels(), rows[::-1]):
+        for tick, r in zip(axes[0].get_yticklabels(), rows[::-1], strict=True):
             tick.set_color(NAVY if r[2] == "groups" else GREEN)
             if r[3]:
                 tick.set_fontweight("bold")
@@ -568,7 +568,7 @@ def care(out: Path) -> None:
                 ax.bar(xs, shares, color=BG, edgecolor=INK2, lw=1.8, width=0.66)
             else:
                 ax.bar(xs, shares, color=colors, width=0.66)
-            for x, r, sh in zip(xs, rows, shares):
+            for x, r, sh in zip(xs, rows, shares, strict=True):
                 ax.plot([x, x], [r["low"] * 100, r["high"] * 100], color=INK, lw=1.2)
                 ax.text(x, r["high"] * 100 + 1, f"{sh:.1f}%", ha="center", va="bottom", fontsize=TICK, color=INK)
             ax.set_xticks(list(xs))
@@ -630,11 +630,11 @@ def fit_table(out: Path) -> None:
     ax.set_ylim(len(rows) + 1, 0)
     ax.axis("off")
     cols = [(0.1, "left"), (5.6, "right"), (7.0, "right"), (8.75, "right")]
-    for (x, ha), head in zip(cols, ["Model", "Parameters", "BIC", "Difference"]):
+    for (x, ha), head in zip(cols, ["Model", "Parameters", "BIC", "Difference"], strict=True):
         ax.text(x, 0.5, head, ha=ha, va="center", fontsize=LABEL, fontweight="bold")
     ax.plot([0.1, 8.75], [0.95, 0.95], color=INK2, lw=1)
     for i, row in enumerate(rows):
-        for (x, ha), val in zip(cols, row):
+        for (x, ha), val in zip(cols, row, strict=True):
             ax.text(x, i + 1.45, val, ha=ha, va="center", fontsize=LABEL, color=INK)
     save(fig, out, "15_fit_table")
 
