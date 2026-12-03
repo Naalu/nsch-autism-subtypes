@@ -373,7 +373,7 @@
 			{sixGroups.pass} times. What it cannot do is tell groups that overlap a little from no groups at all.
 		</p>
 		<p class="prose">
-			Real studies also choose how many groups to keep, and above every survey was sorted into four. So we ran the whole pipeline in
+			Real studies also choose how many groups to keep, and so far every survey was sorted into four. So we ran the whole pipeline in
 			every survey: choose the number of groups by the same stability rule we used on the real children, then run the four tests.
 			Surveys with our four groups chose four every time, and {chooseK('four_groups').chose_four_and_pass} of 100 ended as the real
 			children did, with four stable groups that pass ({chooseK('sep_0_9').chose_four_and_pass} with the groups 10% closer). Without
