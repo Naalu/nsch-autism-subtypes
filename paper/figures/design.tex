@@ -1,0 +1,30 @@
+% The design as a flow: fit generating models to the real children, simulate matched surveys,
+% run the identical pipeline, and see where the real children fall. Drawn with TikZ so the
+% text stays searchable and sharp in print.
+\begin{tikzpicture}[
+    font=\small,
+    box/.style={draw, rounded corners=2pt, align=left, inner sep=5pt, text width=#1},
+    box/.default=6.85cm,
+    arrow/.style={-{Stealth[length=2.2mm]}, thick},
+  ]
+  \node[box=14.4cm] (real) {\textbf{Real children.} 8,891 autistic children aged 6 to 17, 2016 to 2024, with 18 yes-or-no diagnoses; 1,505 children of 2025 held out.};
+  \node[box, below=7mm of real.south west, anchor=north west] (groups) {\textbf{Generating models with groups}\\
+    Four groups as fitted\\
+    Four groups pulled closer, keeping a share $s$\\ of their distance, $s=0.6$ to $0.95$\\
+    Six groups; eight groups};
+  \node[box, right=4mm of groups.north east, anchor=north west] (scales) {\textbf{Generating models without groups}\\
+    Four scales, one normal spread (smooth bell)\\
+    Three scales, one normal spread\\
+    Four scales, spread of two normals (two bells)\\
+    Two bells moved apart, $g=1.1$ to $2$\\
+    Four scales, the children's own spread, blurred};
+  \node[box=14.4cm, below=7mm of real.south west |- scales.south, anchor=north west] (sim) {\textbf{Fit and simulate.} Each model is fitted to the 2016 to 2024 children within each of four cells (age 6 to 11 or 12 to 17, by 2016 to 2021 or 2022 to 2024). 100 surveys per model, one row per real child in that child's cell, plus 1,505 rows for the 2025 test.};
+  \node[box=14.4cm, below=7mm of sim] (pipe) {\textbf{Same pipeline on every survey.} Sort into four groups; four agreement tests (pass mark 0.65, fixed in advance); bunching score on two and on four scales (50 surveys per model). Second round: choose $K$ by the stability rule, then test; BIC of four scales, four groups and eight groups (50 surveys per model, from models fitted once to all children).};
+  \node[box=14.4cm, below=7mm of pipe] (where) {\textbf{Where do the real children fall?} Surveys passing all four tests; surveys scoring at or above the real bunching score. A model matches a bunching measure when at least one survey in ten scores on each side of the real children. Where the real BIC gaps fall among the simulated ones.};
+  \draw[arrow] (real.south -| groups.north) -- (groups.north);
+  \draw[arrow] (real.south -| scales.north) -- (scales.north);
+  \draw[arrow] (groups.south) -- (groups.south |- sim.north);
+  \draw[arrow] (scales.south) -- (scales.south |- sim.north);
+  \draw[arrow] (sim) -- (pipe);
+  \draw[arrow] (pipe) -- (where);
+\end{tikzpicture}

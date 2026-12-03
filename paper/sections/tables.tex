@@ -1,0 +1,39 @@
+\section*{Tables}
+
+\begin{table}[h]
+\centering
+\caption{Replication in surveys simulated from every generating model, each fitted within age band and survey era (100 surveys each). All four: surveys passing every test at the pre-set mark (ARI \PassMark), with a 95\% Wilson interval. Each test: surveys passing that test. Last column: surveys passing all four at \StrictMark, just above the real children's lowest score, so that a survey must replicate at least as well as the real children on every test. The real children pass all four tests, scoring \RealYears, \RealForward, \RealYounger{} and \RealOlder; bunching for every model is in Figure~\ref{fig:bunching}.}
+\label{tab:kinds}
+\small
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{\input{generated/table_kinds}}
+\\[3pt]
+\begin{minipage}{0.95\linewidth}\footnotesize
+$^{a}$ Every group's condition rates moved 10\% of the way toward the overall rates; chosen because its two-scale bunching matches the real children's. $^{b}$ The real children's own spread on four scales, blurred. $^{c}$ The two bells of the two-bell model moved apart around their weighted center to 1.4 times their fitted distance; chosen from the sweep in Supplementary Table S10 because it matches on both bunching measures. ARI, adjusted Rand index.
+\end{minipage}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{The whole pipeline and the fit score under known truth. Left: in 100 surveys from each generating model, the number of groups the stability rule chose (largest $K$ at which every group has mean bootstrap Jaccard of at least 0.75), and how many surveys ended as the real children did, choosing four groups and passing all four replication tests. Right: in 50 surveys from each model, the BIC of four groups and of eight groups minus that of four scales with one bell (positive favors scales), as a range across surveys.}
+\label{tab:calibration}
+\small
+\setlength{\tabcolsep}{4pt}
+\input{generated/table_calibration}
+\\[3pt]
+\begin{minipage}{0.95\linewidth}\footnotesize
+$^{a}$ As in Table~\ref{tab:kinds}. $^{b}$ The real children's own spread on four scales, blurred. Left: generating models fitted within age band and survey era, as in Table~\ref{tab:kinds}, in a rerun whose scale-model surveys differ slightly from Table~\ref{tab:kinds}'s (Supplementary note). Right: generating models fitted once to all children, each survey and the real children fitted with the same settings; Figure~\ref{fig:fitcal} shows every survey. Not run: choosing $K$ for eight groups, and BIC for three scales and the blurred copy. BIC, Bayesian information criterion.
+\end{minipage}
+\end{table}
+\begin{table}[h]
+\centering
+\caption{Fit of scale, mixture and group models to the 8,891 children of 2016 to 2024, by the Bayesian information criterion (BIC $= -2\log L + p\log n$; lower is better). Differences above 10 are usually read as very strong evidence. Four scales have a higher log-likelihood than eight groups with fewer parameters, so their advantage is not only the penalty for size.}
+\label{tab:fit}
+\small
+\input{generated/table_fit}
+\\[3pt]
+\begin{minipage}{0.8\linewidth}\footnotesize
+Difference: from four scales with one bell. The four-scale fits are boundary solutions (one scale is ADHD alone with a very steep slope); a second four-scale fit reached 104,909. Groups beyond eight (nine to twelve) fit worse than eight.
+\end{minipage}
+\end{table}
+

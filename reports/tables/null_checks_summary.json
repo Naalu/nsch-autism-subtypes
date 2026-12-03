@@ -1,0 +1,69 @@
+{
+  "sets": 20,
+  "real": {
+    "mean_count": 3.853447306264762,
+    "none_share": 0.058148689686199524,
+    "distinct_rows": 1347,
+    "followed_count": 147
+  },
+  "kinds": {
+    "no_types": {
+      "mean_count": [
+        3.813294342593634,
+        3.8960746822629626
+      ],
+      "none_share": [
+        0.05308739174446069,
+        0.062310201327184796
+      ],
+      "distinct_rows": [
+        1300,
+        1407
+      ],
+      "followed_count": [
+        158,
+        201
+      ],
+      "pair_gap": 0.0026487091668669868
+    },
+    "four_types": {
+      "mean_count": [
+        3.8297154425823865,
+        3.9183443932066133
+      ],
+      "none_share": [
+        0.038128444494432576,
+        0.04543920818805534
+      ],
+      "distinct_rows": [
+        1322,
+        1436
+      ],
+      "followed_count": [
+        127,
+        181
+      ],
+      "pair_gap": 0.003312191295743732
+    }
+  },
+  "labels": {
+    "real": {
+      "unsure_share": 0.37059948262287706,
+      "row_top_probability": 0.529800760684318,
+      "row_stays": 143,
+      "resamples": 200
+    },
+    "no_types": {
+      "unsure_share": 0.3434934203126757,
+      "row_top_probability": 0.6615517320507609,
+      "row_stays": 196,
+      "resamples": 200
+    },
+    "four_types": {
+      "unsure_share": 0.3202114497806771,
+      "row_top_probability": 0.5314442705794049,
+      "row_stays": 155,
+      "resamples": 200
+    }
+  }
+}

@@ -1,0 +1,42 @@
+true,assigned,sets,grouping
+four types,four types,0,kinds apart
+six types,four types,0,kinds apart
+eight types,four types,0,kinds apart
+"scales, smooth bell",four types,0,kinds apart
+"scales, uneven spread",four types,24,kinds apart
+four types,six types,0,kinds apart
+six types,six types,33,kinds apart
+eight types,six types,15,kinds apart
+"scales, smooth bell",six types,1,kinds apart
+"scales, uneven spread",six types,0,kinds apart
+four types,eight types,0,kinds apart
+six types,eight types,17,kinds apart
+eight types,eight types,35,kinds apart
+"scales, smooth bell",eight types,0,kinds apart
+"scales, uneven spread",eight types,0,kinds apart
+four types,"scales, smooth bell",0,kinds apart
+six types,"scales, smooth bell",0,kinds apart
+eight types,"scales, smooth bell",0,kinds apart
+"scales, smooth bell","scales, smooth bell",49,kinds apart
+"scales, uneven spread","scales, smooth bell",0,kinds apart
+four types,"scales, uneven spread",50,kinds apart
+six types,"scales, uneven spread",0,kinds apart
+eight types,"scales, uneven spread",0,kinds apart
+"scales, smooth bell","scales, uneven spread",0,kinds apart
+"scales, uneven spread","scales, uneven spread",26,kinds apart
+four types,four types,0,six and eight merged
+overlapping types,four types,0,six and eight merged
+"scales, smooth bell",four types,0,six and eight merged
+"scales, uneven spread",four types,24,six and eight merged
+four types,overlapping types,0,six and eight merged
+overlapping types,overlapping types,97,six and eight merged
+"scales, smooth bell",overlapping types,1,six and eight merged
+"scales, uneven spread",overlapping types,0,six and eight merged
+four types,"scales, smooth bell",0,six and eight merged
+overlapping types,"scales, smooth bell",3,six and eight merged
+"scales, smooth bell","scales, smooth bell",49,six and eight merged
+"scales, uneven spread","scales, smooth bell",0,six and eight merged
+four types,"scales, uneven spread",50,six and eight merged
+overlapping types,"scales, uneven spread",0,six and eight merged
+"scales, smooth bell","scales, uneven spread",0,six and eight merged
+"scales, uneven spread","scales, uneven spread",26,six and eight merged

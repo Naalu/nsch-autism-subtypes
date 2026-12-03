@@ -1,0 +1,181 @@
+% Supporting information for "Subtypes or scales? Co-occurring diagnoses in autistic children".
+% Build: `latexmk -pdf supplement.tex` here. Every value comes from a table in ../reports/tables/
+% or from the site data files built from the same results.
+
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[hidelinks]{hyperref}
+\input{generated/numbers}
+\graphicspath{{../reports/figures/results/}{../reports/figures/}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+
+\begin{document}
+\begin{center}
+{\large\bfseries Supporting information\par}
+\smallskip
+Subtypes or scales? Co-occurring diagnoses in autistic children\\
+Chris Reger and Haley Berger
+\end{center}
+
+\begin{table}[h]
+\centering
+\caption{Children per survey year. Selected: aged 6 to 17 with current autism. Complete: no missing condition flag, the sample the models are fit to. 2025 is held out.}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Year & All children & Aged 6--17 & Selected & Complete \\
+\midrule
+2016 & 50,212 & 35,718 & 1,008 & 922 \\
+2017 & 21,599 & 15,438 & 494 & 456 \\
+2018 & 30,530 & 21,954 & 687 & 619 \\
+2019 & 29,433 & 21,259 & 693 & 643 \\
+2020 & 42,777 & 30,636 & 1,030 & 953 \\
+2021 & 50,892 & 30,173 & 1,085 & 982 \\
+2022 & 54,103 & 34,362 & 1,355 & 1,248 \\
+2023 & 55,162 & 33,638 & 1,464 & 1,333 \\
+2024 & 51,375 & 37,534 & 1,894 & 1,735 \\
+\midrule
+2016--2024 & 386,083 & 260,712 & 9,710 & 8,891 \\
+2025 & 45,139 & 33,039 & 1,660 & 1,505 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Who the children are, 2016 to 2024, all and by most likely group: shares weighted to US autistic children aged 6 to 17. Models were fit without weights.}
+\small
+\input{generated/supp_sample}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Most likely group by sex, 2016 to 2024 (unweighted shares of each sex).}
+\small
+\begin{tabular}{lrr}
+\toprule
+Group & Girls ($n=2{,}066$) & Boys ($n=6{,}825$) \\
+\midrule
+Fewer reported diagnoses & 26\% & 34\% \\
+Developmental and language & 27\% & 30\% \\
+Mental health and behavior & 28\% & 20\% \\
+Both kinds & 18\% & 17\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Every agreement check at $K=4$: adjusted Rand index (ARI) with a 95\% interval from 500 resamples of children with both labelings held fixed. Pass mark 0.65. The four replication tests and their simulated ranges are in Table~1 of the paper and Supplementary Table S7.}
+\small
+\begin{tabular}{lll}
+\toprule
+Check & Real & $k$-means agreement in simulated surveys \\
+\midrule
+Held-out years & 0.71 (0.68--0.73) & \\
+2025 forward test & 0.79 (0.76--0.82) & \\
+Ages 6--11 refit & 0.71 (0.69--0.74) & \\
+Ages 12--17 refit & 0.77 (0.76--0.79) & \\
+$k$-means, same $K$ & 0.54 & pilot surveys fitted once: \\
+ & & four groups 0.49--0.66; smooth bell 0.47--0.61; \\
+ & & two bells 0.45--0.60; blurred copy 0.51--0.74 \\
+``Ever told'' items for ``currently has'' & 0.66 (0.64--0.67) & \\
+Survey-weighted fit & 0.77 (0.76--0.79) & \\
+Refit keeping children with blanks & 0.98 (0.98--0.99) & \\
+Bootstrap, least stable group (mean Jaccard) & 0.91 & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{How fair a copy the pilot simulated surveys are, fitted once to all children: facts anyone can count, in the real children and across 20 simulated surveys with no groups (smooth bell) and 20 with our four groups.}
+\small
+\begin{tabular}{lccc}
+\toprule
+Fact & Real & No groups & Four groups \\
+\midrule
+Diagnoses per child, mean & 3.85 & 3.81--3.90 & 3.83--3.92 \\
+Share with none of the 18 & 5.8\% & 5.3--6.2\% & 3.8--4.5\% \\
+Distinct answer patterns & 1,347 & 1,300--1,407 & 1,322--1,436 \\
+Children with exactly ADHD and anxiety & 147 & 158--201 & 127--181 \\
+Mean gap in pair rates from the real survey & & 0.0026 & 0.0033 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{The separation sweep: four groups with every group's condition rates moved toward the overall rates, keeping the stated share of their fitted distance (1 is as fitted). Pass: surveys of 100 passing all four tests at \PassMark, with a 95\% Wilson interval; stricter: at \StrictMark. Each test: surveys passing the held-out-year, 2025, ages 6--11 and ages 12--17 tests. Bunching: range and surveys at or above the real children; bold where the kind matches.}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{\input{generated/supp_sweep}}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Each replication test for every kind fitted within age band and survey era: surveys (of 100) passing the test, and surveys agreeing more closely than the real children.}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{\input{generated/supp_tests}}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Sensitivity: the pilot kinds, fitted once to all children instead of within age band and survey era, beside the matched versions used in the paper.}
+\small
+\resizebox{\textwidth}{!}{\input{generated/supp_once}}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Prediction of each answer for the 2025 children, from models fit on 2016 to 2024 and adjusted for age, sex and survey year: percentage improvement in log loss over a model that knows only the number of conditions (positive is better), with 95\% intervals from 200 refits on resampled children (groups and scales held fixed).}
+\small
+\input{generated/supp_prediction}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{The two-bell sweep: the two bells of the two-bell scale model moved apart around their weighted center by the stated factor (1 is as fitted), the counterpart of the separation sweep for groups. Columns as in Supplementary Table S6; replication from 100 surveys, bunching from 50.}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{\input{generated/supp_bells}}
+\end{table}
+
+\paragraph{Decisions made after results were seen.} A dated analysis plan named the clustering method, a second method, the four agreement tests with their pass mark and the comparison of a group label with a count of diagnoses. Decided after results were seen: the rule for choosing the number of groups; the switch of the second method from hierarchical clustering to $k$-means; the comparison with scale models; the calibration of every test against simulated surveys; the bunching score and its four-scale version; the two-bell and blurred-copy models; the separation sweep and its 10\% closer setting; the rule for a match; and the stricter pass mark. In a second round after drafts were read (December 2, 2026): choosing the number of groups inside simulated surveys, the two-bell sweep and its 1.4 setting, the calibration of BIC, and the eight-group model in that calibration.
+
+\paragraph{A rerun of the scale models.} The models behind each simulated survey were refitted for the second round of runs on other hardware, and the surveys from scale models changed. Passing all four tests, of 100: smooth bell \RerunSmoothBell{} (first run \PassSmoothBell), two bells \RerunTwoBells{} (\PassTwoBells), three scales \RerunThreeScales{} (\PassThreeScales), blurred copy \RerunBlurredCopy{} (\PassBlurredCopy). The group models gave the same surveys (\RerunFourGroups{} and \RerunTuned). Table~1 of the paper reports the first run; the choice-of-$K$ results in Table~2 come from the rerun.
+
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.75\textwidth]{loadings.png}
+\caption{Slopes of the two-scale latent trait model, with 95\% intervals from 50 bootstrap refits. Each condition loads mainly on one scale; behavior problems load on both.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{replication_by_kind.png}
+\caption{Each replication test for the real children (black line) and for 100 simulated surveys of each kind (one mark per survey), every kind fitted within age band and survey era. Navy: kinds with groups; green: kinds without. Dotted line and shading: the pre-set pass mark (adjusted Rand index \PassMark) and the failing region.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.85\textwidth]{pass_by_mark.png}
+\caption{Surveys of each kind passing all four tests as the pass mark moves. Vertical lines: the pre-set mark (\PassMark) and the stricter mark (\StrictMark), just above the real children's lowest score.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{missed_care.png}
+\caption{Missed care by group (left) and by number of reported conditions (right), weighted to US autistic children aged 6 to 17, 2016 to 2024, with 95\% design-based intervals. Not adjusted for insurance or income.}
+\end{figure}
+
+\end{document}

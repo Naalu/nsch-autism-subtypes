@@ -68,13 +68,13 @@ PSYCHIATRIC = ["anxiety", "adhd", "depression", "behavior"]
 AXIS_COLORS = {"developmental-language": CYAN, "mental-health": PURPLE}
 # Each class's name describes its pattern of diagnoses; figures show the short name.
 SHORT_NAMES = {
-    "fewer co-occurring diagnoses": "fewer diagnoses",
+    "fewer co-occurring diagnoses": "fewer reported diagnoses",
     "mostly developmental and language diagnoses": "developmental and language",
     "mostly mental-health and behavioral diagnoses": "mental health and behavior",
     "both kinds of diagnoses": "both",
 }
 NAME_COLORS = {
-    "fewer diagnoses": "#8a8f9e",
+    "fewer reported diagnoses": "#8a8f9e",
     "developmental and language": CYAN,
     "mental health and behavior": PURPLE,
     "both": RUST,
@@ -183,13 +183,37 @@ SHORT_LABELS = {
 }
 
 
+# Plain names for the 18 conditions in figures (the survey's wording, shortened).
+FIGURE_LABELS = {
+    "adhd": "ADHD",
+    "anxiety": "Anxiety",
+    "depression": "Depression",
+    "behavior": "Behavior or conduct problems",
+    "dev_delay": "Developmental delay",
+    "intellectual": "Intellectual disability",
+    "speech": "Speech or language disorder",
+    "learning": "Learning disability",
+    "tourette": "Tourette syndrome",
+    "asthma": "Asthma",
+    "epilepsy": "Epilepsy or seizures",
+    "headache": "Headaches or migraine",
+    "heart": "Heart condition",
+    "cerebral_palsy": "Cerebral palsy",
+    "blood": "Blood disorder",
+    "down_syndrome": "Down syndrome",
+    "deafness": "Hearing problems",
+    "blindness": "Vision problems",
+}
+SCALE_NAMES = {"developmental-language": "Developmental and language scale", "mental-health": "Mental health and behavior scale"}
+
+
 def axis_names(slopes: np.ndarray, flags: list[str]) -> list[str]:
-    """Label each latent dimension by its role and the three marker conditions with the steepest slopes on it."""
+    """Label each latent dimension by its role and the two marker conditions with the steepest slopes on it."""
     names = []
     for d, role in enumerate(axis_roles(slopes, flags)):
         markers = DEVELOPMENTAL if role == "developmental-language" else PSYCHIATRIC
-        top = sorted(markers, key=lambda f: -abs(slopes[flags.index(f), d]))[:3]
-        names.append(f"{role} axis ({', '.join(SHORT_LABELS.get(f, f) for f in top)})")
+        top = sorted(markers, key=lambda f: -abs(slopes[flags.index(f), d]))[:2]
+        names.append(f"{SCALE_NAMES.get(role, role)} ({', '.join(SHORT_LABELS.get(f, f) for f in top)})")
     return names
 
 
@@ -293,12 +317,6 @@ def draw_figure1(
     ax.set_aspect("equal")
     ax.set_xlabel(names[0], fontsize=8.5, color=AXIS_COLORS.get(axis_roles(slopes, flags)[0], INK))
     ax.set_ylabel(names[1], fontsize=8.5, color=AXIS_COLORS.get(axis_roles(slopes, flags)[1], INK))
-    ax.set_title(
-        f"{len(xy):,} autistic children aged 6-17 (NSCH 2016-24) on the two axes of the latent trait model.\n"
-        "Color: most likely class (weighted share of US children); faded: probability below 0.8.\nDashed: the two cuts that best match the classes.",
-        fontsize=7.5,
-        loc="left",
-    )
     tidy(ax)
     fig.tight_layout()
     fig.savefig(path, dpi=200)
@@ -683,6 +701,11 @@ def report_output_directories(main_results: Path, reports_root: Path) -> tuple[P
     return reports_root / "figures" / "results", reports_root / "tables"
 
 
+def whole(folder: Path, pattern: str) -> list[Path]:
+    """Files matching ``pattern``, leaving out the pieces of a run split across a cluster (``_from<N>``), which merge_shards.py joins."""
+    return sorted(p for p in folder.glob(pattern) if "_from" not in p.stem)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Results figures")
     parser.add_argument("--k", type=int, default=None, help="the K to draw (default: the choice from step 13)")
@@ -714,9 +737,9 @@ def main() -> None:
     # ---- 1. condition rates by class ----------------------------------------------------------------
     fig, ax = plt.subplots(figsize=(0.5 * len(flags) + 2.8, 0.55 * k + 1.9))
     data = rates.loc[order].to_numpy()
-    image = ax.imshow(data, cmap="Oranges", vmin=0, vmax=1, aspect="auto")
+    image = ax.imshow(data, cmap="Greys", vmin=0, vmax=1, aspect="auto")
     ax.set_xticks(range(len(flags)))
-    ax.set_xticklabels(flags, rotation=60, ha="right", fontsize=8)
+    ax.set_xticklabels([FIGURE_LABELS.get(f, f) for f in flags], rotation=60, ha="right", fontsize=8)
     ax.set_yticks(range(k))
     ax.set_yticklabels([f"{label_of[c]}\n{shares.loc[c, 'share']:.0%} (weighted)" for c in order], fontsize=8)
     for tick, c in zip(ax.get_yticklabels(), order, strict=True):
@@ -727,15 +750,9 @@ def main() -> None:
     for group, color in ((DEVELOPMENTAL, CYAN), (PSYCHIATRIC, PURPLE)):
         xs = [flags.index(f) for f in group]
         ax.plot([min(xs) - 0.45, max(xs) + 0.45], [-0.75, -0.75], color=color, lw=3, clip_on=False)
-    ax.set_title(
-        f"Condition rates by latent class, K={k}. Brackets: mental-health (purple) and developmental-language (blue) markers used to name the classes.",
-        fontsize=8,
-        loc="left",
-        pad=14,
-    )
-    fig.colorbar(image, ax=ax, fraction=0.025, pad=0.02, label="share of class with the condition")
+    fig.colorbar(image, ax=ax, fraction=0.025, pad=0.02, label="share of the group with the condition")
     fig.tight_layout()
-    fig.savefig(out_dir / "classes.png", dpi=170)
+    fig.savefig(out_dir / "classes.png", dpi=170, bbox_inches="tight")
     plt.close(fig)
 
     # ---- 2. severity by class ----------------------------------------------------------------------
@@ -787,7 +804,7 @@ def main() -> None:
                 error_kw={"lw": 0.8, "ecolor": INK, "capsize": 1.5},
             )
         ax.set_yticks(y)
-        ax.set_yticklabels(loadings["condition"], fontsize=8)
+        ax.set_yticklabels([FIGURE_LABELS.get(c, c) for c in loadings["condition"]], fontsize=8)
         ax.axvline(0, color=INK, lw=0.8)
         ax.set_xlabel("slope (how strongly the condition depends on each axis)")
         ax.legend(frameon=False, fontsize=8, ncol=2, loc="upper center", bbox_to_anchor=(0.5, -0.1))
@@ -959,6 +976,10 @@ def main() -> None:
     for source in (
         kdir / "method_comparison.csv",
         kdir / "replication_calibration.csv",
+        *whole(kdir, "replication_calibration_scales*.csv"),
+        *whole(kdir, "replication_calibration_types*.csv"),
+        *whole(kdir, "replication_calibration_blurred4*.csv"),
+        *whole(kdir, "replication_calibration_mixture4*.csv"),
         kdir / "shares_by_year.csv",
         kdir / "loadings_2d.csv",
         kdir / "model_comparison.csv",
@@ -973,6 +994,15 @@ def main() -> None:
         main_dir / "factor_mixture.csv",
         main_dir / "factor_mixture_heldout.csv",
         main_dir / "factor_mixture_calibration.csv",
+        main_dir / "smooth_nulls.csv",
+        *whole(main_dir, "lumpiness_direct_scales*.csv"),
+        *whole(main_dir, "lumpiness_types*.csv"),
+        *whole(main_dir, "lumpiness_scales*.csv"),
+        *whole(main_dir, "lumpiness_blurred4_2d*.csv"),
+        *whole(main_dir, "lumpiness_mixture2_2d*.csv"),
+        main_dir / "spread_matched.json",
+        main_dir / "mixture_bunch.json",
+        main_dir / "null_checks_summary.json",
     ):
         if source.exists():
             shutil.copy(source, tables_dir / source.name)

@@ -1,0 +1,1191 @@
+data,replicate,check,ari,n
+continuum,0,held-out years,0.7647540521886588,4316.0
+continuum,0,2025 forward test,0.8328979227688239,1505.0
+continuum,0,age 6-11 refit,0.7159314009660888,3917.0
+continuum,0,age 12-17 refit,0.6889692684069596,4974.0
+continuum,0,second method (k-means),0.591958099653247,8891.0
+continuum,0,stability K=2,0.9694980548825344,8891.0
+continuum,0,stability K=3,0.950679996172466,8891.0
+continuum,0,stability K=4,0.8920254336648366,8891.0
+continuum,0,stability K=5,0.8893219050272182,8891.0
+continuum,0,stability K=6,0.7969928062785,8891.0
+continuum,0,stability K=7,0.4308610201191344,8891.0
+continuum,0,stability K=8,0.4677469339853569,8891.0
+continuum,0,selected K,6.0,8891.0
+continuum,1,held-out years,0.7402956918401402,4316.0
+continuum,1,2025 forward test,0.84553284275821,1505.0
+continuum,1,age 6-11 refit,0.7228537715203482,3917.0
+continuum,1,age 12-17 refit,0.8000374096004843,4974.0
+continuum,1,second method (k-means),0.5118415301185701,8891.0
+continuum,1,stability K=2,0.9754795908997508,8891.0
+continuum,1,stability K=3,0.9211973234935502,8891.0
+continuum,1,stability K=4,0.8834726741664788,8891.0
+continuum,1,stability K=5,0.8977115489384174,8891.0
+continuum,1,stability K=6,0.5411345448577365,8891.0
+continuum,1,stability K=7,0.581229881910401,8891.0
+continuum,1,selected K,5.0,8891.0
+continuum,2,held-out years,0.8677547725168154,4316.0
+continuum,2,2025 forward test,0.5251609075048832,1505.0
+continuum,2,age 6-11 refit,0.8045026406541124,3917.0
+continuum,2,age 12-17 refit,0.8398483071933808,4974.0
+continuum,2,second method (k-means),0.5427970762227153,8891.0
+continuum,2,stability K=2,0.992218355973806,8891.0
+continuum,2,stability K=3,0.9384860037722156,8891.0
+continuum,2,stability K=4,0.89462211433755,8891.0
+continuum,2,stability K=5,0.675538587725122,8891.0
+continuum,2,stability K=6,0.7439883939062295,8891.0
+continuum,2,selected K,4.0,8891.0
+continuum,3,held-out years,0.8894184748147705,4316.0
+continuum,3,2025 forward test,0.7280254117392726,1505.0
+continuum,3,age 6-11 refit,0.8277184525192327,3917.0
+continuum,3,age 12-17 refit,0.8141948236210815,4974.0
+continuum,3,second method (k-means),0.5932401500387574,8891.0
+continuum,3,stability K=2,0.9923334306208882,8891.0
+continuum,3,stability K=3,0.940588952942108,8891.0
+continuum,3,stability K=4,0.9230214429244976,8891.0
+continuum,3,stability K=5,0.6886410042617697,8891.0
+continuum,3,stability K=6,0.5968916682337196,8891.0
+continuum,3,selected K,4.0,8891.0
+continuum,4,held-out years,0.683359919136774,4316.0
+continuum,4,2025 forward test,0.7686826893848799,1505.0
+continuum,4,age 6-11 refit,0.7991023196627698,3917.0
+continuum,4,age 12-17 refit,0.8343146088805535,4974.0
+continuum,4,second method (k-means),0.586831415676732,8891.0
+continuum,4,stability K=2,0.9894013477597758,8891.0
+continuum,4,stability K=3,0.9411576049144812,8891.0
+continuum,4,stability K=4,0.8856203893012308,8891.0
+continuum,4,stability K=5,0.802360222407978,8891.0
+continuum,4,stability K=6,0.4670262302491095,8891.0
+continuum,4,stability K=7,0.4753723935431611,8891.0
+continuum,4,selected K,5.0,8891.0
+continuum,5,held-out years,0.6775425876076686,4316.0
+continuum,5,2025 forward test,0.6479141980668297,1505.0
+continuum,5,age 6-11 refit,0.794755344122308,3917.0
+continuum,5,age 12-17 refit,0.8644156439964287,4974.0
+continuum,5,second method (k-means),0.5781661457453595,8891.0
+continuum,5,stability K=2,0.9877181145798418,8891.0
+continuum,5,stability K=3,0.948098730700739,8891.0
+continuum,5,stability K=4,0.9110740250297564,8891.0
+continuum,5,stability K=5,0.7966077798837524,8891.0
+continuum,5,stability K=6,0.5536527983549249,8891.0
+continuum,5,stability K=7,0.3674165096418192,8891.0
+continuum,5,selected K,5.0,8891.0
+continuum,6,held-out years,0.5855639641082032,4316.0
+continuum,6,2025 forward test,0.7314436882404838,1505.0
+continuum,6,age 6-11 refit,0.7915739224749521,3917.0
+continuum,6,age 12-17 refit,0.7937617887452605,4974.0
+continuum,6,second method (k-means),0.5299257366111597,8891.0
+continuum,6,stability K=2,0.9709930354640376,8891.0
+continuum,6,stability K=3,0.9632394203821042,8891.0
+continuum,6,stability K=4,0.9131727345311372,8891.0
+continuum,6,stability K=5,0.8097843504646256,8891.0
+continuum,6,stability K=6,0.6891050045086488,8891.0
+continuum,6,stability K=7,0.5632502475821326,8891.0
+continuum,6,selected K,5.0,8891.0
+continuum,7,held-out years,0.7505193370462826,4316.0
+continuum,7,2025 forward test,0.6590218211058528,1505.0
+continuum,7,age 6-11 refit,0.8383997213133142,3917.0
+continuum,7,age 12-17 refit,0.8418979981819398,4974.0
+continuum,7,second method (k-means),0.5475162814705294,8891.0
+continuum,7,stability K=2,0.9897775283091792,8891.0
+continuum,7,stability K=3,0.9591774603904832,8891.0
+continuum,7,stability K=4,0.8616637671441941,8891.0
+continuum,7,stability K=5,0.7318785860256586,8891.0
+continuum,7,stability K=6,0.3684880832495379,8891.0
+continuum,7,selected K,4.0,8891.0
+continuum,8,held-out years,0.6492359817712265,4316.0
+continuum,8,2025 forward test,0.8239503162165658,1505.0
+continuum,8,age 6-11 refit,0.6706709468815877,3917.0
+continuum,8,age 12-17 refit,0.826396881681148,4974.0
+continuum,8,second method (k-means),0.5280809533323527,8891.0
+continuum,8,stability K=2,0.9790186275020852,8891.0
+continuum,8,stability K=3,0.9506764277443804,8891.0
+continuum,8,stability K=4,0.867273214586489,8891.0
+continuum,8,stability K=5,0.7024638890839647,8891.0
+continuum,8,stability K=6,0.4940829319386254,8891.0
+continuum,8,selected K,4.0,8891.0
+continuum,9,held-out years,0.8020020545448997,4316.0
+continuum,9,2025 forward test,0.8115707706696257,1505.0
+continuum,9,age 6-11 refit,0.6350296195630295,3917.0
+continuum,9,age 12-17 refit,0.7769344170399249,4974.0
+continuum,9,second method (k-means),0.5952448983994238,8891.0
+continuum,9,stability K=2,0.9925091647854174,8891.0
+continuum,9,stability K=3,0.9266027017559582,8891.0
+continuum,9,stability K=4,0.902911206952998,8891.0
+continuum,9,stability K=5,0.8844164324408507,8891.0
+continuum,9,stability K=6,0.7190905075896713,8891.0
+continuum,9,stability K=7,0.4794835920647566,8891.0
+continuum,9,selected K,5.0,8891.0
+continuum,10,held-out years,0.6832020432857631,4316.0
+continuum,10,2025 forward test,0.6977413207814963,1505.0
+continuum,10,age 6-11 refit,0.7627132357668063,3917.0
+continuum,10,age 12-17 refit,0.6539613402297973,4974.0
+continuum,10,second method (k-means),0.5691150384844784,8891.0
+continuum,10,stability K=2,0.9704100958210032,8891.0
+continuum,10,stability K=3,0.9346484946410588,8891.0
+continuum,10,stability K=4,0.8541851073246726,8891.0
+continuum,10,stability K=5,0.8600374614220365,8891.0
+continuum,10,stability K=6,0.5106991998111929,8891.0
+continuum,10,stability K=7,0.6740875746269452,8891.0
+continuum,10,selected K,5.0,8891.0
+continuum,11,held-out years,0.76155154097132,4316.0
+continuum,11,2025 forward test,0.8634555955999716,1505.0
+continuum,11,age 6-11 refit,0.7655781168034979,3917.0
+continuum,11,age 12-17 refit,0.9084654614329007,4974.0
+continuum,11,second method (k-means),0.619836382071506,8891.0
+continuum,11,stability K=2,0.982620525090984,8891.0
+continuum,11,stability K=3,0.964366525250874,8891.0
+continuum,11,stability K=4,0.8932191239884427,8891.0
+continuum,11,stability K=5,0.6629219619868763,8891.0
+continuum,11,stability K=6,0.6427116535685093,8891.0
+continuum,11,selected K,4.0,8891.0
+continuum,12,held-out years,0.6226509083067635,4316.0
+continuum,12,2025 forward test,0.6148147911686728,1505.0
+continuum,12,age 6-11 refit,0.8136268572251681,3917.0
+continuum,12,age 12-17 refit,0.8262705310880238,4974.0
+continuum,12,second method (k-means),0.5679281699164492,8891.0
+continuum,12,stability K=2,0.9818685104155656,8891.0
+continuum,12,stability K=3,0.9477857033935868,8891.0
+continuum,12,stability K=4,0.8881408212609189,8891.0
+continuum,12,stability K=5,0.8117582585030622,8891.0
+continuum,12,stability K=6,0.7631207253136894,8891.0
+continuum,12,stability K=7,0.6505915354064014,8891.0
+continuum,12,stability K=8,0.3106002906303365,8891.0
+continuum,12,selected K,6.0,8891.0
+continuum,13,held-out years,0.8057354727166386,4316.0
+continuum,13,2025 forward test,0.7853464327343191,1505.0
+continuum,13,age 6-11 refit,0.8393286117096123,3917.0
+continuum,13,age 12-17 refit,0.7669997879168557,4974.0
+continuum,13,second method (k-means),0.6071303963940899,8891.0
+continuum,13,stability K=2,0.9717475307752872,8891.0
+continuum,13,stability K=3,0.9554933874095712,8891.0
+continuum,13,stability K=4,0.8543770008782526,8891.0
+continuum,13,stability K=5,0.7366383160879383,8891.0
+continuum,13,stability K=6,0.3922628161459988,8891.0
+continuum,13,selected K,4.0,8891.0
+continuum,14,held-out years,0.75240413049229,4316.0
+continuum,14,2025 forward test,0.8866468084335419,1505.0
+continuum,14,age 6-11 refit,0.6795817876950792,3917.0
+continuum,14,age 12-17 refit,0.7305544271340637,4974.0
+continuum,14,second method (k-means),0.5678506185764498,8891.0
+continuum,14,stability K=2,0.9821005914469886,8891.0
+continuum,14,stability K=3,0.9388870249196484,8891.0
+continuum,14,stability K=4,0.9001668046760706,8891.0
+continuum,14,stability K=5,0.8683127978436646,8891.0
+continuum,14,stability K=6,0.637283456237719,8891.0
+continuum,14,stability K=7,0.5374068992531728,8891.0
+continuum,14,selected K,5.0,8891.0
+continuum,15,held-out years,0.8489326551047551,4316.0
+continuum,15,2025 forward test,0.833351998273368,1505.0
+continuum,15,age 6-11 refit,0.7532299874637729,3917.0
+continuum,15,age 12-17 refit,0.8490126329655526,4974.0
+continuum,15,second method (k-means),0.5729434128807038,8891.0
+continuum,15,stability K=2,0.9863058671775288,8891.0
+continuum,15,stability K=3,0.9485849055407752,8891.0
+continuum,15,stability K=4,0.8746719003053233,8891.0
+continuum,15,stability K=5,0.6771336676038344,8891.0
+continuum,15,stability K=6,0.652900671917117,8891.0
+continuum,15,selected K,4.0,8891.0
+continuum,16,held-out years,0.5004824679132144,4316.0
+continuum,16,2025 forward test,0.63179558254435,1505.0
+continuum,16,age 6-11 refit,0.8541187004313132,3917.0
+continuum,16,age 12-17 refit,0.6954350467766629,4974.0
+continuum,16,second method (k-means),0.5081747487629252,8891.0
+continuum,16,stability K=2,0.9833331967733068,8891.0
+continuum,16,stability K=3,0.9398942387968536,8891.0
+continuum,16,stability K=4,0.8007872729670581,8891.0
+continuum,16,stability K=5,0.6330096869257883,8891.0
+continuum,16,stability K=6,0.7125500157307285,8891.0
+continuum,16,selected K,4.0,8891.0
+continuum,17,held-out years,0.7712904144991433,4316.0
+continuum,17,2025 forward test,0.4834268788098636,1505.0
+continuum,17,age 6-11 refit,0.7746812942167264,3917.0
+continuum,17,age 12-17 refit,0.8819323686818739,4974.0
+continuum,17,second method (k-means),0.5842534426905859,8891.0
+continuum,17,stability K=2,0.9891218054836424,8891.0
+continuum,17,stability K=3,0.9589444398498927,8891.0
+continuum,17,stability K=4,0.7976737247945916,8891.0
+continuum,17,stability K=5,0.8322058411525016,8891.0
+continuum,17,stability K=6,0.631269070791545,8891.0
+continuum,17,stability K=7,0.7071374859618714,8891.0
+continuum,17,selected K,5.0,8891.0
+continuum,18,held-out years,0.7238027253472731,4316.0
+continuum,18,2025 forward test,0.9118119262131364,1505.0
+continuum,18,age 6-11 refit,0.684346455190341,3917.0
+continuum,18,age 12-17 refit,0.7744426676683986,4974.0
+continuum,18,second method (k-means),0.5216253952915829,8891.0
+continuum,18,stability K=2,0.9680656205103486,8891.0
+continuum,18,stability K=3,0.9509507787416266,8891.0
+continuum,18,stability K=4,0.889777134490496,8891.0
+continuum,18,stability K=5,0.9015025332521976,8891.0
+continuum,18,stability K=6,0.6929308379961364,8891.0
+continuum,18,stability K=7,0.4812204396221105,8891.0
+continuum,18,selected K,5.0,8891.0
+continuum,19,held-out years,0.6858340261295578,4316.0
+continuum,19,2025 forward test,0.8187542714777943,1505.0
+continuum,19,age 6-11 refit,0.7865815087352945,3917.0
+continuum,19,age 12-17 refit,0.6680350209930888,4974.0
+continuum,19,second method (k-means),0.6631155272367486,8891.0
+continuum,19,stability K=2,0.9875795745289156,8891.0
+continuum,19,stability K=3,0.9608584346157464,8891.0
+continuum,19,stability K=4,0.8828912614616855,8891.0
+continuum,19,stability K=5,0.7823396732497732,8891.0
+continuum,19,stability K=6,0.5127081720335531,8891.0
+continuum,19,stability K=7,0.557519948112286,8891.0
+continuum,19,selected K,5.0,8891.0
+continuum,20,held-out years,0.8754733110656456,4316.0
+continuum,20,2025 forward test,0.7297916675129038,1505.0
+continuum,20,age 6-11 refit,0.8141182924188782,3917.0
+continuum,20,age 12-17 refit,0.7671514003309545,4974.0
+continuum,20,second method (k-means),0.5779401469853194,8891.0
+continuum,20,stability K=2,0.9898903155385788,8891.0
+continuum,20,stability K=3,0.9385269282863536,8891.0
+continuum,20,stability K=4,0.929177404285514,8891.0
+continuum,20,stability K=5,0.857204023770454,8891.0
+continuum,20,stability K=6,0.7895180940015406,8891.0
+continuum,20,stability K=7,0.6276634704257602,8891.0
+continuum,20,stability K=8,0.4040281685806309,8891.0
+continuum,20,selected K,6.0,8891.0
+continuum,21,held-out years,0.7629991479079516,4316.0
+continuum,21,2025 forward test,0.8761613663976281,1505.0
+continuum,21,age 6-11 refit,0.7527248681844501,3917.0
+continuum,21,age 12-17 refit,0.751313474697042,4974.0
+continuum,21,second method (k-means),0.5169885485405465,8891.0
+continuum,21,stability K=2,0.9934678897500884,8891.0
+continuum,21,stability K=3,0.9511614064787234,8891.0
+continuum,21,stability K=4,0.8778941208657407,8891.0
+continuum,21,stability K=5,0.8620827533465701,8891.0
+continuum,21,stability K=6,0.8139877545651804,8891.0
+continuum,21,stability K=7,0.5653212457509985,8891.0
+continuum,21,stability K=8,0.3601559911365872,8891.0
+continuum,21,selected K,6.0,8891.0
+continuum,22,held-out years,0.8221041298210485,4316.0
+continuum,22,2025 forward test,0.7568323762733201,1505.0
+continuum,22,age 6-11 refit,0.8695953126364226,3917.0
+continuum,22,age 12-17 refit,0.7491640712214551,4974.0
+continuum,22,second method (k-means),0.5433763279373293,8891.0
+continuum,22,stability K=2,0.9843781729535916,8891.0
+continuum,22,stability K=3,0.935918882430306,8891.0
+continuum,22,stability K=4,0.9071353160575736,8891.0
+continuum,22,stability K=5,0.8848758054117539,8891.0
+continuum,22,stability K=6,0.6067989684998891,8891.0
+continuum,22,stability K=7,0.502952560432319,8891.0
+continuum,22,selected K,5.0,8891.0
+continuum,23,held-out years,0.7719856322839868,4316.0
+continuum,23,2025 forward test,0.6632163361819503,1505.0
+continuum,23,age 6-11 refit,0.887477303126325,3917.0
+continuum,23,age 12-17 refit,0.8699915732040715,4974.0
+continuum,23,second method (k-means),0.6551616851160688,8891.0
+continuum,23,stability K=2,0.9862729866533552,8891.0
+continuum,23,stability K=3,0.959480921148915,8891.0
+continuum,23,stability K=4,0.9220696999467392,8891.0
+continuum,23,stability K=5,0.8918952025754132,8891.0
+continuum,23,stability K=6,0.3610824407597592,8891.0
+continuum,23,stability K=7,0.4261566651147329,8891.0
+continuum,23,selected K,5.0,8891.0
+continuum,24,held-out years,0.6074414109255499,4316.0
+continuum,24,2025 forward test,0.8833156394260521,1505.0
+continuum,24,age 6-11 refit,0.6252153531093514,3917.0
+continuum,24,age 12-17 refit,0.7137201314670801,4974.0
+continuum,24,second method (k-means),0.5811579011731344,8891.0
+continuum,24,stability K=2,0.9892590111561076,8891.0
+continuum,24,stability K=3,0.945924711242891,8891.0
+continuum,24,stability K=4,0.8560950094342253,8891.0
+continuum,24,stability K=5,0.8687702299537909,8891.0
+continuum,24,stability K=6,0.7518635921178091,8891.0
+continuum,24,stability K=7,0.5817229261540285,8891.0
+continuum,24,stability K=8,0.7616013967449368,8891.0
+continuum,24,selected K,8.0,8891.0
+continuum,25,held-out years,0.7149978911599122,4316.0
+continuum,25,2025 forward test,0.6989792272700687,1505.0
+continuum,25,age 6-11 refit,0.7693450265606462,3917.0
+continuum,25,age 12-17 refit,0.8165713281199748,4974.0
+continuum,25,second method (k-means),0.6201959909695958,8891.0
+continuum,25,stability K=2,0.9811007413649556,8891.0
+continuum,25,stability K=3,0.9461200389996388,8891.0
+continuum,25,stability K=4,0.8643242537714023,8891.0
+continuum,25,stability K=5,0.7937462464258939,8891.0
+continuum,25,stability K=6,0.6753953224624533,8891.0
+continuum,25,stability K=7,0.4785820395217125,8891.0
+continuum,25,selected K,5.0,8891.0
+continuum,26,held-out years,0.6814242320267899,4316.0
+continuum,26,2025 forward test,0.8131587061227132,1505.0
+continuum,26,age 6-11 refit,0.8826296732413756,3917.0
+continuum,26,age 12-17 refit,0.8564368755916373,4974.0
+continuum,26,second method (k-means),0.5454546075660259,8891.0
+continuum,26,stability K=2,0.9942065411828476,8891.0
+continuum,26,stability K=3,0.9566402816118726,8891.0
+continuum,26,stability K=4,0.9004735263095259,8891.0
+continuum,26,stability K=5,0.8827825361752215,8891.0
+continuum,26,stability K=6,0.4796930909888237,8891.0
+continuum,26,stability K=7,0.5415504802179615,8891.0
+continuum,26,selected K,5.0,8891.0
+continuum,27,held-out years,0.7998241769595578,4316.0
+continuum,27,2025 forward test,0.5455686446349474,1505.0
+continuum,27,age 6-11 refit,0.8719655126440921,3917.0
+continuum,27,age 12-17 refit,0.7914913118438076,4974.0
+continuum,27,second method (k-means),0.5881622448088691,8891.0
+continuum,27,stability K=2,0.9872651512223584,8891.0
+continuum,27,stability K=3,0.9577661265780946,8891.0
+continuum,27,stability K=4,0.8577023011798716,8891.0
+continuum,27,stability K=5,0.8228502666558315,8891.0
+continuum,27,stability K=6,0.6049159269925154,8891.0
+continuum,27,stability K=7,0.6481398354073743,8891.0
+continuum,27,selected K,5.0,8891.0
+continuum,28,held-out years,0.7024108473641327,4316.0
+continuum,28,2025 forward test,0.800460403649065,1505.0
+continuum,28,age 6-11 refit,0.6243681104086191,3917.0
+continuum,28,age 12-17 refit,0.7149617314814851,4974.0
+continuum,28,second method (k-means),0.5197522407684323,8891.0
+continuum,28,stability K=2,0.9637733560298676,8891.0
+continuum,28,stability K=3,0.941152648625323,8891.0
+continuum,28,stability K=4,0.8625166359462133,8891.0
+continuum,28,stability K=5,0.8685578277059082,8891.0
+continuum,28,stability K=6,0.693953781136968,8891.0
+continuum,28,stability K=7,0.5087586177442515,8891.0
+continuum,28,selected K,5.0,8891.0
+continuum,29,held-out years,0.6513880447210639,4316.0
+continuum,29,2025 forward test,0.7289814803284199,1505.0
+continuum,29,age 6-11 refit,0.7296330936498842,3917.0
+continuum,29,age 12-17 refit,0.8820237734608573,4974.0
+continuum,29,second method (k-means),0.5486638548039291,8891.0
+continuum,29,stability K=2,0.9817085004340664,8891.0
+continuum,29,stability K=3,0.9632970228690574,8891.0
+continuum,29,stability K=4,0.8830970802723286,8891.0
+continuum,29,stability K=5,0.892806003660871,8891.0
+continuum,29,stability K=6,0.6205582741612148,8891.0
+continuum,29,stability K=7,0.6420447751624887,8891.0
+continuum,29,selected K,5.0,8891.0
+continuum,30,held-out years,0.7497566470469568,4316.0
+continuum,30,2025 forward test,0.7515559388551715,1505.0
+continuum,30,age 6-11 refit,0.8058792980262779,3917.0
+continuum,30,age 12-17 refit,0.8959433564626371,4974.0
+continuum,30,second method (k-means),0.5673052198072361,8891.0
+continuum,30,stability K=2,0.9889039386723216,8891.0
+continuum,30,stability K=3,0.9095341983362224,8891.0
+continuum,30,stability K=4,0.9175350139928008,8891.0
+continuum,30,stability K=5,0.8742701603545894,8891.0
+continuum,30,stability K=6,0.6320227732039236,8891.0
+continuum,30,stability K=7,0.3107464594070022,8891.0
+continuum,30,selected K,5.0,8891.0
+continuum,31,held-out years,0.7644050202214301,4316.0
+continuum,31,2025 forward test,0.6884058444850909,1505.0
+continuum,31,age 6-11 refit,0.7854642472278737,3917.0
+continuum,31,age 12-17 refit,0.7407835024632199,4974.0
+continuum,31,second method (k-means),0.5211530338203798,8891.0
+continuum,31,stability K=2,0.9880035215046148,8891.0
+continuum,31,stability K=3,0.9668174348376124,8891.0
+continuum,31,stability K=4,0.9234480979827974,8891.0
+continuum,31,stability K=5,0.9047195794092598,8891.0
+continuum,31,stability K=6,0.6622026436152209,8891.0
+continuum,31,stability K=7,0.5393716427392519,8891.0
+continuum,31,selected K,5.0,8891.0
+continuum,32,held-out years,0.6886471656313202,4316.0
+continuum,32,2025 forward test,0.8871658516185578,1505.0
+continuum,32,age 6-11 refit,0.8976397632380605,3917.0
+continuum,32,age 12-17 refit,0.7552954727949324,4974.0
+continuum,32,second method (k-means),0.5335380401822437,8891.0
+continuum,32,stability K=2,0.9882016555237244,8891.0
+continuum,32,stability K=3,0.961113840136205,8891.0
+continuum,32,stability K=4,0.8228407922667064,8891.0
+continuum,32,stability K=5,0.7791618509948739,8891.0
+continuum,32,stability K=6,0.7583119074050552,8891.0
+continuum,32,stability K=7,0.5115447475606151,8891.0
+continuum,32,stability K=8,0.4996344948747194,8891.0
+continuum,32,selected K,6.0,8891.0
+continuum,33,held-out years,0.8223828360204222,4316.0
+continuum,33,2025 forward test,0.8155113012706778,1505.0
+continuum,33,age 6-11 refit,0.4586929373106777,3917.0
+continuum,33,age 12-17 refit,0.8556709479394158,4974.0
+continuum,33,second method (k-means),0.5616959021970633,8891.0
+continuum,33,stability K=2,0.9649943693108338,8891.0
+continuum,33,stability K=3,0.9460932251111464,8891.0
+continuum,33,stability K=4,0.8882948826776897,8891.0
+continuum,33,stability K=5,0.8780066461389217,8891.0
+continuum,33,stability K=6,0.6914488127025042,8891.0
+continuum,33,stability K=7,0.606363230067154,8891.0
+continuum,33,selected K,5.0,8891.0
+continuum,34,held-out years,0.7734562390757876,4316.0
+continuum,34,2025 forward test,0.6120783351547502,1505.0
+continuum,34,age 6-11 refit,0.8033069527329374,3917.0
+continuum,34,age 12-17 refit,0.8477728469864866,4974.0
+continuum,34,second method (k-means),0.5964385062912991,8891.0
+continuum,34,stability K=2,0.9850479576271304,8891.0
+continuum,34,stability K=3,0.947843780947964,8891.0
+continuum,34,stability K=4,0.8926620640938784,8891.0
+continuum,34,stability K=5,0.8197007499047969,8891.0
+continuum,34,stability K=6,0.7297772577325223,8891.0
+continuum,34,stability K=7,0.5512848510684241,8891.0
+continuum,34,selected K,5.0,8891.0
+continuum,35,held-out years,0.7990717307003521,4316.0
+continuum,35,2025 forward test,0.7760197394338414,1505.0
+continuum,35,age 6-11 refit,0.6737593904834033,3917.0
+continuum,35,age 12-17 refit,0.8835932341267123,4974.0
+continuum,35,second method (k-means),0.5146415786453449,8891.0
+continuum,35,stability K=2,0.98717898033622,8891.0
+continuum,35,stability K=3,0.962524445437095,8891.0
+continuum,35,stability K=4,0.8942903919602968,8891.0
+continuum,35,stability K=5,0.702581394980466,8891.0
+continuum,35,stability K=6,0.7146933290749723,8891.0
+continuum,35,selected K,4.0,8891.0
+continuum,36,held-out years,0.8103592122671779,4316.0
+continuum,36,2025 forward test,0.8394832479767985,1505.0
+continuum,36,age 6-11 refit,0.8415726915225382,3917.0
+continuum,36,age 12-17 refit,0.9194990431496488,4974.0
+continuum,36,second method (k-means),0.5180420042777666,8891.0
+continuum,36,stability K=2,0.9889247140574196,8891.0
+continuum,36,stability K=3,0.9499038637060372,8891.0
+continuum,36,stability K=4,0.9126664592468332,8891.0
+continuum,36,stability K=5,0.886499834335293,8891.0
+continuum,36,stability K=6,0.5204678203428081,8891.0
+continuum,36,stability K=7,0.5637829349094301,8891.0
+continuum,36,selected K,5.0,8891.0
+continuum,37,held-out years,0.7368138511885289,4316.0
+continuum,37,2025 forward test,0.7187314325183006,1505.0
+continuum,37,age 6-11 refit,0.7740146245307842,3917.0
+continuum,37,age 12-17 refit,0.7423610613640056,4974.0
+continuum,37,second method (k-means),0.5681991193122764,8891.0
+continuum,37,stability K=2,0.9625479938458358,8891.0
+continuum,37,stability K=3,0.9049080696213728,8891.0
+continuum,37,stability K=4,0.8535395703425032,8891.0
+continuum,37,stability K=5,0.7678294835767716,8891.0
+continuum,37,stability K=6,0.6845110320218025,8891.0
+continuum,37,stability K=7,0.6580335217117613,8891.0
+continuum,37,selected K,5.0,8891.0
+continuum,38,held-out years,0.7653947271312626,4316.0
+continuum,38,2025 forward test,0.8391979420220496,1505.0
+continuum,38,age 6-11 refit,0.7317249710752781,3917.0
+continuum,38,age 12-17 refit,0.8239511280641079,4974.0
+continuum,38,second method (k-means),0.6182089237955697,8891.0
+continuum,38,stability K=2,0.9871358232044236,8891.0
+continuum,38,stability K=3,0.9385150967418586,8891.0
+continuum,38,stability K=4,0.830200538438812,8891.0
+continuum,38,stability K=5,0.8041484215580555,8891.0
+continuum,38,stability K=6,0.6551803233810689,8891.0
+continuum,38,stability K=7,0.4774126795809794,8891.0
+continuum,38,selected K,5.0,8891.0
+continuum,39,held-out years,0.8253617719404048,4316.0
+continuum,39,2025 forward test,0.7978608196280601,1505.0
+continuum,39,age 6-11 refit,0.5894623981209189,3917.0
+continuum,39,age 12-17 refit,0.9102092416419328,4974.0
+continuum,39,second method (k-means),0.5184344692329602,8891.0
+continuum,39,stability K=2,0.983883246613254,8891.0
+continuum,39,stability K=3,0.9604506747426772,8891.0
+continuum,39,stability K=4,0.8455581904475562,8891.0
+continuum,39,stability K=5,0.8584249913516551,8891.0
+continuum,39,stability K=6,0.5393254479753352,8891.0
+continuum,39,stability K=7,0.6414476467697324,8891.0
+continuum,39,selected K,5.0,8891.0
+continuum,40,held-out years,0.6450391653200929,4316.0
+continuum,40,2025 forward test,0.7164514740788649,1505.0
+continuum,40,age 6-11 refit,0.6770901589621192,3917.0
+continuum,40,age 12-17 refit,0.6851259315638829,4974.0
+continuum,40,second method (k-means),0.6082928464900585,8891.0
+continuum,40,stability K=2,0.984288887289138,8891.0
+continuum,40,stability K=3,0.9474064933870427,8891.0
+continuum,40,stability K=4,0.8719317781853085,8891.0
+continuum,40,stability K=5,0.8794888324262563,8891.0
+continuum,40,stability K=6,0.631926286295727,8891.0
+continuum,40,stability K=7,0.5019481284070195,8891.0
+continuum,40,selected K,5.0,8891.0
+continuum,41,held-out years,0.9004672064703251,4316.0
+continuum,41,2025 forward test,0.6833965126437067,1505.0
+continuum,41,age 6-11 refit,0.893395279899773,3917.0
+continuum,41,age 12-17 refit,0.8739575797603192,4974.0
+continuum,41,second method (k-means),0.6200656770130865,8891.0
+continuum,41,stability K=2,0.990845967361982,8891.0
+continuum,41,stability K=3,0.9258578719814536,8891.0
+continuum,41,stability K=4,0.9427971513273584,8891.0
+continuum,41,stability K=5,0.8930081408238825,8891.0
+continuum,41,stability K=6,0.4413578450249307,8891.0
+continuum,41,stability K=7,0.4607660606169494,8891.0
+continuum,41,selected K,5.0,8891.0
+continuum,42,held-out years,0.6321585780918544,4316.0
+continuum,42,2025 forward test,0.7250489886477476,1505.0
+continuum,42,age 6-11 refit,0.8842328920972962,3917.0
+continuum,42,age 12-17 refit,0.8281888125628853,4974.0
+continuum,42,second method (k-means),0.500682478757051,8891.0
+continuum,42,stability K=2,0.9837598244560892,8891.0
+continuum,42,stability K=3,0.9453078020068524,8891.0
+continuum,42,stability K=4,0.8209104595207051,8891.0
+continuum,42,stability K=5,0.8286547267336444,8891.0
+continuum,42,stability K=6,0.6567566827766546,8891.0
+continuum,42,stability K=7,0.5626897300024998,8891.0
+continuum,42,selected K,5.0,8891.0
+continuum,43,held-out years,0.8850532225554815,4316.0
+continuum,43,2025 forward test,0.6393374397222885,1505.0
+continuum,43,age 6-11 refit,0.7405909686099981,3917.0
+continuum,43,age 12-17 refit,0.7318150687106677,4974.0
+continuum,43,second method (k-means),0.5628262603678046,8891.0
+continuum,43,stability K=2,0.9856070212670144,8891.0
+continuum,43,stability K=3,0.9388566297544316,8891.0
+continuum,43,stability K=4,0.9182991971208766,8891.0
+continuum,43,stability K=5,0.8907530852165606,8891.0
+continuum,43,stability K=6,0.8035250024337535,8891.0
+continuum,43,stability K=7,0.7328397571195993,8891.0
+continuum,43,stability K=8,0.3909445983207401,8891.0
+continuum,43,selected K,6.0,8891.0
+continuum,44,held-out years,0.7228449205774655,4316.0
+continuum,44,2025 forward test,0.634362104644977,1505.0
+continuum,44,age 6-11 refit,0.6172370286807594,3917.0
+continuum,44,age 12-17 refit,0.7730722376189474,4974.0
+continuum,44,second method (k-means),0.6044401493123751,8891.0
+continuum,44,stability K=2,0.9907081361716916,8891.0
+continuum,44,stability K=3,0.9544522750159012,8891.0
+continuum,44,stability K=4,0.9152297436513176,8891.0
+continuum,44,stability K=5,0.7133182981712699,8891.0
+continuum,44,stability K=6,0.6903038782906578,8891.0
+continuum,44,selected K,4.0,8891.0
+continuum,45,held-out years,0.6962188611884992,4316.0
+continuum,45,2025 forward test,0.6863541043059004,1505.0
+continuum,45,age 6-11 refit,0.8446100647015308,3917.0
+continuum,45,age 12-17 refit,0.7357907761947905,4974.0
+continuum,45,second method (k-means),0.5842292743082196,8891.0
+continuum,45,stability K=2,0.9864248705315116,8891.0
+continuum,45,stability K=3,0.9536874684980052,8891.0
+continuum,45,stability K=4,0.8970672743178771,8891.0
+continuum,45,stability K=5,0.7523692761597222,8891.0
+continuum,45,stability K=6,0.5534792843792466,8891.0
+continuum,45,stability K=7,0.5937227891162109,8891.0
+continuum,45,selected K,5.0,8891.0
+continuum,46,held-out years,0.8415071080028935,4316.0
+continuum,46,2025 forward test,0.6955286949903925,1505.0
+continuum,46,age 6-11 refit,0.7951132085566012,3917.0
+continuum,46,age 12-17 refit,0.8196559408550775,4974.0
+continuum,46,second method (k-means),0.594335783560938,8891.0
+continuum,46,stability K=2,0.985496656647689,8891.0
+continuum,46,stability K=3,0.9333198396878412,8891.0
+continuum,46,stability K=4,0.9006698340662553,8891.0
+continuum,46,stability K=5,0.544688966509642,8891.0
+continuum,46,stability K=6,0.6741410984168584,8891.0
+continuum,46,selected K,4.0,8891.0
+continuum,47,held-out years,0.7667658296804872,4316.0
+continuum,47,2025 forward test,0.8071285216673169,1505.0
+continuum,47,age 6-11 refit,0.5789884791396844,3917.0
+continuum,47,age 12-17 refit,0.8223419298290985,4974.0
+continuum,47,second method (k-means),0.5812016938318333,8891.0
+continuum,47,stability K=2,0.9902109737727892,8891.0
+continuum,47,stability K=3,0.9343360143160466,8891.0
+continuum,47,stability K=4,0.9161334912668032,8891.0
+continuum,47,stability K=5,0.898789940691189,8891.0
+continuum,47,stability K=6,0.6468238232569291,8891.0
+continuum,47,stability K=7,0.6760052830792976,8891.0
+continuum,47,selected K,5.0,8891.0
+continuum,48,held-out years,0.7509937353467432,4316.0
+continuum,48,2025 forward test,0.8854310524896515,1505.0
+continuum,48,age 6-11 refit,0.73369621640821,3917.0
+continuum,48,age 12-17 refit,0.8826554391228533,4974.0
+continuum,48,second method (k-means),0.5643032815959317,8891.0
+continuum,48,stability K=2,0.9741093436239971,8891.0
+continuum,48,stability K=3,0.9583379952450533,8891.0
+continuum,48,stability K=4,0.8569216467840137,8891.0
+continuum,48,stability K=5,0.8331498729908101,8891.0
+continuum,48,stability K=6,0.6568425081242708,8891.0
+continuum,48,stability K=7,0.6173507657464237,8891.0
+continuum,48,selected K,5.0,8891.0
+continuum,49,held-out years,0.7817914140973868,4316.0
+continuum,49,2025 forward test,0.7006456139809517,1505.0
+continuum,49,age 6-11 refit,0.7728314516705176,3917.0
+continuum,49,age 12-17 refit,0.7267850607951383,4974.0
+continuum,49,second method (k-means),0.5789666523754078,8891.0
+continuum,49,stability K=2,0.9923753678685346,8891.0
+continuum,49,stability K=3,0.9591330545828184,8891.0
+continuum,49,stability K=4,0.8874456615552211,8891.0
+continuum,49,stability K=5,0.6815208450065865,8891.0
+continuum,49,stability K=6,0.5799511704693292,8891.0
+continuum,49,selected K,4.0,8891.0
+continuum,50,held-out years,0.7559851422489293,4316.0
+continuum,50,2025 forward test,0.6963418686840352,1505.0
+continuum,50,age 6-11 refit,0.865127067569979,3917.0
+continuum,50,age 12-17 refit,0.8457628344750515,4974.0
+continuum,50,second method (k-means),0.5566034716629948,8891.0
+continuum,50,stability K=2,0.9654375861415438,8891.0
+continuum,50,stability K=3,0.9487063291862284,8891.0
+continuum,50,stability K=4,0.9171784069891694,8891.0
+continuum,50,stability K=5,0.8350885148842146,8891.0
+continuum,50,stability K=6,0.5169439917526051,8891.0
+continuum,50,stability K=7,0.5095064310364057,8891.0
+continuum,50,selected K,5.0,8891.0
+continuum,51,held-out years,0.8786170050812147,4316.0
+continuum,51,2025 forward test,0.6571465144848977,1505.0
+continuum,51,age 6-11 refit,0.8312864400278484,3917.0
+continuum,51,age 12-17 refit,0.6610454828844485,4974.0
+continuum,51,second method (k-means),0.568859812197707,8891.0
+continuum,51,stability K=2,0.9901889911205004,8891.0
+continuum,51,stability K=3,0.8540143469961815,8891.0
+continuum,51,stability K=4,0.875031868815838,8891.0
+continuum,51,stability K=5,0.7847616719202061,8891.0
+continuum,51,stability K=6,0.5096507992691525,8891.0
+continuum,51,stability K=7,0.5443472787377984,8891.0
+continuum,51,selected K,5.0,8891.0
+continuum,52,held-out years,0.8027454714725327,4316.0
+continuum,52,2025 forward test,0.7767217264636344,1505.0
+continuum,52,age 6-11 refit,0.8444582418995158,3917.0
+continuum,52,age 12-17 refit,0.9108518419296604,4974.0
+continuum,52,second method (k-means),0.53858315917186,8891.0
+continuum,52,stability K=2,0.9939402551323584,8891.0
+continuum,52,stability K=3,0.9406577894972736,8891.0
+continuum,52,stability K=4,0.8946125816821002,8891.0
+continuum,52,stability K=5,0.7062455889660495,8891.0
+continuum,52,stability K=6,0.6524192608629861,8891.0
+continuum,52,selected K,4.0,8891.0
+continuum,53,held-out years,0.7046619539913265,4316.0
+continuum,53,2025 forward test,0.7705942882345627,1505.0
+continuum,53,age 6-11 refit,0.7271646120335418,3917.0
+continuum,53,age 12-17 refit,0.7895070187628992,4974.0
+continuum,53,second method (k-means),0.5618953365094632,8891.0
+continuum,53,stability K=2,0.9853469797623632,8891.0
+continuum,53,stability K=3,0.9320915593685064,8891.0
+continuum,53,stability K=4,0.9044060808763476,8891.0
+continuum,53,stability K=5,0.6500925953124411,8891.0
+continuum,53,stability K=6,0.5396374216070502,8891.0
+continuum,53,selected K,4.0,8891.0
+continuum,54,held-out years,0.7741136014456002,4316.0
+continuum,54,2025 forward test,0.7922629441449692,1505.0
+continuum,54,age 6-11 refit,0.8712959884295755,3917.0
+continuum,54,age 12-17 refit,0.8007540414640871,4974.0
+continuum,54,second method (k-means),0.4910306104932409,8891.0
+continuum,54,stability K=2,0.9718517788990368,8891.0
+continuum,54,stability K=3,0.9471187800294616,8891.0
+continuum,54,stability K=4,0.8517790823438876,8891.0
+continuum,54,stability K=5,0.84799682938991,8891.0
+continuum,54,stability K=6,0.5222737823803685,8891.0
+continuum,54,stability K=7,0.5399625143323246,8891.0
+continuum,54,selected K,5.0,8891.0
+continuum,55,held-out years,0.791282789159462,4316.0
+continuum,55,2025 forward test,0.6774387364356101,1505.0
+continuum,55,age 6-11 refit,0.832251212874416,3917.0
+continuum,55,age 12-17 refit,0.8696318146160716,4974.0
+continuum,55,second method (k-means),0.553571171635101,8891.0
+continuum,55,stability K=2,0.9740870283056268,8891.0
+continuum,55,stability K=3,0.9325704692565554,8891.0
+continuum,55,stability K=4,0.8342900020503038,8891.0
+continuum,55,stability K=5,0.6011783679303584,8891.0
+continuum,55,stability K=6,0.5445706869918364,8891.0
+continuum,55,selected K,4.0,8891.0
+continuum,56,held-out years,0.6434758964309081,4316.0
+continuum,56,2025 forward test,0.8287282562171759,1505.0
+continuum,56,age 6-11 refit,0.6776715491711313,3917.0
+continuum,56,age 12-17 refit,0.8752372361518059,4974.0
+continuum,56,second method (k-means),0.6153766772940922,8891.0
+continuum,56,stability K=2,0.9827012411385192,8891.0
+continuum,56,stability K=3,0.8457491985289289,8891.0
+continuum,56,stability K=4,0.9324328932941724,8891.0
+continuum,56,stability K=5,0.903090421891411,8891.0
+continuum,56,stability K=6,0.6189733471922028,8891.0
+continuum,56,stability K=7,0.48103134097686,8891.0
+continuum,56,selected K,5.0,8891.0
+continuum,57,held-out years,0.6438751636897004,4316.0
+continuum,57,2025 forward test,0.7836396047522934,1505.0
+continuum,57,age 6-11 refit,0.7210931587795935,3917.0
+continuum,57,age 12-17 refit,0.8181684763735931,4974.0
+continuum,57,second method (k-means),0.5306873463792452,8891.0
+continuum,57,stability K=2,0.9807581264234696,8891.0
+continuum,57,stability K=3,0.9508719400041272,8891.0
+continuum,57,stability K=4,0.8815945129272452,8891.0
+continuum,57,stability K=5,0.758028591660475,8891.0
+continuum,57,stability K=6,0.5897915532583328,8891.0
+continuum,57,stability K=7,0.4898857984889776,8891.0
+continuum,57,selected K,5.0,8891.0
+continuum,58,held-out years,0.8124690612017654,4316.0
+continuum,58,2025 forward test,0.7858827042790257,1505.0
+continuum,58,age 6-11 refit,0.8853208810092813,3917.0
+continuum,58,age 12-17 refit,0.8749328112321039,4974.0
+continuum,58,second method (k-means),0.5767156142646055,8891.0
+continuum,58,stability K=2,0.9895807044671594,8891.0
+continuum,58,stability K=3,0.956710058213496,8891.0
+continuum,58,stability K=4,0.9070270549101288,8891.0
+continuum,58,stability K=5,0.6850152054601356,8891.0
+continuum,58,stability K=6,0.4000670183558413,8891.0
+continuum,58,selected K,4.0,8891.0
+continuum,59,held-out years,0.750120312546645,4316.0
+continuum,59,2025 forward test,0.7800717655879922,1505.0
+continuum,59,age 6-11 refit,0.7959658322089517,3917.0
+continuum,59,age 12-17 refit,0.7760444817245947,4974.0
+continuum,59,second method (k-means),0.5029320637018821,8891.0
+continuum,59,stability K=2,0.973398491283771,8891.0
+continuum,59,stability K=3,0.9464481705759468,8891.0
+continuum,59,stability K=4,0.901749933080336,8891.0
+continuum,59,stability K=5,0.874297101497326,8891.0
+continuum,59,stability K=6,0.5341854373201352,8891.0
+continuum,59,stability K=7,0.4784865282860938,8891.0
+continuum,59,selected K,5.0,8891.0
+continuum,60,held-out years,0.7867879803037081,4316.0
+continuum,60,2025 forward test,0.6527408151796378,1505.0
+continuum,60,age 6-11 refit,0.7741678301570547,3917.0
+continuum,60,age 12-17 refit,0.8194921697647626,4974.0
+continuum,60,second method (k-means),0.6076343644746578,8891.0
+continuum,60,stability K=2,0.9915249220194235,8891.0
+continuum,60,stability K=3,0.9240881837014696,8891.0
+continuum,60,stability K=4,0.893744915130727,8891.0
+continuum,60,stability K=5,0.8444006624250184,8891.0
+continuum,60,stability K=6,0.6535768851792482,8891.0
+continuum,60,stability K=7,0.6522956973953447,8891.0
+continuum,60,selected K,5.0,8891.0
+continuum,61,held-out years,0.7379158206670935,4316.0
+continuum,61,2025 forward test,0.7416375740721228,1505.0
+continuum,61,age 6-11 refit,0.934991510858138,3917.0
+continuum,61,age 12-17 refit,0.7517433913048093,4974.0
+continuum,61,second method (k-means),0.5263848531077417,8891.0
+continuum,61,stability K=2,0.9796454822627116,8891.0
+continuum,61,stability K=3,0.9257219893913928,8891.0
+continuum,61,stability K=4,0.9055990257451326,8891.0
+continuum,61,stability K=5,0.6877286312724329,8891.0
+continuum,61,stability K=6,0.6363406697976793,8891.0
+continuum,61,selected K,4.0,8891.0
+continuum,62,held-out years,0.6747577856751926,4316.0
+continuum,62,2025 forward test,0.7687744065698388,1505.0
+continuum,62,age 6-11 refit,0.6668370892798163,3917.0
+continuum,62,age 12-17 refit,0.7660898100346982,4974.0
+continuum,62,second method (k-means),0.525225391132837,8891.0
+continuum,62,stability K=2,0.9766794286355216,8891.0
+continuum,62,stability K=3,0.8514460704882137,8891.0
+continuum,62,stability K=4,0.9082816353900794,8891.0
+continuum,62,stability K=5,0.7844910641742173,8891.0
+continuum,62,stability K=6,0.7170713036691143,8891.0
+continuum,62,stability K=7,0.598353247053054,8891.0
+continuum,62,selected K,5.0,8891.0
+continuum,63,held-out years,0.6803653739465974,4316.0
+continuum,63,2025 forward test,0.6474175308590511,1505.0
+continuum,63,age 6-11 refit,0.7447423515098923,3917.0
+continuum,63,age 12-17 refit,0.8247705836342792,4974.0
+continuum,63,second method (k-means),0.5562061256365921,8891.0
+continuum,63,stability K=2,0.9842464444037138,8891.0
+continuum,63,stability K=3,0.9377035980583188,8891.0
+continuum,63,stability K=4,0.8713552314131001,8891.0
+continuum,63,stability K=5,0.719774124873026,8891.0
+continuum,63,stability K=6,0.6842150794893617,8891.0
+continuum,63,selected K,4.0,8891.0
+continuum,64,held-out years,0.7094943548982924,4316.0
+continuum,64,2025 forward test,0.8088013785343903,1505.0
+continuum,64,age 6-11 refit,0.5638240205894024,3917.0
+continuum,64,age 12-17 refit,0.7606567787658989,4974.0
+continuum,64,second method (k-means),0.531113302402157,8891.0
+continuum,64,stability K=2,0.98046919669676,8891.0
+continuum,64,stability K=3,0.8991382471331226,8891.0
+continuum,64,stability K=4,0.8999642964084247,8891.0
+continuum,64,stability K=5,0.8827956365033488,8891.0
+continuum,64,stability K=6,0.5165637111191803,8891.0
+continuum,64,stability K=7,0.5172782357414301,8891.0
+continuum,64,selected K,5.0,8891.0
+continuum,65,held-out years,0.6744047769540891,4316.0
+continuum,65,2025 forward test,0.7900712237035186,1505.0
+continuum,65,age 6-11 refit,0.8902888907953893,3917.0
+continuum,65,age 12-17 refit,0.6541069888630303,4974.0
+continuum,65,second method (k-means),0.5385986648884958,8891.0
+continuum,65,stability K=2,0.9828180863227222,8891.0
+continuum,65,stability K=3,0.9485995213709184,8891.0
+continuum,65,stability K=4,0.8774245994214628,8891.0
+continuum,65,stability K=5,0.7281164890573385,8891.0
+continuum,65,stability K=6,0.5068967695097011,8891.0
+continuum,65,selected K,4.0,8891.0
+continuum,66,held-out years,0.8772035600747797,4316.0
+continuum,66,2025 forward test,0.739266316883692,1505.0
+continuum,66,age 6-11 refit,0.7950295680642316,3917.0
+continuum,66,age 12-17 refit,0.9227220535583884,4974.0
+continuum,66,second method (k-means),0.5927834292790678,8891.0
+continuum,66,stability K=2,0.9802133242405124,8891.0
+continuum,66,stability K=3,0.9536535488907316,8891.0
+continuum,66,stability K=4,0.8911148764847724,8891.0
+continuum,66,stability K=5,0.8375570623486298,8891.0
+continuum,66,stability K=6,0.6444230940581274,8891.0
+continuum,66,stability K=7,0.6202661093434316,8891.0
+continuum,66,selected K,5.0,8891.0
+continuum,67,held-out years,0.7389574650047506,4316.0
+continuum,67,2025 forward test,0.8906636951168788,1505.0
+continuum,67,age 6-11 refit,0.8254596446872045,3917.0
+continuum,67,age 12-17 refit,0.8647209812574745,4974.0
+continuum,67,second method (k-means),0.6362491043103055,8891.0
+continuum,67,stability K=2,0.9841413552538708,8891.0
+continuum,67,stability K=3,0.948976151797337,8891.0
+continuum,67,stability K=4,0.913131827975634,8891.0
+continuum,67,stability K=5,0.8436997024029818,8891.0
+continuum,67,stability K=6,0.746808487031099,8891.0
+continuum,67,stability K=7,0.6076606573609439,8891.0
+continuum,67,selected K,5.0,8891.0
+continuum,68,held-out years,0.5367278746790155,4316.0
+continuum,68,2025 forward test,0.7287452323911002,1505.0
+continuum,68,age 6-11 refit,0.7446850751461184,3917.0
+continuum,68,age 12-17 refit,0.8073900888489278,4974.0
+continuum,68,second method (k-means),0.5195530873647136,8891.0
+continuum,68,stability K=2,0.9945111161612368,8891.0
+continuum,68,stability K=3,0.962161789726473,8891.0
+continuum,68,stability K=4,0.9261761520865373,8891.0
+continuum,68,stability K=5,0.9101994980253124,8891.0
+continuum,68,stability K=6,0.6428924645391831,8891.0
+continuum,68,stability K=7,0.6047297105826351,8891.0
+continuum,68,selected K,5.0,8891.0
+continuum,69,held-out years,0.7323585110282576,4316.0
+continuum,69,2025 forward test,0.9195161110691308,1505.0
+continuum,69,age 6-11 refit,0.9348077128670916,3917.0
+continuum,69,age 12-17 refit,0.6950309288889608,4974.0
+continuum,69,second method (k-means),0.4945437507280499,8891.0
+continuum,69,stability K=2,0.9709443235091016,8891.0
+continuum,69,stability K=3,0.9619486478179032,8891.0
+continuum,69,stability K=4,0.8756203406085743,8891.0
+continuum,69,stability K=5,0.7643777386120395,8891.0
+continuum,69,stability K=6,0.668583344275611,8891.0
+continuum,69,stability K=7,0.7267045263788674,8891.0
+continuum,69,selected K,5.0,8891.0
+continuum,70,held-out years,0.8935619158037394,4316.0
+continuum,70,2025 forward test,0.7600545046145224,1505.0
+continuum,70,age 6-11 refit,0.6883652292485888,3917.0
+continuum,70,age 12-17 refit,0.8822416394212608,4974.0
+continuum,70,second method (k-means),0.6043769579447762,8891.0
+continuum,70,stability K=2,0.9801973839455136,8891.0
+continuum,70,stability K=3,0.958327390980356,8891.0
+continuum,70,stability K=4,0.88455667856545,8891.0
+continuum,70,stability K=5,0.8797132704021766,8891.0
+continuum,70,stability K=6,0.5091910506558006,8891.0
+continuum,70,stability K=7,0.7120126313109923,8891.0
+continuum,70,selected K,5.0,8891.0
+continuum,71,held-out years,0.7903758635705082,4316.0
+continuum,71,2025 forward test,0.7833112500654787,1505.0
+continuum,71,age 6-11 refit,0.8120073168028742,3917.0
+continuum,71,age 12-17 refit,0.9301129434319048,4974.0
+continuum,71,second method (k-means),0.5845878063775569,8891.0
+continuum,71,stability K=2,0.9876257418736464,8891.0
+continuum,71,stability K=3,0.942542444947744,8891.0
+continuum,71,stability K=4,0.9077251760212444,8891.0
+continuum,71,stability K=5,0.8330150700700275,8891.0
+continuum,71,stability K=6,0.5358515046278236,8891.0
+continuum,71,stability K=7,0.4439443211418376,8891.0
+continuum,71,selected K,5.0,8891.0
+continuum,72,held-out years,0.6593261163748828,4316.0
+continuum,72,2025 forward test,0.693847261011389,1505.0
+continuum,72,age 6-11 refit,0.7022837150314978,3917.0
+continuum,72,age 12-17 refit,0.682037901125442,4974.0
+continuum,72,second method (k-means),0.5687266363529482,8891.0
+continuum,72,stability K=2,0.9774171025934528,8891.0
+continuum,72,stability K=3,0.9537331435231988,8891.0
+continuum,72,stability K=4,0.9047687021442068,8891.0
+continuum,72,stability K=5,0.7886538189689706,8891.0
+continuum,72,stability K=6,0.6737948821409446,8891.0
+continuum,72,stability K=7,0.5053854778244075,8891.0
+continuum,72,selected K,5.0,8891.0
+continuum,73,held-out years,0.8332479037221452,4316.0
+continuum,73,2025 forward test,0.8341641244337484,1505.0
+continuum,73,age 6-11 refit,0.905235345054686,3917.0
+continuum,73,age 12-17 refit,0.8667333842331789,4974.0
+continuum,73,second method (k-means),0.5854559678236645,8891.0
+continuum,73,stability K=2,0.9868255320330512,8891.0
+continuum,73,stability K=3,0.9330555328995984,8891.0
+continuum,73,stability K=4,0.9195532667750748,8891.0
+continuum,73,stability K=5,0.7453410612510588,8891.0
+continuum,73,stability K=6,0.4070163613352071,8891.0
+continuum,73,selected K,4.0,8891.0
+continuum,74,held-out years,0.7686556394321961,4316.0
+continuum,74,2025 forward test,0.7146979423250805,1505.0
+continuum,74,age 6-11 refit,0.6576873121300985,3917.0
+continuum,74,age 12-17 refit,0.8268770846017335,4974.0
+continuum,74,second method (k-means),0.5249032544529829,8891.0
+continuum,74,stability K=2,0.9908741535243616,8891.0
+continuum,74,stability K=3,0.951405563784228,8891.0
+continuum,74,stability K=4,0.9043276238107422,8891.0
+continuum,74,stability K=5,0.904652279213743,8891.0
+continuum,74,stability K=6,0.7780807579902945,8891.0
+continuum,74,stability K=7,0.6042817137960632,8891.0
+continuum,74,stability K=8,0.4247835437909015,8891.0
+continuum,74,selected K,6.0,8891.0
+continuum,75,held-out years,0.7129216264028998,4316.0
+continuum,75,2025 forward test,0.8188230956855901,1505.0
+continuum,75,age 6-11 refit,0.619397465328079,3917.0
+continuum,75,age 12-17 refit,0.715827397055433,4974.0
+continuum,75,second method (k-means),0.5506882268007802,8891.0
+continuum,75,stability K=2,0.9914624407304278,8891.0
+continuum,75,stability K=3,0.9603811992368444,8891.0
+continuum,75,stability K=4,0.8714946724220738,8891.0
+continuum,75,stability K=5,0.7775198828887216,8891.0
+continuum,75,stability K=6,0.6820283994669861,8891.0
+continuum,75,stability K=7,0.3491442245364706,8891.0
+continuum,75,selected K,5.0,8891.0
+continuum,76,held-out years,0.7223956061190335,4316.0
+continuum,76,2025 forward test,0.8855371173867961,1505.0
+continuum,76,age 6-11 refit,0.832193230824898,3917.0
+continuum,76,age 12-17 refit,0.8515327262672002,4974.0
+continuum,76,second method (k-means),0.5095847503409067,8891.0
+continuum,76,stability K=2,0.977907817713396,8891.0
+continuum,76,stability K=3,0.9623974946669458,8891.0
+continuum,76,stability K=4,0.9098320020462676,8891.0
+continuum,76,stability K=5,0.6465370770303565,8891.0
+continuum,76,stability K=6,0.7622806279335205,8891.0
+continuum,76,stability K=7,0.6586291137449717,8891.0
+continuum,76,stability K=8,0.4062355729771466,8891.0
+continuum,76,selected K,6.0,8891.0
+continuum,77,held-out years,0.6543348932037788,4316.0
+continuum,77,2025 forward test,0.6945097262560415,1505.0
+continuum,77,age 6-11 refit,0.8040104380110982,3917.0
+continuum,77,age 12-17 refit,0.6775553377578606,4974.0
+continuum,77,second method (k-means),0.517916476121705,8891.0
+continuum,77,stability K=2,0.9754111715585216,8891.0
+continuum,77,stability K=3,0.9368310050630452,8891.0
+continuum,77,stability K=4,0.8593568550744142,8891.0
+continuum,77,stability K=5,0.8550868405636146,8891.0
+continuum,77,stability K=6,0.6816437843621895,8891.0
+continuum,77,stability K=7,0.6261580123035781,8891.0
+continuum,77,selected K,5.0,8891.0
+continuum,78,held-out years,0.579103760563605,4316.0
+continuum,78,2025 forward test,0.4115599660929155,1505.0
+continuum,78,age 6-11 refit,0.6625068399370448,3917.0
+continuum,78,age 12-17 refit,0.7450657127653868,4974.0
+continuum,78,second method (k-means),0.5302037210145301,8891.0
+continuum,78,stability K=2,0.96180806926193,8891.0
+continuum,78,stability K=3,0.9625381072622406,8891.0
+continuum,78,stability K=4,0.8066452538965541,8891.0
+continuum,78,stability K=5,0.8510936939608987,8891.0
+continuum,78,stability K=6,0.7944533137324103,8891.0
+continuum,78,stability K=7,0.3620538292805342,8891.0
+continuum,78,stability K=8,0.4343157310522768,8891.0
+continuum,78,selected K,6.0,8891.0
+continuum,79,held-out years,0.8973540579381849,4316.0
+continuum,79,2025 forward test,0.7361915345988121,1505.0
+continuum,79,age 6-11 refit,0.7962412026372271,3917.0
+continuum,79,age 12-17 refit,0.8208335136121517,4974.0
+continuum,79,second method (k-means),0.5926819984534963,8891.0
+continuum,79,stability K=2,0.9877739941426544,8891.0
+continuum,79,stability K=3,0.9521293363728665,8891.0
+continuum,79,stability K=4,0.9137321024857386,8891.0
+continuum,79,stability K=5,0.6255436404784739,8891.0
+continuum,79,stability K=6,0.5424556814783864,8891.0
+continuum,79,selected K,4.0,8891.0
+continuum,80,held-out years,0.6935361582968381,4316.0
+continuum,80,2025 forward test,0.7682185996949922,1505.0
+continuum,80,age 6-11 refit,0.9162549072906994,3917.0
+continuum,80,age 12-17 refit,0.9481099658413794,4974.0
+continuum,80,second method (k-means),0.499682716311132,8891.0
+continuum,80,stability K=2,0.95251117061587,8891.0
+continuum,80,stability K=3,0.9339911130906202,8891.0
+continuum,80,stability K=4,0.8759118429568155,8891.0
+continuum,80,stability K=5,0.6860445261140269,8891.0
+continuum,80,stability K=6,0.4981243771312446,8891.0
+continuum,80,selected K,4.0,8891.0
+continuum,81,held-out years,0.7952459606796015,4316.0
+continuum,81,2025 forward test,0.6688463455609313,1505.0
+continuum,81,age 6-11 refit,0.9312741718487548,3917.0
+continuum,81,age 12-17 refit,0.8612981094128144,4974.0
+continuum,81,second method (k-means),0.5083849700522068,8891.0
+continuum,81,stability K=2,0.9895118547696176,8891.0
+continuum,81,stability K=3,0.908575606229189,8891.0
+continuum,81,stability K=4,0.771850404779627,8891.0
+continuum,81,stability K=5,0.8234336164886407,8891.0
+continuum,81,stability K=6,0.6832314638612652,8891.0
+continuum,81,stability K=7,0.63273642314059,8891.0
+continuum,81,selected K,5.0,8891.0
+continuum,82,held-out years,0.6361487810991248,4316.0
+continuum,82,2025 forward test,0.651476277716495,1505.0
+continuum,82,age 6-11 refit,0.6669446218552736,3917.0
+continuum,82,age 12-17 refit,0.8339269292866398,4974.0
+continuum,82,second method (k-means),0.4976166407187677,8891.0
+continuum,82,stability K=2,0.9728199278366244,8891.0
+continuum,82,stability K=3,0.953579269142321,8891.0
+continuum,82,stability K=4,0.8806302208419697,8891.0
+continuum,82,stability K=5,0.7057161439563725,8891.0
+continuum,82,stability K=6,0.586836290918088,8891.0
+continuum,82,selected K,4.0,8891.0
+continuum,83,held-out years,0.8101698945076025,4316.0
+continuum,83,2025 forward test,0.7222447852782522,1505.0
+continuum,83,age 6-11 refit,0.8211510497756231,3917.0
+continuum,83,age 12-17 refit,0.6820175913101116,4974.0
+continuum,83,second method (k-means),0.5650007128054962,8891.0
+continuum,83,stability K=2,0.9910291622531744,8891.0
+continuum,83,stability K=3,0.9437512965797832,8891.0
+continuum,83,stability K=4,0.8945976142970707,8891.0
+continuum,83,stability K=5,0.8734074638583823,8891.0
+continuum,83,stability K=6,0.6956260062064636,8891.0
+continuum,83,stability K=7,0.5396191383593768,8891.0
+continuum,83,selected K,5.0,8891.0
+continuum,84,held-out years,0.7465391955365076,4316.0
+continuum,84,2025 forward test,0.7996576979572373,1505.0
+continuum,84,age 6-11 refit,0.7146780215805983,3917.0
+continuum,84,age 12-17 refit,0.8235715095529843,4974.0
+continuum,84,second method (k-means),0.5695087067089315,8891.0
+continuum,84,stability K=2,0.994587443409084,8891.0
+continuum,84,stability K=3,0.9425529575538673,8891.0
+continuum,84,stability K=4,0.9334004706906112,8891.0
+continuum,84,stability K=5,0.8678923792226431,8891.0
+continuum,84,stability K=6,0.5767707503503382,8891.0
+continuum,84,stability K=7,0.3599073780491939,8891.0
+continuum,84,selected K,5.0,8891.0
+continuum,85,held-out years,0.5903355188177034,4316.0
+continuum,85,2025 forward test,0.650697216585394,1505.0
+continuum,85,age 6-11 refit,0.8436060445947213,3917.0
+continuum,85,age 12-17 refit,0.5115121768142024,4974.0
+continuum,85,second method (k-means),0.5220790276192189,8891.0
+continuum,85,stability K=2,0.9835697220053276,8891.0
+continuum,85,stability K=3,0.9414691901907408,8891.0
+continuum,85,stability K=4,0.7889773882906875,8891.0
+continuum,85,stability K=5,0.8762282066653516,8891.0
+continuum,85,stability K=6,0.5428903972931085,8891.0
+continuum,85,stability K=7,0.4291231054908812,8891.0
+continuum,85,selected K,5.0,8891.0
+continuum,86,held-out years,0.6175223641896168,4316.0
+continuum,86,2025 forward test,0.6948443999437697,1505.0
+continuum,86,age 6-11 refit,0.822948406725955,3917.0
+continuum,86,age 12-17 refit,0.7004289724597536,4974.0
+continuum,86,second method (k-means),0.6197368848597719,8891.0
+continuum,86,stability K=2,0.988892235644384,8891.0
+continuum,86,stability K=3,0.9136938553215734,8891.0
+continuum,86,stability K=4,0.90579885616159,8891.0
+continuum,86,stability K=5,0.7822330083308294,8891.0
+continuum,86,stability K=6,0.6757544650702357,8891.0
+continuum,86,stability K=7,0.6215741323691529,8891.0
+continuum,86,selected K,5.0,8891.0
+continuum,87,held-out years,0.7684614581527157,4316.0
+continuum,87,2025 forward test,0.8223664928886038,1505.0
+continuum,87,age 6-11 refit,0.8815012684627076,3917.0
+continuum,87,age 12-17 refit,0.6568605058163401,4974.0
+continuum,87,second method (k-means),0.5575538466497012,8891.0
+continuum,87,stability K=2,0.977683093381824,8891.0
+continuum,87,stability K=3,0.91182729954626,8891.0
+continuum,87,stability K=4,0.9296354078101108,8891.0
+continuum,87,stability K=5,0.908867114717102,8891.0
+continuum,87,stability K=6,0.6220443188477793,8891.0
+continuum,87,stability K=7,0.5342332300326377,8891.0
+continuum,87,selected K,5.0,8891.0
+continuum,88,held-out years,0.8412953412391868,4316.0
+continuum,88,2025 forward test,0.6872541183119826,1505.0
+continuum,88,age 6-11 refit,0.7820493990006366,3917.0
+continuum,88,age 12-17 refit,0.9155703789746922,4974.0
+continuum,88,second method (k-means),0.5740368058964476,8891.0
+continuum,88,stability K=2,0.9832853644163184,8891.0
+continuum,88,stability K=3,0.9538410447703294,8891.0
+continuum,88,stability K=4,0.908837365575646,8891.0
+continuum,88,stability K=5,0.8700003797132038,8891.0
+continuum,88,stability K=6,0.5707538902064918,8891.0
+continuum,88,stability K=7,0.6964872871472546,8891.0
+continuum,88,selected K,5.0,8891.0
+continuum,89,held-out years,0.7663317219031747,4316.0
+continuum,89,2025 forward test,0.9297892973398034,1505.0
+continuum,89,age 6-11 refit,0.8506331533185236,3917.0
+continuum,89,age 12-17 refit,0.7345500869696684,4974.0
+continuum,89,second method (k-means),0.5656882798218305,8891.0
+continuum,89,stability K=2,0.9874193057738504,8891.0
+continuum,89,stability K=3,0.9560894582220364,8891.0
+continuum,89,stability K=4,0.8816085104035399,8891.0
+continuum,89,stability K=5,0.679184082922418,8891.0
+continuum,89,stability K=6,0.635588676975335,8891.0
+continuum,89,selected K,4.0,8891.0
+continuum,90,held-out years,0.5532479752601109,4316.0
+continuum,90,2025 forward test,0.7798817757741666,1505.0
+continuum,90,age 6-11 refit,0.7935276048111559,3917.0
+continuum,90,age 12-17 refit,0.8256614944000638,4974.0
+continuum,90,second method (k-means),0.5136405348834288,8891.0
+continuum,90,stability K=2,0.9901338998753056,8891.0
+continuum,90,stability K=3,0.9549917483003456,8891.0
+continuum,90,stability K=4,0.9178875608129554,8891.0
+continuum,90,stability K=5,0.8901307567696954,8891.0
+continuum,90,stability K=6,0.6490160096158607,8891.0
+continuum,90,stability K=7,0.5789154544262785,8891.0
+continuum,90,selected K,5.0,8891.0
+continuum,91,held-out years,0.7151988268224709,4316.0
+continuum,91,2025 forward test,0.75657591168823,1505.0
+continuum,91,age 6-11 refit,0.5863128166287882,3917.0
+continuum,91,age 12-17 refit,0.914982503012742,4974.0
+continuum,91,second method (k-means),0.5375830128257392,8891.0
+continuum,91,stability K=2,0.984909972634666,8891.0
+continuum,91,stability K=3,0.9661127172831364,8891.0
+continuum,91,stability K=4,0.9025571840228932,8891.0
+continuum,91,stability K=5,0.8148521703485452,8891.0
+continuum,91,stability K=6,0.61742246430184,8891.0
+continuum,91,stability K=7,0.6072566291941072,8891.0
+continuum,91,selected K,5.0,8891.0
+continuum,92,held-out years,0.7183648717091642,4316.0
+continuum,92,2025 forward test,0.818932061461863,1505.0
+continuum,92,age 6-11 refit,0.6976757558458581,3917.0
+continuum,92,age 12-17 refit,0.8392064546840586,4974.0
+continuum,92,second method (k-means),0.527971748303678,8891.0
+continuum,92,stability K=2,0.972880101524834,8891.0
+continuum,92,stability K=3,0.6948128614757155,8891.0
+continuum,92,stability K=4,0.9292165311059508,8891.0
+continuum,92,stability K=5,0.7543708994972637,8891.0
+continuum,92,stability K=6,0.718322495058574,8891.0
+continuum,92,stability K=7,0.786585848611091,8891.0
+continuum,92,stability K=8,0.3771753480271169,8891.0
+continuum,92,selected K,7.0,8891.0
+continuum,93,held-out years,0.8003216747612014,4316.0
+continuum,93,2025 forward test,0.7237731175829285,1505.0
+continuum,93,age 6-11 refit,0.91600772966251,3917.0
+continuum,93,age 12-17 refit,0.6772234648554849,4974.0
+continuum,93,second method (k-means),0.5491874642738616,8891.0
+continuum,93,stability K=2,0.9892679442028844,8891.0
+continuum,93,stability K=3,0.944695873359924,8891.0
+continuum,93,stability K=4,0.8439718478793794,8891.0
+continuum,93,stability K=5,0.7140281472948418,8891.0
+continuum,93,stability K=6,0.4664321774383826,8891.0
+continuum,93,selected K,4.0,8891.0
+continuum,94,held-out years,0.7349636022015233,4316.0
+continuum,94,2025 forward test,0.6514485858152436,1505.0
+continuum,94,age 6-11 refit,0.7996631736320873,3917.0
+continuum,94,age 12-17 refit,0.678248619112473,4974.0
+continuum,94,second method (k-means),0.5601116873501681,8891.0
+continuum,94,stability K=2,0.9781438417399227,8891.0
+continuum,94,stability K=3,0.942122989657085,8891.0
+continuum,94,stability K=4,0.8971518873292303,8891.0
+continuum,94,stability K=5,0.8102504035707434,8891.0
+continuum,94,stability K=6,0.4813373688748236,8891.0
+continuum,94,stability K=7,0.5466784365498841,8891.0
+continuum,94,selected K,5.0,8891.0
+continuum,95,held-out years,0.6371051490824138,4316.0
+continuum,95,2025 forward test,0.8084031547670254,1505.0
+continuum,95,age 6-11 refit,0.8543323734622001,3917.0
+continuum,95,age 12-17 refit,0.7849029161493892,4974.0
+continuum,95,second method (k-means),0.5051030619398027,8891.0
+continuum,95,stability K=2,0.9684447738815344,8891.0
+continuum,95,stability K=3,0.967623361578592,8891.0
+continuum,95,stability K=4,0.8676390425528134,8891.0
+continuum,95,stability K=5,0.6568119172668936,8891.0
+continuum,95,stability K=6,0.5043800773516964,8891.0
+continuum,95,selected K,4.0,8891.0
+continuum,96,held-out years,0.8458150475060272,4316.0
+continuum,96,2025 forward test,0.8308285801023719,1505.0
+continuum,96,age 6-11 refit,0.6918245998228546,3917.0
+continuum,96,age 12-17 refit,0.7985600886487363,4974.0
+continuum,96,second method (k-means),0.5629465475328359,8891.0
+continuum,96,stability K=2,0.9857919888472104,8891.0
+continuum,96,stability K=3,0.9586117035288172,8891.0
+continuum,96,stability K=4,0.9068184384432888,8891.0
+continuum,96,stability K=5,0.6824548224621806,8891.0
+continuum,96,stability K=6,0.677856417593009,8891.0
+continuum,96,selected K,4.0,8891.0
+continuum,97,held-out years,0.835294394742994,4316.0
+continuum,97,2025 forward test,0.6952239991105816,1505.0
+continuum,97,age 6-11 refit,0.8705806745478901,3917.0
+continuum,97,age 12-17 refit,0.8226506060670968,4974.0
+continuum,97,second method (k-means),0.5984126360108248,8891.0
+continuum,97,stability K=2,0.9810163866521464,8891.0
+continuum,97,stability K=3,0.9627648280109418,8891.0
+continuum,97,stability K=4,0.904302545993246,8891.0
+continuum,97,stability K=5,0.8285196708492083,8891.0
+continuum,97,stability K=6,0.6223108050515195,8891.0
+continuum,97,stability K=7,0.7882531069065092,8891.0
+continuum,97,stability K=8,0.3523648005173557,8891.0
+continuum,97,selected K,7.0,8891.0
+continuum,98,held-out years,0.8804544922153891,4316.0
+continuum,98,2025 forward test,0.7224876718728632,1505.0
+continuum,98,age 6-11 refit,0.7881868976242978,3917.0
+continuum,98,age 12-17 refit,0.92225969317952,4974.0
+continuum,98,second method (k-means),0.5429877272110369,8891.0
+continuum,98,stability K=2,0.988868635330895,8891.0
+continuum,98,stability K=3,0.9450172522252792,8891.0
+continuum,98,stability K=4,0.9404166448876036,8891.0
+continuum,98,stability K=5,0.9476637267636454,8891.0
+continuum,98,stability K=6,0.5710071753127537,8891.0
+continuum,98,stability K=7,0.5741913939616926,8891.0
+continuum,98,selected K,5.0,8891.0
+continuum,99,held-out years,0.8501165301959452,4316.0
+continuum,99,2025 forward test,0.8318573862348562,1505.0
+continuum,99,age 6-11 refit,0.8678671546838418,3917.0
+continuum,99,age 12-17 refit,0.8977491828334656,4974.0
+continuum,99,second method (k-means),0.5721766662806107,8891.0
+continuum,99,stability K=2,0.9931480895914092,8891.0
+continuum,99,stability K=3,0.9601873916407826,8891.0
+continuum,99,stability K=4,0.9120366137572185,8891.0
+continuum,99,stability K=5,0.834047892680164,8891.0
+continuum,99,stability K=6,0.6095584793711147,8891.0
+continuum,99,stability K=7,0.6368927948518102,8891.0
+continuum,99,selected K,5.0,8891.0
+real,0,held-out years,0.7089665871682167,
+real,0,2025 forward test,0.791674146038655,
+real,0,age 6-11 refit,0.7147164607546624,
+real,0,age 12-17 refit,0.7738201927548052,
+real,0,second method (k-means),0.5410819327849609,

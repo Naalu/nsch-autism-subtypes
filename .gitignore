@@ -27,3 +27,6 @@ dist/
 .vscode/
 .idea/
 .DS_Store
+
+# Run logs, on a laptop or a cluster
+logs/
