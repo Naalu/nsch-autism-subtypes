@@ -42,7 +42,7 @@
 	<div class="head">
 		<p class="tally" aria-live="polite">
 			{#each groups as group, i}
-				<span><span class="swatch" style:background={GROUP_COLORS[group]} aria-hidden="true"></span><strong>{count(group)}</strong> {names[group]}</span>{#if i < groups.length - 1}<span
+				<span><span class="swatch" class:alt={i > 0} style:background-color={GROUP_COLORS[group]} aria-hidden="true"></span><strong>{count(group)}</strong> {names[group]}</span>{#if i < groups.length - 1}<span
 						class="sep"
 						aria-hidden="true"></span
 					>{/if}
@@ -53,16 +53,20 @@
 	</div>
 	<div class="strip" role="img" aria-label="Across {sequence.length} re-runs, the same answers were put in {groups.map((g) => `${names[g]} ${sequence.filter((x) => x === g).length} times`).join(' and ')}.">
 		{#each sequence as group, i}
-			<span class="cell" style:background={i < visible ? GROUP_COLORS[group] : 'transparent'}></span>
+			<span class="cell" class:alt={i < visible && group !== groups[0]} style:background-color={i < visible ? GROUP_COLORS[group] : 'transparent'}></span>
 		{/each}
 	</div>
 	<figcaption>
 		Each square is one re-run of the sorting on a fresh draw of families, in order. Its color is the group the answers ADHD and
-		anxiety, and nothing else, were put in that time.
+		anxiety, and nothing else, were put in that time; squares for the second group are also striped.
 	</figcaption>
 </figure>
 
 <style>
+	/* A second cue besides color: the second group's squares carry diagonal stripes. */
+	.alt {
+		background-image: repeating-linear-gradient(45deg, transparent 0 2px, rgb(255 255 255 / 0.75) 2px 4px);
+	}
 	.flip {
 		margin: 1.5rem 0;
 		max-width: 46rem;

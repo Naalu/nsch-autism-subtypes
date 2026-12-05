@@ -1,22 +1,21 @@
-# Do autistic children fall into distinct subtypes?
+# Subtypes or scales? Co-occurring diagnoses in autistic children
 
 [![CI](https://github.com/Naalu/nsch-autism-subtypes/actions/workflows/ci.yml/badge.svg)](https://github.com/Naalu/nsch-autism-subtypes/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Autism is one diagnosis that covers very different children. Studies of hospital and clinic records keep finding three or four "subtypes" based on which other conditions a child has (ADHD, anxiety, epilepsy, and so on), but almost none of them check whether the same groups appear in a second, independent set of children, and none ask whether a continuum would pass that check too.
+A common test for autism subtypes also passes when there are no subtypes, so passing it does not prove they exist. In this survey, the other diagnoses of autistic children are better described by a few scales, on which children differ by degree, than by the usual kind of group. These scales describe co-occurring diagnoses. They do not describe autism itself or how a child is doing.
 
-This project asks the question on a national survey instead: ten years of the National Survey of Children's Health (2016 to 2025), 11,370 autistic children aged 6 to 17 (8,891 with complete answers in the 2016 to 2024 fitting sample, 1,505 more in 2025), and 18 parent-reported co-occurring conditions. We look for groups with a latent class model, fit by our own NumPy implementation (the StepMix library reproduces it at ARI 0.99), then put the groups through checks we fixed in advance:
+Site: <https://naalu.github.io/nsch-autism-subtypes/>
 
-- a second clustering method has to find the same groups;
-- the groups have to come back in later survey years, including the 2025 file, which no modeling choice was made on;
-- each group has to survive resampling;
-- the groups have to tell us more about parent-rated severity than counting a child's conditions does.
+## The problem
 
-We also fit a model with no groups, in which children vary along a few continuous scales, and ask which description the data prefer. And because a partition of a smooth continuum can also come back in new children, we run every check on simulated data with and without real groups, to see what a pass can and cannot show.
+Studies keep reporting three or four "subtypes" of autism based on which other conditions a child has (ADHD, anxiety, epilepsy and so on). Finding the same groups twice is the evidence those studies treat as their strongest. But a clustering method always returns the number of groups it is asked for, and if children vary smoothly it may cut that variation in the same places every time. If so, replication passes with or without subtypes, and passing it shows little.
 
-The short answer: the conditions vary along two continuous axes. Four broad profiles, the combinations of high and low on a developmental-language axis and a mental-health axis, come back in later years, in 2025 and under resampling, but only as well as the same cut of a smooth continuum would. The continuous model fits better and predicts new years as well as eight classes. Parent-rated severity rises along the developmental axis and does not jump at the class borders.
+We test that on a national survey: the National Survey of Children's Health, 2016 to 2025, with 8,891 autistic children aged 6 to 17 in the 2016 to 2024 fitting sample, 1,505 more in 2025, and 18 parent-reported co-occurring diagnoses. We sort the children into groups with a latent class model, fit by our own NumPy implementation (the StepMix library reproduces it at ARI 0.99), and put the groups through four replication tests whose pass mark was fixed in advance. Then we run the same tests, and three other checks, on surveys simulated from fitted models with groups and without, where every child sits on a few continuous scales.
 
-![Every child on the two axes, colored by most likely class, with the two cuts that best reproduce the classes](reports/figures/results/figure1_map.png)
+The short answer: our four groups replicated, and about half of the simulated surveys with no groups passed too (41 to 68 of 100, against 96 for surveys built from our groups). Letting each survey choose its own number of groups, and measuring how tightly children bunch, did not settle it either. A fit score (BIC), checked the same way, did separate groups from scales, and it favored scales. That argues against the usual kind of group, a latent class; groups whose members also differ by degree were not tested.
+
+![Every child on two scales, colored by most likely group, with the two cuts that best reproduce the groups](reports/figures/results/figure1_map.png)
 
 Course project for CS 472/572 (Unsupervised Learning) at Northern Arizona University, fall 2026. Chris Reger and Haley Berger.
 
@@ -26,7 +25,7 @@ Course project for CS 472/572 (Unsupervised Learning) at Northern Arizona Univer
 2. `reports/data-overview.md`: what the data looks like, raw and processed, with figures.
 3. The numbered scripts in `scripts/`, in order. Each begins with a summary of what it does and why.
 4. `docs/validation-checklist.md`: what every check found, the decisions made after seeing results, and how the design compares with published subtyping studies.
-5. `paper/`: the write-up, built with `make paper`.
+5. `paper/`: the journal manuscript, built with `make paper`, and `paper/class/`, the six-page conference version for the course.
 
 For working on the code: `docs/implementation.md` (how our implementations work and are tested), `docs/outputs.md` (every file the pipeline writes, and how to add a condition or a check) and `reports/implementation-comparison.md` (our code against StepMix, SciPy and scikit-learn).
 
@@ -121,14 +120,14 @@ Two things to know up front. The flags are parent reports of a doctor's diagnosi
 
 Details in `docs/validation-checklist.md` and the paper; figures in `reports/figures/results/`; every number in `reports/tables/`.
 
-- BIC kept falling through K = 8, and so did held-out likelihood, so neither picks a K. K was chosen after the fact as the largest K at which every class is bootstrap-stable. That is K = 4. Simulation shows that a smooth continuum with no groups is also stable at K = 4 and 5, so this K means "the finest division that comes back reliably", not proof of four groups.
-- The four classes are the combinations of high and low on two axes, developmental-language and mental-health (anxiety, depression, ADHD and behavior problems). The classes are named for the pattern of diagnoses a parent reports. Weighted shares of U.S. autistic children aged 6 to 17: fewer co-occurring diagnoses 34%, mostly developmental and language diagnoses 33%, mostly mental-health and behavioral diagnoses 18%, both kinds of diagnoses 16%.
-- The partition reproduces across survey years (ARI 0.71), in the 2025 file (0.79), within age bands (0.71, 0.77) and under resampling (Jaccard 0.91 or better). The "ever told" items agree at 0.66, just over the line. The second-method check fails (k-means ARI 0.54); the disagreement is about children near a border.
-- Those scores are what a four-way partition of a smooth continuum produces. Run on data simulated from the two-dimensional model, with no classes in it, the same checks score 0.66 to 0.85, 0.56 to 0.78, 0.56 to 0.95 and 0.44 to 0.54; data simulated with four real classes score 0.78 to 0.95, 0.81 to 0.91, 0.93 to 0.98 and 0.57 to 0.60. The real data replicate like the continuum (`reports/figures/results/replication_vs_simulation.png`).
-- Parent-rated severity follows the developmental-language axis and not the mental-health one. Classes add to a plain condition count, but two continuous scores predict severity better than the classes do.
-- A two-dimensional latent trait model fits better than any number of classes and predicts new survey years as well as eight classes with a third of the parameters. A third dimension picks up medical and sensory conditions, the same signal as a small fifth class that does not hold together under resampling. Finer class solutions fail replication.
-- A factor mixture model, which keeps the two axes and lets children bunch around a few places on them, finds little beyond the axes. A second group lowers BIC by 7 and predicts held-out years slightly better (by 8 log-likelihood units, standard error 4, on 2022 to 2024, and by 3, standard error 2, on 2025); a third and fourth group do not help, and neither does letting groups differ in spread. The same step on data simulated with no groups gains 0.4 to 4 log-likelihood units, and on data simulated with four classes 244 to 264; the real gain is 17 (`reports/figures/results/factor_mixture.png`). The two groups overlap heavily: 72% of children, and 28% who sit lower on the mental-health axis. So the departure from a single smooth cloud is real but small, and it is one soft division along one axis.
-- Estimated from the data, the distribution of children on the two scales is lumpier than a bell curve but about half as lumpy as four separate groups would make it: some concentration at typical combinations on top of continuous variation. The map of children in that space (`reports/figures/results/map.png`) shows where the classes sit on the two scales. It illustrates the result without testing it: positions are drawn assuming a bell curve, and under that assumption data simulated from four separate classes also draw as one cloud.
+- **Four groups.** BIC kept falling through K = 8, so it could not choose a number of groups. K was chosen after the fact as the largest K at which every group is bootstrap-stable, which is 4. The groups are named for the diagnoses common in each. Weighted shares of US autistic children aged 6 to 17: fewer reported diagnoses 34%, developmental and language 33%, mental health and behavior 18%, both 16%. Fewer reported diagnoses does not mean fewer needs.
+- **They replicated.** Agreement was ARI 0.71 across survey years, 0.79 in the 2025 file and 0.71 and 0.77 within age bands, all above the pass mark of 0.65. The second method did not agree (k-means, ARI 0.54), but it agreed about as poorly on surveys simulated from our own groups.
+- **So did surveys with no groups.** Of 100 simulated surveys built from our four groups, 96 passed all four tests. Of 100 built with no groups, 41 to 68 passed, depending on the model. With the same groups 10% closer together 65 passed, and 20% closer, 12. A pass rules out heavy overlap but cannot tell slightly overlapping groups from none.
+- **Choosing the number of groups did not settle it.** When each simulated survey chose its own number, up to 38 of 100 surveys with no groups still ended as the real children did.
+- **Bunching could not decide.** The real children bunch less than our fitted groups and more than one smooth bell, and a tuned model from each family matches them.
+- **The fit score separated groups from scales.** Four scales beat our four groups by 1,550 BIC points and eight groups by 778. In simulation, every survey built from groups fell on one side of the real children and every survey built from scales on the other (for eight groups the real children sit just short of the scale surveys, so the scale models are not a perfect fit either). The best model adds one small subgroup on the scales.
+- **A label predicted no better than a count.** Missed care rose from 7.5% to 24.8% across the groups, and from 4.8% to 20.9% with a plain count of diagnoses. On the 2025 children, the group label never beat the count.
+- **Limits.** Every answer is a parent's report about a child aged 6 to 17, so there is no self-report and there are no adults, and the answers reflect access to evaluation as well as the child. No autistic people or families took part in designing the study or analyzing the data; an autistic adult read the site and paper before they were finished and commented on language and framing.
 
 ## Methods and sources
 

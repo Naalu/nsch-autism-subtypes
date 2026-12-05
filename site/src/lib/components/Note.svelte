@@ -12,8 +12,8 @@
 	let open = $state(false);
 </script>
 
-<button type="button" class="mark" aria-expanded={open} aria-controls="{id}-note" aria-label={label} onclick={() => (open = !open)}
-	>?</button
+<button type="button" class="mark" aria-expanded={open} aria-controls="{id}-note" onclick={() => (open = !open)}
+	><span aria-hidden="true">?</span><span class="visually-hidden">{label}</span></button
 >{#if open}<span class="note" id="{id}-note" role="note">{@render children()}</span>{/if}
 
 <style>
