@@ -38,7 +38,7 @@ test("the opening is in the HTML before any script runs", async ({
   const page = await context.newPage();
   await page.goto("./");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    /Our four groups replicated\. So did \d+ to \d+ of every 100 simulated surveys with no groups/,
+    /Our four groups replicated\. About half of the simulated surveys with no groups passed too\./,
   );
   await expect(
     page.getByText(

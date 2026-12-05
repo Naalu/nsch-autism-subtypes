@@ -12,9 +12,9 @@ Short forms, each a cut of the paragraph and nothing more:
 
 | Where | Text |
 |---|---|
-| Story headline | Our four groups replicated. So did 63 of 100 simulated surveys with no groups in them. |
-| Under the headline | The groups sort autistic children by the other diagnoses their parents report, such as ADHD and anxiety. Finding the same groups again is the test subtype studies treat as their strongest. Here it cannot tell whether children come in types. |
-| Lede, after the headline | So did 41 to 68 of every 100 surveys we simulated with no groups, depending on how those children were built. Even choosing the number of groups inside each survey, as we did, 0 to 38 of them still end where we did. |
+| Story headline | Our four groups replicated. About half of the simulated surveys with no groups passed too. |
+| Under the headline | The groups sort autistic children by the other diagnoses their parents report, such as ADHD and anxiety. Finding the same groups again is the test subtype studies treat as their strongest. Here it cannot tell whether their diagnoses fall into types. |
+| Lede, after the headline | So did 41 to 68 of every 100 surveys we simulated with no groups, depending on the no-group model. Even choosing the number of groups inside each survey, as we did, 0 to 38 of them still end where we did. |
 | One-sentence verdict (opening and step 4) | The children's diagnoses fit scales better than the usual kind of groups. Replication and bunching cannot tell the two apart; the fit score, checked in simulation, can, and it favors scales. Groups whose members also differ by degree were not tested. |
 | Paper lay summary | Studies sort autistic children into subtypes and check them by finding the same groups again in new data. We sorted 8,891 children in a US survey by the other diagnoses their parents reported and found that simulated surveys with no groups in them often pass that check too. A standard measure of fit, checked the same way, does tell the two apart. It favored a few continuous scales, on which children differ by degree in how many diagnoses of each kind they have, over separate groups. These scales describe co-occurring diagnoses, not autism itself or how a child is doing. |
 
@@ -44,12 +44,12 @@ One word for each idea, used the same way on the site and in the paper, each def
 | Word | Meaning |
 |---|---|
 | groups | what a sorting produces; a sorting always produces groups. Also the classes of a simulated survey built from a group model |
-| types, subtypes | the question: whether the groups are real divisions among children. Used only for that question and for other studies' claims, never as a name for our groups |
+| types, subtypes | the question: whether the diagnoses fall into real, separate types. Say "whether their diagnoses fall into types", never "whether children come in types". Used only for that question and for other studies' claims, never as a name for our groups |
 | what is sorted | the other diagnoses a parent reports for an autistic child (18 yes-or-no answers). Never "types of autism" |
 | scales | continuous quantities a child has more or less of; no groups. Pictures show two (developmental and language; mental health and behavior); the best-fitting scale model has four. "Dimensions" appears once in the paper, to tie to that literature |
 | bunched, bunching score | how unevenly children are spread along the scales. The score is how much better the answers fit when the spread may have lumps than when it must be one smooth bell (a log-likelihood gain), measured on two scales (real 94; 93.58 before rounding, the value every count uses) and on four (real 228.6) |
 | matches | at least one survey in ten of a kind scores at or above the real children and at least one in ten below them (`matched_kinds.verdict`, `evidence.ts` `verdictOf`). Otherwise too bunched (nearly all above) or too smooth (nearly all below). Set after the first results; tables give the counts it is applied to |
-| simulated survey | 8,891 made-up children, each keeping a real child's age band and survey year, with answers drawn from a model fitted to the real children within that age band and era |
+| simulated survey | simulated answers for 8,891 children, each row keeping a real child's age band and survey year, drawn from a model fitted to the real children within that age band and era |
 | four groups as fitted | our four-group model fitted within each age band and era, treated as true |
 | four groups pulled closer | the same, with every group's diagnosis rates moved toward the overall rates, keeping a share s of their fitted distance (s = 0.9 is "about 10% closer"); group sizes and each diagnosis's overall rate unchanged |
 | six groups, eight groups | six- and eight-group models fitted the same way |

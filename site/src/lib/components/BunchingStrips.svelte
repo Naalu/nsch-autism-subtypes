@@ -140,7 +140,7 @@
 				><circle cx="5" cy="5" r="3.6" fill="none" stroke={WORLD.scales} stroke-width="1.6" /></svg
 			>circles</span
 		>
-		have none. The black line is the real children. Higher bunching means children pile up in fewer places. Each kind has 50 surveys
+		have none. The black line is the real children. Higher bunching means positions cluster in fewer places. Each kind has 50 surveys
 		for bunching (100 for the 10% closer groups on two scales) and 100 for replication.
 	</figcaption>
 </figure>
