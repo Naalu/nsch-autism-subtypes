@@ -171,6 +171,24 @@ def answers(out: Path) -> None:
     save(fig, out, "03_answers")
 
 
+def flags(out: Path) -> None:
+    """The analysis table after cleaning: how many of the 8,891 children have each of the 18 flags."""
+    conditions = sorted(load("model.json")["conditions"], key=lambda c: -c["prevalence"])
+    fig = plt.figure(figsize=(5.7, 3.8))
+    ax = fig.add_axes([0.47, 0.02, 0.45, 0.9])
+    ys = range(len(conditions))
+    shares = [100 * c["prevalence"] for c in conditions]
+    ax.barh(ys, shares, height=0.62, color=INK)
+    for y, c, share in zip(ys, conditions, shares, strict=True):
+        ax.text(-2.5, y, SHORT[c["flag"]], ha="right", va="center", fontsize=12.5, color=INK)
+        ax.text(share + 1.5, y, f"{round(share)}%", ha="left", va="center", fontsize=12.5, color=INK2)
+    ax.set_ylim(len(conditions) - 0.4, -0.6)
+    ax.set_xlim(0, 62)
+    ax.axis("off")
+    fig.text(0.47, 0.955, "Share of the 8,891 children", fontsize=13, color=INK2, va="center")
+    save(fig, out, "03_flags")
+
+
 def child_map(out: Path, rings: bool = True) -> None:
     """Every child on the two scales, colored by group as on the site; ringed, ADHD and anxiety only."""
     ch = load("children.json")
@@ -695,7 +713,7 @@ def main() -> None:
     args = ap.parse_args()
     setup_fonts(args.fonts)
     args.out.mkdir(parents=True, exist_ok=True)
-    for make in (fit_table, litman, answers, child_map, replay, replication, design, separation, choose_k, bunching, fit, care, verdict):
+    for make in (fit_table, litman, answers, flags, child_map, replay, replication, design, separation, choose_k, bunching, fit, care, verdict):
         make(args.out)
     child_map(args.out, rings=False)
 
