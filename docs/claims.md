@@ -4,9 +4,9 @@ Every claim the story page and the paper make, the number behind it, and where t
 
 ## The finding
 
-The paragraph below was checked sentence by sentence against the tables by ten outside-style readers in three rounds, revised after a fourth (site cold read 12) and a fifth (paper cold read 2), and rewritten after the second round of cluster runs (December 2): K chosen inside every simulated survey, the two bells moved apart, and the fit score calibrated by simulation. Chris chose the verdict wording that favors scales (December 2). After cold reads 13 (site) and 3 (paper), every reader of both asked that the claim be scoped to latent classes with diagnoses independent within each class, that the two-bell model's small bell be named as a possible subgroup, and that eight groups be added to the fit calibration; all three are done. It is used word for word as the core of the paper's abstract and as the verdict on the story page. Change it here first, and only together with the number that moved.
+The paragraph below was checked sentence by sentence against the tables by ten outside-style readers in three rounds, revised after a fourth (site cold read 12) and a fifth (paper cold read 2), and rewritten after the second round of cluster runs (December 2): K chosen inside every simulated survey, the two bells moved apart, and the fit score calibrated by simulation. Chris chose the verdict wording that favors scales (December 2). After cold reads 13 (site) and 3 (paper), every reader of both asked that the claim be scoped to latent classes with diagnoses independent within each class, that the two-bell model's small bell be named as a possible subgroup, and that eight groups be added to the fit calibration; all three are done. Both abstracts and the verdict on the story page are written from it and must not say more than it does. Change it here first, and only together with the number that moved.
 
-> Among 8,891 autistic children in a US national survey, parent-reported co-occurring diagnoses fit continuous scales better than latent classes, groups whose diagnoses are independent within each group; the best model adds a small subgroup on the scales. Finding the same groups again in new years and age bands, the usual test of subtypes, does not settle the question: surveys simulated with no groups pass it 41 to 68 times in 100. Even when the number of groups is chosen inside each simulated survey by the rule we used, 0 to 38 of 100 surveys without groups end as the real children did, with four stable groups that replicate, against 65 to 96 of 100 with four groups. How tightly the children bunch together cannot decide either: four groups pulled about 10% closer and two bells moved about 40% further apart both match the real children on two and on four scales. The fit score does decide in simulation: no survey from four or eight groups favors four scales as strongly as the real children do (by 1,550 BIC points over four groups and 778 over eight), while surveys from scale models do. Groups with scales inside them were not tested.
+> Among 8,891 autistic children in a US national survey, parent-reported co-occurring diagnoses fit continuous scales better than latent classes, groups whose diagnoses are independent within each group; a model with a small subgroup on the scales fits about as well, by a margin inside the refitting noise. Finding the same groups again in new years and age bands, the usual test of subtypes, does not settle the question: surveys simulated with no groups pass it 41 to 68 times in 100. Even when the number of groups is chosen inside each simulated survey by the rule we used, 0 to 38 of 100 surveys without groups end as the real children did, with four stable groups that replicate, against 65 to 96 of 100 with four groups. How tightly the children bunch together cannot decide either: four groups pulled about 10% closer and two bells moved about 40% further apart both match the real children on two and on four scales. The fit score does decide in simulation: no survey from four or eight groups favors four scales as strongly as the real children do (by 1,550 BIC points over four groups and 778 over eight), while surveys from scale models do. Groups with scales inside them were not tested.
 
 Short forms, each a cut of the paragraph and nothing more:
 
@@ -18,8 +18,8 @@ Short forms, each a cut of the paragraph and nothing more:
 | Why it matters | A subtype label could affect which services a child is offered, what insurance covers and where research money goes, and a label that ranks children by how much has been diagnosed can bring back functioning labels under a new name. Stated as possibilities; no source is cited. |
 | Cautions beside the group names | Fewer reported diagnoses does not mean fewer needs. ADHD is not a behavior problem or an add-on to autism; the survey records it as one yes or no. The data record diagnoses, not who a child is or what they are good at. |
 | Who and what is missing | No self-report and no adults; sleep, gut and feeding problems are not among the 18 items; 77% boys, with girls a larger share of the mental health and behavior group; "severe" is the parent's rating. |
-| Lede, after the headline | So did 41 to 68 of every 100 surveys we simulated with no groups, depending on the no-group model. Even choosing the number of groups inside each survey, as we did, 0 to 38 of them still end where we did. |
-| One-sentence verdict (opening and step 4) | The children's diagnoses fit scales better than the usual kind of groups. Replication and bunching cannot tell the two apart; the fit score, checked in simulation, can, and it favors scales. Groups whose members also differ by degree were not tested. |
+| Lede, after the headline | So did 41 to 68 of every 100 surveys we simulated with no groups, depending on the no-group model. (The 0 to 38 figure, for surveys that also chose their own number of groups, is in step 2 of the story and in both abstracts.) The lede also says the 2025 news study was not tested. |
+| One-sentence verdict (opening and step 5) | The children's diagnoses fit scales better than the usual kind of groups. Replication and bunching cannot tell the two apart; the fit score, checked in simulation, can, and it favors scales. Groups whose members also differ by degree were fitted once (a two-group version on two scales) but not put through the simulated checks; say "not simulated" or "not tested in simulation". The two-bell model is formally such a model with two overlapping groups on four scales and is counted with the scale models; say so wherever it is named. |
 | Paper lay summary | Studies sort autistic children into subtypes and check them by finding the same groups again in new data. We sorted 8,891 children in a US survey by the other diagnoses their parents reported and found that simulated surveys with no groups in them often pass that check too. A standard measure of fit, checked the same way, does tell the two apart. It favored a few continuous scales, on which children differ by degree in how many diagnoses of each kind they have, over separate groups. These scales describe co-occurring diagnoses, not autism itself or how a child is doing. |
 
 What each sentence rests on:
@@ -50,7 +50,7 @@ One word for each idea, used the same way on the site and in the paper, each def
 | groups | what a sorting produces; a sorting always produces groups. Also the classes of a simulated survey built from a group model |
 | types, subtypes | the question: whether the diagnoses fall into real, separate types. Say "whether their diagnoses fall into types", never "whether children come in types". Used only for that question and for other studies' claims, never as a name for our groups |
 | what is sorted | the other diagnoses a parent reports for an autistic child (18 yes-or-no answers). Never "types of autism" |
-| scales | continuous quantities a child has more or less of; no groups. Pictures show two (developmental and language; mental health and behavior); the best-fitting scale model has four. "Dimensions" appears once in the paper, to tie to that literature |
+| scales | continuous quantities a child has more or less of; no groups. Pictures show two (developmental and language; mental health and behavior); the best-fitting scale model has four. "Dimension" and "dimensional" appear in the papers only where they tie to that literature |
 | bunched, bunching score | how unevenly children are spread along the scales. The score is how much better the answers fit when the spread may have lumps than when it must be one smooth bell (a log-likelihood gain), measured on two scales (real 94; 93.58 before rounding, the value every count uses) and on four (real 228.6) |
 | matches | at least one survey in ten of a kind scores at or above the real children and at least one in ten below them (`matched_kinds.verdict`, `evidence.ts` `verdictOf`). Otherwise too bunched (nearly all above) or too smooth (nearly all below). Set after the first results; tables give the counts it is applied to |
 | simulated survey | simulated answers for 8,891 children, each row keeping a real child's age band and survey year, drawn from a model fitted to the real children within that age band and era |
@@ -71,7 +71,7 @@ Every simulated kind in the story and the paper's main table is fitted within ag
 
 | Claim | Number | Source |
 |---|---|---|
-| "So did 63 of 100 simulated surveys with no groups in them": the best-fitting no-group model (four scales, two bells), fitted within age band and era | 63 of 100 | `replication_calibration_mixture4_age-year.csv` |
+| The two-bell row of the range "41 to 68 of 100" (four scales, two bells, fitted within age band and era) | 63 of 100 | `replication_calibration_mixture4_age-year.csv` |
 
 ## Data
 
@@ -136,11 +136,11 @@ Surveys of 100 that pass all four tests, every kind fitted within age band and e
 | What a pass does rule out | groups that overlap heavily (12 or fewer pass at separation 0.8 and below); six groups pass 24 times | table above |
 | The real children replicate less well than our own model says they should | 73, 65, 99 and 90 of 100 four-group surveys agree more closely | table above |
 | At the stricter mark our own groups fail one test | held-out years 0.709 sits below the mark of 0.7095; ages 6–11 at 0.715 passes | `checks_by_k.csv` |
-| A misfit every kind shares: on the ages 6–11 refit most simulated surveys of every kind agree more closely than the real children | 76 to 99 of 100 across the kinds; no model here captures how the age bands differ | table above |
+| A misfit every kind shares: on the ages 6–11 refit most simulated surveys of every kind agree more closely than the real children | 72 to 99 of 100 across the kinds named in the story and papers (76 to 99 before the two bells moved apart were added); in the sweep, groups pulled 30% or more toward each other fall to 27 and 5, so say "most kinds" where the sweep is in view; no model here captures how the age bands differ | table above |
 | Sensitivity: the same kinds fitted once to all children pass more often | four groups 100, blurred copy 94, two bells 83, four scales 72 (against 96, 41, 63, 52 by age band and era) | `replication_calibration.csv`, `_blurred4.csv`, `_mixture4.csv`, `_scales4.csv` |
 | Why the by-cell smooth-bell count changed from an earlier 79 | the four-scale fit for ages 12–17 in 2022 on had diverged; intercepts are now bounded and that cell converges | `src/nsch_subtypes/latent_trait.py` MAX_INTERCEPT |
 
-## Step 3. Bunching falls in between
+## Step 3. Bunching cannot decide
 
 Bunching, every kind fitted within age band and era. "At or above" counts simulated surveys scoring at least the real children's score; a kind matches when at least one survey in ten falls on each side (see Words).
 
@@ -163,7 +163,7 @@ Bunching, every kind fitted within age band and era. "At or above" counts simula
 |---|---|---|
 | Bunching score, real children | 94 on two scales; 228.6 on four | `latent_density.csv`; `lumpiness_direct_scales4.csv` |
 | The separation of 0.9 was chosen because its two-scale bunching matches; its four-scale bunching and its replication were not used to choose it | | table above |
-| Only the tuned groups match on both measures and replicate like the real children | see "What each sentence rests on" | |
+| Among group models, only the tuned groups match on both measures and replicate like the real children (two bells moved 40% apart also match; second round) | see "What each sentence rests on" | |
 | Eight groups match on two scales and are too bunched on four; six groups match on four and are too smooth on two | 14 and 48 of 50; 3 and 19 of 50 | table above |
 | The story's picture: one row per kind, every survey's bunching on two and on four scales, the verdict and the replication count | | `site/src/lib/components/BunchingStrips.svelte` |
 | The paper's and Evidence's second picture: pass rate against two-scale bunching, with the four groups traced from 0.6 to 1 | crosses the real children's 94 near 0.9, level with the smooth no-group kinds | `reports/figures/results/separation.png` |
@@ -175,7 +175,7 @@ Bunching, every kind fitted within age band and era. "At or above" counts simula
 | Four scales (one bell) fit better than every number of groups from 1 to 12 | 104,877 vs 105,655 (eight groups, the best; gap 778) and 106,427 (our four; gap 1,550) | `extras.json` scales_bic, `model_comparison.csv` |
 | Fit ranks only the models it is given, and many groups can imitate scales; the second round calibrates the gap by simulation (below) | | Lubke and Neale 2006 |
 
-In the first round, fit favored scales while bunching was matched only by groups pulled closer. The second round (below) matched bunching with a tuned scale model too, and showed in simulation that the BIC gap separates groups from scales, so the verdict now rests on the calibrated fit. They ask different things: BIC compares whole models; the bunching score asks only how far the spread departs from one bell. Neither was run on a model with groups and scales inside each group. The four-scale fits end on a boundary (one scale is ADHD alone), which may affect the four-scale bunching score. The four scales are ADHD alone (slope 11.4), anxiety and depression, developmental and learning diagnoses (delay, intellectual disability, speech, learning, part of behavior problems), and medical and sensory conditions (`loadings_4scales.csv`).
+In the first round, fit favored scales while bunching was matched only by groups pulled closer. The second round (below) matched bunching with a tuned scale model too, and showed in simulation that the BIC gap separates groups from scales, so the verdict now rests on the calibrated fit. They ask different things: BIC compares whole models; the bunching score asks only how far the spread departs from one bell. Neither was run on a model with groups and scales inside each group. The four-scale fits end on a boundary (one scale is ADHD alone), which may affect the four-scale bunching score. The four scales are ADHD alone (slope 11.4 after rotation; the unrotated slope sits at its limit of 10), anxiety and depression, developmental and learning diagnoses (delay, intellectual disability, speech, learning, part of behavior problems), and medical and sensory conditions (`loadings_4scales.csv`).
 
 ## Second round (December 2): choose K, tune the scales, calibrate the fit
 
@@ -190,7 +190,7 @@ All counts from `nsch_subtypes.matched_kinds` (`select_k`, `fit_calibration`, `B
 | No groups: three scales | 4 (27), 5 (61), 6 (9), 7 (2), 8 (1) | 20 | 68 | 68 |
 | No groups: blurred copy | 5 (14), 6 (84), 7 (1), 8 (1) | 0 | 37 | 41 |
 
-The rerun used the same seeds. Surveys from the group models are identical to the first run's; surveys from the scale models differ, because the scale models were refitted in each cell on different hardware and reached slightly different estimates. The pass counts differ by up to 6, inside their Monte Carlo intervals. The paper reports the first run's pass counts and states this.
+The rerun used the same seeds. Surveys from the group models are identical to the first run's; surveys from the scale models differ, because the scale models were refitted in each cell on different hardware and reached slightly different estimates. The pass counts differ by up to 6, inside their Monte Carlo intervals. Both papers report the first run's pass counts and say so in the note to the table of surveys that chose their own number of groups.
 
 | Two bells, gap | Pass all four (of 100) | Two scales: range, at or above 94 (of 50), verdict | Four scales: range, at or above 228.6 (of 50), verdict |
 |---|---|---|---|
@@ -208,23 +208,23 @@ The rerun used the same seeds. Surveys from the group models are identical to th
 | Four groups 10% closer | −464 to −273 (−365) | +80 to +294 |
 | Eight groups as fitted | +617 to +984 (+819) | −190 to +133 |
 | Four scales, one bell | +1,477 to +1,821 (+1,629) | +890 to +1,096 |
-| Four scales, two bells | +1,377 to +1,829 (+1,648) | +833 to +1,096 |
+| Four scales, two bells | +1,377 to +1,829 (+1,648) | +833 to +1,094 |
 | Real children | +1,550 | +778 |
 
 Eight groups as a generating model was run after cold read 13 (`scripts/26_fit_calibration.py --generator eight`, 50 surveys in the cloud copy, two pieces merged). Four scales also reach a higher log-likelihood than eight groups on the real children (by 84) with 67 fewer parameters, so their lead is not only the penalty for size; three scales, not a boundary solution, beat eight groups by 560 (Table 2 of the paper, `make_paper_tables.py`).
 
 Match-rule sensitivity (no new runs): at one survey in 20 on each side, six groups also match on both measures and four groups 7.5% closer (0.925) on two scales; at one in five, nothing changes.
 
-## Step 4. What it means
+## Steps 4 and 5. The fit score, and what it means
 
 | Claim | Number | Source |
 |---|---|---|
 | Prediction on 2025, scored by log loss against a model that knows only how many diagnoses a child has | group label: severity +0.9%, missed care −1.7%, emergency visits −2.6% | `outcome_heldout_2025.csv` |
-| The two scale positions beat the group label on all three | +4.4%, +0.8%, −1.0% | `outcome_heldout_2025.csv` |
+| The two scale positions beat the group label on all three | +4.4%, +0.8%, −0.9% | `outcome_heldout_2025.csv` |
 | 95% intervals (200 refits resampling both samples; group and scales held fixed) | group label: severity −1.0 to +3.0; missed care −3.9 to +0.1; emergency visits −3.7 to −1.4. Count and group: +2.7 to +5.3; −0.7 to +2.1; −0.3 to +1.1. All 18 flags: +2.9 to +6.7; −0.2 to +3.2; +0.1 to +2.9 | `outcome_heldout_2025_intervals.csv` |
 | What the intervals allow us to say | the group label alone predicts no better than the count, and emergency visits worse; group probabilities do better than the hard label for severity (+3.1%, 1.2 to 4.8) but not for the other two; adding the group to the count helps severity; on missed care and emergency visits no model's gain over the count is clearly above zero except all 18 flags (emergency visits, barely) | `outcome_heldout_2025_intervals.csv` |
 | Missed care rises with the count inside three of the four groups (not the fewer-diagnoses group, whose top band has 131 children) | mental health and behavior 11.2%, 15.0%, 21.3% (2–3, 4–5, 6+); developmental and language 5.4%, 9.1%, 11.4%; both kinds 18.4%, 26.1% (4–5, 6+); fewer diagnoses 4.8%, 10.0%, 6.7% (0–1, 2–3, 4–5) | `forgone_care_by_group_count.csv` |
-| Who the children are (weighted) | White non-Hispanic 50%, Hispanic 26%, Black non-Hispanic 15%, Asian 3%, other or more than one race 7%; public insurance only 40%, private only 43%, both 13%, none 4%; below the poverty line 23%, 400% or more 25% | `sample_by_group.csv` |
+| Who the children are (weighted) | White non-Hispanic 50%, Hispanic 26%, Black non-Hispanic 14%, Asian 3%, other or more than one race 7%; public insurance only 40%, private only 43%, both 13%, none 4%; below the poverty line 22%, 400% or more 25% | `sample_by_group.csv` |
 | The groups differ by race and insurance, a sign that access shapes which diagnoses children receive | mental health and behavior: 68% White, 50% private only; developmental and language: 22% Black (14% of all children), 47% public only | `sample_by_group.csv` |
 | Went without needed care in the past year, weighted, 95% intervals | both 24.8% (20.9–28.7); fewer diagnoses 7.5% (5.7–9.3). The story prints the rounded percentages | `extras.json` outcomes.forgone_care |
 | The same rise by count of diagnoses | 4.8% (0–1), 9.3% (2–3), 11.3% (4–5), 20.9% (6+) | `extras.json` outcomes.forgone_care.by_count |
@@ -235,7 +235,7 @@ Match-rule sensitivity (no new runs): at one survey in 20 on each side, six grou
 ## What we do not claim
 
 - That autism has no subtypes, or that it has them. Yes-or-no diagnoses reported by parents may be unable to show subtypes that exist, and what we sorted is co-occurring diagnoses; autism itself was not sorted.
-- That the overlapping groups are four. Six and eight groups each match on one bunching measure, and the number of groups was fixed at four inside every simulated survey.
+- That the overlapping groups are four. Six and eight groups each match on one bunching measure, and in the first round the number of groups was fixed at four inside every simulated survey.
 - That either tuned setting was predicted. The separation of 0.9 was chosen to match one bunching measure, and the bell gap of 1.4 to match both; replication and the fit score are the tests.
 - That uneven scales are ruled out. One such model was tried, bunching also rises with a lopsided single hump, and group models and lumpy scale models can imitate each other.
 - That groups are ruled out. The group models simulated have diagnoses independent within each group (the latent class model); groups with scales inside them (a factor mixture) were not simulated, and the real data leave 28 of 153 condition pairs misfit by four groups.

@@ -178,6 +178,13 @@ def main() -> None:
     scales_bic = {2: trait.bic(), 4: trait4.bic()}
     for d in (3, 5):
         scales_bic[d] = fit_latent_trait(X, n_dims=d, seed=args.seed).bic()
+    # Two and three scales: show the fits the papers' fit table reports (step 11), so the site and
+    # the papers print the same numbers; a refit here lands within a few points of them.
+    comparison_file = args.results.parent / "results" / "model_comparison.csv"
+    if comparison_file.exists():
+        step11 = pd.read_csv(comparison_file)
+        step11 = step11[step11["family"] == "latent trait"].set_index("size")["bic"]
+        scales_bic.update({d: float(step11[d]) for d in (2, 3) if d in step11.index})
 
     no_types = simulate_latent_trait(trait, n, seed=args.seed + 500)
     four_scales = simulate_latent_trait(trait4, n, seed=args.seed + 2000)

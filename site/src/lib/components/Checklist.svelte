@@ -17,7 +17,7 @@
 	const items: { question: string; result: string; verdict: Verdict; studies: string }[] = $derived([
 		{
 			question: 'Do the groups come back in a second sample?',
-			result: `Sorted separately on 2016 to 2021 and on 2022 to 2024: agreement ${v('ari_heldout_years')}. Applied to the 2025 survey, held back until the end: ${v('ari_2025')}. Fit again on ages 6 to 11 and on ages 12 to 17: ${v('ari_age_6_11')} and ${v('ari_age_12_17')}. Pass mark ${AGREE}.`,
+			result: `Sorted separately on 2016 to 2021 and on 2022 to 2024: agreement ${v('ari_heldout_years')}. Applied to the 2025 survey, set aside until the end: ${v('ari_2025')}. Fit again on ages 6 to 11 and on ages 12 to 17: ${v('ari_age_6_11')} and ${v('ari_age_12_17')}. Pass mark ${AGREE}.`,
 			verdict: 'Passes',
 			studies: '9%'
 		},

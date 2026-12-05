@@ -200,14 +200,16 @@
 	<section class="opening wide">
 		<h1>Studies sort autistic children into subtypes and find the same ones again in new data. Does that show the subtypes exist?</h1>
 		<p class="standfirst">
-			Not by itself. A common test for autism subtypes also passes when there are no subtypes, so passing it does not prove they
-			exist. The same question applies to any clustering. In this
+			Not by itself. In this survey, a common test for autism subtypes also passed when there were no subtypes, so passing it does
+			not prove they exist. The same question applies to any clustering. In this
 			survey, the other diagnoses of autistic children are better described by a few scales, on which children differ by degree,
 			than by the usual kind of group. These scales describe co-occurring diagnoses. They do not describe autism itself or how a
 			child is doing.
 		</p>
 		<p class="lede">
-			In 2025 a widely reported study in Nature Genetics announced four subtypes of autism. Studies like it rest on replication:
+			In 2025 a widely reported study in Nature Genetics announced four subtypes of autism. We did not test that study: it used
+			different information and has genetic evidence this survey cannot speak to, so nothing here says whether its four subtypes
+			are real. We tested the check that subtype studies lean on most, replication:
 			build the groups again from other children and see whether they come back. We sorted {n} autistic children by the other
 			diagnoses their parents reported, such as ADHD and anxiety, and our four groups came back. 
 			So did {span(noGroupPass)} of every 100 surveys we simulated with no groups, depending on the no-group model. Two other checks did not settle it either. A
@@ -218,7 +220,8 @@
 		<p class="lede">
 			This matters to autistic people and their families. A subtype label could affect which services a child is offered, what
 			insurance covers and where research money goes, and a label that ranks children by how much has been diagnosed can bring
-			back functioning labels under a new name.
+			back functioning labels under a new name. A position on a scale or a count of diagnoses can be misused the same way; we
+			report them to describe the data, not to score children.
 		</p>
 		<p class="byline">
 			By Chris Reger and Haley Berger, graduate students at Northern Arizona University, for a course on finding groups in data. A class project, not peer reviewed. An autistic adult read the site and paper before they were finished and commented on language and framing; no autistic person helped design the study. <a href={resolve('evidence/')}>Evidence</a>,
@@ -242,7 +245,7 @@
 		<p class="prose">
 			We sorted all {n} children into four groups with a latent class model, a common way to look for subtypes. Two words matter
 			from here on. A sorting always produces <strong>groups</strong>; <strong>types</strong> would be real divisions among
-			children, which groups might or might not reflect. What we sorted is the list of other diagnoses a parent reports for an
+			patterns of diagnoses, which groups might or might not reflect. What we sorted is the list of other diagnoses a parent reports for an
 			autistic child; autism itself was not sorted. We named our groups after the diagnoses common in each: {names[0]}
 			({share('weighted_share_fewer')} of autistic children in the US), {names[1]} ({share('weighted_share_developmental')}),
 			{names[2]} ({share('weighted_share_mental_health')}) and {names[3]} ({share('weighted_share_both')}).<Note label="About the shares"
@@ -496,8 +499,9 @@
 		<p class="prose">
 			What this argues against is the kind of group a latent class model describes: children in a group share a chance of each diagnosis,
 			and nothing else links their diagnoses. That is the model subtype studies use, but not the only possible kind of group. Groups
-			whose children still differ by degree were not tested, and there are hints of one: a second group laid on top of the two
-			scales improves the fit by {mixture.gain.real.toFixed(0)}, more than in any of our earlier surveys without groups. The two-bell
+			whose children still differ by degree were fitted once but not put through the simulated checks, and there are hints of one: a second group laid on top of the two
+			scales raises the log-likelihood by {mixture.gain.real.toFixed(0)}, more than in any of our earlier surveys without groups, though it moves
+			the fit score by only 7. The two-bell
 			model points the same way. Its smaller bell, about one child in eight with almost no developmental, learning or attention
 			diagnoses and often anxiety, could be read as a small group, as an uneven spread, or as parents answering no to most of the
 			list.
@@ -539,9 +543,9 @@
 		</p>
 		<CareDots byGroup={care} groupNames={names} byCount={extras.outcomes.forgone_care.by_count} />
 		<p class="prose">
-			The rise with the count holds inside {word(rising)} of the four groups, though only in the {names[2]} group do the intervals clearly separate: from {list(
+			The rise with the count holds inside {word(rising)} of the four groups, most steeply in the {names[2]} group, where the intervals still overlap: {list(
 				within('Mental health and behavior').map((r) => `${percent(r.share ?? 0)} (${r.count})`)
-			)} diagnoses. These rates are not adjusted for insurance or income, and children with more diagnoses need more care, so they
+			)} diagnoses. These rates are not adjusted for insurance or income, and children with more diagnoses are referred for more care, so they
 			have more to miss. Still, it is a reason for clinics and insurers to look at access to care for these children, and it needs no
 			subtype.
 		</p>

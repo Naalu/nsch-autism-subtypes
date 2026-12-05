@@ -130,7 +130,7 @@
 							fill-opacity={dense ? 0.6 : 0.85}
 							class="mark"
 							style:--dx="{x(v) - x(row.real)}px"
-							style:--delay="{150 + i * 12}ms"><title>Four separate types: {fmt(v)}</title></rect
+							style:--delay="{150 + i * 12}ms"><title>Four groups: {fmt(v)}</title></rect
 						>
 					{/each}
 				{/if}
@@ -147,7 +147,7 @@
 			<thead>
 				<tr>
 					<th scope="col">Measure</th><th scope="col">Real</th>
-					{#if simulated}<th scope="col">No groups</th><th scope="col">Four separate types</th>{/if}
+					{#if simulated}<th scope="col">No groups</th><th scope="col">Four groups</th>{/if}
 				</tr>
 			</thead>
 			<tbody>
