@@ -17,7 +17,7 @@
 \titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.6em}{}
 \titlespacing*{\section}{0pt}{1.2ex plus .3ex}{0.6ex}
 \titlespacing*{\subsection}{0pt}{1ex plus .2ex}{0.4ex}
-\graphicspath{{../../reports/figures/results/}}
+\graphicspath{{../../reports/figures/results/}{./}}
 \input{../generated/numbers}
 
 \title{\vspace{-1.5em}\textbf{Subtypes or Scales? Testing Whether Replication Can Show Subtypes\\in the Co-occurring Diagnoses of Autistic Children}}
@@ -40,9 +40,11 @@ The question matters outside statistics. Subtype labels could shape which childr
 
 We ask whether replication is such a test. Our data are the other diagnoses that parents report for autistic children in the National Survey of Children's Health (NSCH), such as ADHD, anxiety and speech disorders. Two descriptions of these data compete. In the first, children's diagnoses fall into \emph{types}: discrete classes whose members share a probability of each diagnosis. In the second, children vary along continuous \emph{scales}, and each diagnosis becomes more likely as a child's position rises. We call whatever a clustering returns \emph{groups}, and ask whether groups are evidence of types.
 
+The project began more narrowly. We set out to find profiles of co-occurring diagnoses with a from-scratch latent class model, compare them with hierarchical clustering and test their stability across survey years. When the groups replicated, a further question followed: how much does that show? We then widened the project to compare group and scale models, calibrate each validation check on simulated surveys and test what the groups predict in a held-out year. Throughout we keep four questions apart, because success on one does not establish the others: whether the code is correct, whether the groups reproduce, whether they are discrete, and whether they predict anything.
+
 Our contributions are:
 \begin{enumerate}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
-\item From-scratch NumPy implementations of a latent class model, a multidimensional latent trait model, a factor mixture model, hierarchical clustering and $k$-means, each checked against a standard library.
+\item From-scratch NumPy implementations of a latent class model, a multidimensional latent trait model, a factor mixture model, hierarchical clustering and $k$-means, with the three clustering methods checked against reference libraries.
 \item Four groups of co-occurring diagnoses that pass four replication tests whose pass mark was fixed before any model was fit.
 \item A calibration of those tests, and of three other checks, on surveys simulated from models with and without groups. Replication passes about half the time with no groups; BIC separates the two cases.
 \item A public site where every number is written by code and a reader can place any set of answers.
@@ -61,23 +63,34 @@ Each child $i$ has a vector $\mathbf{x}_i$ of 18 yes-or-no flags. The latent cla
 \[
 P(\mathbf{x}_i)=\sum_{k=1}^{K}\pi_k\prod_{j=1}^{18}\theta_{kj}^{x_{ij}}(1-\theta_{kj})^{1-x_{ij}} .
 \]
-We fit it by expectation-maximization \citep{dempster1977}. The E-step computes each child's probability of belonging to each group, in logs to avoid underflow; the M-step updates the group sizes $\pi_k$ and rates $\theta_{kj}$. Each fit used 20 random starts and kept the best.
+We fit it by expectation-maximization (EM) \citep{dempster1977}. The E-step computes each child's probability $r_{ik}$ of belonging to each group from
+\[
+a_{ik}=\log\pi_k+\sum_j\bigl[x_{ij}\log\theta_{kj}+(1-x_{ij})\log(1-\theta_{kj})\bigr],
+\]
+subtracting each row's maximum before exponentiating so that 18 small probabilities do not underflow. The M-step updates the group sizes and rates:
+\[
+\pi_k=\frac{1}{n}\sum_i r_{ik},\qquad \theta_{kj}=\frac{\sum_i r_{ik}x_{ij}}{\sum_i r_{ik}} .
+\]
+We fit $K=1$ to 12, each from 20 random starts, and kept the highest likelihood.
 
 \subsection{Scale models}
 In a latent trait model every child has a position $\mathbf{z}_i$ on $D$ continuous scales and no group. The probability of diagnosis $j$ is logistic in position, $P(x_{ij}=1\mid\mathbf{z}_i)=\sigma(\mathbf{a}_j^\top\mathbf{z}_i+b_j)$, and positions follow a normal distribution. We fit it by marginal maximum likelihood, integrating over positions on a Gauss-Hermite grid, with EM followed by L-BFGS, on grids of 21, 15, 11 and 7 points per scale for one to four scales. Four scales fit best; after rotation they are close to ADHD alone, anxiety and depression, developmental and learning diagnoses, and medical and sensory conditions. A factor mixture model \citep{lubke2005} lets the positions follow a mixture of normal distributions, which places groups on the scales.
 
+\subsection{Second methods}
+The plan named a second clustering method as a cross-check. We wrote agglomerative hierarchical clustering with average linkage on the Jaccard distance, $d(A,B)=1-|A\cap B|/|A\cup B|$, where $A$ and $B$ are two children's sets of diagnoses: every child starts alone and the two closest clusters merge until $K$ remain. We also wrote $k$-means, which assigns each child to the nearest of $K$ centers and moves each center to the mean of its children.
+
 \subsection{Implementation}
-All of these models, and the average-linkage hierarchical clustering and $k$-means used as second methods, are our own NumPy code. Each was checked against a library. Our latent class fit and StepMix \citep{morin2025} agreed at an adjusted Rand index (ARI) of 0.988 at $K=4$. Our hierarchical tree matched SciPy's as closely as SciPy matched itself when the rows were shuffled, because Jaccard distances on 18 binary flags tie often. Because 8,891 children share only 1,347 distinct answer patterns, the scale models are fit to the distinct patterns weighted by their counts, which cuts each iteration about sevenfold. Every script has a fixed seed, dependency versions are locked, and one command runs every step at small settings in about five minutes.
+All of these models are our own NumPy code, and each was checked against a reference library: StepMix \citep{morin2025} for the latent class model, SciPy for hierarchical clustering and scikit-learn for $k$-means (Section~\ref{sec:code}). Because 8,891 children share only 1,347 distinct answer patterns, the scale models are fit to the distinct patterns weighted by their counts, which cuts each iteration about sevenfold. Every script has a fixed seed, dependency versions are locked, and one command runs every step at small settings in about five minutes.
 
 \subsection{Replication tests}
-Two sortings of the same children were compared with the ARI \citep{hubert1985}, which is 1 for identical sortings and near 0 for unrelated ones. The pass mark of \PassMark{} was fixed in advance as the lower bound of moderate agreement \citep{steinley2004}. Two tests use new children: models fit on 2016 to 2021 and on 2022 to 2024, both sorting the later children; and the frozen model against a fresh fit on the 2025 children. Two reuse children: fits on ages 6 to 11 and on ages 12 to 17, each compared with the pooled model. A survey passes when all four reach the mark.
+Two sortings of the same children were compared with the adjusted Rand index (ARI) \citep{hubert1985}, which is 1 for identical sortings and near 0 for unrelated ones. The pass mark of \PassMark{} was fixed in advance as the lower bound of moderate agreement \citep{steinley2004}. Two tests use new children: models fit on 2016 to 2021 and on 2022 to 2024, both sorting the later children; and the frozen model against a fresh fit on the 2025 children. Two reuse children: fits on ages 6 to 11 and on ages 12 to 17, each compared with the pooled model. A survey passes when all four reach the mark.
 
 \subsection{Calibrating the tests by simulation}
 To learn what a pass is worth, we ran the same tests on simulated surveys where the truth is known. Each simulated survey has one row per real child, keeping that child's age band and survey years, with answers drawn from a model fitted to the real children. Because diagnoses change with age and survey year, every generating model was fitted separately in four cells (two age bands by two survey eras). The simulated 2025 rows come from the 2022 to 2024 models, so no real 2025 answer enters any simulated survey.
 
 Four generating models have groups: our four groups as fitted; the same groups with every rate moved toward the overall rate, keeping a share $s$ of the fitted distance ($s=0.9$ is ``10\% closer''); and six and eight groups. Four have no groups. All place children on scales and differ in how positions are spread: one normal distribution on four scales (``smooth bell'') or three; a mixture of two normal distributions (``two bells''); and the real children's own estimated spread, blurred. Two bells is formally a two-class factor mixture, and we say so wherever it appears.
 
-We ran four checks on these surveys: (1) the replication tests; (2) the tests after each survey chose its own number of groups; (3) a bunching score, the gain in log-likelihood when the spread of positions may take any shape over a single normal \citep{lindsay1983}; and (4) the difference in the Bayesian information criterion (BIC) between group and scale models, where differences above 10 are conventionally very strong \citep{kass1995}.
+We ran four checks on these surveys: (1) the replication tests; (2) the tests after each survey chose its own number of groups; (3) a bunching score, the gain in log-likelihood when the spread of positions may take any shape over a single normal \citep{lindsay1983}; and (4) the difference between group and scale models in the Bayesian information criterion, $\mathrm{BIC}=-2\log L+p\log n$ for likelihood $L$, $p$ parameters and $n$ children (lower is better), where differences above 10 are conventionally very strong \citep{kass1995}.
 
 \begin{figure*}[t]
 \centering
@@ -96,12 +109,41 @@ A flag records that a parent says a provider gave a diagnosis, so it reflects ac
 \textbf{Settings.} The number of groups was planned to be chosen by BIC, but BIC kept falling to $K=8$. We therefore adopted a stability rule after seeing this: the largest $K$ at which every group has a mean bootstrap Jaccard of at least 0.75 over 200 resamples \citep{hennig2007}. Each generating model was simulated 100 times for replication and 50 times for bunching and BIC, as job arrays on the university cluster. Survey weights were used only to describe groups, never to fit models. Three answers were held out from every model: the parent's rating of the child's autism as mild, moderate or severe; whether the child went without needed health care in the past year; and emergency room visits.
 
 \section{Results}
+\subsection{The code matches reference libraries}\label{sec:code}
+Table~\ref{tab:impl} compares each implementation with its library at $K=4$. Our EM fit and StepMix sorted the children almost identically; their log-likelihoods differed by 0.05 and their diagnosis rates by at most 0.35 percentage points. Our $k$-means found the same clusters as scikit-learn. Our hierarchical tree agreed with SciPy's at 0.979, which is inside the range SciPy reaches against itself when the rows are shuffled (0.973 to 0.988): Jaccard distances on 18 binary flags tie often, and the order in which ties are broken changes later merges.
+
+Correct code did not make hierarchical clustering useful here. Cut at four clusters, the tree put 94\% of children in one of them (Figure~\ref{fig:hier}), because thousands of children sit at nearly the same distance and one cluster keeps absorbing the rest. We therefore replaced it with $k$-means as the second method, after seeing this result.
+
+\begin{table}[t]
+\centering
+\caption{Checks of our code against reference libraries, and agreement between methods, at $K=4$ (adjusted Rand index).}
+\label{tab:impl}
+\small
+\begin{tabular}{llr}
+\toprule
+Comparison & Purpose & ARI \\
+\midrule
+Our EM and StepMix & Code check & 0.988 \\
+Our $k$-means and scikit-learn & Code check & 1.000 \\
+Our hierarchical and SciPy & Code check & 0.979 \\
+Latent classes and $k$-means & Method agreement & 0.54 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/hierarchical.png}
+\caption{Our average-linkage tree on Jaccard distances, showing the last 40 merges. A cut at four clusters leaves 94\% of children in one.}
+\label{fig:hier}
+\end{figure}
+
 \subsection{Four groups, and they replicated}
 The least stable group had a mean Jaccard of 0.91 at $K=4$ and 0.63 at $K=5$, so four groups were kept (Figure~\ref{fig:profiles}). Weighted to US autistic children, 34\% were in a group with fewer reported diagnoses, 33\% in a group with developmental and language diagnoses, 18\% in a group with mental health and behavior diagnoses and 16\% in a group with both. The sorting was less than 80\% sure of the group for 37\% of children.
 
 On the two scales of a two-scale latent trait model, the groups sit at the four corners (Figure~\ref{fig:map}), and two straight cuts on those scales reproduce them at an ARI of 0.80. Any population that varies along two scales can be cut into four corners, so the picture alone cannot show types.
 
-All four tests passed, with ARIs of \RealYears{} (later years), \RealForward{} (2025), \RealYounger{} (ages 6 to 11) and \RealOlder{} (ages 12 to 17). The second method did not hold up. Our hierarchical clustering chained, placing 94\% of children in one cluster at four, so $k$-means replaced it; $k$-means agreed with the groups at only 0.54, but it agreed about as poorly in surveys simulated from our own four groups (0.49 to 0.66), so it does not help decide.
+All four tests passed, with ARIs of \RealYears{} (later years), \RealForward{} (2025), \RealYounger{} (ages 6 to 11) and \RealOlder{} (ages 12 to 17). The second method did not agree: $k$-means matched the latent class groups at only 0.54, below the pass mark. It agreed about as poorly in surveys simulated from our own four groups (0.49 to 0.66), so this check does not help decide.
 
 \begin{table}[t]
 \centering
@@ -181,7 +223,7 @@ Missed care rose from 7.5\% in the group with fewer diagnoses to 24.8\% in the g
 \end{figure*}
 
 \section{Discussion}
-Replication passed without groups because a sorting reproduces whenever its best solution is unique, and a smooth but uneven spread of children gives a unique best solution as readily as a set of types does \citep{bendavid2006}. Agreement between two sortings shows that the method is consistent. It does not show that the groups exist.
+Correct code does not guarantee a meaningful sorting: hierarchical clustering matched its library and still gave one dominant cluster, and stable latent class groups may be cuts of continuous variation. Replication passed without groups because a sorting reproduces whenever its best solution is unique, and a smooth but uneven spread of children gives a unique best solution as readily as a set of types does \citep{bendavid2006}. Agreement between two sortings shows that the method is consistent. It does not show that the groups exist.
 
 BIC was the one check that separated groups from scales in simulation, and on it the real children sat with the scale models. In this survey, co-occurring diagnoses fit continuous scales better than latent classes whose diagnoses are independent within each class. The result is narrower than ``no subtypes''. The best-fitting model, two bells, adds a small subgroup of about one child in eight, and models with groups and scales inside each group were fitted but never simulated, so they remain untested. Our results also say nothing about the genetic evidence in \citet{litman2025}, which this survey cannot address.
 
