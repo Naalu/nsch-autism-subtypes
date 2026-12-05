@@ -149,7 +149,7 @@ Both models give a likelihood for the same 0/1 table, so they can be compared di
 
 ### "Do children clump together?" (the shape of the cloud)
 
-The continuous model assumes children's positions on its two scales follow a bell curve: most children near the middle, fewer toward the edges, no clumps. If the children really fell into four groups, their positions would pile up in four places. `scripts/14_shape_and_stability.py` estimates the distribution of positions from the data instead of assuming it, and measures how much better that estimate explains the children than the bell curve does (in log-likelihood units, where bigger means a stronger departure from a bell curve).
+The continuous model assumes children's positions on its two scales follow a bell curve: most children near the middle, fewer toward the edges, no clumps. If the children really fell into four groups, their positions would cluster in four places. `scripts/14_shape_and_stability.py` estimates the distribution of positions from the data instead of assuming it, and measures how much better that estimate explains the children than the bell curve does (in log-likelihood units, where bigger means a stronger departure from a bell curve).
 
 The estimate is always a bit lumpy, even when the truth is a smooth bell curve, so the number only means something next to a yardstick. We make fake datasets of the same size from the continuous model (no clumps) and from the four-class model (four tight clumps), run each through the same estimate, and see where the real data fall between them.
 

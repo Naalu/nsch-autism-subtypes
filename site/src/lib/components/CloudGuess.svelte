@@ -26,10 +26,10 @@
 		guess === null
 			? ''
 			: guess === ANSWER
-				? 'Right: C was made up from four separate groups. Drawn this way, though, all three look like one round cloud, so the picture alone could not have told you.'
+				? 'Right: C was simulated from four separate groups. Drawn this way, though, all three look like one round cloud, so the picture alone could not have told you.'
 				: guess === 'unsure'
-					? 'Neither could we, drawn this way: all three look like one round cloud. C was made up from four separate groups.'
-					: `C was the one made up from four separate groups, not ${guess}. Drawn this way, all three look like one round cloud.`
+					? 'Neither could we, drawn this way: all three look like one round cloud. C was simulated from four separate groups.'
+					: `C was the one simulated from four separate groups, not ${guess}. Drawn this way, all three look like one round cloud.`
 	);
 
 	async function choose(letter: string) {
@@ -50,8 +50,8 @@
 	</div>
 
 	{#if guess === null}
-		<div class="choices" role="group" aria-label="Which one was made up from four separate groups?">
-			<span>Which one was made up from four separate groups?</span>
+		<div class="choices" role="group" aria-label="Which one was simulated from four separate groups?">
+			<span>Which one was simulated from four separate groups?</span>
 			{#each SETS as set}
 				<button type="button" onclick={() => choose(set.letter)}>{set.letter}</button>
 			{/each}

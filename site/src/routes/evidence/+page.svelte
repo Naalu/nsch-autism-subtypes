@@ -167,7 +167,7 @@
 		</p>
 		<nav aria-label="On this page" class="toc">
 			<a href="#sample">Who the children are</a>
-			<a href="#simulations">The simulated children</a>
+			<a href="#simulations">The simulated surveys</a>
 			<a href="#replication">Replication</a>
 			<a href="#choose-k">Choosing the number</a>
 			<a href="#checklist">The checklist</a>
@@ -215,7 +215,7 @@
 	</section>
 
 	<section aria-labelledby="simulations">
-		<h2 id="simulations">The simulated children</h2>
+		<h2 id="simulations">The simulated surveys</h2>
 		<p class="prose">
 			A pass on a validity test means something only if data without groups would fail it. Following Hennig and Lin (2015), we
 			simulate data from fitted models and run every test on them exactly as on the real data. Each simulated survey has one row per
@@ -446,7 +446,7 @@
 	<section aria-labelledby="bunching">
 		<h2 id="bunching">Bunching</h2>
 		<p class="prose">
-			If children come in groups, their positions on the scales pile up at a few places. For every survey we refit the scale model,
+			If the diagnoses fall into groups, children's positions on the scales cluster at a few places. For every survey we refit the scale model,
 			estimate the spread of positions with no assumed shape (a nonparametric maximum likelihood estimate of the latent distribution
 			on a grid, with the item parameters held as fitted), and record how much that estimate improves the log-likelihood over a
 			normal. We call this the bunching score and compute it on two scales (a 41 by 41 grid) and on four (11 points a side). Markon
@@ -833,7 +833,7 @@
 			<li>The fit score was calibrated with models fitted once to all the children, and with four group and scale models only. No model with both groups and scales inside each group was simulated, and such a model could fit as well as scales.</li>
 			<li>On the ages 6 to 11 refit most surveys of every kind agree more closely than the real children: no model here captures how the age bands differ.</li>
 			<li>Latent class analysis assumes diagnoses are unrelated within a group; where that fails it adds groups to absorb the association, one way a smooth spread comes out as groups.</li>
-			<li>No autistic people or families took part in designing this, and it has not been peer reviewed.</li>
+			<li>No autistic people or families took part in designing this or analyzing the data. An autistic adult read the site and paper before they were finished and commented on language and framing. It has not been peer reviewed.</li>
 		</ul>
 	</section>
 </article>

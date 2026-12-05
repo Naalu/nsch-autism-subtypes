@@ -84,7 +84,7 @@
 {#if !brief}<p class="note">
 	Each square is a place on the two scales (developmental and language across, mental health and behavior up; more reported
 	diagnoses toward the right and top). Darker squares hold more of that survey's children, on one ink scale for every panel. Each
-	simulated panel is one survey. An estimate like this always shows some piling up, even for a smooth spread, and 18 yes-or-no
+	simulated panel is one survey. An estimate like this always shows some clustering, even for a smooth spread, and 18 yes-or-no
 	answers cannot resolve fine detail, so a single panel proves little: read the panels against each other, and against the
 	measure for every simulated survey below.
 </p>{/if}

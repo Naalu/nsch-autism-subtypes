@@ -198,24 +198,22 @@
 
 <article>
 	<section class="opening wide">
-		<h1>Our four groups replicated. So did {span(noGroupPass)} of every 100 simulated surveys with no groups in them.</h1>
+		<h1>Our four groups replicated. About half of the simulated surveys with no groups passed too.</h1>
 		<p class="standfirst">
 			The groups sort autistic children by the other diagnoses their parents report, such as ADHD and anxiety. Finding the same
-			groups again is the test subtype studies treat as their strongest. Here it cannot tell whether children come in types. A
+			groups again is the test subtype studies treat as their strongest. Here it cannot tell whether their diagnoses fall into types. A
 			standard fit score, checked the same way, can tell scales from the usual kind of groups, and it favors scales.
 		</p>
 		<p class="lede">
 			In 2025 a widely reported study in Nature Genetics announced four subtypes of autism, and studies like it rest on replication:
 			build the groups again from other children and see whether they come back. We sorted {n} autistic children into four groups,
-			and ours came back. So did {span(noGroupPass)} of every 100 surveys we simulated with no groups, depending on how those
-			children were built. Two other checks did not settle it either: letting each survey choose its own number of groups,
+			and ours came back. So did {span(noGroupPass)} of every 100 surveys we simulated with no groups, depending on the no-group model. Two other checks did not settle it either: letting each survey choose its own number of groups,
 			and measuring how tightly children bunch, which tuned versions of both pictures match. A standard fit score did. In surveys
 			built from four or eight groups it never favored scales as strongly as the real children do; in surveys without groups it
-			did. That rules out latent classes, groups in which a child's diagnoses are unrelated once you know the group. Groups whose members also differ by degree were not tested.
+			did. That argues against latent classes, groups in which a child's diagnoses are unrelated once you know the group. Groups whose members also differ by degree were not tested.
 		</p>
 		<p class="byline">
-			By Chris Reger and Haley Berger, graduate students at Northern Arizona University, for a course on finding groups in data. A
-			class project, not peer reviewed, and no autistic person helped shape it. <a href={resolve('evidence/')}>Evidence</a>,
+			By Chris Reger and Haley Berger, graduate students at Northern Arizona University, for a course on finding groups in data. A class project, not peer reviewed. An autistic adult read the site and paper before they were finished and commented on language and framing; no autistic person helped design the study. <a href={resolve('evidence/')}>Evidence</a>,
 			<a href="{REPO}/tree/main/paper">paper</a>, <a href={REPO}>code</a>.
 		</p>
 	</section>
@@ -283,7 +281,7 @@
 		{/if}
 		<p class="prose">
 			A label that changes when nothing about the child has changed is a poor basis for deciding what a child needs. But borders
-			like this one appear in any sorting, even of children who do come in types, so a flipping label cannot tell us whether types
+			like this one appear in any sorting, even when diagnoses do fall into types, so a flipping label cannot tell us whether types
 			exist.{#if copy}
 				{' '}In one simulated survey with four groups built in (step 2 explains these), the same answers kept their usual group in
 				{copy.labels.four_types.row_stays} of {copy.labels.four_types.resamples} redraws, and in one with no groups in {copy.labels.no_types
@@ -314,9 +312,7 @@
 			everyone. Our groups passed all four, scoring {list(realScores.map((v) => v.toFixed(2)))}: largely the same groups each time.
 		</p>
 		<p class="prose">
-			Then we simulated surveys, {four.surveys} of each kind. Each holds {n} made-up children, each keeping a real child's age band and
-			survey year, with answers drawn from a model fitted to the real children of that age band and survey era. The kinds differ only
-			in how children are built:
+			Then we simulated surveys, {four.surveys} of each kind. Each holds simulated answers for {n} children, each row keeping a real child's age band and survey year, with answers drawn from a model fitted to the real children of that age band and survey era. The kinds differ only in the model the answers come from:
 		</p>
 		<ul class="prose defs">
 			<li>
@@ -408,9 +404,9 @@
 		<p class="role">3 of {TOTAL}</p>
 		<h2 id="apart-h">Bunching cannot decide</h2>
 		<p class="prose">
-			If children came in a few distinct groups, most would pile up at a few spots, with few in between. If they varied smoothly,
+			If the diagnoses fell into a few distinct groups, most children's positions would cluster at a few spots, with few in between. If they varied smoothly,
 			they would spread out the way heights do. Our second check gives every survey a <strong>bunching score</strong>: fit the
-			scales twice, once forcing the children into one smooth bell and once letting them pile up anywhere, and score how much the
+			scales twice, once forcing the children into one smooth bell and once letting the positions cluster anywhere, and score how much the
 			free version gains. Higher means more bunched. We score it on the two scales in the map above and again on four. It is our own
 			measure, so it means something only next to simulated surveys: the real children score {realBunch2} on two scales, where our
 			four groups score {range(four.bunching2)} and the smooth bell {range(smooth.bunching2)}.<Note
@@ -483,7 +479,7 @@
 			>
 		</p>
 		<p class="prose">
-			What this rules out is the kind of group a latent class model describes: children in a group share a chance of each diagnosis,
+			What this argues against is the kind of group a latent class model describes: children in a group share a chance of each diagnosis,
 			and nothing else links their diagnoses. That is the model subtype studies use, but not the only possible kind of group. Groups
 			whose children still differ by degree were not tested, and there are hints of one: a second group laid on top of the two
 			scales improves the fit by {mixture.gain.real.toFixed(0)}, more than in any of our earlier surveys without groups. The two-bell
@@ -547,19 +543,19 @@
 		<p class="prose">
 			In 2025 a <a href={LITMAN}>study in Nature Genetics</a> by Litman and colleagues reported four autism subtypes from far richer
 			data: detailed questionnaires about each child's traits and development, and genetic tests. Its four are described much like
-			ours, from one with social and behavioral challenges to one broadly affected. Split children high and low on two scales and you
+			ours, from one it calls “Social/Behavioral Challenges” to one it calls “Broadly Affected” (the study's own names). Split children high and low on two scales and you
 			get four corners like these, with or without groups, so the resemblance proves nothing either way.
 		</p>
 		<p class="prose">
 			Their subtypes were checked mainly by refitting on half the children and by replication in a second group of children, the
 			kinds of test that pass here without groups. They compared their results with shuffled data, which has neither groups nor
 			scales, but not with children on scales. Their genetic differences between subtypes are evidence of a kind we have nothing
-			like, and we did not reanalyze their data. Running their checks against simulated children on scales, matched to their data,
+			like, and we did not reanalyze their data. Running their checks against simulated surveys with scales and no groups, matched to their data,
 			would test the part of their case that this page questions.
 		</p>
 		<h3>What to do with this</h3>
 		<p class="prose">
-			For autistic readers and families: this study is about what parents told a survey, and no autistic person helped shape it. A
+			For autistic readers and families: this study is about what parents told a survey. No autistic person helped design it; an autistic adult read it before it was finished and commented on language and framing. A
 			group on this page summarizes a list of diagnoses; it is not a kind of person. Research that sorts autistic people into types
 			should show that its types would not appear just as neatly among people who vary by degree, and it should ask autistic people
 			what the sorting is for.
