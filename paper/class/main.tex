@@ -113,7 +113,7 @@ A flag records that a parent says a provider gave a diagnosis, so it reflects ac
 
 \section{Results}
 \subsection{The code matches reference libraries}\label{sec:code}
-Table~\ref{tab:impl} compares each implementation with its library at $K=4$. Our EM fit and StepMix sorted the children almost identically; their log-likelihoods differed by 0.05 and their diagnosis rates by at most 0.35 percentage points. Our $k$-means found the same clusters as scikit-learn. Our hierarchical tree agreed with SciPy's at 0.979, which is inside the range SciPy reaches against itself when the rows are shuffled (0.973 to 0.988): Jaccard distances on 18 binary flags tie often, and the order in which ties are broken changes later merges.
+Table~\ref{tab:impl} compares each implementation with its library at $K=4$. Our EM fit and StepMix sorted the children almost identically; their log-likelihoods differed by 0.05 and their diagnosis rates by at most 0.35 percentage points. Our $k$-means found the same clusters as scikit-learn. Our hierarchical tree agreed with SciPy's at 0.979, which is inside the range SciPy reaches against itself when the rows are shuffled (0.973 to 0.988): Jaccard distances on 18 binary flags tie often, and the order in which ties are broken changes later merges. For the same reason the figure depends on the machine. A rerun on a second computer gave 0.947, again inside SciPy's own range there (0.906 to 0.956), with our tree unchanged.
 
 Correct code did not make hierarchical clustering useful here. Cut at four clusters, the tree put 94\% of children in one of them (Figure~\ref{fig:hier}), because thousands of children sit at nearly the same distance and one cluster keeps absorbing the rest. We therefore replaced it with $k$-means as the second method, after seeing this result.
 
@@ -136,13 +136,13 @@ Latent classes and $k$-means & Method agreement & 0.54 \\
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{figures/hierarchical.png}
+\includegraphics[width=0.92\columnwidth]{figures/hierarchical.png}
 \caption{Our average-linkage tree on Jaccard distances, showing the last 40 merges. A cut at four clusters leaves 94\% of children in one.}
 \label{fig:hier}
 \end{figure}
 
 \subsection{Four groups, and they replicated}
-The least stable group had a mean Jaccard of 0.91 at $K=4$ and 0.63 at $K=5$, so four groups were kept (Figure~\ref{fig:profiles}). Weighted to US autistic children, 34\% were in a group with fewer reported diagnoses, 33\% in a group with developmental and language diagnoses, 18\% in a group with mental health and behavior diagnoses and 16\% in a group with both kinds (rounded). The groups differed in who was in them. The mental health and behavior group held 28\% of girls and 20\% of boys, was 68\% White (50\% of all children) and had 50\% with private insurance only (43\%); 47\% of the developmental and language group had public insurance only (40\%). The sorting was less than 80\% sure of the group for 37\% of children.
+The least stable group had a mean Jaccard of 0.91 at $K=4$ and 0.63 at $K=5$, so four groups were kept (Figure~\ref{fig:profiles}). Weighted to US autistic children, 34\% were in a group with fewer reported diagnoses, 33\% in a group with developmental and language diagnoses, 18\% in a group with mental health and behavior diagnoses and 16\% in a group with both kinds (rounded). The groups differed in who was in them. In the sample, 28\% of girls and 20\% of boys were in the mental health and behavior group. Weighted, that group was 68\% White, non-Hispanic (50\% of all children) and 50\% had private insurance only (43\%), while 47\% of the developmental and language group had public insurance only (40\%). The sorting was less than 80\% sure of the group for 37\% of children.
 
 On the two scales of a two-scale latent trait model, the groups occupy four overlapping regions, one toward each corner (Figure~\ref{fig:map}), and two straight cuts on those scales reproduce them at an ARI of 0.80. Any population that varies along two scales can be cut into four corners, so the picture alone cannot show types.
 
@@ -174,8 +174,8 @@ Blurred copy & \PassBlurredCopy & \ChoseFourPassBlurredCopy \\
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.85\columnwidth]{figure1_map.png}
-\caption{The 8,891 children on two scales, colored by group. Across: more developmental and language diagnoses. Up: more mental health and behavior diagnoses. A child's answers do not fix one position, so each child is drawn once at random from the positions consistent with their answers.}
+\includegraphics[width=0.82\columnwidth]{figures/map.png}
+\caption{The 8,891 children on two scales, colored by group, with each group's weighted share; children the sorting is less than 80\% sure of are faded. Dashed lines are the two cuts. A child's answers do not fix one position, so each child is drawn once at random from the positions consistent with their answers.}
 \label{fig:map}
 \end{figure}
 
@@ -188,8 +188,8 @@ Letting each survey choose its own number of groups sharpened the contrast witho
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{separation.png}
-\caption{Pass rate against bunching for every generating model. The solid line follows four groups as they are pulled closer together; the dashed line follows two bells as they are moved apart ($\times$ gives the multiple of their fitted distance). The vertical line is the real children's score.}
+\includegraphics[width=0.92\columnwidth]{figures/separation.png}
+\caption{Pass rate against bunching for every generating model. Markers are medians and thin lines are ranges across simulated surveys. The solid line follows four groups as they are pulled closer together (the number is the share of their fitted distance kept); the dashed line follows two bells as they are moved apart ($\times$ gives the multiple of their fitted distance). The vertical line is the real children's score.}
 \label{fig:separation}
 \end{figure}
 
@@ -205,12 +205,12 @@ Figure~\ref{fig:fitcal} shows what gaps of that size mean. In 50 surveys simulat
 \centering
 \caption{Fit to the 8,891 children (BIC $=-2\log L+p\log n$; lower is better). Difference is from four scales with one bell. ``Two groups on top'' is a two-class factor mixture on two scales; ``not fitted'' means the rates were moved with no refit.}
 \label{tab:fit}
-\resizebox{\columnwidth}{!}{\input{../generated/table_fit}}
+{\footnotesize\setlength{\tabcolsep}{2.5pt}\resizebox{\columnwidth}{!}{\input{../generated/table_fit}}}
 \end{table}
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.92\textwidth]{fit_calibration.png}
+\includegraphics[width=0.82\textwidth]{fit_calibration.png}
 \caption{BIC of a group model minus BIC of four scales in 50 simulated surveys from each generating model (positive favors scales). Left: four groups. Right: eight groups. The vertical line is the real children.}
 \label{fig:fitcal}
 \end{figure*}
@@ -220,7 +220,7 @@ Missed care rose from 7.5\% in the group with fewer diagnoses to 24.8\% in the g
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.92\textwidth]{missed_care.png}
+\includegraphics[width=0.78\textwidth]{missed_care.png}
 \caption{Children who needed health care in the past year and did not get it, by group and by number of diagnoses, weighted to US autistic children aged 6 to 17, with 95\% intervals.}
 \label{fig:care}
 \end{figure*}
