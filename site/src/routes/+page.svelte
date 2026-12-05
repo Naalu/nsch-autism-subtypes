@@ -198,9 +198,10 @@
 
 <article>
 	<section class="opening wide">
-		<h1>Our four groups replicated. About half of the simulated surveys with no groups passed too.</h1>
+		<h1>Studies sort autistic children into subtypes and find the same ones again in new data. Does that show the subtypes exist?</h1>
 		<p class="standfirst">
-			A common test for autism subtypes also passes when there are no subtypes, so passing it does not prove they exist. In this
+			Not by itself. A common test for autism subtypes also passes when there are no subtypes, so passing it does not prove they
+			exist. The same question applies to any clustering. In this
 			survey, the other diagnoses of autistic children are better described by a few scales, on which children differ by degree,
 			than by the usual kind of group. These scales describe co-occurring diagnoses. They do not describe autism itself or how a
 			child is doing.
