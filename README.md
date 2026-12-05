@@ -3,17 +3,15 @@
 [![CI](https://github.com/Naalu/nsch-autism-subtypes/actions/workflows/ci.yml/badge.svg)](https://github.com/Naalu/nsch-autism-subtypes/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-A common test for autism subtypes also passes when there are no subtypes, so passing it does not prove they exist. In this survey, the other diagnoses of autistic children are better described by a few scales, on which children differ by degree, than by the usual kind of group. These scales describe co-occurring diagnoses. They do not describe autism itself or how a child is doing.
-
-Site: <https://naalu.github.io/nsch-autism-subtypes/>
+**Start with the site: <https://naalu.github.io/nsch-autism-subtypes/>.** It explains the question, walks through the evidence with interactive figures, and holds every result. This README covers what the project asks and how to run the code.
 
 ## The problem
 
 Studies keep reporting three or four "subtypes" of autism based on which other conditions a child has (ADHD, anxiety, epilepsy and so on). Finding the same groups twice is the evidence those studies treat as their strongest. But a clustering method always returns the number of groups it is asked for, and if children vary smoothly it may cut that variation in the same places every time. If so, replication passes with or without subtypes, and passing it shows little.
 
-We test that on a national survey: the National Survey of Children's Health, 2016 to 2025, with 8,891 autistic children aged 6 to 17 in the 2016 to 2024 fitting sample, 1,505 more in 2025, and 18 parent-reported co-occurring diagnoses. We sort the children into groups with a latent class model, fit by our own NumPy implementation (the StepMix library reproduces it at ARI 0.99), and put the groups through four replication tests whose pass mark was fixed in advance. Then we run the same tests, and three other checks, on surveys simulated from fitted models with groups and without, where every child sits on a few continuous scales.
+We test that on a national survey: the National Survey of Children's Health, 2016 to 2025, with 8,891 autistic children aged 6 to 17 in the 2016 to 2024 fitting sample, 1,505 more in 2025, and 18 parent-reported co-occurring diagnoses. We sort the children into groups with a latent class model, fit by our own NumPy implementation and checked against the StepMix library, and put the groups through four replication tests whose pass mark was fixed in advance. Then we run the same tests, and three other checks, on surveys simulated from fitted models with groups and without, where every child sits on a few continuous scales.
 
-The short answer: our four groups replicated, and about half of the simulated surveys with no groups passed too (41 to 68 of 100, against 96 for surveys built from our groups). Letting each survey choose its own number of groups, and measuring how tightly children bunch, did not settle it either. A fit score (BIC), checked the same way, did separate groups from scales, and it favored scales. That argues against the usual kind of group, a latent class; groups whose members also differ by degree were not tested.
+What we found is on the [site](https://naalu.github.io/nsch-autism-subtypes/) and in the paper (`paper/`).
 
 ![Every child on two scales, colored by most likely group, with the two cuts that best reproduce the groups](reports/figures/results/figure1_map.png)
 
@@ -116,18 +114,9 @@ Public files from the [Census Bureau](https://www.census.gov/programs-surveys/ns
 
 Two things to know up front. The flags are parent reports of a doctor's diagnosis ("a doctor told me, and my child currently has it"), so they mix having a condition with having had access to care. And each child appears once, so we can describe groups but not how a child moves between them. The files have no identifiers, and no IRB review was required.
 
-## What we found
+## Where the results are
 
-Details in `docs/validation-checklist.md` and the paper; figures in `reports/figures/results/`; every number in `reports/tables/`.
-
-- **Four groups.** BIC kept falling through K = 8, so it could not choose a number of groups. K was chosen after the fact as the largest K at which every group is bootstrap-stable, which is 4. The groups are named for the diagnoses common in each. Weighted shares of US autistic children aged 6 to 17: fewer reported diagnoses 34%, developmental and language 33%, mental health and behavior 18%, both 16%. Fewer reported diagnoses does not mean fewer needs.
-- **They replicated.** Agreement was ARI 0.71 across survey years, 0.79 in the 2025 file and 0.71 and 0.77 within age bands, all above the pass mark of 0.65. The second method did not agree (k-means, ARI 0.54), but it agreed about as poorly on surveys simulated from our own groups.
-- **So did surveys with no groups.** Of 100 simulated surveys built from our four groups, 96 passed all four tests. Of 100 built with no groups, 41 to 68 passed, depending on the model. With the same groups 10% closer together 65 passed, and 20% closer, 12. A pass rules out heavy overlap but cannot tell slightly overlapping groups from none.
-- **Choosing the number of groups did not settle it.** When each simulated survey chose its own number, up to 38 of 100 surveys with no groups still ended as the real children did.
-- **Bunching could not decide.** The real children bunch less than our fitted groups and more than one smooth bell, and a tuned model from each family matches them.
-- **The fit score separated groups from scales.** Four scales beat our four groups by 1,550 BIC points and eight groups by 778. In simulation, every survey built from groups fell on one side of the real children and every survey built from scales on the other (for eight groups the real children sit just short of the scale surveys, so the scale models are not a perfect fit either). The best model adds one small subgroup on the scales.
-- **A label predicted no better than a count.** Missed care rose from 7.5% to 24.8% across the groups, and from 4.8% to 20.9% with a plain count of diagnoses. On the 2025 children, the group label never beat the count.
-- **Limits.** Every answer is a parent's report about a child aged 6 to 17, so there is no self-report and there are no adults, and the answers reflect access to evaluation as well as the child. No autistic people or families took part in designing the study or analyzing the data; an autistic adult read the site and paper before they were finished and commented on language and framing.
+Results are kept out of this README so they live in one place. The [site](https://naalu.github.io/nsch-autism-subtypes/) tells the story and its [Evidence page](https://naalu.github.io/nsch-autism-subtypes/evidence/) gives every check with its numbers; `docs/claims.md` lists each claim beside the file it comes from; `docs/validation-checklist.md` records the decisions made after seeing results; figures are in `reports/figures/results/` and every number is in `reports/tables/`.
 
 ## Methods and sources
 
