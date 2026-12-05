@@ -14,10 +14,10 @@ KS      ?= 4 5 6 7 8
 K       ?= 4
 JOBS    ?= 2
 
-.PHONY: help all download fit sweep choose calibrate outcomes mixture figures site-data compare overview paper test smoke lint clean
+.PHONY: help all download fit sweep choose calibrate outcomes mixture figures site-data compare overview paper class-paper test smoke lint clean
 
 help:
-	@echo "make test       unit tests on synthetic data (seconds)"
+	@echo "make test       unit tests on synthetic data (under a minute)"
 	@echo "make smoke      run every pipeline step once at tiny settings (about 5 minutes)"
 	@echo "make fit        step 3: latent class models K=1..8 into results/"
 	@echo "make sweep      steps 4 to 17 at K in KS ($(KS)) and the figures (hours; mostly bootstrap)"
@@ -30,9 +30,11 @@ help:
 	@echo "make compare    our code against StepMix (saved fits), scikit-learn and SciPy (refit; about 5 minutes)"
 	@echo "make overview   the data-overview figures (needs data/interim from 'make download')"
 	@echo "make paper      build paper/main.pdf and paper/supplement.pdf from the committed figures (needs LaTeX)"
+	@echo "make class-paper  build paper/class/main.pdf, the course paper (needs LaTeX)"
 	@echo "make download   steps 1 and 2 from the Census files (about 60 MB; not needed for anything else)"
 	@echo "make all        fit + sweep"
-	@echo "Options: BACKEND=$(BACKEND) STARTS=$(STARTS) NBOOT=$(NBOOT) KS='$(KS)' K=$(K) JOBS=$(JOBS)"
+	@echo "Steps 18 to 27 are run directly; the README lists them."
+	@echo "Options: PY='$(PY)' BACKEND=$(BACKEND) STARTS=$(STARTS) NBOOT=$(NBOOT) KS='$(KS)' K=$(K) JOBS=$(JOBS)"
 
 all: fit sweep
 
@@ -46,7 +48,7 @@ fit:
 	$(PY) scripts/03_fit_lca.py --backend $(BACKEND) --results $(FIT_RESULTS) --n-starts $(STARTS) --permutation-null
 
 sweep:
-	BACKEND=$(BACKEND) STARTS=$(STARTS) NBOOT=$(NBOOT) bash scripts/sweep_k.sh $(KS)
+	PY="$(PY)" BACKEND=$(BACKEND) STARTS=$(STARTS) NBOOT=$(NBOOT) bash scripts/sweep_k.sh $(KS)
 
 choose:
 	$(PY) scripts/13_heldout_selection.py --backend $(BACKEND) --results $(FIT_RESULTS) --reuse-heldout
@@ -80,14 +82,17 @@ overview:
 paper:
 	cd paper && latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex && latexmk -pdf -interaction=nonstopmode -halt-on-error supplement.tex
 
+class-paper:
+	cd paper/class && latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
+
 test:
-	uv run pytest -q -m "not slow"
+	$(PY) -m pytest -q -m "not slow"
 
 smoke:
-	uv run pytest -q -m slow
+	$(PY) -m pytest -q -m slow
 
 lint:
-	uv run ruff check . && uv run ruff format --check .
+	$(PY) -m ruff check . && $(PY) -m ruff format --check .
 
 clean:
 	rm -rf results/*.json results/*.csv results/*.npz results/*.npy results/*.log results/figures results_k*/ results_reference*/

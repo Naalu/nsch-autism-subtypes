@@ -38,7 +38,7 @@ test("the opening is in the HTML before any script runs", async ({
   const page = await context.newPage();
   await page.goto("./");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    /Our four groups replicated\. About half of the simulated surveys with no groups passed too\./,
+    /Studies sort autistic children into subtypes and find the same ones again in new data\. Does that show the subtypes exist\?/,
   );
   await expect(
     page.getByText(
@@ -225,7 +225,7 @@ test("every page is reachable under the subpath", async ({ page }) => {
     ["Evidence", "Evidence"],
     ["Explore", "Explore"],
     ["Methods and paper", "Methods and paper"],
-    ["Story", "Our four groups replicated"],
+    ["Story", "Studies sort autistic children into subtypes"],
   ]) {
     await page.goto("./");
     await page

@@ -1,7 +1,7 @@
 [project]
 name = "nsch-autism-subtypes"
 version = "0.1.0"
-description = "Do autistic children fall into distinct subtypes? Latent class and hierarchical clustering of co-occurring conditions in the National Survey of Children's Health, 2016-2025."
+description = "Do autistic children fall into distinct subtypes? Latent class models and simulated comparisons with continuous scales, for co-occurring diagnoses in the National Survey of Children's Health, 2016-2025."
 readme = "README.md"
 license = { file = "LICENSE" }
 authors = [

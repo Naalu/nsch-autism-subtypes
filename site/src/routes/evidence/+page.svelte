@@ -834,6 +834,7 @@
 			<li>On the ages 6 to 11 refit most surveys of every kind agree more closely than the real children: no model here captures how the age bands differ.</li>
 			<li>Latent class analysis assumes diagnoses are unrelated within a group; where that fails it adds groups to absorb the association, one way a smooth spread comes out as groups.</li>
 			<li>No autistic people or families took part in designing this or analyzing the data. An autistic adult read the site and paper before they were finished and commented on language and framing. It has not been peer reviewed.</li>
+			<li>Every answer is a parent's report about a child aged 6 to 17: there is no self-report and there are no adults, and sleep, gut and feeding problems are not among the 18 items.</li>
 		</ul>
 	</section>
 </article>

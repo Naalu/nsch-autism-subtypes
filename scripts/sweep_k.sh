@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run every check at several K, then choose K and draw the figures.
 #
-# Needs: uv on PATH, and the step 3 fits in the main results folder
+# Needs: uv on PATH (or PY set to another Python, as in PY=python), and the step 3 fits in the main results folder
 # (results/lca_k1.npz ... lca_k8.npz). If they are missing, step 3 is run
 # first at full settings (K = 1 to 8, 20 starts, shuffled baseline; about
 # 5 minutes). Everything else reads the committed data/processed files, so
@@ -38,7 +38,7 @@ BACKEND="${BACKEND:-ours}"
 STARTS="${STARTS:-20}"
 NBOOT="${NBOOT:-200}"
 JOBS="${JOBS:-2}"
-PY="uv run python"
+PY="${PY:-uv run python}"
 
 if [ "$BACKEND" = "reference" ]; then MAIN="results_reference"; PREFIX="results_reference_k"; else MAIN="results"; PREFIX="results_k"; fi
 mkdir -p "$MAIN/figures"

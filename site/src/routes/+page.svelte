@@ -198,19 +198,27 @@
 
 <article>
 	<section class="opening wide">
-		<h1>Our four groups replicated. About half of the simulated surveys with no groups passed too.</h1>
+		<h1>Studies sort autistic children into subtypes and find the same ones again in new data. Does that show the subtypes exist?</h1>
 		<p class="standfirst">
-			The groups sort autistic children by the other diagnoses their parents report, such as ADHD and anxiety. Finding the same
-			groups again is the test subtype studies treat as their strongest. Here it cannot tell whether their diagnoses fall into types. A
-			standard fit score, checked the same way, can tell scales from the usual kind of groups, and it favors scales.
+			Not by itself. A common test for autism subtypes also passes when there are no subtypes, so passing it does not prove they
+			exist. The same question applies to any clustering. In this
+			survey, the other diagnoses of autistic children are better described by a few scales, on which children differ by degree,
+			than by the usual kind of group. These scales describe co-occurring diagnoses. They do not describe autism itself or how a
+			child is doing.
 		</p>
 		<p class="lede">
-			In 2025 a widely reported study in Nature Genetics announced four subtypes of autism, and studies like it rest on replication:
-			build the groups again from other children and see whether they come back. We sorted {n} autistic children into four groups,
-			and ours came back. So did {span(noGroupPass)} of every 100 surveys we simulated with no groups, depending on the no-group model. Two other checks did not settle it either: letting each survey choose its own number of groups,
-			and measuring how tightly children bunch, which tuned versions of both pictures match. A standard fit score did. In surveys
-			built from four or eight groups it never favored scales as strongly as the real children do; in surveys without groups it
-			did. That argues against latent classes, groups in which a child's diagnoses are unrelated once you know the group. Groups whose members also differ by degree were not tested.
+			In 2025 a widely reported study in Nature Genetics announced four subtypes of autism. Studies like it rest on replication:
+			build the groups again from other children and see whether they come back. We sorted {n} autistic children by the other
+			diagnoses their parents reported, such as ADHD and anxiety, and our four groups came back. 
+			So did {span(noGroupPass)} of every 100 surveys we simulated with no groups, depending on the no-group model. Two other checks did not settle it either. A
+			standard fit score did: checked the same way, it could tell scales from the usual kind of group, and it favored scales.
+			That argues against latent classes, groups in which a child's diagnoses are unrelated once you know the group. Groups whose
+			members also differ by degree were not tested.
+		</p>
+		<p class="lede">
+			This matters to autistic people and their families. A subtype label could affect which services a child is offered, what
+			insurance covers and where research money goes, and a label that ranks children by how much has been diagnosed can bring
+			back functioning labels under a new name.
 		</p>
 		<p class="byline">
 			By Chris Reger and Haley Berger, graduate students at Northern Arizona University, for a course on finding groups in data. A class project, not peer reviewed. An autistic adult read the site and paper before they were finished and commented on language and framing; no autistic person helped design the study. <a href={resolve('evidence/')}>Evidence</a>,
@@ -243,6 +251,13 @@
 				round to 101%. We use four groups because four was the largest number whose groups all came back when the children were
 				resampled. Among models with groups, the fit score prefers eight.</Note
 			>
+		</p>
+		<p class="prose">
+			Three cautions about those names. Fewer reported diagnoses does not mean fewer needs: some children in that group may simply
+			not have been evaluated (step 5). The {names[2]} group follows the survey's items, which set ADHD beside what the survey calls
+			“behavior problems”; ADHD is not a behavior problem or an add-on to autism, and because the survey records it as one yes or
+			no, it cannot tell an inattentive child from a hyperactive one whose ADHD gets read as behavior. And every item is a
+			diagnosis, so this data records what has been diagnosed, not who a child is or what they are good at.
 		</p>
 		<p class="prose">
 			Then we checked how much the result depends on which families happened to answer. We redrew the real families at random
@@ -498,18 +513,9 @@
 			are better described as a few continuous scales, perhaps with one small group on them, than as latent classes, groups in which a
 			child's diagnoses are unrelated once you know the group. Groups whose members also differ by degree remain untested.
 		</p>
-		<p class="prose">
+				<p class="prose">
 			None of this means autism has no subtypes, or that it has them. What we sorted is a list of diagnoses parents report, and such
-			lists may be unable to show subtypes even where they exist. Whatever bunching there is could also come from how diagnoses are
-			given: who is evaluated, by whom, and how many diagnoses one visit produces depend on access and money as well as on the child.
-			The groups differ in these ways. In the {names[2]} group, {sampleShare('Race and ethnicity', 'White, non-Hispanic', 'Mental health and behavior')}
-			of children are White and {sampleShare('Health insurance', 'Private only', 'Mental health and behavior')} privately insured (against
-			{sampleShare('Race and ethnicity', 'White, non-Hispanic', 'All children')} and {sampleShare('Health insurance', 'Private only', 'All children')}
-			of all the children); in the {names[1]} group, {sampleShare('Race and ethnicity', 'Black, non-Hispanic', 'Developmental and language')}
-			are Black (against {sampleShare('Race and ethnicity', 'Black, non-Hispanic', 'All children')}) and {sampleShare('Health insurance', 'Public only', 'Developmental and language')}
-			have only public insurance (against {sampleShare('Health insurance', 'Public only', 'All children')}).<Note label="About these shares"
-				>Weighted to US autistic children aged 6 to 17. The full table, with income, is on <a href={evidence('sample')}>Evidence</a>.</Note
-			>
+			lists may be unable to show subtypes even where they exist.
 		</p>
 		<h3>What a label is worth</h3>
 		<p class="prose">
@@ -539,6 +545,27 @@
 			have more to miss. Still, it is a reason for clinics and insurers to look at access to care for these children, and it needs no
 			subtype.
 		</p>
+		<h3>The groups may track who gets evaluated</h3>
+		<p class="prose">
+			Whatever bunching there is could also come from how diagnoses are given: who is evaluated, by whom, and how many diagnoses one visit produces depend on access and money as well as on the child.
+			The groups differ in these ways. In the {names[2]} group, {sampleShare('Race and ethnicity', 'White, non-Hispanic', 'Mental health and behavior')}
+			of children are White and {sampleShare('Health insurance', 'Private only', 'Mental health and behavior')} privately insured (against
+			{sampleShare('Race and ethnicity', 'White, non-Hispanic', 'All children')} and {sampleShare('Health insurance', 'Private only', 'All children')}
+			of all the children); in the {names[1]} group, {sampleShare('Race and ethnicity', 'Black, non-Hispanic', 'Developmental and language')}
+			are Black (against {sampleShare('Race and ethnicity', 'Black, non-Hispanic', 'All children')}) and {sampleShare('Health insurance', 'Public only', 'Developmental and language')}
+			have only public insurance (against {sampleShare('Health insurance', 'Public only', 'All children')}).<Note label="About these shares"
+				>Weighted to US autistic children aged 6 to 17. The full table, with income, is on <a href={evidence('sample')}>Evidence</a>.</Note
+			>
+		</p>
+		<h3>Who and what is missing</h3>
+		<p class="prose">
+			Parents answered for children aged 6 to 17, so there is no self-report here and there are no adults; someone diagnosed late
+			in life would not appear in this survey at all. Sleep, gut and feeding problems, which shape daily life for many autistic
+			people, are not among the 18 items. {percent(extras.group_ages.all.share_boys)} of the children are boys, and girls are a
+			larger share of the {names[2]} group ({percent(1 - extras.group_ages.by_group[2].share_boys)}) than of all the children
+			({percent(1 - extras.group_ages.all.share_boys)}), which may reflect who gets which diagnosis and when. And “severe” is the
+			parent's rating, which can reflect how hard things are around a child as much as the child.
+		</p>
 		<h3>The four subtypes in the news</h3>
 		<p class="prose">
 			In 2025 a <a href={LITMAN}>study in Nature Genetics</a> by Litman and colleagues reported four autism subtypes from far richer
@@ -556,7 +583,7 @@
 		<h3>What to do with this</h3>
 		<p class="prose">
 			For autistic readers and families: this study is about what parents told a survey. No autistic person helped design it; an autistic adult read it before it was finished and commented on language and framing. A
-			group on this page summarizes a list of diagnoses; it is not a kind of person. Research that sorts autistic people into types
+			group on this page summarizes a list of diagnoses; it is not a kind of person. That holds if you are the one being described: an autistic teen or adult with ADHD or anxiety is not summed up by a list of what was diagnosed, and this survey had no way to hear from you directly. Research that sorts autistic people into types
 			should show that its types would not appear just as neatly among people who vary by degree, and it should ask autistic people
 			what the sorting is for.
 		</p>
