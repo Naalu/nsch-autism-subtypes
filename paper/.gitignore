@@ -9,3 +9,5 @@
 *.synctex.gz
 main.pdf
 supplement.pdf
+# The course paper's PDF is committed so a grader does not need LaTeX.
+!class/main.pdf
