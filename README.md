@@ -11,7 +11,7 @@ Studies keep reporting three or four "subtypes" of autism based on which other c
 
 We test that on a national survey: the National Survey of Children's Health, 2016 to 2025, with 8,891 autistic children aged 6 to 17 in the 2016 to 2024 fitting sample, 1,505 more in 2025, and 18 parent-reported co-occurring diagnoses. We sort the children into groups with a latent class model, fit by our own NumPy implementation and checked against the StepMix library, and put the groups through four replication tests whose pass mark was fixed in advance. Then we run the same tests, and three other checks, on surveys simulated from fitted models with groups and without, where every child sits on a few continuous scales.
 
-What we found is on the [site](https://naalu.github.io/nsch-autism-subtypes/) and in the course paper (`paper/class/`, built with `make class-paper`).
+What we found is on the [site](https://naalu.github.io/nsch-autism-subtypes/) and in the course paper (`paper/class/main.pdf`; rebuild it with `make class-paper`).
 
 Course project for CS 472/572 (Unsupervised Learning) at Northern Arizona University, fall 2026. Chris Reger and Haley Berger.
 
@@ -21,7 +21,7 @@ Course project for CS 472/572 (Unsupervised Learning) at Northern Arizona Univer
 2. `reports/data-overview.md`: what the data looks like, raw and processed, with figures.
 3. The numbered scripts in `scripts/`, in order. Each begins with a summary of what it does and why.
 4. `docs/validation-checklist.md`: each check, the decisions made after seeing results, and how the design compares with published subtyping studies.
-5. `paper/class/`: the conference-style paper for the course (`make class-paper`). `paper/` holds a longer journal manuscript in progress (`make paper`).
+5. `paper/class/main.pdf`: the conference-style paper for the course (source beside it; `make class-paper` rebuilds it). `paper/` holds a longer journal manuscript in progress (`make paper`).
 
 For working on the code: `docs/implementation.md` (how our implementations work and are tested), `docs/outputs.md` (every file the pipeline writes, and how to add a condition or a check) and `reports/implementation-comparison.md` (our code against StepMix, SciPy and scikit-learn).
 
@@ -43,10 +43,11 @@ src/nsch_subtypes/            the package
   describe.py                 survey-weighted national shares with confidence intervals
   synthetic.py, plots.py      made-up data for tests; shared figure styling
 scripts/
-  01_select.py ... 26_fit_calibration.py   one pipeline step each (tables below)
+  01_select.py ... 27_four_scale_refits.py   one pipeline step each (tables below)
   sweep_k.sh                  runs steps 4 to 17 at several K
   make_results_figures.py     draws reports/figures/results/ and writes reports/tables/
   make_paper_figures.py, make_paper_tables.py      the papers' figures, tables and numbers (paper/generated/)
+  make_class_figures.py       two figures redrawn at single-column size for the course paper
   make_data_overview.py       the data overview
   compare_backends.py, compare_clustering.py       our code against the libraries
   build_site_*.py             the website's data files
@@ -121,7 +122,7 @@ The survey can also be read through the [nsch](https://github.com/NAU-ASD3/nsch-
 | 16 Outcomes | `16_outcomes.py` | Step 7's test on three held-out outcomes (severity, forgone care, ER visits), scored on 2025 too; whether the class links changed in the pandemic years; the classes refit without 2020 and 2021 | Weighted rates by class |
 | 17 Mixture | `17_factor_mixture.py` | Factor mixture models: 1 to 4 groups placed on the two axes, with shared or separate spreads; held-out years; the same models on simulated data with no groups and with nothing but groups | |
 
-Steps 18 to 26 were added after the first full run. Each is run directly (`uv run python scripts/21_mixture_spread.py --help` shows the options) and writes to `results/` or `results_k4/`.
+Steps 18 to 27 were added after the first full run. Each is run directly (`uv run python scripts/21_mixture_spread.py --help` shows the options) and writes to `results/` or `results_k4/`.
 
 | Step | Script | What it does |
 |---|---|---|
@@ -134,10 +135,11 @@ Steps 18 to 26 were added after the first full run. Each is run directly (`uv ru
 | 24 | `24_describe_sample.py` | Who the children are, by group, and missed care by number of diagnoses within each group |
 | 25 | `25_tuned_fit.py` | The fit of the four groups after pulling them toward each other |
 | 26 | `26_fit_calibration.py` | The BIC comparison rerun on simulated surveys with groups and without, to see what it prefers when the answer is known |
+| 27 | `27_four_scale_refits.py` | The four-scale model refit from other starts, on a finer grid and with a looser slope limit, to see how far its BIC moves |
 
 `make sweep` (or `scripts/sweep_k.sh 4 5`) runs steps 4 to 12, 15 and 16 at each K into `results_k{K}/`, then steps 13, 14 and 17 and `scripts/make_results_figures.py`. Step 17 alone is `make mixture`. `make site-data` writes the website's data files from the results.
 
-Steps 1 to 3 are a complete project on their own. Steps 4, 5, 8, 9 and 10 are independent checks of the classes from step 3; step 6 measures stability under resampling, which step 13 uses to choose K; 11 and 12 ask whether the modeling choices and the class description itself hold up; 13 asks how much structure carries over to new children; 14 and 15 measure what the checks score when the answer is known; 16 asks what the classes predict; 18 to 26 extend the simulated comparisons of 14, 15 and 17 and add intervals and descriptions. Step 7 turns the result into national numbers. Survey weights are used only to describe the classes (steps 7 and 8, and the weighted-fit check in 11), never to fit the main model.
+Steps 1 to 3 are a complete project on their own. Steps 4, 5, 8, 9 and 10 are independent checks of the classes from step 3; step 6 measures stability under resampling, which step 13 uses to choose K; 11 and 12 ask whether the modeling choices and the class description itself hold up; 13 asks how much structure carries over to new children; 14 and 15 measure what the checks score when the answer is known; 16 asks what the classes predict; 18 to 27 extend the simulated comparisons of 14, 15 and 17 and add intervals and descriptions. Step 7 turns the result into national numbers. Survey weights are used only to describe the classes (steps 7 and 8, and the weighted-fit check in 11), never to fit the main model.
 
 The pass lines and the count test were set in the project proposal on October 13, 2026, before any model was fit. The rule for choosing K was set later; `docs/validation-checklist.md` records that and every other decision made after seeing results.
 

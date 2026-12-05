@@ -33,7 +33,7 @@ help:
 	@echo "make class-paper  build paper/class/main.pdf, the course paper (needs LaTeX)"
 	@echo "make download   steps 1 and 2 from the Census files (about 60 MB; not needed for anything else)"
 	@echo "make all        fit + sweep"
-	@echo "Steps 18 to 26 are run directly; the README lists them."
+	@echo "Steps 18 to 27 are run directly; the README lists them."
 	@echo "Options: PY='$(PY)' BACKEND=$(BACKEND) STARTS=$(STARTS) NBOOT=$(NBOOT) KS='$(KS)' K=$(K) JOBS=$(JOBS)"
 
 all: fit sweep
