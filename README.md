@@ -68,14 +68,14 @@ tests/                        unit tests on synthetic data; an end-to-end smoke 
 
 Needs Python 3.11 or later and [uv](https://docs.astral.sh/uv/). Nothing has to be downloaded or rerun to check the work: the analysis table (`data/processed/analysis.parquet`), every table of results (`reports/tables/`) and every figure (`reports/figures/`) are committed.
 
-### Check it in ten minutes
+### Check it in about fifteen minutes
 
 ```bash
 git clone https://github.com/Naalu/nsch-autism-subtypes
 cd nsch-autism-subtypes
 uv sync --group dev
 make test                      # unit tests of our implementations on synthetic data (under a minute)
-make fit                       # step 3 on the real children with our code: latent class models K = 1 to 8 (about 5 minutes)
+make fit                       # step 3 on the real children with our code: latent class models K = 1 to 8 (about 5 minutes; the papers' K = 9 to 12 need `uv run python scripts/03_fit_lca.py --k-min 9 --k-max 12`)
 make fit BACKEND=reference     # the same models with StepMix
 make compare                   # our fits against StepMix's, and our k-means and hierarchical code against scikit-learn and SciPy (about 5 minutes)
 ```

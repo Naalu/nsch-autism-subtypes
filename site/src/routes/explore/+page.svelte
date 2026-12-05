@@ -98,7 +98,7 @@
 			<p class="hint">
 				Each dot is one random draw of where a child's answers place them, so some children land across a cut by chance, and
 				that holds the count down. Using each child's average position instead, two cuts reproduce the four groups at an agreement
-				of 0.80, which counts as good (the paper's Figure 1).
+				of 0.80, which counts as good (Figure 3 in both papers).
 			</p>
 		</section>
 

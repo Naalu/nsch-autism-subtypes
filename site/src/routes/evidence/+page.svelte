@@ -185,7 +185,7 @@
 		<h2 id="sample">Who the children are</h2>
 		<p class="prose">
 			{count(v('children'))} autistic children aged 6 to 17 in the 2016 to 2024 surveys, with all 18 answers; {count(v('children_2025'))}
-			more in 2025, held back. What was sorted is the list of other diagnoses a parent reports for the child. Race and ethnicity,
+			more in 2025, set aside for the last test. What was sorted is the list of other diagnoses a parent reports for the child. Race and ethnicity,
 			insurance and household income below were read from the Census files for these children only, to describe them; they never
 			enter a model. Shares use the survey's weights.
 		</p>
@@ -242,7 +242,7 @@
 			</li>
 		</ul>
 		<p class="prose">
-			Chosen after seeing the first results: the separation sweep, the two-bell and blurred-copy models, the four-scale bunching
+			Chosen after seeing the first results: the rule that picked four groups (the planned fit score picked eight), k-means in place of hierarchical clustering, every scale model and simulated check, the separation sweep, the two-bell and blurred-copy models, the four-scale bunching
 			measure, and the stricter pass mark. The same models fitted once to all children are reported below as a sensitivity check.
 			Every count on this site is computed once from the full-precision tables (<code>nsch_subtypes/matched_kinds.py</code>), the same
 			code the paper's tables use.
@@ -354,7 +354,7 @@
 				.map((k) => k.pass)
 				.join(', ')} of 100 surveys with no groups pass. The pass rate follows how far apart the groups are, from 0 at s = 0.6 to
 			{kindOf(matched, 'four_groups').pass} as fitted, so it rules out heavy overlap and makes six groups unlikely, but cannot tell
-			groups that overlap a little from no groups. On the ages 6 to 11 test the real children sit low against every kind
+			groups that overlap a little from no groups. On the ages 6 to 11 test the real children sit low against most kinds
 			({Math.min(...younger)} to {Math.max(...younger)} of 100 surveys agree more closely): none of these models captures how the two age
 			bands differ. What would overturn the claim: realistic simulated surveys with no groups failing these tests at the rate the real
 			children pass them.
@@ -500,7 +500,7 @@
 			slope and both shares as fitted, raises their bunching: at 1.3 times the fitted distance they match on two scales and stay
 			slightly too smooth on four, at 1.4 they match on both ({reach(bellsApart.bunching2)} and {reach(bellsApart.bunching4)} at or
 			above), and at 1.5 and 2 they bunch too much. The 1.4 setting is the row "{bellsApart.label}" above; {bellsApart.pass} of 100
-			of its surveys pass replication. The full sweep is Supplementary Table S10 of the paper (<code>--bell-gap</code> in steps 15
+			of its surveys pass replication. The full sweep is Supplementary Table S10 of the journal manuscript (<code>--bell-gap</code> in steps 15
 			and 18).
 		</p>
 		<p class="prose after-figure">
@@ -830,8 +830,8 @@
 			<li>Simulated comparisons rest on 100 surveys for replication and 50 to 100 for bunching; a pass count near 50 is uncertain by about 10 either way.</li>
 			<li>The separation of 0.9 and the bell distance of 1.4 were chosen to match bunching, so those matches are built in. The bell sweep was added after a first round of review.</li>
 			<li>Choosing the number of groups inside simulated surveys used 50 resamples per number instead of the 200 used on the real children, and the refitted scale models of that round gave slightly different surveys.</li>
-			<li>The fit score was calibrated with models fitted once to all the children, and with four group and scale models only. No model with both groups and scales inside each group was simulated, and such a model could fit as well as scales.</li>
-			<li>On the ages 6 to 11 refit most surveys of every kind agree more closely than the real children: no model here captures how the age bands differ.</li>
+			<li>The fit score was calibrated with models fitted once to all the children, and with five group and scale models only. No model with both groups and scales inside each group was simulated, and such a model could fit as well as scales.</li>
+			<li>On the ages 6 to 11 refit most surveys of most kinds agree more closely than the real children (all but groups pulled 30% or more toward each other): no model here captures how the age bands differ.</li>
 			<li>Latent class analysis assumes diagnoses are unrelated within a group; where that fails it adds groups to absorb the association, one way a smooth spread comes out as groups.</li>
 			<li>No autistic people or families took part in designing this or analyzing the data. An autistic adult read the site and paper before they were finished and commented on language and framing. It has not been peer reviewed.</li>
 			<li>Every answer is a parent's report about a child aged 6 to 17: there is no self-report and there are no adults, and sleep, gut and feeding problems are not among the 18 items.</li>

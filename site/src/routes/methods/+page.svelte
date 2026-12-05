@@ -68,7 +68,7 @@
 			The <a href={NSCH}>National Survey of Children's Health</a>, public-use files for 2016 to 2025. We kept children aged 6 to 17
 			whose parent reports a current autism diagnosis: {count(data.context.funnel.n_selected_all_years)} children, of whom
 			{count(v('children'))} from 2016 to 2024 answered all 18 condition questions and form the fitting sample. The
-			{count(v('children_2025'))} complete answers from 2025 were set aside before any model was fit and used once, as a forward test.
+			{count(v('children_2025'))} complete answers from 2025 were set aside before any model was fit and used only at the end, for the forward test and for scoring predictions.
 		</p>
 		<p class="prose">
 			Each of the 18 conditions is coded yes when the parent says a provider has ever said the child has it and the child has it now;
@@ -96,7 +96,7 @@
 				<strong>Factor mixture models</strong>: the two-dimensional trait model with 2 to 4 groups on top, each group with its own
 				center on the scales.
 			</li>
-			<li><strong>k-means</strong> on the same answers, as an independent second method.</li>
+			<li><strong>k-means</strong> on the same answers, as a second method. The plan named hierarchical clustering; it put 94% of the children in one cluster, so k-means replaced it after that result was seen.</li>
 		</ul>
 		<p class="prose">
 			By the Bayesian information criterion (lower is better), four scales fit best and every number of scales from two up fits better
