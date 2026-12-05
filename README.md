@@ -11,9 +11,7 @@ Studies keep reporting three or four "subtypes" of autism based on which other c
 
 We test that on a national survey: the National Survey of Children's Health, 2016 to 2025, with 8,891 autistic children aged 6 to 17 in the 2016 to 2024 fitting sample, 1,505 more in 2025, and 18 parent-reported co-occurring diagnoses. We sort the children into groups with a latent class model, fit by our own NumPy implementation and checked against the StepMix library, and put the groups through four replication tests whose pass mark was fixed in advance. Then we run the same tests, and three other checks, on surveys simulated from fitted models with groups and without, where every child sits on a few continuous scales.
 
-What we found is on the [site](https://naalu.github.io/nsch-autism-subtypes/) and in the paper (`paper/`).
-
-![Every child on two scales, colored by most likely group, with the two cuts that best reproduce the groups](reports/figures/results/figure1_map.png)
+What we found is on the [site](https://naalu.github.io/nsch-autism-subtypes/) and in the course paper (`paper/class/`, built with `make class-paper`).
 
 Course project for CS 472/572 (Unsupervised Learning) at Northern Arizona University, fall 2026. Chris Reger and Haley Berger.
 
@@ -22,8 +20,8 @@ Course project for CS 472/572 (Unsupervised Learning) at Northern Arizona Univer
 1. `docs/background.md`: the question, the survey, and every method in plain language, with a glossary. No statistics background assumed.
 2. `reports/data-overview.md`: what the data looks like, raw and processed, with figures.
 3. The numbered scripts in `scripts/`, in order. Each begins with a summary of what it does and why.
-4. `docs/validation-checklist.md`: what every check found, the decisions made after seeing results, and how the design compares with published subtyping studies.
-5. `paper/`: the journal manuscript, built with `make paper`, and `paper/class/`, the six-page conference version for the course.
+4. `docs/validation-checklist.md`: each check, the decisions made after seeing results, and how the design compares with published subtyping studies.
+5. `paper/class/`: the conference-style paper for the course (`make class-paper`). `paper/` holds a longer journal manuscript in progress (`make paper`).
 
 For working on the code: `docs/implementation.md` (how our implementations work and are tested), `docs/outputs.md` (every file the pipeline writes, and how to add a condition or a check) and `reports/implementation-comparison.md` (our code against StepMix, SciPy and scikit-learn).
 
@@ -45,38 +43,59 @@ src/nsch_subtypes/            the package
   describe.py                 survey-weighted national shares with confidence intervals
   synthetic.py, plots.py      made-up data for tests; shared figure styling
 scripts/
-  01_select.py ... 16_outcomes.py   one pipeline step each (table below)
+  01_select.py ... 26_fit_calibration.py   one pipeline step each (tables below)
   sweep_k.sh                  runs steps 4 to 17 at several K
   make_results_figures.py     draws reports/figures/results/ and writes reports/tables/
-  make_data_overview.py, compare_backends.py       the data overview and the backend comparison
+  make_paper_figures.py, make_paper_tables.py      the papers' figures, tables and numbers (paper/generated/)
+  make_data_overview.py       the data overview
+  compare_backends.py, compare_clustering.py       our code against the libraries
+  build_site_*.py             the website's data files
+  merge_shards.py             joins simulation pieces run on a cluster
+hpc/                          SLURM scripts for the long simulations (steps 15, 18 and 26)
+site/                         the website (SvelteKit); see site/README.md
 reports/
   figures/results/, tables/   the results figures and the tables every reported number comes from
   data-overview.md            the data in raw and processed form, with figures
   implementation-comparison.md   our code against the library versions
-paper/                        the paper (LaTeX, one file per section; make paper) and its outline
+paper/                        the journal manuscript (LaTeX, one file per section; make paper)
+paper/class/                  the course paper (one file; make class-paper)
 docs/                         background, implementation, validation checklist, outputs, team notes
 tests/                        unit tests on synthetic data; an end-to-end smoke test and a real-data regression test (make smoke)
 ```
 
 ## Run it
 
-Needs Python 3.11 or later and [uv](https://docs.astral.sh/uv/).
+Needs Python 3.11 or later and [uv](https://docs.astral.sh/uv/). Nothing has to be downloaded or rerun to check the work: the analysis table (`data/processed/analysis.parquet`), every table of results (`reports/tables/`) and every figure (`reports/figures/`) are committed.
+
+### Check it in ten minutes
 
 ```bash
 git clone https://github.com/Naalu/nsch-autism-subtypes
 cd nsch-autism-subtypes
 uv sync --group dev
-make test                      # unit tests on synthetic data (under a minute)
-make smoke                     # every step once at tiny settings (about 5 minutes)
-make fit                       # step 3: latent class models K = 1 to 8 (about 5 minutes)
+make test                      # unit tests of our implementations on synthetic data (under a minute)
+make fit                       # step 3 on the real children with our code: latent class models K = 1 to 8 (about 5 minutes)
+make fit BACKEND=reference     # the same models with StepMix
+make compare                   # our fits against StepMix's, and our k-means and hierarchical code against scikit-learn and SciPy (about 5 minutes)
+```
+
+The two fits go to `results/` and `results_reference/`, and `make compare` writes its tables to `reports/tables/` (`backend_comparison.csv`, `backend_clustering.csv`). `reports/implementation-comparison.md` is the written version of that comparison.
+
+### Run more
+
+```bash
+make smoke                     # steps 1 to 17 once each at tiny settings (about 5 minutes)
 make sweep                     # steps 4 to 17 at K = 4 to 8, then the figures (5 to 7 hours)
-make paper                     # build paper/main.pdf (needs LaTeX)
+make class-paper               # build paper/class/main.pdf (needs LaTeX)
+make paper                     # build paper/main.pdf and paper/supplement.pdf (needs LaTeX)
 make download                  # optional: rebuild the analysis table from the Census files (about 60 MB)
 ```
 
-Without uv, `requirements.txt` pins the same versions as `uv.lock`: `python -m venv .venv`, activate it, `pip install -r requirements.txt -e .`, then run the pipeline targets with `make fit PY=python` and so on. Regenerate it after changing dependencies with `uv export --format requirements-txt --no-hashes --no-dev --no-emit-project -o requirements.txt`.
+`make help` lists every target. The long simulations (steps 15, 18 and 26 at full size) were run in pieces on a SLURM cluster with the scripts in `hpc/`; their tables are committed, so nothing needs a cluster.
 
-`data/processed/analysis.parquet` is committed, so nothing needs the download. `make` uses our from-scratch NumPy code by default; add `BACKEND=reference` to run the StepMix / SciPy / scikit-learn versions instead, which write to `results_reference/` so they never overwrite the main run. Every script takes `--help`. Outputs go to `results/` and `results_k{K}/`; `docs/outputs.md` lists them.
+Without uv, `requirements.txt` pins the same versions as `uv.lock`, with pytest and ruff: `python -m venv .venv`, activate it, `pip install -r requirements.txt -e .`, then add `PY=python` to any target (`make test PY=python`, `make fit PY=python`). Regenerate the file after changing dependencies with `uv export --frozen --format requirements-txt --no-hashes --no-emit-project -o requirements.txt`.
+
+`make` uses our from-scratch NumPy code by default; add `BACKEND=reference` to run the StepMix / SciPy / scikit-learn versions instead, which write to `results_reference/` so they never overwrite the main run. Every script takes `--help`. A run writes to `results/` and `results_k{K}/`, which are not in git; `docs/outputs.md` lists those files, and the committed copies of the numbers are in `reports/tables/`.
 
 The survey can also be read through the [nsch](https://github.com/NAU-ASD3/nsch-py) package: `uv sync --extra nsch`, then `scripts/01_select.py --loader nsch`. That path is experimental until nsch publishes a release.
 
@@ -87,7 +106,7 @@ The survey can also be read through the [nsch](https://github.com/NAU-ASD3/nsch-
 | 1 Select | `01_select.py` | Children aged 6 to 17 whose parent says they currently have autism, every year 2016 to 2025 | |
 | 2 Encode | `02_encode.py` | One 0/1 flag per condition; items dropped if they changed wording, left the survey, or are under 1% prevalence | |
 | 3 Group | `03_fit_lca.py` | Latent class model for K = 1 to 8, 20 random starts each; BIC, entropy and a column-shuffled baseline. Does not choose K | |
-| 4 Cross-check | `04_crosscheck.py` | A second method (k-means; the proposal's hierarchical method; six others) cut at the same K, compared with the adjusted Rand index | ARI ≥ 0.65 |
+| 4 Cross-check | `04_crosscheck.py` | A second method (k-means, hierarchical clustering with average linkage, and six others) cut at the same K, compared with the adjusted Rand index | ARI ≥ 0.65 |
 | 5 Replicate | `05_replicate.py` | Fit on 2016 to 2021, refit on 2022 to 2024, both label the 2022 to 2024 children | ARI ≥ 0.65 |
 | 6 Resample | `06_bootstrap.py` | 200 bootstrap refits; how much of each class comes back | mean Jaccard ≥ 0.75 |
 | 7 Describe | `07_describe.py` | Weighted national share of each class with 95% CI; severity, age and sex by class; count-vs-class test | |
@@ -102,11 +121,25 @@ The survey can also be read through the [nsch](https://github.com/NAU-ASD3/nsch-
 | 16 Outcomes | `16_outcomes.py` | Step 7's test on three held-out outcomes (severity, forgone care, ER visits), scored on 2025 too; whether the class links changed in the pandemic years; the classes refit without 2020 and 2021 | Weighted rates by class |
 | 17 Mixture | `17_factor_mixture.py` | Factor mixture models: 1 to 4 groups placed on the two axes, with shared or separate spreads; held-out years; the same models on simulated data with no groups and with nothing but groups | |
 
+Steps 18 to 26 were added after the first full run. Each is run directly (`uv run python scripts/21_mixture_spread.py --help` shows the options) and writes to `results/` or `results_k4/`.
+
+| Step | Script | What it does |
+|---|---|---|
+| 18 | `18_smooth_nulls.py` | The bunching score on simulated surveys with no groups whose spread is not bell-shaped, and on surveys with groups |
+| 19 | `19_null_checks.py` | Whether a simulated survey with no groups reproduces countable features of the real answers (diagnoses per child, pairs, distinct patterns) |
+| 20 | `20_check_diagnostics.py` | How well each check tells the kinds of simulated survey apart, and which pairs of diagnoses each fitted model misses |
+| 21 | `21_mixture_spread.py` | Four scales with a spread made of one, two or three bell curves, compared by BIC with the group models |
+| 22 | `22_spread_maps.py` | Maps of one typical simulated survey of each kind, for the site |
+| 23 | `23_prediction_intervals.py` | Bootstrap intervals for the 2025 prediction comparison of step 16 |
+| 24 | `24_describe_sample.py` | Who the children are, by group, and missed care by number of diagnoses within each group |
+| 25 | `25_tuned_fit.py` | The fit of the four groups after pulling them toward each other |
+| 26 | `26_fit_calibration.py` | The BIC comparison rerun on simulated surveys with groups and without, to see what it prefers when the answer is known |
+
 `make sweep` (or `scripts/sweep_k.sh 4 5`) runs steps 4 to 12, 15 and 16 at each K into `results_k{K}/`, then steps 13, 14 and 17 and `scripts/make_results_figures.py`. Step 17 alone is `make mixture`. `make site-data` writes the website's data files from the results.
 
-Steps 1 to 3 are a complete project on their own. Steps 4, 5, 8, 9 and 10 are independent checks of the classes from step 3; step 6 is the stability check that also decides K; 11 and 12 ask whether the modeling choices and the class description itself hold up; 13 asks how much structure carries over to new children; 14 and 15 measure what the checks score when the answer is known; 16 asks what the classes predict. Step 7 turns the result into national numbers. Survey weights are used only to describe the classes (steps 7 and 8, and the weighted-fit check in 11), never to fit the main model.
+Steps 1 to 3 are a complete project on their own. Steps 4, 5, 8, 9 and 10 are independent checks of the classes from step 3; step 6 measures stability under resampling, which step 13 uses to choose K; 11 and 12 ask whether the modeling choices and the class description itself hold up; 13 asks how much structure carries over to new children; 14 and 15 measure what the checks score when the answer is known; 16 asks what the classes predict; 18 to 26 extend the simulated comparisons of 14, 15 and 17 and add intervals and descriptions. Step 7 turns the result into national numbers. Survey weights are used only to describe the classes (steps 7 and 8, and the weighted-fit check in 11), never to fit the main model.
 
-The pass lines and the planned null result (the count test) were set in the project proposal on October 13, 2026, before any model was fit. The rule for K was set after BIC failed to settle; `docs/validation-checklist.md` explains both.
+The pass lines and the count test were set in the project proposal on October 13, 2026, before any model was fit. The rule for choosing K was set later; `docs/validation-checklist.md` records that and every other decision made after seeing results.
 
 ## The data
 
