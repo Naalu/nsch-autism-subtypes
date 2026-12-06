@@ -35,11 +35,11 @@ src/nsch_subtypes/            the package
   lca.py                      latent class model fit by EM, from scratch
   hierarchical.py             Jaccard distance and average linkage, from scratch
   partition.py                k-means, from scratch
-  latent_trait.py             the continuous alternative: a binary factor model with 1 to 4 dimensions, from scratch
-  factor_mixture.py           groups and axes in one model: a mixture of bell curves on the latent trait axes, from scratch
+  latent_trait.py             the continuous alternative: a latent trait model with 1 to 4 scales, from scratch
+  factor_mixture.py           groups and scales in one model: a mixture of bell curves on the scales, from scratch
   site_data.py                shapes results into the website's data files, without identifiers
   reference.py, backends.py   StepMix, SciPy and scikit-learn versions, and the switch between theirs and ours
-  validate.py                 agreement, replication, stability, and the count-vs-class test
+  validate.py                 agreement, replication, stability, and the test of group label against count
   describe.py                 survey-weighted national shares with confidence intervals
   synthetic.py, plots.py      made-up data for tests; shared figure styling
 scripts/
@@ -109,18 +109,18 @@ The survey can also be read through the [nsch](https://github.com/NAU-ASD3/nsch-
 | 3 Group | `03_fit_lca.py` | Latent class model for K = 1 to 8, 20 random starts each; BIC, entropy and a column-shuffled baseline. Does not choose K | |
 | 4 Cross-check | `04_crosscheck.py` | A second method (k-means, hierarchical clustering with average linkage, and six others) cut at the same K, compared with the adjusted Rand index | ARI ≥ 0.65 |
 | 5 Replicate | `05_replicate.py` | Fit on 2016 to 2021, refit on 2022 to 2024, both label the 2022 to 2024 children | ARI ≥ 0.65 |
-| 6 Resample | `06_bootstrap.py` | 200 bootstrap refits; how much of each class comes back | mean Jaccard ≥ 0.75 |
-| 7 Describe | `07_describe.py` | Weighted national share of each class with 95% CI; severity, age and sex by class; count-vs-class test | |
+| 6 Resample | `06_bootstrap.py` | 200 bootstrap refits; how much of each group comes back | mean Jaccard ≥ 0.75 |
+| 7 Describe | `07_describe.py` | Weighted national share of each group with 95% CI; severity, age and sex by group; the test of group label against count | |
 | 8 Forward | `08_forward_2025.py` | Frozen 2016 to 2024 model against a fresh fit on 2025 | ARI ≥ 0.65 |
-| 9 Age bands | `09_age_bands.py` | Refit within ages 6 to 11 and 12 to 17; compare with the pooled classes | ARI ≥ 0.65 |
+| 9 Age bands | `09_age_bands.py` | Refit within ages 6 to 11 and 12 to 17; compare with the pooled groups | ARI ≥ 0.65 |
 | 10 Parallel | `10_parallel_ever.py` | Refit on flags built from the "ever told" items | ARI ≥ 0.65 |
 | 11 Robustness | `11_robustness.py` | Survey-weighted fit, dropped-children comparison, seed sensitivity | |
-| 12 Dimensions | `12_dimensions.py` | Latent trait models with 1 to 4 dimensions against the classes; pairwise fit; simulations from each model | |
-| 13 Choose | `13_heldout_selection.py` | Held-out likelihood for every model on later years; K = the largest K whose classes all come back under resampling | |
-| 14 Calibrate | `14_shape_and_stability.py` | The stability and latent-shape checks on simulated data with no classes and with real classes, as a yardstick | |
-| 15 Calibrate | `15_replication_calibration.py` | The replication checks (steps 4, 5, 8, 9) on simulated data with no classes and with real classes | |
-| 16 Outcomes | `16_outcomes.py` | Step 7's test on three held-out outcomes (severity, forgone care, ER visits), scored on 2025 too; whether the class links changed in the pandemic years; the classes refit without 2020 and 2021 | Weighted rates by class |
-| 17 Mixture | `17_factor_mixture.py` | Factor mixture models: 1 to 4 groups placed on the two axes, with shared or separate spreads; held-out years; the same models on simulated data with no groups and with nothing but groups | |
+| 12 Scales | `12_dimensions.py` | Latent trait models with 1 to 4 scales against the groups; pairwise fit; simulations from each model | |
+| 13 Choose | `13_heldout_selection.py` | Held-out likelihood for every model on later years; K = the largest K whose groups all come back under resampling | |
+| 14 Calibrate | `14_shape_and_stability.py` | The stability and bunching checks on simulated data with no groups and with groups built in, as a yardstick | |
+| 15 Calibrate | `15_replication_calibration.py` | The replication checks (steps 4, 5, 8, 9) on simulated data with no groups and with groups built in | |
+| 16 Outcomes | `16_outcomes.py` | Step 7's test on three held-out outcomes (severity, missed care, emergency visits), scored on 2025 too; whether the links with group changed in the pandemic years; the groups refit without 2020 and 2021 | |
+| 17 Mixture | `17_factor_mixture.py` | Factor mixture models: 1 to 4 groups placed on the two scales, with shared or separate spreads; held-out years; the same models on simulated data with no groups and with nothing but groups | |
 
 Steps 18 to 27 were added after the first full run. Each is run directly (`uv run python scripts/21_mixture_spread.py --help` shows the options) and writes to `results/` or `results_k4/`.
 
@@ -139,7 +139,7 @@ Steps 18 to 27 were added after the first full run. Each is run directly (`uv ru
 
 `make sweep` (or `scripts/sweep_k.sh 4 5`) runs steps 4 to 12, 15 and 16 at each K into `results_k{K}/`, then steps 13, 14 and 17 and `scripts/make_results_figures.py`. Step 17 alone is `make mixture`. `make site-data` writes the website's data files from the results.
 
-Steps 1 to 3 are a complete project on their own. Steps 4, 5, 8, 9 and 10 are independent checks of the classes from step 3; step 6 measures stability under resampling, which step 13 uses to choose K; 11 and 12 ask whether the modeling choices and the class description itself hold up; 13 asks how much structure carries over to new children; 14 and 15 measure what the checks score when the answer is known; 16 asks what the classes predict; 18 to 27 extend the simulated comparisons of 14, 15 and 17 and add intervals and descriptions. Step 7 turns the result into national numbers. Survey weights are used only to describe the classes (steps 7 and 8, and the weighted-fit check in 11), never to fit the main model.
+Steps 1 to 3 are a complete project on their own. Steps 4, 5, 8, 9 and 10 are independent checks of the groups from step 3; step 6 measures stability under resampling, which step 13 uses to choose K; 11 and 12 ask whether the modeling choices and the description by groups hold up; 13 asks how much structure carries over to new children; 14 and 15 measure what the checks score when the answer is known; 16 asks what the groups predict; 18 to 27 extend the simulated comparisons of 14, 15 and 17 and add intervals and descriptions. Step 7 turns the result into national numbers. Survey weights are used only to describe the groups (steps 7, 8, 16 and 24, and the weighted-fit check in 11), never to fit the main model.
 
 The pass lines and the count test were set in the project proposal on October 13, 2026, before any model was fit. The rule for choosing K was set later; `docs/validation-checklist.md` records that and every other decision made after seeing results.
 
@@ -155,7 +155,7 @@ Results are kept out of this README so they live in one place. The [site](https:
 
 ## Methods and sources
 
-Latent class model fit by EM (Dempster, Laird and Rubin 1977); factor mixture model (Lubke and Muthén 2005); BIC (Nylund, Asparouhov and Muthén 2007); K by cluster stability (Ben-Hur, Elisseeff and Guyon 2002; Lange et al. 2004); classes against continuous factors (Bauer and Curran 2004; Lubke and Neale 2006; Markon and Krueger 2006); average linkage (Sokal and Michener 1958); adjusted Rand index (Hubert and Arabie 1985) and its interpretation bands (Steinley 2004); bootstrap cluster stability (Hennig 2007); subtyping validation checklist (Agelink van Rentergem, Deserno and Geurts 2021). Clinic-based subtyping studies we compare against: Doshi-Velez, Ge and Kohane 2014; Lingren et al. 2016; Vargason et al. 2019; Montgomery et al. 2023; Litman et al. 2025.
+Latent class model fit by EM (Dempster, Laird and Rubin 1977); factor mixture model (Lubke and Muthén 2005); BIC (Nylund, Asparouhov and Muthén 2007); K by cluster stability (Ben-Hur, Elisseeff and Guyon 2002; Lange et al. 2004); groups against continuous scales (Bauer and Curran 2004; Lubke and Neale 2006; Markon and Krueger 2006); average linkage (Sokal and Michener 1958); adjusted Rand index (Hubert and Arabie 1985) and its interpretation bands (Steinley 2004); bootstrap cluster stability (Hennig 2007); subtyping validation checklist (Agelink van Rentergem, Deserno and Geurts 2021). Subtyping studies we compare against: Doshi-Velez, Ge and Kohane 2014; Lingren et al. 2016; Vargason et al. 2019; Montgomery et al. 2023; Litman et al. 2025.
 
 Reference implementations: [StepMix](https://github.com/Labo-Lacourse/stepmix) (Morin et al. 2025), [SciPy](https://scipy.org), [scikit-learn](https://scikit-learn.org). Variable naming follows the [nsch](https://github.com/NAU-ASD3/nsch) and [nsch-py](https://github.com/NAU-ASD3/nsch-py) packages; the cross-year item audit used the [CAHMI crosswalk](https://www.childhealthdata.org/).
 
