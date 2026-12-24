@@ -15,6 +15,7 @@ step32 = importlib.import_module("32_reproduce_lew2019")
 step33 = importlib.import_module("33_reproduce_krishnan2025")
 step35 = importlib.import_module("35_lew2019_calibration")
 step36 = importlib.import_module("36_lew2019_label_vs_count")
+tables = importlib.import_module("make_reanalysis_tables")
 
 
 def test_yes_no_coding():
@@ -112,3 +113,9 @@ def test_covariates_and_cross_validated_losses():
     assert losses.shape == (5, 2)
     assert (losses["signal"] < losses["noise"]).all()
     assert losses["noise"].mean() == pytest.approx(np.log(2), abs=0.02)  # an uninformative model on a balanced outcome
+
+
+def test_reanalysis_table_formatting():
+    assert tables.whole(1474.953) == "1,475"
+    assert tables.whole(-3639.4) == "$-$3,639"
+    assert tables.macro("LewGapReal", "1,475") == "\\newcommand{\\LewGapReal}{1,475}\n"
