@@ -1,0 +1,42 @@
+# Reanalysis plan: two published class analyses, put through the calibration
+
+Written December 23, 2026, and committed before any of the data below were selected, fitted or looked at. Changes after this commit are logged at the end with a date and a reason.
+
+## Why
+
+Our paper shows that replication passes without groups and that a calibrated fit comparison can tell latent classes from scales. This plan applies the same calibration to class analyses that others have published from the same public survey, so the paper reports what the method finds on results already in the literature. Because the paper criticizes choices made after seeing results, what is run, how success is judged and how the outcome is worded are fixed here first.
+
+## The papers
+
+1. **He et al. 2026**, *General Psychiatry*, doi:10.1002/gps3.70048. Read in full (open access, PubMed Central PMC13481711) on December 23, 2026. National Survey of Children's Health 2023; 30,556 children aged 6 to 17 with no missing mental or physical condition variable; latent class analysis (poLCA) of nine lifetime, parent-reported diagnoses (ADHD, autism, developmental delay or intellectual disability, Tourette syndrome, speech disorder, learning disability, behavioral problems, depression, anxiety); four classes chosen for fit and clinical interpretability (entropy 0.874), sized 75.8% (low mental health concerns), 8.0% (developmental delay or intellectual disability with mixed problems), 8.0% (ADHD with behavioral problems) and the remainder (emotional problems); validated by agreement with Ward hierarchical clustering on squared Euclidean distance; class membership then related to 15 physical conditions by logistic regression, with a separate dose-response analysis by number of diagnoses (0, 1, 2, 3, more than 3).
+2. **Krishnan and Orsmond 2025**, *Journal of Autism and Developmental Disorders*, doi:10.1007/s10803-025-07104-3. Abstract only so far: latent classes of adverse childhood experiences in autistic youth, compared with a cumulative count, in this survey. Its sample, items, number of classes and checks will be added to this file, dated, after the full text is read and before its data are opened. If the full text cannot be obtained or the analysis cannot be reproduced from the public files, it is dropped and the paper says so.
+
+Considered and left out: Garcia et al. 2023 (doi:10.1002/aur.2843), whose indicators are ordinal and whose sample is 894 children; our models take yes-or-no items.
+
+## What is run, for each paper
+
+1. **Reproduce.** Select the paper's sample from the public file and fit latent class models with one to eight classes using our code (20 random starts, unweighted). The analysis counts as reproduced if the sample size is within 1% of the published one and every class share at the published number of classes is within 2 percentage points of the published share. If it is not reproduced, that is reported and nothing further is run for that paper.
+2. **Continuous alternatives.** Latent trait models with one, two and three scales, fitted to the same children, and BIC for every class and scale model.
+3. **Calibration.** Simulate 100 surveys of the same size from the class model at the published number of classes as fitted, and 100 from the scale model with the lowest BIC. On every simulated survey and on the real children:
+   - the paper's own validation check (for He et al.: the adjusted Rand index between the class model's sorting and Ward clustering cut at the same number of clusters);
+   - split-half replication: the sample is split at random in two, a class model is fitted to each half, and the two sortings of the second half are compared by the adjusted Rand index, with the pass mark of 0.65 used throughout our paper;
+   - on the first 50 surveys of each kind, the BIC of the class model minus the BIC of the scale model.
+4. **Label against count.** For each outcome the paper reports, five-fold cross-validated log loss of three logistic models, adjusted for the covariates the paper adjusts for where the public file has them: the class label, the number of diagnoses, and both. The comparison reported is label against count.
+
+## How the outcome is judged and worded
+
+- A check "distinguishes classes from scales" if its value on the real children falls inside the range of the simulated class surveys and outside the range of the simulated scale surveys, or the reverse. If the two ranges overlap at the real value, the check "did not distinguish" them.
+- The fit comparison "favors classes" or "favors scales" if the real gap falls inside one family's simulated range and outside the other's; otherwise it is "not decided".
+- The label "adds to the count" if the model with both has lower cross-validated loss than the count alone by more than the fold-to-fold standard error.
+- Whatever comes out is reported with the same prominence, including the case where the published classes hold up. The sentence in the paper is: "under calibration, the check [did / did not] distinguish classes from scales."
+
+## Fixed choices
+
+- Models are fitted without survey weights, as in our own analysis; class shares are reported weighted. The papers' own use of weights in fitting, where stated, is noted as a difference.
+- Random seeds are fixed in each script. Simulated surveys are saved so later steps do not regenerate them.
+- No analysis outside this list is added to the paper for these two datasets without a dated entry below.
+- The authors are not contacted before submission; both groups are sent the preprint when it posts.
+
+## Log of changes
+
+None yet.
