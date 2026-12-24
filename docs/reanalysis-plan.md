@@ -200,3 +200,4 @@ No new analysis of the reanalysis data. The paper now says that Lew and Xian cho
 ### 2026-12-24, third revision of the paper
 
 - What changed: wording only for the Lew and Xian (2019) analysis. The abstract and Discussion now claim agreement with the main analysis for the replication test alone, because BIC favored groups on the published sample. No new analysis of these data was run.
+- Later the same day: the supplement now says that the generating models for the published sample were fitted without conditioning on the cut to children with at least one adversity.

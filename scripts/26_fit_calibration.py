@@ -85,7 +85,10 @@ def main() -> None:
     )
     parser.add_argument("--scales-only", action="store_true", help="fit only the scale model, to add it to surveys whose group fits are already stored")
     parser.add_argument("--skip-real", action="store_true", help="do not refit the real children (pieces after the first)")
+    parser.add_argument("--bell-gap", type=float, default=None, help="with --generator twobells, move the bells this many times their fitted distance apart")
     args = parser.parse_args()
+    if args.bell_gap is not None and args.generator != "twobells":
+        parser.error("--bell-gap needs --generator twobells")
 
     fit_lca = backend_or_exit(args.backend, "lca")["lca"]
     table, flags = load_analysis(MAIN_YEARS)
@@ -108,9 +111,11 @@ def main() -> None:
             return simulate_latent_trait(model, n, seed=seed)
 
     else:
-        from nsch_subtypes.mixture_spread import fit_latent_trait_mixture, simulate_mixture_spread
+        from nsch_subtypes.mixture_spread import fit_latent_trait_mixture, separate_bells, simulate_mixture_spread
 
         model = fit_latent_trait_mixture(X, fit_latent_trait(X, n_dims=4, seed=args.seed), n_components=2, seed=args.seed)
+        if args.bell_gap is not None:
+            model = separate_bells(model, args.bell_gap)
         log(f"   shares {model.shares.round(3).tolist()}, BIC {model.bic():.1f}")
 
         def draw(seed: int) -> np.ndarray:
@@ -120,6 +125,7 @@ def main() -> None:
     scale_name = SCALE_NAMES[args.scale_dims]
     stem = (
         f"fit_calibration_{args.generator}"
+        + ("" if args.bell_gap is None else f"_gap{args.bell_gap:g}")
         + ("" if args.scale_dims == 4 else f"_scales{args.scale_dims}")
         + (f"_from{first:03d}" if args.replicate_start is not None else "")
     )

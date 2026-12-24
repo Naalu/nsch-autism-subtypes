@@ -376,8 +376,11 @@ def plain_label(key: str) -> str:
 def supp_scores() -> str:
     """Step 38: the real children's scores against each model's surveys."""
     table = pd.read_csv(TABLES / "score_position.csv").set_index("model")
-    body = [f"{plain_label(k)} & {table.pass_unseen[k]} & {round(100 * table.as_far_out[k])} & {table.log_density[k]:.1f} \\\\" for k in MAIN_ROWS]
-    return simple_table("lrrr", ["Generating model & Unseen & As far out & Log density \\\\"], body)
+    body = [
+        f"{plain_label(k)} & {table.pass_strict[k]} & {table.pass_unseen[k]} & {round(100 * table.as_far_out[k])} & {table.log_density[k]:.1f} \\\\"
+        for k in MAIN_ROWS
+    ]
+    return simple_table("lrrrr", ["Generating model & Stricter mark & Two year tests & As far out & Log density \\\\"], body)
 
 
 def supp_ratios() -> str:
@@ -407,15 +410,82 @@ def supp_merged() -> str:
     return simple_table("lrr", ["Model & BIC & Behind best \\\\"], body) + "\n\\\\[2pt]{\\footnotesize $^{a}$ One slope at the bound.}"
 
 
+def wide_hybrid_gaps() -> tuple[pd.DataFrame, dict] | None:
+    """BIC gaps to four scales in surveys from the two bells moved to 1.4 times their distance, and the real children's."""
+    path = TABLES / "fit_calibration_twobells_gap1.4.csv"
+    if not path.exists():
+        return None
+    wide = pd.read_csv(path).pivot_table(index=["data", "replicate"], columns="check", values="bic")
+    gaps = pd.DataFrame({"four": wide["4 groups"] - wide["four scales"], "eight": wide["8 groups"] - wide["four scales"]})
+    return gaps.loc["twobells"], gaps.loc["real"].iloc[0].to_dict()
+
+
+def supp_sex() -> str:
+    """Step 38: group and scale models fitted to boys and to girls."""
+    table = pd.read_csv(TABLES / "fits_by_sex.csv")
+    body = []
+    for (family, size), rows in table.groupby(["family", "size"], sort=False):
+        word = "groups" if family == "latent class" else "scales"
+        cells = []
+        for sex in ("male", "female"):
+            r, best = rows[rows.sex == sex].iloc[0], table[table.sex == sex].bic.min()
+            cells += [f"{r.bic:,.0f}" + ("$^{a}$" if r.at_bound is True else ""), whole(r.bic - best)]
+        body.append(f"{size} {word} & " + " & ".join(cells) + " \\\\")
+    head = [
+        " & \\multicolumn{2}{c}{Boys} & \\multicolumn{2}{c}{Girls} \\\\",
+        "\\cmidrule(lr){2-3}\\cmidrule(lr){4-5}",
+        "Model & BIC & Behind best & BIC & Behind best \\\\",
+    ]
+    return simple_table("lrrrr", head, body) + "\n\\\\[2pt]{\\footnotesize $^{a}$ One slope at the bound.}"
+
+
+def supp_scorecard() -> str:
+    """Which generating models reproduce which feature of the real children."""
+    _, rows = summarize(TABLES)
+    by = {s.kind.key: s for s in rows}
+    position = pd.read_csv(TABLES / "score_position.csv").set_index("model")
+    real, fits = fit_calibration(TABLES)
+    wide = wide_hybrid_gaps()
+    if wide is not None:
+        fits["wide"] = {k: {"low": wide[0][k].min(), "high": wide[0][k].max()} for k in ("four", "eight")}
+    chosen = {s.key: s for s in select_k(TABLES)}
+
+    def match(b: dict | None) -> str:
+        return "--" if b is None else "yes" if verdict(b["at_or_above"], b["n"]) == "matches" else "no"
+
+    body = []
+    for key in MAIN_ROWS:
+        fit = fits.get({**FIT_OF, "gap_1_4": "wide"}.get(key, ""), {})
+        inside = ["yes" if fit[k]["low"] <= real[k] <= fit[k]["high"] else "no" for k in ("four", "eight")] if fit else ["--", "--"]
+        cells = [
+            "yes" if position.as_far_out[key] >= 0.05 else "no",
+            match(by[key].bunching2),
+            match(by[key].bunching4),
+            *inside,
+            str(chosen[key].chose_four_and_pass) if key in chosen else "--",
+        ]
+        body.append(f"{plain_label(key)} & " + " & ".join(cells) + " \\\\")
+    head = [
+        " & Replication & \\multicolumn{2}{c}{Bunching} & \\multicolumn{2}{c}{BIC gap to four scales} & Chose four \\\\",
+        "\\cmidrule(lr){3-4}\\cmidrule(lr){5-6}",
+        "Generating model & scores & Two scales & Four scales & Four groups & Eight groups & and passed \\\\",
+    ]
+    return simple_table("lcccccr", head, body)
+
+
 def round_three_macros() -> list[str]:
     scores = pd.read_csv(TABLES / "score_position.csv").set_index("model")
     ratios = pd.read_csv(TABLES / "pass_ratios.csv")
     tests = ratios[(ratios.check == "four tests") & (ratios.against != "two_bells")].ratio
-    pipe = ratios[ratios.check != "four tests"].ratio
+    chosen = ratios[ratios.check != "four tests"]
+    pipe, hybrid = chosen[chosen.against != "two_bells"].ratio, chosen[chosen.against == "two_bells"].ratio
     merged = pd.read_csv(TABLES / "merged_items_fit.csv")
     best_group = merged[merged.family == "latent class"].sort_values("bic").iloc[0]
     count = pd.read_csv(TABLES / "categorical_count.csv").set_index(["outcome", "count_as"])
+    by_sex = pd.read_csv(TABLES / "fits_by_sex.csv").groupby(["sex", "family"]).bic.min()
     values = {
+        "SexGapBoys": f"{by_sex['male', 'latent class'] - by_sex['male', 'latent trait']:.0f}",
+        "SexGapGirls": f"{by_sex['female', 'latent class'] - by_sex['female', 'latent trait']:.0f}",
         "FarFourGroups": round(100 * scores.as_far_out["four_groups"]),
         "FarTuned": round(100 * scores.as_far_out["sep_0_9"]),
         "FarThreeScales": round(100 * scores.as_far_out["three_scales"]),
@@ -423,6 +493,13 @@ def round_three_macros() -> list[str]:
         "RatioTestHigh": f"{tests.max():.1f}",
         "RatioPipeLow": f"{pipe.min():.1f}",
         "RatioPipeHigh": f"{pipe.max():.1f}",
+        "RatioHybridLow": f"{hybrid.min():.1f}",
+        "RatioHybridHigh": f"{hybrid.max():.1f}",
+        "FarBlurredCopy": round(100 * scores.as_far_out["blurred_copy"]),
+        "StrictFourGroups": scores.pass_strict["four_groups"],
+        "StrictTuned": scores.pass_strict["sep_0_9"],
+        "StrictBlurredCopy": scores.pass_strict["blurred_copy"],
+        "StrictThreeScales": scores.pass_strict["three_scales"],
         "MergedBestK": WORDS[int(best_group["size"])].lower(),
         "MergedGap": f"{best_group.bic - merged[(merged.family == 'latent trait') & (merged['size'] == 3)].bic.iloc[0]:.0f}",
         "CategoricalSeverity": f"{count.gain_percent['severity', 'categories']:.1f}",
@@ -879,6 +956,8 @@ def main() -> None:
         "supp_scores.tex": supp_scores(),
         "supp_ratios.tex": supp_ratios(),
         "supp_merged.tex": supp_merged(),
+        "supp_scorecard.tex": supp_scorecard(),
+        "supp_sex.tex": supp_sex(),
     }
     _, bells = summarize(TABLES, BELL_SWEEP)
     files["supp_bells.tex"] = supp_bells(bells)

@@ -28,7 +28,7 @@ from _common import MAIN_YEARS, REPO, load_analysis, load_lca_fit, log, make_par
 from nsch_subtypes.data import to_flag_matrix
 from nsch_subtypes.latent_trait import fit_latent_trait
 from nsch_subtypes.lca import fit_lca
-from nsch_subtypes.matched_kinds import MATCHED, real_scores, replication_scores, select_k
+from nsch_subtypes.matched_kinds import MATCHED, STRICT_MARK, real_scores, replication_scores, select_k
 from nsch_subtypes.validate import ARI_PASS, _fit_ordinal, _outcome_designs, _outcome_frame, child_log_losses, class_probabilities
 
 TABLES = REPO / "reports" / "tables"
@@ -67,7 +67,14 @@ def scores_table() -> pd.DataFrame:
             continue
         density, outside = score_position(s.to_numpy(), np.array([real[c] for c in s.columns]))
         rows.append(
-            {"model": kind.key, "surveys": len(s), "pass_unseen": int((s[UNSEEN] >= ARI_PASS).all(axis=1).sum()), "log_density": density, "as_far_out": outside}
+            {
+                "model": kind.key,
+                "surveys": len(s),
+                "pass_strict": int((s >= STRICT_MARK).all(axis=1).sum()),
+                "pass_unseen": int((s[UNSEEN] >= ARI_PASS).all(axis=1).sum()),
+                "log_density": density,
+                "as_far_out": outside,
+            }
         )
     return pd.DataFrame(rows)
 
@@ -96,6 +103,22 @@ def merged_fit(table: pd.DataFrame, flags: list[str], seed: int) -> pd.DataFrame
         best = min((fit_latent_trait(X, n_dims=d, seed=seed + s) for s in range(3)), key=lambda f: f.bic())
         rows.append({"family": "latent trait", "size": d, "bic": best.bic(), "log_likelihood": best.log_likelihood, "at_bound": best.at_bound})
         log(f"   merged items, {d} scales: BIC {best.bic():,.1f}")
+    return pd.DataFrame(rows)
+
+
+def fits_by_sex(table: pd.DataFrame, flags: list[str], seed: int) -> pd.DataFrame:
+    """Four to eight groups against three scales, for boys and girls separately."""
+    rows = []
+    for sex in ("male", "female"):
+        X = to_flag_matrix(table[table["sex"] == sex], flags)
+        for k in range(3, 9):
+            fit = fit_lca(X, k, n_starts=20, seed=seed)
+            rows.append({"sex": sex, "children": len(X), "family": "latent class", "size": k, "bic": fit.bic()})
+        for d in (2, 3):
+            best = min((fit_latent_trait(X, n_dims=d, seed=seed + s) for s in range(3)), key=lambda f: f.bic())
+            rows.append({"sex": sex, "children": len(X), "family": "latent trait", "size": d, "bic": best.bic(), "at_bound": best.at_bound})
+        log(pd.DataFrame(rows).tail(8).to_string())
+        pd.DataFrame(rows).round(1).to_csv(TABLES / "fits_by_sex.csv", index=False)
     return pd.DataFrame(rows)
 
 
@@ -142,11 +165,18 @@ def categorical_count(results, train: pd.DataFrame, test: pd.DataFrame, flags: l
 
 
 def main() -> None:
-    args = make_parser(__doc__.splitlines()[0], backend=False).parse_args()
+    parser = make_parser(__doc__.splitlines()[0], backend=False)
+    parser.add_argument("--only", choices=("scores", "sex"), default=None, help="run one part")
+    args = parser.parse_args()
     results = args.results or REPO / "results"
     scores_table().round(4).to_csv(TABLES / "score_position.csv", index=False)
     ratios_table().round(3).to_csv(TABLES / "pass_ratios.csv", index=False)
+    if args.only == "scores":
+        return
     train, flags = load_analysis(MAIN_YEARS)
+    fits_by_sex(train, flags, args.seed)
+    if args.only == "sex":
+        return
     test, _ = load_analysis([2025])
     categorical_count(results, train, test, flags).round(5).to_csv(TABLES / "categorical_count.csv", index=False)
     merged_fit(train, flags, args.seed).round(3).to_csv(TABLES / "merged_items_fit.csv", index=False)

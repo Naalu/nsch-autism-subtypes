@@ -41,8 +41,8 @@ from nsch_subtypes.matched_kinds import BELL_SWEEP, CHECKS, PASS_MARK, STRICT_MA
 TABLES = REPO / "reports" / "tables"
 OUT = REPO / "reports" / "figures" / "results"
 CHECK_TITLES = {
-    "held-out years": "2016-21 groups against 2022-24 groups",
-    "2025 forward test": "Frozen groups against a 2025 fit",
+    "held-out years": "Years: 2016-21 groups against 2022-24 groups",
+    "2025 forward test": "2025: earlier groups against a 2025 fit",
     "age 6-11 refit": "Ages 6-11 refit against all children",
     "age 12-17 refit": "Ages 12-17 refit against all children",
 }
@@ -65,14 +65,14 @@ STYLE = {
 }
 SHORT = {
     "four_groups": "Four groups as fitted",
-    "sep_0_9": "Four groups, 10% closer (tuned)",
+    "sep_0_9": "Four groups, 10% closer (matched)",
     "eight_groups": "Eight groups",
     "six_groups": "Six groups",
     "three_scales": "Scales: three scales",
     "two_bells": "Hybrid: two bells",
     "smooth_bell": "Scales: smooth bell",
     "blurred_copy": "Scales: blurred copy",
-    "gap_1_4": "Hybrid: two bells, 40% further apart (tuned)",
+    "gap_1_4": "Hybrid: two bells, 40% further apart (matched)",
 }
 SHOWN = list(SHORT)  # the kinds drawn in the by-kind figures, in this order
 
