@@ -1,0 +1,13 @@
+measure,kept,dropped,kept (weighted),dropped (weighted)
+mean age (years),11.982,12.2393,11.4021,11.92
+girls,0.2324,0.2283,0.2353,0.1927
+ages 6 to 11,0.4406,0.4042,0.5146,0.4482
+surveyed 2022 to 2024,0.4854,0.4847,0.4089,0.4034
+share of answered diagnosis questions that are yes,0.2141,0.2117,0.2134,0.2167
+parent rates autism mild,0.5172,0.4664,0.4859,0.4163
+parent rates autism moderate,0.3801,0.4117,0.3994,0.4266
+parent rates autism severe,0.1027,0.1219,0.1147,0.1571
+children,8891.0,819.0,,
+dropped children with exactly one blank,,606.0,,
+dropped children with all 18 blank,,0.0,,
+median blanks per dropped child,,1.0,,
