@@ -132,3 +132,9 @@ The item on unfair treatment because of sexual orientation or gender identity (A
 
 Before the reproduction: check that ACE12 is in the earlier 2021 file with yes and no answers, and that the file otherwise agrees with the current Census file for the same year (same children, same answers on the other eleven items). The reproduction of step 1 waits for the earlier 2022 file and then runs as specified above, on the earlier files for both years. The checksums of the files used are recorded with the result.
 
+### 2026-12-24: the earlier files, checked
+
+- 2021 (OSF copy, sha256 1641a4fb...0fe53a): the same 50,892 children as the current Census file; 463 columns against 462, the extra one being ACE12; no child differs on the other eleven items, the autism questions or age. ACE12 for ages 6 to 17: 584 yes, 28,297 no. The 2020 copy from the same page has 510 yes and 28,838 no, the counts the Data Resource Center published for 2020, which supports the copies being the files as released.
+- 2022 (OSF copy, sha256 4404a3ae...0d69f511): this is already the re-release of 2025-01-31. It has no ACE12 and differs from the current Census file only in six values of K4Q01. An earlier 2022 file is still needed; step 33 stops until one is found.
+- Seen while checking 2021, before any model was fitted: among the 619 autistic youth aged 12 to 17 in that year, 6.1% have a yes on ACE12 and 40.4% on ACE11 (unfair treatment because of a health condition or disability). The paper's text gives 36.5% and 6.5% the other way round, which suggests the two labels are exchanged in the paper's text. To be confirmed with both years.
+
