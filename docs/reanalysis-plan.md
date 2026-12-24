@@ -39,4 +39,18 @@ Considered and left out: Garcia et al. 2023 (doi:10.1002/aur.2843), whose indica
 
 ## Log of changes
 
-None yet.
+### 2026-12-24: diagnosis of the He et al. reproduction (added after its result was seen)
+
+What was seen first: step 30 kept 30,895 children against the published 30,556 (1.11% over; the rule allows 1%), and at four classes the assigned shares were 78.8, 8.1, 7.2 and 6.0% against the published 75.8, 8.0, 8.0 and 8.2% (two shares outside the 2 points allowed). Under the rule above this is "not reproduced".
+
+Why a diagnosis is added: the four classes match the published ones in kind and both misses are small, so a difference in how the sample or the model was specified is a likely cause, and the paper's supplement (obtained on this date) has the numbers to test that. The tolerances are not changed.
+
+What the diagnosis may do, and nothing else:
+
+1. Compare our counts with the supplement: children with complete answers (Table S2), children with each diagnosis and with each diagnosis alone (Table S3), pairs of diagnoses (Table S4). Try other codings of the 24 items that the survey's codebook offers and the paper's wording allows.
+2. Compare our log-likelihood, AIC and BIC at two to five classes with Table S1, and work out from the published AIC and BIC how many parameters the published models had.
+3. Keep every random start at four classes (100 single starts) and check whether any solution it reaches has the published shares or the published fit.
+
+What happens after: if the published materials document a specification that differs from ours, step 30 is rerun once with that specification and the same rule (sample within 1%, every share within 2 points). If the cause cannot be established from the published materials, the result stays "not reproduced" and is reported that way. Whatever the outcome, this entry and the first result are reported in the supplement.
+
+No latent trait model, simulated survey or outcome model is run on these data during the diagnosis.
