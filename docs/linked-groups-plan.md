@@ -50,3 +50,8 @@ All of it, whichever way it comes out. If linked groups reach a lower BIC than e
 - Added: the same four tests, with linked four-group models, on 20 surveys simulated from the linked four groups. Low scores mean something only if groups like these would score higher when they are the truth.
 - Changed for computing time, before any of these runs finished: 50 surveys, not 100, for the choice of K under eight groups, six groups and the two bells at 1.4. The linked groups keep 100.
 - Changed: for surveys from the smooth bell, the two bells and three scales, the scale fits stored by step 26 are reused where the ordinary four-group BIC shows that the survey is the same one.
+
+### 2026-12-24, after 14 of the 20 linked surveys, before the runs below
+
+- Result so far: linked groups replicate when they are the truth (0.38 to 0.90 across the tests) and the real children's scores (0.16 to 0.29) lie below every one of those surveys on every test.
+- Added: the same linked replication tests on 20 surveys each from three scales, the smooth bell and the two bells. If those give scores like the real children's, the test tells scales from linked groups; if they give scores like the linked surveys', the real children's low scores fit neither.

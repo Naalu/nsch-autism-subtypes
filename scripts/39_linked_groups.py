@@ -84,30 +84,45 @@ def heldout(table: pd.DataFrame, flags: list[str], seed: int) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def replicate(table: pd.DataFrame, flags: list[str], seed: int) -> pd.DataFrame:
-    """The paper's four replication tests on the real children, with the linked four-group model in place of the ordinary one."""
-    block = columns("B", flags)
+def replication_scores(X: np.ndarray, X_new: np.ndarray, table: pd.DataFrame, block: list[int], seed: int) -> dict[str, float]:
+    """The paper's four replication tests with linked four-group models in place of the ordinary ones."""
 
-    def fit(part: pd.DataFrame) -> tuple[np.ndarray, LinkedLCAResult]:
-        X = to_flag_matrix(part, flags)
-        return X, fit_linked_lca(X, 4, block, seed=seed)
+    def fit(rows: np.ndarray) -> LinkedLCAResult:
+        return fit_linked_lca(rows, 4, block, seed=seed)
 
-    X, pooled = fit(table)
-    late, newest = table[table["year"] >= 2022], load_analysis([2025])[0]
-    X_late, model_late = fit(late)
-    X_new, model_new = fit(newest)
-    _, model_early = fit(table[table["year"] < 2022])
-    rows = [
-        {"test": "Years", "ari": adjusted_rand_index(label(X_late, model_early), model_late.labels)},
-        {"test": "2025", "ari": adjusted_rand_index(label(X_new, pooled), model_new.labels)},
-    ]
+    late = (table["year"] >= 2022).to_numpy()
+    pooled = fit(X)
+    out = {
+        "Years": adjusted_rand_index(label(X[late], fit(X[~late])), fit(X[late]).labels),
+        "2025": adjusted_rand_index(label(X_new, pooled), fit(X_new).labels),
+    }
     for low, high in ((6, 11), (12, 17)):
-        X_band, model = fit(table[table["age"].between(low, high)])
-        rows.append({"test": f"Ages {low} to {high}", "ari": adjusted_rand_index(label(X_band, pooled), model.labels)})
-    ordinary = fit_lca_fast(X, 4, seed=seed)
-    rows.append({"test": "against the ordinary four groups", "ari": adjusted_rand_index(pooled.labels, ordinary.labels)})
-    log(pd.DataFrame(rows).to_string())
-    return pd.DataFrame(rows)
+        band = table["age"].between(low, high).to_numpy()
+        out[f"Ages {low} to {high}"] = adjusted_rand_index(label(X[band], pooled), fit(X[band]).labels)
+    out["against the ordinary four groups"] = adjusted_rand_index(pooled.labels, fit_lca_fast(X, 4, seed=seed).labels)
+    return out
+
+
+def generating_model(generator: str, X: np.ndarray, block: list[int], seed: int) -> tuple:
+    """The model fitted once to all children, and the function that draws surveys from it."""
+    if generator == "linked":
+        return fit_linked_lca(X, 4, block, seed=seed), simulate_linked
+    if generator == "twobells":
+        return fit_latent_trait_mixture(X, fit_latent_trait(X, n_dims=4, seed=seed), n_components=2, seed=seed), simulate_mixture_spread
+    return fit_latent_trait(X, n_dims=4 if generator == "bell" else 3, seed=seed), simulate_latent_trait
+
+
+def replicate(table: pd.DataFrame, flags: list[str], generator: str, surveys: int, seed: int) -> None:
+    """The four tests with linked four-group models: on the real children, then on surveys simulated from ``generator``."""
+    block = columns("B", flags)
+    X, X_new = to_flag_matrix(table, flags), to_flag_matrix(load_analysis([2025])[0], flags)
+    (model, draw), rows = generating_model(generator, X, block, seed), []
+    for r in range(-1, surveys):  # -1 is the real children
+        data = (X, X_new) if r < 0 else (draw(model, len(X), seed=seed + 3100 + r), draw(model, len(X_new), seed=seed + 3200 + r))
+        scores = replication_scores(*data, table, block, seed)
+        rows += [{"data": "real" if r < 0 else generator, "replicate": r, "test": name, "ari": ari} for name, ari in scores.items()]
+        log(f"   {'real children' if r < 0 else f'survey {r}'}: " + ", ".join(f"{name} {ari:.2f}" for name, ari in scores.items()))
+        pd.DataFrame(rows).round(4).to_csv(TABLES / f"linked_replication_{generator}.csv", index=False)
 
 
 def label(X: np.ndarray, model: LinkedLCAResult) -> np.ndarray:
@@ -115,25 +130,36 @@ def label(X: np.ndarray, model: LinkedLCAResult) -> np.ndarray:
     return class_scores(X, model).argmax(axis=1)
 
 
+def stored_scales(generator: str, survey: int, four_groups: float) -> dict[str, float]:
+    """Scale-model BICs that step 26 stored for this survey; empty unless its four-group BIC shows it is the same survey."""
+    four = TABLES / f"fit_calibration_{generator}.csv"
+    three = pd.read_csv(TABLES / "fit_calibration_three_scales.csv")
+    three = three[(three["data"] == generator) & (three["replicate"] == survey)]
+    found = {}
+    if four.exists():
+        table = pd.read_csv(four)
+        table = table[(table["data"] == generator) & (table["replicate"] == survey)].set_index("check")["bic"]
+        if "4 groups" in table and abs(table["4 groups"] - four_groups) < 0.5:
+            found["4 scales"] = float(table["four scales"])
+    if len(three) and abs(three["4 groups"].iloc[0] - four_groups) < 0.5:
+        found["3 scales"] = float(three["three scales"].iloc[0])
+    return found
+
+
 def calibrate(X: np.ndarray, flags: list[str], generator: str, surveys: range, seed: int, results) -> None:
     """BIC of linked groups, scales and ordinary groups on surveys simulated from one model, as in step 26."""
     block, n = columns("B", flags), len(X)
-    if generator == "linked":
-        model, draw = fit_linked_lca(X, 4, block, seed=seed), simulate_linked
-    elif generator == "twobells":
-        model, draw = fit_latent_trait_mixture(X, fit_latent_trait(X, n_dims=4, seed=seed), n_components=2, seed=seed), simulate_mixture_spread
-    else:
-        model, draw = fit_latent_trait(X, n_dims=4 if generator == "bell" else 3, seed=seed), simulate_latent_trait
+    model, draw = generating_model(generator, X, block, seed)
     rows = []
-    for r in [-1, *surveys]:  # -1 is the real children
+    for r in [*([-1] if surveys.start == 0 else []), *surveys]:  # -1 is the real children
         data = X if r < 0 else draw(model, n, seed=seed + 2600 + r)
         found = {"linked four groups": fit_linked_lca(data, 4, block, n_starts=10, seed=seed).bic()}
         found |= {f"{k} groups": fit_lca_fast(data, k, n_starts=10, seed=seed).bic() for k in (4, 8)}
-        found |= {f"{d} scales": fit_latent_trait(data, n_dims=d, seed=seed).bic() for d in (3, 4)}
+        found |= stored_scales(generator, r, found["4 groups"])
+        found |= {f"{d} scales": fit_latent_trait(data, n_dims=d, seed=seed).bic() for d in (3, 4) if f"{d} scales" not in found}
         rows += [{"data": "real" if r < 0 else generator, "replicate": r, "check": name, "bic": bic} for name, bic in found.items()]
-        log(
-            f"   {generator} {r}: linked four groups minus four scales {found['linked four groups'] - found['4 scales']:+.1f}, minus three {found['linked four groups'] - found['3 scales']:+.1f}"
-        )
+        gaps = [found["linked four groups"] - found[f"{d} scales"] for d in (4, 3)]
+        log(f"   {generator} {r}: linked four groups minus four scales {gaps[0]:+.1f}, minus three {gaps[1]:+.1f}")
         pd.DataFrame(rows).round(3).to_csv(results / f"linked_calibration_{generator}_from{surveys.start:03d}.csv", index=False)
 
 
@@ -151,7 +177,7 @@ def main() -> None:
         heldout(table, flags, args.seed).round(3).to_csv(TABLES / "linked_heldout.csv", index=False)
         return
     if args.part == "replicate":
-        replicate(table, flags, args.seed).round(4).to_csv(TABLES / "linked_replication.csv", index=False)
+        replicate(table, flags, args.generator, args.surveys[1], args.seed)
         return
     if args.part == "calibrate":
         calibrate(X, flags, args.generator, range(*args.surveys), args.seed, args.results)

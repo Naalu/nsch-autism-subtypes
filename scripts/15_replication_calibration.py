@@ -324,7 +324,7 @@ def main() -> None:
         "--linked",
         choices=("A", "B"),
         default=None,
-        help="with --types-k, link the diagnoses of this block inside each class (step 39 and docs/linked-groups-plan.md)",
+        help="with --types-k, link this block's diagnoses inside each class (step 39)",
     )
     parser.add_argument("--blurred-scales", action="store_true", help="simulate only sets from four scales with a blurred real spread (see the docstring)")
     parser.add_argument("--mixture-scales", action="store_true", help="simulate only sets from four scales with a two-bell spread (see the docstring)")
