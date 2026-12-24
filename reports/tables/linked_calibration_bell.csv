@@ -1,0 +1,106 @@
+data,replicate,check,bic
+real,-1,linked four groups,105130.721
+real,-1,4 groups,106427.467
+real,-1,8 groups,105655.0
+real,-1,3 scales,105092.304
+real,-1,4 scales,104877.442
+bell,0,linked four groups,105492.229
+bell,0,4 groups,106805.618
+bell,0,8 groups,106195.003
+bell,0,3 scales,105236.057
+bell,0,4 scales,105104.786
+bell,1,linked four groups,105585.142
+bell,1,4 groups,106820.674
+bell,1,8 groups,106280.748
+bell,1,3 scales,105337.919
+bell,1,4 scales,105236.518
+bell,2,linked four groups,105151.088
+bell,2,4 groups,106364.812
+bell,2,8 groups,105808.993
+bell,2,3 scales,104963.026
+bell,2,4 scales,104818.268
+bell,3,linked four groups,105485.548
+bell,3,4 groups,106751.662
+bell,3,8 groups,106124.029
+bell,3,4 scales,105122.985
+bell,3,3 scales,105228.668
+bell,4,linked four groups,105642.506
+bell,4,4 groups,106908.082
+bell,4,8 groups,106328.197
+bell,4,3 scales,105409.218
+bell,4,4 scales,105245.731
+bell,5,linked four groups,105701.879
+bell,5,4 groups,107032.173
+bell,5,8 groups,106401.088
+bell,5,3 scales,105490.129
+bell,5,4 scales,105337.192
+bell,6,linked four groups,105152.288
+bell,6,4 groups,106341.322
+bell,6,8 groups,105795.606
+bell,6,3 scales,104894.447
+bell,6,4 scales,104780.356
+bell,7,linked four groups,104572.297
+bell,7,4 groups,105835.817
+bell,7,8 groups,105171.162
+bell,7,3 scales,104417.382
+bell,7,4 scales,104250.393
+bell,8,linked four groups,105414.35
+bell,8,4 groups,106849.647
+bell,8,8 groups,106134.244
+bell,8,3 scales,105259.914
+bell,8,4 scales,105045.738
+bell,9,linked four groups,105450.166
+bell,9,4 groups,106693.388
+bell,9,8 groups,106077.579
+bell,9,3 scales,105243.915
+bell,9,4 scales,105074.936
+bell,10,linked four groups,105406.715
+bell,10,4 groups,106798.944
+bell,10,8 groups,106103.76
+bell,10,3 scales,105233.999
+bell,10,4 scales,105051.492
+bell,11,linked four groups,105044.426
+bell,11,4 groups,106296.317
+bell,11,8 groups,105739.394
+bell,11,3 scales,104850.876
+bell,11,4 scales,104703.418
+bell,12,linked four groups,105015.894
+bell,12,4 groups,106315.661
+bell,12,8 groups,105680.689
+bell,12,3 scales,104921.276
+bell,12,4 scales,104705.672
+bell,13,linked four groups,104963.882
+bell,13,4 groups,106259.699
+bell,13,8 groups,105654.505
+bell,13,3 scales,104816.199
+bell,13,4 scales,104610.013
+bell,14,linked four groups,105680.593
+bell,14,4 groups,106992.961
+bell,14,8 groups,106324.505
+bell,14,3 scales,105513.045
+bell,14,4 scales,105307.744
+bell,15,linked four groups,105239.91
+bell,15,4 groups,106605.34
+bell,15,8 groups,105963.117
+bell,15,3 scales,105074.85
+bell,15,4 scales,104900.267
+bell,16,linked four groups,104550.724
+bell,16,4 groups,105966.248
+bell,16,8 groups,105276.939
+bell,16,3 scales,104384.583
+bell,16,4 scales,104185.641
+bell,17,linked four groups,105070.474
+bell,17,4 groups,106329.714
+bell,17,8 groups,105718.377
+bell,17,3 scales,104954.436
+bell,17,4 scales,104740.021
+bell,18,linked four groups,105025.457
+bell,18,4 groups,106266.568
+bell,18,8 groups,105647.158
+bell,18,3 scales,104833.984
+bell,18,4 scales,104647.582
+bell,19,linked four groups,105146.494
+bell,19,4 groups,106349.963
+bell,19,8 groups,105801.295
+bell,19,3 scales,104966.307
+bell,19,4 scales,104812.645

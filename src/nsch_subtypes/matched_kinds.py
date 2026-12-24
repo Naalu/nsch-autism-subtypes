@@ -134,6 +134,10 @@ BELL_SWEEP: tuple[Kind, ...] = tuple(_gap(g) for g in BELL_GAPS)
 BELL_APART = _gap(BELL_TUNED)
 MATCHED = (*MATCHED, BELL_APART)
 
+# Added in revision (step 39): four groups whose overlapping diagnoses are linked inside a group. Kept out of
+# MATCHED because its bunching was not scored and the site does not show it.
+LINKED_GROUPS = Kind("linked_groups", "Four groups, diagnoses linked", "groups", "replication_calibration_linkedB4_age-year_selectk.csv", None, None)
+
 FITTED_ONCE: tuple[Kind, ...] = (
     Kind("four_groups_once", "Four groups, fitted once", "groups", "replication_calibration.csv:4 classes", "lumpiness_types.csv:4 types", None),
     Kind("four_scales_once", "No groups: smooth bell, fitted once", "scales", "replication_calibration_scales4.csv:continuum", None, f"{REAL_BUNCHING_4}:bell"),
@@ -296,6 +300,13 @@ SELECT_K = {
     "three_scales": "replication_calibration_scales3_age-year_selectk.csv",
     "blurred_copy": "replication_calibration_blurred4_age-year_selectk.csv",
 }
+# Added in revision, with the compiled class model (docs/linked-groups-plan.md); the site shows only the runs above.
+SELECT_K_REVISION = {
+    "linked_groups": "replication_calibration_linkedB4_age-year_selectk.csv",
+    "eight_groups": "replication_calibration_types8_age-year_selectk.csv",
+    "six_groups": "replication_calibration_types6_age-year_selectk.csv",
+    "gap_1_4": "replication_calibration_mixture4_age-year_gap1.4_selectk.csv",
+}
 
 
 @dataclass
@@ -311,10 +322,10 @@ class SelectK:
     interval: tuple[float, float]
 
 
-def select_k(tables: Path) -> list[SelectK]:
+def select_k(tables: Path, runs: dict[str, str] | None = None) -> list[SelectK]:
     """One :class:`SelectK` per kind whose --select-k table is present."""
     out = []
-    for key, name in SELECT_K.items():
+    for key, name in (SELECT_K if runs is None else runs).items():
         path = Path(tables) / name
         if not path.exists():
             continue

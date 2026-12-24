@@ -44,7 +44,10 @@ from nsch_subtypes.matched_kinds import (
     BELL_TUNED,
     CHECKS,
     FITTED_ONCE,
+    LINKED_GROUPS,
+    MATCHED,
     PASS_MARK,
+    SELECT_K_REVISION,
     STRICT_MARK,
     Summary,
     fit_calibration,
@@ -83,12 +86,13 @@ MACRO_NAME = {
 }
 FIT_MACRO = {"groups": "FourGroups", "tuned": "Tuned", "eight": "EightGroups", "bell": "SmoothBell", "twobells": "TwoBells"}
 TEST_NAME = dict(zip(CHECKS, ["Years", "Forward", "Younger", "Older"], strict=True))
-MAIN_ROWS = ["four_groups", "sep_0_9", "eight_groups", "six_groups", "three_scales", "smooth_bell", "blurred_copy", "two_bells", "gap_1_4"]
+MAIN_ROWS = ["four_groups", "sep_0_9", "eight_groups", "six_groups", "linked_groups", "three_scales", "smooth_bell", "blurred_copy", "two_bells", "gap_1_4"]
 TABLE_LABEL = {
     "four_groups": "Four groups as fitted",
     "sep_0_9": "Four groups, 10\\% closer$^{a}$",
     "eight_groups": "Eight groups",
     "six_groups": "Six groups",
+    "linked_groups": "Four groups, diagnoses linked",
     "three_scales": "Scales: three scales",
     "two_bells": "Hybrid: two bells$^{c}$",
     "gap_1_4": "Hybrid: two bells, 40\\% further apart$^{d}$",
@@ -177,7 +181,7 @@ def table_kinds(rows: list[Summary], once: list[Summary], real: dict) -> str:
         s = by[key]
         each = " & ".join(str(s.each_test[c]) for c in CHECKS)
         body.append(f"{TABLE_LABEL[key]} & {interval(s)} & {each} & {rerun.get(key, '--')} & {pilot.get(key, '--')} \\\\")
-        if key in ("six_groups", "blurred_copy"):
+        if key in ("linked_groups", "blurred_copy"):
             body.append("\\addlinespace")
     scores = " & ".join(f"{real['replication'][c]:.2f}" for c in CHECKS)
     body += ["\\addlinespace", f"Real children (ARI) & pass & {scores} & & \\\\"]
@@ -233,8 +237,177 @@ def supp_bells(rows: list[Summary]) -> str:
     )
 
 
-CALIBRATION_ROWS = ["four_groups", "sep_0_9", "eight_groups", "three_scales", "smooth_bell", "blurred_copy", "two_bells"]
-FIT_OF = {"four_groups": "groups", "sep_0_9": "tuned", "eight_groups": "eight", "two_bells": "twobells", "smooth_bell": "bell"}
+CALIBRATION_ROWS = [
+    "four_groups",
+    "sep_0_9",
+    "eight_groups",
+    "six_groups",
+    "linked_groups",
+    "three_scales",
+    "smooth_bell",
+    "blurred_copy",
+    "two_bells",
+    "gap_1_4",
+]
+FIT_OF = {
+    "gap_1_4": "wide",
+    "linked_groups": "linked",
+    "four_groups": "groups",
+    "sep_0_9": "tuned",
+    "eight_groups": "eight",
+    "two_bells": "twobells",
+    "smooth_bell": "bell",
+}
+
+
+def linked_calibration() -> pd.DataFrame:
+    """Step 39: every survey's BIC gaps, one row per survey, with the real children as data = "real"."""
+    pieces = [pd.read_csv(TABLES / f"linked_calibration_{g}.csv") for g in ("linked", "threescales", "bell", "twobells")]
+    wide = pd.concat(pieces).pivot_table(index=["data", "replicate"], columns="check", values="bic")
+    return pd.DataFrame(
+        {
+            "linked_four": wide["linked four groups"] - wide["4 scales"],
+            "linked_three": wide["linked four groups"] - wide["3 scales"],
+            "four": wide["4 groups"] - wide["4 scales"],
+            "eight": wide["8 groups"] - wide["4 scales"],
+        }
+    )
+
+
+def later_fits(real: dict) -> dict:
+    """The two BIC gaps under the generating models added in revision, 20 surveys each."""
+    out = {}
+    wide = wide_hybrid_gaps()
+    for key, gaps in (("wide", None if wide is None else wide[0]), ("linked", linked_calibration().loc["linked"])):
+        if gaps is not None:
+            out[key] = {
+                k: {"low": gaps[k].min(), "high": gaps[k].max(), "n": len(gaps), "at_or_above": int((gaps[k] >= real[k]).sum())} for k in ("four", "eight")
+            }
+    return out
+
+
+TEST_NAMES = ["Years", "2025", "Ages 6 to 11", "Ages 12 to 17"]
+
+
+def linked_scores(generator: str, by_cell: bool) -> pd.DataFrame:
+    """Step 39: replication of linked groups, one row per survey (-1 is the real children)."""
+    table = pd.read_csv(TABLES / f"linked_replication_{generator}{'_cells' if by_cell else ''}.csv")
+    return table.pivot_table(index="replicate", columns="test", values="ari")
+
+
+def table_linked() -> str:
+    """Table 4: how four groups with linked diagnoses fit and replicate, against the same in simulated surveys."""
+    gaps = linked_calibration()
+
+    def span(values: pd.Series) -> str:
+        return f"{whole(values.min())} to {whole(values.max())}"
+
+    def ari(values: pd.Series) -> str:
+        return f"{values.min():.2f} to {values.max():.2f}"
+
+    names = {"linked": "Four groups, diagnoses linked", "threescales": "Scales: three scales", "bell": "Scales: smooth bell", "twobells": "Hybrid: two bells"}
+    body = []
+    for key, name in names.items():
+        cells = [span(gaps.loc[key][c]) for c in ("linked_four", "linked_three")]
+        path = TABLES / f"linked_replication_{key}_cells.csv"
+        scores = linked_scores(key, True).drop(index=-1) if path.exists() else None
+        cells += ["--"] * 4 if scores is None else [ari(scores[t]) for t in TEST_NAMES]
+        body.append(f"{name} & " + " & ".join(cells) + " \\\\")
+        if key == "linked":
+            body.append("\\addlinespace")
+    real = gaps.loc["real"].iloc[0]
+    children_scores = linked_scores("linked", True).loc[-1]
+    body += [
+        "\\addlinespace",
+        "Real children & "
+        + " & ".join([whole(real["linked_four"]), whole(real["linked_three"]), *(f"{children_scores[t]:.2f}" for t in TEST_NAMES)])
+        + " \\\\",
+    ]
+    head = [
+        " & \\multicolumn{2}{c}{BIC of linked groups minus that of} & \\multicolumn{4}{c}{Replication of linked groups (ARI)} \\\\",
+        "\\cmidrule(lr){2-3}\\cmidrule(lr){4-7}",
+        "Surveys from & Four scales & Three scales & Years & 2025 & Ages 6--11 & Ages 12--17 \\\\",
+    ]
+    return simple_table("lcccccc", head, body)
+
+
+def supp_linked_heldout() -> str:
+    held = pd.read_csv(TABLES / "linked_heldout.csv").set_index(["split", "model"])
+    names = {"4 groups": "Four groups", "8 groups": "Eight groups", "2 scales": "Two scales", "3 scales": "Three scales", "4 scales": "Four scales"}
+    body = []
+    for model, name in names.items():
+        cells = [f"{whole(held.loc[(s, model), 'linked_minus_model'])} ({held.loc[(s, model), 'se']:.0f})" for s in ("2022_24", "2025")]
+        body.append(f"{name} & " + " & ".join(cells) + " \\\\")
+    return simple_table("lrr", ["Linked groups against & Lead on 2022 to 2024 (SE) & Lead on 2025 (SE) \\\\"], body)
+
+
+def supp_linked_fits() -> str:
+    fits = pd.read_csv(TABLES / "linked_fits.csv").set_index(["block", "groups"])
+    base = {name: bic for name, _, bic in fit_rows()}["Four scales, one bell"]
+    body = []
+    for k in range(1, 11):
+        cells = [f"{int(fits.loc[(b, k), 'parameters'])} & {fits.loc[(b, k), 'bic']:,.0f} & {whole(fits.loc[(b, k), 'bic'] - base)}" for b in ("A", "B")]
+        body.append(f"{k} & " + " & ".join(cells) + " \\\\")
+    head = [
+        " & \\multicolumn{3}{c}{Four linked} & \\multicolumn{3}{c}{Eight linked} \\\\",
+        "\\cmidrule(lr){2-4}\\cmidrule(lr){5-7}",
+        "Groups & Parameters & BIC & Behind four scales & Parameters & BIC & Behind four scales \\\\",
+    ]
+    return simple_table("lrrrrrr", head, body)
+
+
+def supp_linked_profiles() -> str:
+    table = pd.read_csv(TABLES / "linked_profiles.csv", index_col=0)
+    body = []
+    for name, row in table.iterrows():
+        body.append(f"{latex_text(str(name))} & " + " & ".join(f"{100 * v:.0f}\\%" for v in row) + " \\\\")
+        if name == "Share of children":
+            body.append("\\addlinespace")
+    return simple_table("lrrrr", ["Condition & Group 1 & Group 2 & Group 3 & Group 4 \\\\"], body)
+
+
+def linked_macros() -> list[str]:
+    """Numbers of the linked-groups section."""
+    fits = pd.read_csv(TABLES / "linked_fits.csv")
+    best = fits.loc[fits.bic.idxmin()]
+    best_a = fits[fits.block == "A"].sort_values("bic").iloc[0]
+    gaps = linked_calibration()
+    real = gaps.loc["real"].iloc[0]
+    held = pd.read_csv(TABLES / "linked_heldout.csv").set_index(["split", "model"])
+    values = {
+        "LinkedBic": f"{best.bic:,.0f}",
+        "LinkedK": WORDS[int(best.groups)].lower(),
+        "LinkedParams": int(best.parameters),
+        "LinkedABic": f"{best_a.bic:,.0f}",
+        "LinkedAK": WORDS[int(best_a.groups)].lower(),
+        "LinkedGapFour": f"{real.linked_four:.0f}",
+        "LinkedGapThree": f"{real.linked_three:.0f}",
+        "LinkedGapOwnLow": whole(gaps.loc["linked"].linked_four.min()),
+        "LinkedGapOwnHigh": whole(gaps.loc["linked"].linked_four.max()),
+        "LinkedGapScalesLow": whole(gaps.loc[["bell", "threescales", "twobells"]].linked_four.min()),
+        "LinkedGapScalesHigh": whole(gaps.loc[["bell", "threescales", "twobells"]].linked_four.max()),
+        "LinkedGapThreeOwnHigh": whole(gaps.loc["linked"].linked_three.max()),
+        "LinkedGapThreeScalesLow": whole(gaps.loc[["bell", "threescales", "twobells"]].linked_three.min()),
+        "LinkedAgree": f"{linked_scores('linked', True).loc[-1, 'against the ordinary four groups']:.2f}",
+    }
+    for split, tag in (("2025", "New"), ("2022_24", "Late")):
+        for model, name in (("8 groups", "Eight"), ("3 scales", "Three"), ("4 scales", "Four")):
+            row = held.loc[(split, model)]
+            values[f"LinkedHeld{tag}{name}"] = f"{abs(row.linked_minus_model):.0f}"
+            values[f"LinkedHeld{tag}{name}SE"] = f"{row.se:.0f}"
+    scores = linked_scores("linked", True)
+    values["LinkedAriLow"], values["LinkedAriHigh"] = (f"{f(scores.loc[-1, TEST_NAMES]):.2f}" for f in (min, max))
+    for key, tag in (("linked", "Own"), ("threescales", "ThreeScales")):
+        for cells, how in ((True, "Cells"), (False, "Once")):
+            s = linked_scores(key, cells)
+            s = s[s.index >= 0][TEST_NAMES]
+            values[f"Linked{tag}{how}Low"], values[f"Linked{tag}{how}High"] = f"{s.min().min():.2f}", f"{s.max().max():.2f}"
+            values[f"Linked{tag}{how}Lowest"] = int((s.mean(axis=1) <= scores.loc[-1, TEST_NAMES].mean()).sum())
+            values[f"Linked{tag}{how}N"] = len(s)
+    for s in select_k(TABLES, SELECT_K_REVISION):
+        name = {"linked_groups": "Linked", "eight_groups": "EightGroups", "six_groups": "SixGroups", "gap_1_4": "BellsApart"}[s.key]
+        values |= {f"RevChose{name}": s.chose_four, f"RevBoth{name}": s.chose_four_and_pass, f"RevN{name}": s.surveys}
+    return [f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in values.items()]
 
 
 def whole(x: float) -> str:
@@ -244,18 +417,21 @@ def whole(x: float) -> str:
 
 def table_calibration() -> str:
     """Table 3: the whole pipeline (choose K, then replicate) and the fit score, by generating model."""
-    chosen = {s.key: s for s in select_k(TABLES)}
+    chosen = {s.key: s for s in [*select_k(TABLES), *select_k(TABLES, SELECT_K_REVISION)]}
     real, fits = fit_calibration(TABLES)
+    fits |= later_fits(real)
     body = []
     for key in CALIBRATION_ROWS:
         s = chosen.get(key)
         ks = ", ".join(f"{k}: {n}" for k, n in s.chose.items()) if s else "not run"
-        both = s.chose_four_and_pass if s else "not run"
+        of = "" if s is None or s.surveys == 100 else f" of {s.surveys}"
+        both = f"{s.chose_four_and_pass}{of}" if s else "not run"
         fit = fits.get(FIT_OF.get(key, ""), {})
-        four = f"{whole(fit['four']['low'])} to {whole(fit['four']['high'])} ({fit['four']['at_or_above']})" if fit else "not run"
-        eight = f"{whole(fit['eight']['low'])} to {whole(fit['eight']['high'])} ({fit['eight']['at_or_above']})" if fit else "not run"
+        few = "" if not fit or fit["four"]["n"] == 50 else f" of {fit['four']['n']}"
+        four = f"{whole(fit['four']['low'])} to {whole(fit['four']['high'])} ({fit['four']['at_or_above']}{few})" if fit else "not run"
+        eight = f"{whole(fit['eight']['low'])} to {whole(fit['eight']['high'])} ({fit['eight']['at_or_above']}{few})" if fit else "not run"
         body.append(f"{TABLE_LABEL[key]} & {ks} & {both} & {four} & {eight} \\\\")
-        if key in ("eight_groups", "blurred_copy"):
+        if key in ("linked_groups", "blurred_copy"):
             body.append("\\addlinespace")
     body.append("\\addlinespace")
     body.append(f"Real children & 4 & yes & {whole(real['four'])} & {whole(real['eight'])} \\\\")
@@ -350,7 +526,7 @@ def extra_macros() -> list[str]:
     sizes = pd.read_csv(TABLES / "group_sizes.csv").set_index("highest_rates")["children"]
     for tops, tag in GROUP_TOPS.items():
         lines.append(f"\\newcommand{{\\GroupN{tag}}}{{{sizes[tops]:,d}}}")
-    lines += three_scale_macros() + round_three_macros()
+    lines += three_scale_macros() + round_three_macros() + linked_macros()
     base = refits[(refits.scales == 4) & (refits.grid_points == 7) & (refits.slope_limit == 10)]
     three = refits[refits.scales == 3]
     other_four = float(pd.read_csv(TABLES / "model_comparison.csv").query("family == 'latent trait' and size == 4").bic.iloc[0])  # step 12's fit
@@ -718,6 +894,7 @@ def fit_rows() -> list[tuple[str, int, float]] | None:
         ("Three scales", *comparison_row("latent trait", 3)),
         ("Two scales, two groups on top", *spread_row(2, 2)),
         ("Two scales", *(lambda r: (int(r.n_parameters), float(r.bic)))(factor_mixture[factor_mixture.groups == 1].iloc[0])),
+        *linked_rows(),
         ("Eight groups", *comparison_row("latent class", 8)),
         ("Six groups", *comparison_row("latent class", 6)),
         ("Four groups (ours)", *comparison_row("latent class", 4)),
@@ -727,6 +904,16 @@ def fit_rows() -> list[tuple[str, int, float]] | None:
             else [("Four groups 10\\% closer (not fitted)", *(lambda r: (int(r.n_parameters), float(r.bic)))(tuned[tuned.separation == 0.9].iloc[0]))]
         ),
     ]
+
+
+def linked_rows() -> list[tuple[str, int, float]]:
+    """The best class model with each block of linked diagnoses."""
+    fits = pd.read_csv(TABLES / "linked_fits.csv")
+    out = []
+    for block, what in (("B", "eight diagnoses linked"), ("A", "four diagnoses linked")):
+        r = fits[fits.block == block].sort_values("bic").iloc[0]
+        out.append((f"{WORDS[int(r.groups)]} groups, {what}", int(r.parameters), float(r.bic)))
+    return out
 
 
 def children() -> int:
@@ -938,7 +1125,7 @@ def cell_macros() -> str:
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    real, rows = summarize(TABLES)
+    real, rows = summarize(TABLES, (*MATCHED, LINKED_GROUPS))
     _, once = summarize(TABLES, FITTED_ONCE)
     files = {
         "numbers.tex": macros(real, rows, once),
@@ -958,6 +1145,10 @@ def main() -> None:
         "supp_merged.tex": supp_merged(),
         "supp_scorecard.tex": supp_scorecard(),
         "supp_sex.tex": supp_sex(),
+        "table_linked.tex": table_linked(),
+        "supp_linked_heldout.tex": supp_linked_heldout(),
+        "supp_linked_fits.tex": supp_linked_fits(),
+        "supp_linked_profiles.tex": supp_linked_profiles(),
     }
     _, bells = summarize(TABLES, BELL_SWEEP)
     files["supp_bells.tex"] = supp_bells(bells)

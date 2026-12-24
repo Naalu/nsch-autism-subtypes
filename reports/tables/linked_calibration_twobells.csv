@@ -1,0 +1,36 @@
+data,replicate,check,bic
+real,-1,linked four groups,105130.721
+real,-1,4 groups,106427.467
+real,-1,8 groups,105655.0
+real,-1,3 scales,105092.304
+real,-1,4 scales,104877.442
+twobells,0,linked four groups,105150.819
+twobells,0,4 groups,106388.498
+twobells,0,8 groups,105742.689
+twobells,0,3 scales,104947.498
+twobells,0,4 scales,104776.624
+twobells,1,linked four groups,104779.295
+twobells,1,4 groups,106300.86
+twobells,1,8 groups,105531.822
+twobells,1,3 scales,104695.473
+twobells,1,4 scales,104468.09
+twobells,2,linked four groups,104737.524
+twobells,2,4 groups,106004.219
+twobells,2,8 groups,105292.559
+twobells,2,3 scales,104587.965
+twobells,2,4 scales,104383.718
+twobells,3,linked four groups,104464.122
+twobells,3,4 groups,105753.537
+twobells,3,8 groups,105132.339
+twobells,3,3 scales,104282.695
+twobells,3,4 scales,104120.701
+twobells,4,linked four groups,104498.503
+twobells,4,4 groups,105761.008
+twobells,4,8 groups,105202.068
+twobells,4,3 scales,104329.586
+twobells,4,4 scales,104204.842
+twobells,5,linked four groups,105636.398
+twobells,5,4 groups,107024.667
+twobells,5,8 groups,106344.392
+twobells,5,3 scales,105421.897
+twobells,5,4 scales,105256.099

@@ -260,6 +260,27 @@ ARI: adjusted Rand index. $^{a}$ Positive favors scales, as in Tables 2 and 3 of
 \end{minipage}
 \end{table}
 
+\begin{table}[h]
+\centering
+\caption{Held-out log-likelihood of four groups with eight linked diagnoses against other models: fit on 2016 to 2021 and scored on the 2022 to 2024 children, and fit on 2016 to 2024 and scored on the 2025 children. Lead: log-likelihood units by which the linked groups are ahead (negative: behind), with a standard error (SE) from per-child differences.}
+\small
+\input{generated/supp_linked_heldout}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Latent class models with linked diagnoses, fitted to the 8,891 children of 2016 to 2024. Four linked: developmental delay, speech or language disorder, learning disability and intellectual disability. Eight linked: those and anxiety, depression, ADHD and behavior or conduct problems. Behind four scales: BIC minus that of four scales with one normal spread.}
+\small
+\input{generated/supp_linked_fits}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{The four groups with eight linked diagnoses: each group's share of the children and its rate of each condition, from the model.}
+\small
+\input{generated/supp_linked_profiles}
+\end{table}
+
 \emph{He et al. (2026)} (doi:10.1002/gps3.70048): four groups from nine diagnoses in the 2023 survey. Our sample was \HeChildren{} children against the published \HePublished{} (\HeOverPercent\% over), and the shares of the four groups were \HeShares\% against \HePublishedShares\%, so by our rule the paper counted as not reproduced. This says nothing against the paper: the difference may lie in our reading of its sample or model. In a diagnosis logged before it was run, the published Akaike information criterion (AIC) and BIC were consistent with \HeImplied{} parameters at two to five groups, where a latent class model of nine items with no covariates has \HePlain{} (six more for every group after the first); we could not tell from the paper what the additional parameters are. None of \HeStarts{} single random starts of the model without covariates came within the tolerance (closest: \HeClosest{} points). Nothing further was run on these data.
 
 \emph{Krishnan and Orsmond (2025)} (doi:10.1007/s10803-025-07104-3): three groups from twelve adversity items among autistic youth in the 2021 and 2022 surveys. One of the twelve items, unfair treatment because of sexual orientation or gender identity, is one the paper reports using and is absent from the public files as re-released in 2025, so the analysis cannot be rerun from the files now distributed. This is no reflection on the paper.
@@ -268,6 +289,8 @@ ARI: adjusted Rand index. $^{a}$ Positive favors scales, as in Tables 2 and 3 of
 
 
 \paragraph{Supplementary Note 5. Bunching.} The score was computed on the two scales of a two-scale model with a $41\times41$ grid and on four scales with a grid of 11 points per scale, for 50 surveys per model (100 for some sweep settings and some pilot models). The real children scored \RealBunchTwo{} on two scales and \RealBunchFourWhole{} on four (Supplementary Figure S5). All 50 surveys from the four groups as fitted scored above the real children on both measures; at most 1 of 50 from a scale model with one normal spread did. Of surveys from four groups 10\% closer, \AtAboveTwoTuned{} of 100 scored at or above the real children on two scales and \AtAboveFourTuned{} of 50 on four; from two bells 40\% further apart, \AtAboveTwoBellsApart{} and \AtAboveFourBellsApart{} of 50 (Supplementary Tables S6 and S10). Three models matched on one measure only without being matched: eight groups on two scales (\AtAboveTwoEightGroups{} of 50; \AtAboveFourEightGroups{} on four), and six groups (\AtAboveFourSixGroups{} of 50; \AtAboveTwoSixGroups{} on two) and the blurred copy (\AtAboveFourBlurredCopy{} of 50; \AtAboveTwoBlurredCopy{} on two) on four. Moving the two bells apart raises bunching and lowers the pass rate, so a tightly bunched population need not replicate well as four groups.
+
+\paragraph{Supplementary Note 6. Groups with linked diagnoses.} Inside group $k$, the $m$ diagnoses of the block have probability proportional to $\exp(\sum_j a_{kj}x_j+\sum_{i<j} b_{ij}x_ix_j)$; the link terms $b_{ij}$ are the same in every group and add $m(m-1)/2$ parameters, and the other diagnoses stay independent. Fits are by expectation-maximization with a Newton step for the block, from 20 random starts of which the best five run to convergence. The plan (\texttt{docs/linked-groups-plan.md}) was committed on December 24, 2026, before any of these models was fit. It fixed the two blocks (the four developmental diagnoses; those and anxiety, depression, ADHD and behavior problems), one to ten groups, the generating models and the runs. Logged later, each before the runs it describes: the replication of the linked groups on the real children; linked groups fitted to surveys from scales and the hybrid; the replication of linked groups in simulated surveys; and 50 instead of 100 surveys for choosing $K$ under six groups, eight groups and the two bells moved apart. The replication of linked groups was first calibrated with generating models fitted once to all children: linked groups then scored \LinkedOwnOnceLow{} to \LinkedOwnOnceHigh{} in \LinkedOwnOnceN{} surveys that contained them and \LinkedThreeScalesOnceLow{} to \LinkedThreeScalesOnceHigh{} in \LinkedThreeScalesOnceN{} from three scales. Seeing that neither resembled the real children, we stopped those runs and refitted the generating models within age band and survey era, as in the paper's other replication runs; Table 4 of the paper reports these. The class models in the runs that choose $K$ under the four models added here were fitted with a compiled version of the same algorithm, which gives the same solutions.
 
 \begin{figure}[h]
 \centering

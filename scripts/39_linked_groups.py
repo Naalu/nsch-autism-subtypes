@@ -52,6 +52,25 @@ def save_fit(path, fit: LinkedLCAResult) -> None:
     np.savez_compressed(path, class_sizes=fit.class_sizes, main=fit.main, links=fit.links, block=fit.block, log_likelihood=fit.log_likelihood)
 
 
+def tables(flags: list[str], results) -> None:
+    """Collect the fits, the best model's profiles and the calibration surveys into reports/tables."""
+    fits = pd.concat([pd.read_csv(results / f"linked_fits_{block}.csv") for block in BLOCKS])
+    fits.to_csv(TABLES / "linked_fits.csv", index=False)
+    best = fits.loc[fits["bic"].idxmin()] if fits["bic"].index.is_unique else fits.sort_values("bic").iloc[0]
+    z = np.load(results / f"linked_{best['block']}_k{int(best['groups'])}.npz")
+    model = LinkedLCAResult(z["class_sizes"], z["main"], z["links"], [int(j) for j in z["block"]], np.zeros((0, len(z["class_sizes"]))), 0.0, 0, True)
+    order = np.argsort(-model.class_sizes)
+    names = pd.read_csv(REPO / "data" / "processed" / "codebook.csv").set_index("flag")["label"]
+    frame = pd.DataFrame(np.vstack([model.class_sizes[order], model.condition_rates()[order].T]), index=["Share of children", *[names[f] for f in flags]])
+    frame.columns = [f"group {g + 1}" for g in range(len(order))]
+    frame.round(4).to_csv(TABLES / "linked_profiles.csv")
+    for generator in ("linked", "threescales", "bell", "twobells"):
+        path = results / f"linked_calibration_{generator}_from000.csv"
+        if path.exists():
+            pd.read_csv(path).to_csv(TABLES / f"linked_calibration_{generator}.csv", index=False)
+    log(frame.round(2).to_string())
+
+
 def heldout(table: pd.DataFrame, flags: list[str], seed: int) -> pd.DataFrame:
     """Held-out log-likelihood of the linked four-group model minus that of each other model, with paired standard errors."""
     step13 = importlib.import_module("13_heldout_selection")
@@ -182,13 +201,16 @@ def main() -> None:
     parser = make_parser(__doc__.splitlines()[0], backend=False)
     parser.add_argument("--k-max", type=int, default=10)
     parser.add_argument("--blocks", nargs="+", choices=list(BLOCKS), default=list(BLOCKS))
-    parser.add_argument("--part", choices=("fits", "heldout", "replicate", "calibrate"), default="fits")
+    parser.add_argument("--part", choices=("fits", "heldout", "replicate", "calibrate", "tables"), default="fits")
     parser.add_argument("--generator", choices=("linked", "bell", "twobells", "threescales"), default="linked", help="with --part calibrate")
     parser.add_argument("--surveys", type=int, nargs=2, default=(0, 20), help="with --part calibrate, first survey and one past the last")
     parser.add_argument("--by-cell", action="store_true", help="with --part replicate, fit the generating model within age band and era")
     args = parser.parse_args()
     table, flags = load_analysis(MAIN_YEARS)
     X = to_flag_matrix(table, flags)
+    if args.part == "tables":
+        tables(flags, args.results)
+        return
     if args.part == "heldout":
         heldout(table, flags, args.seed).round(3).to_csv(TABLES / "linked_heldout.csv", index=False)
         return
