@@ -150,6 +150,20 @@ Mean gap in pair rates from the real survey & & 0.0026 & 0.0033 \\
 \resizebox{\textwidth}{!}{\input{generated/supp_bells}}
 \end{table}
 
+\begin{table}[h]
+\centering
+\caption{The fit comparison within each age band and survey era: BIC of the group model minus BIC of the scale model, each fitted to that cell's children alone (20 starts for groups; best of 3 for scales). Positive favors scales. These gaps were not calibrated by simulation.}
+\small
+\input{generated/supp_cells}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{The children kept (all 18 condition flags answered) against the 819 dropped for at least one blank, 2016 to 2024. Of the dropped, 606 left one question blank, most often anxiety (198).}
+\small
+\input{generated/supp_dropped}
+\end{table}
+
 \paragraph{Decisions made after results were seen.} A dated analysis plan named the clustering method, a second method, the four agreement tests with their pass mark and the comparison of a group label with a count of diagnoses. Decided after results were seen: the rule for choosing the number of groups; the switch of the second method from hierarchical clustering to $k$-means; the comparison with scale models; the calibration of every test against simulated surveys; the bunching score and its four-scale version; the two-bell and blurred-copy models; the separation sweep and its 10\% closer setting; the rule for a match; and the stricter pass mark. In a second round after drafts were read (December 2, 2026): choosing the number of groups inside simulated surveys, the two-bell sweep and its 1.4 setting, the calibration of BIC, and the eight-group model in that calibration.
 
 \paragraph{A rerun of the scale models.} The models behind each simulated survey were refitted for the second round of runs on other hardware, and the surveys from scale models changed. Passing all four tests, of 100: smooth bell \RerunSmoothBell{} (first run \PassSmoothBell), two bells \RerunTwoBells{} (\PassTwoBells), three scales \RerunThreeScales{} (\PassThreeScales), blurred copy \RerunBlurredCopy{} (\PassBlurredCopy). The group models gave the same surveys (\RerunFourGroups{} and \RerunTuned). Table~1 of the paper reports the first run; the choice-of-$K$ results in Table~2 come from the rerun.
