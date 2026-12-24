@@ -138,3 +138,24 @@ Before the reproduction: check that ACE12 is in the earlier 2021 file with yes a
 - 2022 (OSF copy, sha256 4404a3ae...0d69f511): this is already the re-release of 2025-01-31. It has no ACE12 and differs from the current Census file only in six values of K4Q01. An earlier 2022 file is still needed; step 33 stops until one is found.
 - Seen while checking 2021, before any model was fitted: among the 619 autistic youth aged 12 to 17 in that year, 6.1% have a yes on ACE12 and 40.4% on ACE11 (unfair treatment because of a health condition or disability). The paper's text gives 36.5% and 6.5% the other way round, which suggests the two labels are exchanged in the paper's text. To be confirmed with both years.
 
+### 2026-12-24: Lew and Xian 2019, steps 2 to 4 as run (steps 34 to 36)
+
+Choices made while carrying out the entry above, none of them after seeing a result they affect:
+
+- Class models are fitted on the distinct answer patterns with their counts (`fit_lca_patterns`), which is the same model as before and reproduces step 32's BIC to the decimal. The scale model was extended to take blanks, scoring a child on the items answered, so both kinds of model use all 17,170 children. Unit tests cover both.
+- Step 34 gives each class model 100 random starts, since the paper's table showed a better seven-class solution than 20 starts had found; with 100, our BIC matches the paper's at seven classes too (123,582.3), and is lower than the paper's at five (124,171.2 against 124,222.7).
+- The scale model with the lowest BIC is the three-scale model, so it generates the "scales" surveys. Two of its slopes sit at the bound of 10.
+- Simulated children have every item answered (the real sample has 2,216 children with some blank). On each survey the class models get 20 starts and the scale model the best of 3.
+- "The paper's check" is its BIC table. Three numbers from it are recorded on every survey: which number of classes from 1 to 7 has the lowest BIC, the drop in BIC from three to four classes, and the drop from four to five.
+- Step 36 uses the number of "yes" answers as the count (a blank counts as no), the class assigned by the four-class model, unpenalized logistic regression, and the same five folds for every model. Children are kept if the outcome and all thirteen covariates are answered (14,971 and 14,960 of 17,170). All thirteen of the paper's covariates are in the public file.
+
+Results:
+
+- Fit (step 34). Four classes: BIC 124,547.6. One, two and three scales: 127,321.1, 126,442.8 and 126,022.5. Four classes beat the best scale model by 1,475.
+- Replication (step 35). Split-half replication of the four classes on the real children: 0.975. On 100 surveys simulated from the four classes: 0.947 to 0.997, all passing 0.65. On 100 surveys simulated from the three scales, with no classes in them: 0.524 to 0.993, 94 passing. The real value is inside both ranges: under calibration, the check did not distinguish classes from scales.
+- The BIC table (step 35). BIC was lowest at seven classes for the real children, in 86 of 100 class surveys (six in the other 14) and in 99 of 100 scale surveys. It was never lowest at four, even when four classes generated the data. The drop from three to four classes, which the paper cites for choosing four, is 1,258 on the real children; 2,674 to 3,146 on class surveys; 1,219 to 1,499 on scale surveys. On that number the real children look like the scale surveys. The drop from four to five (376) is above both ranges (109 to 294; 67 to 291).
+- Fit gap (step 35, 50 surveys each). Four classes minus three scales: -1,475 on the real children; -4,000 to -2,912 on class surveys; -727 to -200 on scale surveys. The real gap is outside both ranges, so the fit comparison is not decided. Four classes have the lower BIC even on surveys generated from scales, which is what the cut to children with at least one adversity would do: it makes the items compete, and a scale model cannot represent that.
+- Label against count (step 36). Cross-validated log loss, any anxiety or depression: count 0.41385, class label 0.41718 (0.81% worse), both 0.41344. Both anxiety and depression: count 0.21120, label 0.21375 (1.21% worse), both 0.21138. By the rule, the label adds to the count for the first outcome (both beats count by 0.00040, standard error 0.00025) and not for the second; the count adds to the label for both.
+
+Not run, and would need its own entry: the same comparison on all 35,256 children with every item answered or at least one answer, including those with no adversity. The results above suggest the cut shapes both the classes and the fit comparison.
+

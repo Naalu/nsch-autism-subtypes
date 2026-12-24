@@ -1,0 +1,2313 @@
+data,replicate,quantity,value
+real,-1,bic 1 classes,133574.8515
+real,-1,bic 2 classes,127101.209
+real,-1,bic 3 classes,125805.9786
+real,-1,bic 4 classes,124547.556
+real,-1,bic 5 classes,124171.1774
+real,-1,bic 6 classes,123891.6948
+real,-1,bic 7 classes,123582.3246
+real,-1,lowest-BIC number of classes,7.0
+real,-1,"BIC drop, 3 to 4 classes",1258.4226
+real,-1,"BIC drop, 4 to 5 classes",376.3787
+real,-1,split-half replication,0.9754
+real,-1,"BIC, classes minus scales",-1474.9535
+classes,0,bic 1 classes,142586.8243
+classes,0,bic 2 classes,136136.0275
+classes,0,bic 3 classes,133472.0834
+classes,0,bic 4 classes,130602.4539
+classes,0,bic 5 classes,130364.9447
+classes,0,bic 6 classes,130142.1945
+classes,0,bic 7 classes,130223.9545
+classes,0,lowest-BIC number of classes,6.0
+classes,0,"BIC drop, 3 to 4 classes",2869.6295
+classes,0,"BIC drop, 4 to 5 classes",237.5092
+classes,0,split-half replication,0.9795
+classes,0,"BIC, classes minus scales",-3750.3779
+classes,1,bic 1 classes,142613.2318
+classes,1,bic 2 classes,136730.0157
+classes,1,bic 3 classes,134134.3924
+classes,1,bic 4 classes,131282.7636
+classes,1,bic 5 classes,131066.8572
+classes,1,bic 6 classes,130915.952
+classes,1,bic 7 classes,130817.8132
+classes,1,lowest-BIC number of classes,7.0
+classes,1,"BIC drop, 3 to 4 classes",2851.6288
+classes,1,"BIC drop, 4 to 5 classes",215.9064
+classes,1,split-half replication,0.984
+classes,1,"BIC, classes minus scales",-3625.9736
+classes,2,bic 1 classes,142749.1295
+classes,2,bic 2 classes,136731.7804
+classes,2,bic 3 classes,133975.537
+classes,2,bic 4 classes,130912.8179
+classes,2,bic 5 classes,130724.534
+classes,2,bic 6 classes,130557.0504
+classes,2,bic 7 classes,130528.9626
+classes,2,lowest-BIC number of classes,7.0
+classes,2,"BIC drop, 3 to 4 classes",3062.7191
+classes,2,"BIC drop, 4 to 5 classes",188.2839
+classes,2,split-half replication,0.9824
+classes,2,"BIC, classes minus scales",-3695.3935
+classes,3,bic 1 classes,140558.8402
+classes,3,bic 2 classes,134849.8521
+classes,3,bic 3 classes,132147.722
+classes,3,bic 4 classes,129328.8046
+classes,3,bic 5 classes,129125.2309
+classes,3,bic 6 classes,128956.7934
+classes,3,bic 7 classes,128873.5157
+classes,3,lowest-BIC number of classes,7.0
+classes,3,"BIC drop, 3 to 4 classes",2818.9173
+classes,3,"BIC drop, 4 to 5 classes",203.5738
+classes,3,split-half replication,0.9832
+classes,3,"BIC, classes minus scales",-3560.731
+classes,4,bic 1 classes,142012.5539
+classes,4,bic 2 classes,136252.6413
+classes,4,bic 3 classes,133503.2155
+classes,4,bic 4 classes,130403.96
+classes,4,bic 5 classes,130233.3233
+classes,4,bic 6 classes,130049.4306
+classes,4,bic 7 classes,129958.7571
+classes,4,lowest-BIC number of classes,7.0
+classes,4,"BIC drop, 3 to 4 classes",3099.2555
+classes,4,"BIC drop, 4 to 5 classes",170.6367
+classes,4,split-half replication,0.9728
+classes,4,"BIC, classes minus scales",-3770.1701
+classes,5,bic 1 classes,142619.8161
+classes,5,bic 2 classes,136211.1205
+classes,5,bic 3 classes,133549.7932
+classes,5,bic 4 classes,130557.8071
+classes,5,bic 5 classes,130300.0977
+classes,5,bic 6 classes,130178.0093
+classes,5,bic 7 classes,130173.5578
+classes,5,lowest-BIC number of classes,7.0
+classes,5,"BIC drop, 3 to 4 classes",2991.9861
+classes,5,"BIC drop, 4 to 5 classes",257.7094
+classes,5,split-half replication,0.9473
+classes,5,"BIC, classes minus scales",-3761.7949
+classes,6,bic 1 classes,141779.5397
+classes,6,bic 2 classes,136099.933
+classes,6,bic 3 classes,133432.0062
+classes,6,bic 4 classes,130603.2553
+classes,6,bic 5 classes,130378.9051
+classes,6,bic 6 classes,130170.7969
+classes,6,bic 7 classes,130015.2302
+classes,6,lowest-BIC number of classes,7.0
+classes,6,"BIC drop, 3 to 4 classes",2828.7509
+classes,6,"BIC drop, 4 to 5 classes",224.3502
+classes,6,split-half replication,0.9737
+classes,6,"BIC, classes minus scales",-3090.8186
+classes,7,bic 1 classes,141471.7478
+classes,7,bic 2 classes,135691.7476
+classes,7,bic 3 classes,133030.4771
+classes,7,bic 4 classes,130113.3977
+classes,7,bic 5 classes,129853.667
+classes,7,bic 6 classes,129614.8151
+classes,7,bic 7 classes,129486.3119
+classes,7,lowest-BIC number of classes,7.0
+classes,7,"BIC drop, 3 to 4 classes",2917.0794
+classes,7,"BIC drop, 4 to 5 classes",259.7307
+classes,7,split-half replication,0.9963
+classes,7,"BIC, classes minus scales",-3628.038
+classes,8,bic 1 classes,142173.0922
+classes,8,bic 2 classes,136623.0976
+classes,8,bic 3 classes,134034.7574
+classes,8,bic 4 classes,131184.5145
+classes,8,bic 5 classes,130930.5446
+classes,8,bic 6 classes,130747.78
+classes,8,bic 7 classes,130734.6675
+classes,8,lowest-BIC number of classes,7.0
+classes,8,"BIC drop, 3 to 4 classes",2850.2429
+classes,8,"BIC drop, 4 to 5 classes",253.9699
+classes,8,split-half replication,0.9852
+classes,8,"BIC, classes minus scales",-3607.0752
+classes,9,bic 1 classes,141215.9402
+classes,9,bic 2 classes,135276.5741
+classes,9,bic 3 classes,132574.1893
+classes,9,bic 4 classes,129714.6277
+classes,9,bic 5 classes,129560.1607
+classes,9,bic 6 classes,129461.7417
+classes,9,bic 7 classes,129199.9596
+classes,9,lowest-BIC number of classes,7.0
+classes,9,"BIC drop, 3 to 4 classes",2859.5616
+classes,9,"BIC drop, 4 to 5 classes",154.467
+classes,9,split-half replication,0.9619
+classes,9,"BIC, classes minus scales",-3665.4389
+classes,10,bic 1 classes,142400.5764
+classes,10,bic 2 classes,136411.1446
+classes,10,bic 3 classes,133488.5865
+classes,10,bic 4 classes,130600.4971
+classes,10,bic 5 classes,130427.5682
+classes,10,bic 6 classes,130311.5381
+classes,10,bic 7 classes,130195.7884
+classes,10,lowest-BIC number of classes,7.0
+classes,10,"BIC drop, 3 to 4 classes",2888.0894
+classes,10,"BIC drop, 4 to 5 classes",172.9289
+classes,10,split-half replication,0.9763
+classes,10,"BIC, classes minus scales",-3634.2566
+classes,11,bic 1 classes,142997.197
+classes,11,bic 2 classes,136980.3034
+classes,11,bic 3 classes,134248.3466
+classes,11,bic 4 classes,131102.5177
+classes,11,bic 5 classes,130938.4209
+classes,11,bic 6 classes,130797.0327
+classes,11,bic 7 classes,130768.4808
+classes,11,lowest-BIC number of classes,7.0
+classes,11,"BIC drop, 3 to 4 classes",3145.8289
+classes,11,"BIC drop, 4 to 5 classes",164.0968
+classes,11,split-half replication,0.9802
+classes,11,"BIC, classes minus scales",-3840.4952
+classes,12,bic 1 classes,142473.5138
+classes,12,bic 2 classes,136437.1333
+classes,12,bic 3 classes,133714.6296
+classes,12,bic 4 classes,130789.1076
+classes,12,bic 5 classes,130570.2502
+classes,12,bic 6 classes,130579.4029
+classes,12,bic 7 classes,130470.865
+classes,12,lowest-BIC number of classes,7.0
+classes,12,"BIC drop, 3 to 4 classes",2925.5219
+classes,12,"BIC drop, 4 to 5 classes",218.8574
+classes,12,split-half replication,0.9842
+classes,12,"BIC, classes minus scales",-3643.4728
+classes,13,bic 1 classes,141939.5763
+classes,13,bic 2 classes,135762.3517
+classes,13,bic 3 classes,133188.1554
+classes,13,bic 4 classes,130322.921
+classes,13,bic 5 classes,130102.0817
+classes,13,bic 6 classes,129930.2952
+classes,13,bic 7 classes,129872.2518
+classes,13,lowest-BIC number of classes,7.0
+classes,13,"BIC drop, 3 to 4 classes",2865.2345
+classes,13,"BIC drop, 4 to 5 classes",220.8392
+classes,13,split-half replication,0.985
+classes,13,"BIC, classes minus scales",-3618.1273
+classes,14,bic 1 classes,141603.9793
+classes,14,bic 2 classes,135418.0823
+classes,14,bic 3 classes,132761.8368
+classes,14,bic 4 classes,129737.1285
+classes,14,bic 5 classes,129471.5983
+classes,14,bic 6 classes,129278.0636
+classes,14,bic 7 classes,129110.28
+classes,14,lowest-BIC number of classes,7.0
+classes,14,"BIC drop, 3 to 4 classes",3024.7082
+classes,14,"BIC drop, 4 to 5 classes",265.5302
+classes,14,split-half replication,0.9641
+classes,14,"BIC, classes minus scales",-4000.461
+classes,15,bic 1 classes,142468.2239
+classes,15,bic 2 classes,136182.8243
+classes,15,bic 3 classes,133485.9884
+classes,15,bic 4 classes,130564.5105
+classes,15,bic 5 classes,130380.4631
+classes,15,bic 6 classes,130161.8245
+classes,15,bic 7 classes,130007.7989
+classes,15,lowest-BIC number of classes,7.0
+classes,15,"BIC drop, 3 to 4 classes",2921.4779
+classes,15,"BIC drop, 4 to 5 classes",184.0474
+classes,15,split-half replication,0.9589
+classes,15,"BIC, classes minus scales",-3614.2477
+classes,16,bic 1 classes,141778.0573
+classes,16,bic 2 classes,136082.6426
+classes,16,bic 3 classes,133423.1147
+classes,16,bic 4 classes,130473.0935
+classes,16,bic 5 classes,130216.6329
+classes,16,bic 6 classes,130042.3465
+classes,16,bic 7 classes,129925.6901
+classes,16,lowest-BIC number of classes,7.0
+classes,16,"BIC drop, 3 to 4 classes",2950.0212
+classes,16,"BIC drop, 4 to 5 classes",256.4606
+classes,16,split-half replication,0.9588
+classes,16,"BIC, classes minus scales",-3741.9832
+classes,17,bic 1 classes,140994.9626
+classes,17,bic 2 classes,135209.4834
+classes,17,bic 3 classes,132299.9285
+classes,17,bic 4 classes,129327.6269
+classes,17,bic 5 classes,129072.1724
+classes,17,bic 6 classes,128941.0692
+classes,17,bic 7 classes,128923.9287
+classes,17,lowest-BIC number of classes,7.0
+classes,17,"BIC drop, 3 to 4 classes",2972.3016
+classes,17,"BIC drop, 4 to 5 classes",255.4545
+classes,17,split-half replication,0.9887
+classes,17,"BIC, classes minus scales",-3762.5045
+classes,18,bic 1 classes,142520.6954
+classes,18,bic 2 classes,136702.7461
+classes,18,bic 3 classes,134114.2231
+classes,18,bic 4 classes,131232.6561
+classes,18,bic 5 classes,131078.4793
+classes,18,bic 6 classes,130847.94
+classes,18,bic 7 classes,130650.5573
+classes,18,lowest-BIC number of classes,7.0
+classes,18,"BIC drop, 3 to 4 classes",2881.567
+classes,18,"BIC drop, 4 to 5 classes",154.1768
+classes,18,split-half replication,0.9775
+classes,18,"BIC, classes minus scales",-3610.2783
+classes,19,bic 1 classes,142613.1627
+classes,19,bic 2 classes,136828.1872
+classes,19,bic 3 classes,134243.6381
+classes,19,bic 4 classes,131393.007
+classes,19,bic 5 classes,131219.0146
+classes,19,bic 6 classes,131061.6511
+classes,19,bic 7 classes,131040.1018
+classes,19,lowest-BIC number of classes,7.0
+classes,19,"BIC drop, 3 to 4 classes",2850.631
+classes,19,"BIC drop, 4 to 5 classes",173.9924
+classes,19,split-half replication,0.9853
+classes,19,"BIC, classes minus scales",-3553.9283
+classes,20,bic 1 classes,142406.691
+classes,20,bic 2 classes,136300.487
+classes,20,bic 3 classes,133597.8915
+classes,20,bic 4 classes,130732.6678
+classes,20,bic 5 classes,130520.9601
+classes,20,bic 6 classes,130353.3747
+classes,20,bic 7 classes,130323.0328
+classes,20,lowest-BIC number of classes,7.0
+classes,20,"BIC drop, 3 to 4 classes",2865.2237
+classes,20,"BIC drop, 4 to 5 classes",211.7077
+classes,20,split-half replication,0.9703
+classes,20,"BIC, classes minus scales",-3647.8571
+classes,21,bic 1 classes,141931.0087
+classes,21,bic 2 classes,136110.3571
+classes,21,bic 3 classes,133391.342
+classes,21,bic 4 classes,130547.2291
+classes,21,bic 5 classes,130319.4134
+classes,21,bic 6 classes,130140.6358
+classes,21,bic 7 classes,129992.7291
+classes,21,lowest-BIC number of classes,7.0
+classes,21,"BIC drop, 3 to 4 classes",2844.1129
+classes,21,"BIC drop, 4 to 5 classes",227.8157
+classes,21,split-half replication,0.9925
+classes,21,"BIC, classes minus scales",-3697.3263
+classes,22,bic 1 classes,142047.9344
+classes,22,bic 2 classes,136386.7316
+classes,22,bic 3 classes,133701.7434
+classes,22,bic 4 classes,130920.7907
+classes,22,bic 5 classes,130722.3192
+classes,22,bic 6 classes,130545.9801
+classes,22,bic 7 classes,130415.7358
+classes,22,lowest-BIC number of classes,7.0
+classes,22,"BIC drop, 3 to 4 classes",2780.9527
+classes,22,"BIC drop, 4 to 5 classes",198.4715
+classes,22,split-half replication,0.9617
+classes,22,"BIC, classes minus scales",-3478.3431
+classes,23,bic 1 classes,142294.8754
+classes,23,bic 2 classes,136421.9305
+classes,23,bic 3 classes,133740.6526
+classes,23,bic 4 classes,130916.1508
+classes,23,bic 5 classes,130679.0323
+classes,23,bic 6 classes,130453.8804
+classes,23,bic 7 classes,130332.6584
+classes,23,lowest-BIC number of classes,7.0
+classes,23,"BIC drop, 3 to 4 classes",2824.5018
+classes,23,"BIC drop, 4 to 5 classes",237.1185
+classes,23,split-half replication,0.9602
+classes,23,"BIC, classes minus scales",-3660.1767
+classes,24,bic 1 classes,142605.5163
+classes,24,bic 2 classes,136673.0781
+classes,24,bic 3 classes,134076.1159
+classes,24,bic 4 classes,131155.4284
+classes,24,bic 5 classes,130927.0558
+classes,24,bic 6 classes,130738.0906
+classes,24,bic 7 classes,130772.9537
+classes,24,lowest-BIC number of classes,6.0
+classes,24,"BIC drop, 3 to 4 classes",2920.6875
+classes,24,"BIC drop, 4 to 5 classes",228.3726
+classes,24,split-half replication,0.9611
+classes,24,"BIC, classes minus scales",-3667.5808
+classes,25,bic 1 classes,142811.3355
+classes,25,bic 2 classes,136726.4996
+classes,25,bic 3 classes,134105.9666
+classes,25,bic 4 classes,131276.1484
+classes,25,bic 5 classes,131067.6196
+classes,25,bic 6 classes,130869.8815
+classes,25,bic 7 classes,130728.655
+classes,25,lowest-BIC number of classes,7.0
+classes,25,"BIC drop, 3 to 4 classes",2829.8182
+classes,25,"BIC drop, 4 to 5 classes",208.5287
+classes,25,split-half replication,0.9745
+classes,25,"BIC, classes minus scales",-3648.1513
+classes,26,bic 1 classes,141581.2731
+classes,26,bic 2 classes,135488.4491
+classes,26,bic 3 classes,132830.618
+classes,26,bic 4 classes,129915.651
+classes,26,bic 5 classes,129644.9267
+classes,26,bic 6 classes,129452.8133
+classes,26,bic 7 classes,129320.8426
+classes,26,lowest-BIC number of classes,7.0
+classes,26,"BIC drop, 3 to 4 classes",2914.967
+classes,26,"BIC drop, 4 to 5 classes",270.7242
+classes,26,split-half replication,0.9955
+classes,26,"BIC, classes minus scales",-3757.3739
+classes,27,bic 1 classes,141777.7372
+classes,27,bic 2 classes,135660.2436
+classes,27,bic 3 classes,133020.1316
+classes,27,bic 4 classes,130090.3206
+classes,27,bic 5 classes,129906.2726
+classes,27,bic 6 classes,129729.004
+classes,27,bic 7 classes,129700.9392
+classes,27,lowest-BIC number of classes,7.0
+classes,27,"BIC drop, 3 to 4 classes",2929.8109
+classes,27,"BIC drop, 4 to 5 classes",184.048
+classes,27,split-half replication,0.9753
+classes,27,"BIC, classes minus scales",-3635.3842
+classes,28,bic 1 classes,142203.3408
+classes,28,bic 2 classes,136346.7447
+classes,28,bic 3 classes,133602.4311
+classes,28,bic 4 classes,130658.7497
+classes,28,bic 5 classes,130497.4645
+classes,28,bic 6 classes,130264.9743
+classes,28,bic 7 classes,130159.7064
+classes,28,lowest-BIC number of classes,7.0
+classes,28,"BIC drop, 3 to 4 classes",2943.6813
+classes,28,"BIC drop, 4 to 5 classes",161.2852
+classes,28,split-half replication,0.9663
+classes,28,"BIC, classes minus scales",-3673.4915
+classes,29,bic 1 classes,141911.7414
+classes,29,bic 2 classes,135593.9234
+classes,29,bic 3 classes,132868.4237
+classes,29,bic 4 classes,130194.2671
+classes,29,bic 5 classes,130020.2414
+classes,29,bic 6 classes,129833.4971
+classes,29,bic 7 classes,129836.5314
+classes,29,lowest-BIC number of classes,6.0
+classes,29,"BIC drop, 3 to 4 classes",2674.1566
+classes,29,"BIC drop, 4 to 5 classes",174.0257
+classes,29,split-half replication,0.9531
+classes,29,"BIC, classes minus scales",-3029.9824
+classes,30,bic 1 classes,141886.2242
+classes,30,bic 2 classes,135845.6406
+classes,30,bic 3 classes,133055.2495
+classes,30,bic 4 classes,130128.9147
+classes,30,bic 5 classes,129923.1822
+classes,30,bic 6 classes,129715.7753
+classes,30,bic 7 classes,129607.1082
+classes,30,lowest-BIC number of classes,7.0
+classes,30,"BIC drop, 3 to 4 classes",2926.3348
+classes,30,"BIC drop, 4 to 5 classes",205.7325
+classes,30,split-half replication,0.9608
+classes,30,"BIC, classes minus scales",-3688.4943
+classes,31,bic 1 classes,142335.7842
+classes,31,bic 2 classes,136529.1634
+classes,31,bic 3 classes,133911.4
+classes,31,bic 4 classes,131106.0288
+classes,31,bic 5 classes,130860.5197
+classes,31,bic 6 classes,130698.008
+classes,31,bic 7 classes,130520.5272
+classes,31,lowest-BIC number of classes,7.0
+classes,31,"BIC drop, 3 to 4 classes",2805.3712
+classes,31,"BIC drop, 4 to 5 classes",245.5091
+classes,31,split-half replication,0.9842
+classes,31,"BIC, classes minus scales",-3628.8296
+classes,32,bic 1 classes,142024.3159
+classes,32,bic 2 classes,136035.8715
+classes,32,bic 3 classes,133256.4403
+classes,32,bic 4 classes,130360.1178
+classes,32,bic 5 classes,130132.989
+classes,32,bic 6 classes,129945.3678
+classes,32,bic 7 classes,129775.0349
+classes,32,lowest-BIC number of classes,7.0
+classes,32,"BIC drop, 3 to 4 classes",2896.3226
+classes,32,"BIC drop, 4 to 5 classes",227.1288
+classes,32,split-half replication,0.9936
+classes,32,"BIC, classes minus scales",-3717.9325
+classes,33,bic 1 classes,141966.1678
+classes,33,bic 2 classes,135933.1489
+classes,33,bic 3 classes,133277.8188
+classes,33,bic 4 classes,130329.8431
+classes,33,bic 5 classes,130119.0452
+classes,33,bic 6 classes,129901.675
+classes,33,bic 7 classes,129905.6788
+classes,33,lowest-BIC number of classes,6.0
+classes,33,"BIC drop, 3 to 4 classes",2947.9757
+classes,33,"BIC drop, 4 to 5 classes",210.7979
+classes,33,split-half replication,0.9766
+classes,33,"BIC, classes minus scales",-3645.8892
+classes,34,bic 1 classes,141337.6517
+classes,34,bic 2 classes,135340.5565
+classes,34,bic 3 classes,132509.7395
+classes,34,bic 4 classes,129698.6539
+classes,34,bic 5 classes,129455.2098
+classes,34,bic 6 classes,129239.107
+classes,34,bic 7 classes,129094.7629
+classes,34,lowest-BIC number of classes,7.0
+classes,34,"BIC drop, 3 to 4 classes",2811.0857
+classes,34,"BIC drop, 4 to 5 classes",243.444
+classes,34,split-half replication,0.9863
+classes,34,"BIC, classes minus scales",-3278.5363
+classes,35,bic 1 classes,141231.7989
+classes,35,bic 2 classes,135656.279
+classes,35,bic 3 classes,132966.3719
+classes,35,bic 4 classes,129964.5513
+classes,35,bic 5 classes,129743.7391
+classes,35,bic 6 classes,129552.0032
+classes,35,bic 7 classes,129396.871
+classes,35,lowest-BIC number of classes,7.0
+classes,35,"BIC drop, 3 to 4 classes",3001.8206
+classes,35,"BIC drop, 4 to 5 classes",220.8122
+classes,35,split-half replication,0.9869
+classes,35,"BIC, classes minus scales",-3178.0514
+classes,36,bic 1 classes,140850.315
+classes,36,bic 2 classes,135072.2258
+classes,36,bic 3 classes,132334.1752
+classes,36,bic 4 classes,129509.6809
+classes,36,bic 5 classes,129285.7694
+classes,36,bic 6 classes,129230.3296
+classes,36,bic 7 classes,128943.5165
+classes,36,lowest-BIC number of classes,7.0
+classes,36,"BIC drop, 3 to 4 classes",2824.4943
+classes,36,"BIC drop, 4 to 5 classes",223.9115
+classes,36,split-half replication,0.9712
+classes,36,"BIC, classes minus scales",-3580.1638
+classes,37,bic 1 classes,142002.8698
+classes,37,bic 2 classes,136211.6159
+classes,37,bic 3 classes,133496.2839
+classes,37,bic 4 classes,130671.3448
+classes,37,bic 5 classes,130443.2881
+classes,37,bic 6 classes,130260.2457
+classes,37,bic 7 classes,130153.2781
+classes,37,lowest-BIC number of classes,7.0
+classes,37,"BIC drop, 3 to 4 classes",2824.939
+classes,37,"BIC drop, 4 to 5 classes",228.0568
+classes,37,split-half replication,0.9744
+classes,37,"BIC, classes minus scales",-2912.1257
+classes,38,bic 1 classes,142179.3737
+classes,38,bic 2 classes,136142.1432
+classes,38,bic 3 classes,133489.1609
+classes,38,bic 4 classes,130588.6149
+classes,38,bic 5 classes,130338.3054
+classes,38,bic 6 classes,130161.2129
+classes,38,bic 7 classes,130074.3657
+classes,38,lowest-BIC number of classes,7.0
+classes,38,"BIC drop, 3 to 4 classes",2900.546
+classes,38,"BIC drop, 4 to 5 classes",250.3094
+classes,38,split-half replication,0.9751
+classes,38,"BIC, classes minus scales",-3762.944
+classes,39,bic 1 classes,142063.4011
+classes,39,bic 2 classes,136213.0679
+classes,39,bic 3 classes,133423.5314
+classes,39,bic 4 classes,130542.0805
+classes,39,bic 5 classes,130333.6075
+classes,39,bic 6 classes,130181.7362
+classes,39,bic 7 classes,130027.0775
+classes,39,lowest-BIC number of classes,7.0
+classes,39,"BIC drop, 3 to 4 classes",2881.4509
+classes,39,"BIC drop, 4 to 5 classes",208.473
+classes,39,split-half replication,0.9724
+classes,39,"BIC, classes minus scales",-3649.0126
+classes,40,bic 1 classes,142291.9243
+classes,40,bic 2 classes,136620.4265
+classes,40,bic 3 classes,133986.8976
+classes,40,bic 4 classes,131212.1432
+classes,40,bic 5 classes,130941.7957
+classes,40,bic 6 classes,130720.4615
+classes,40,bic 7 classes,130601.8191
+classes,40,lowest-BIC number of classes,7.0
+classes,40,"BIC drop, 3 to 4 classes",2774.7544
+classes,40,"BIC drop, 4 to 5 classes",270.3475
+classes,40,split-half replication,0.9517
+classes,40,"BIC, classes minus scales",-3587.2377
+classes,41,bic 1 classes,143092.9998
+classes,41,bic 2 classes,137001.7171
+classes,41,bic 3 classes,134317.1452
+classes,41,bic 4 classes,131577.9051
+classes,41,bic 5 classes,131376.8928
+classes,41,bic 6 classes,131232.551
+classes,41,bic 7 classes,131126.0656
+classes,41,lowest-BIC number of classes,7.0
+classes,41,"BIC drop, 3 to 4 classes",2739.2401
+classes,41,"BIC drop, 4 to 5 classes",201.0124
+classes,41,split-half replication,0.9923
+classes,41,"BIC, classes minus scales",-3534.3473
+classes,42,bic 1 classes,141833.3787
+classes,42,bic 2 classes,135604.5666
+classes,42,bic 3 classes,132982.4894
+classes,42,bic 4 classes,130040.7841
+classes,42,bic 5 classes,129764.6229
+classes,42,bic 6 classes,129592.136
+classes,42,bic 7 classes,129454.7444
+classes,42,lowest-BIC number of classes,7.0
+classes,42,"BIC drop, 3 to 4 classes",2941.7054
+classes,42,"BIC drop, 4 to 5 classes",276.1612
+classes,42,split-half replication,0.963
+classes,42,"BIC, classes minus scales",-3800.3727
+classes,43,bic 1 classes,142837.1972
+classes,43,bic 2 classes,137119.8931
+classes,43,bic 3 classes,134617.3395
+classes,43,bic 4 classes,131798.2108
+classes,43,bic 5 classes,131617.9927
+classes,43,bic 6 classes,131387.9765
+classes,43,bic 7 classes,131467.97
+classes,43,lowest-BIC number of classes,6.0
+classes,43,"BIC drop, 3 to 4 classes",2819.1286
+classes,43,"BIC drop, 4 to 5 classes",180.2181
+classes,43,split-half replication,0.9791
+classes,43,"BIC, classes minus scales",-3491.5445
+classes,44,bic 1 classes,141767.6927
+classes,44,bic 2 classes,135777.6044
+classes,44,bic 3 classes,133155.8504
+classes,44,bic 4 classes,130276.8376
+classes,44,bic 5 classes,130106.3154
+classes,44,bic 6 classes,129897.5909
+classes,44,bic 7 classes,129765.1278
+classes,44,lowest-BIC number of classes,7.0
+classes,44,"BIC drop, 3 to 4 classes",2879.0128
+classes,44,"BIC drop, 4 to 5 classes",170.5221
+classes,44,split-half replication,0.9704
+classes,44,"BIC, classes minus scales",-3575.193
+classes,45,bic 1 classes,142905.2956
+classes,45,bic 2 classes,136472.9061
+classes,45,bic 3 classes,133778.6699
+classes,45,bic 4 classes,130808.2181
+classes,45,bic 5 classes,130608.4446
+classes,45,bic 6 classes,130570.2426
+classes,45,bic 7 classes,130559.79
+classes,45,lowest-BIC number of classes,7.0
+classes,45,"BIC drop, 3 to 4 classes",2970.4518
+classes,45,"BIC drop, 4 to 5 classes",199.7735
+classes,45,split-half replication,0.9766
+classes,45,"BIC, classes minus scales",-3307.254
+classes,46,bic 1 classes,142012.9483
+classes,46,bic 2 classes,136147.3717
+classes,46,bic 3 classes,133460.4312
+classes,46,bic 4 classes,130628.3407
+classes,46,bic 5 classes,130416.5036
+classes,46,bic 6 classes,130257.5419
+classes,46,bic 7 classes,130232.4135
+classes,46,lowest-BIC number of classes,7.0
+classes,46,"BIC drop, 3 to 4 classes",2832.0905
+classes,46,"BIC drop, 4 to 5 classes",211.8371
+classes,46,split-half replication,0.9625
+classes,46,"BIC, classes minus scales",-3562.3382
+classes,47,bic 1 classes,142106.0573
+classes,47,bic 2 classes,136208.0046
+classes,47,bic 3 classes,133428.9099
+classes,47,bic 4 classes,130488.1802
+classes,47,bic 5 classes,130291.0621
+classes,47,bic 6 classes,130219.3782
+classes,47,bic 7 classes,130089.5123
+classes,47,lowest-BIC number of classes,7.0
+classes,47,"BIC drop, 3 to 4 classes",2940.7297
+classes,47,"BIC drop, 4 to 5 classes",197.1181
+classes,47,split-half replication,0.9836
+classes,47,"BIC, classes minus scales",-3741.788
+classes,48,bic 1 classes,142111.9001
+classes,48,bic 2 classes,136052.0235
+classes,48,bic 3 classes,133281.9841
+classes,48,bic 4 classes,130322.7387
+classes,48,bic 5 classes,130120.7795
+classes,48,bic 6 classes,129957.3024
+classes,48,bic 7 classes,129912.4896
+classes,48,lowest-BIC number of classes,7.0
+classes,48,"BIC drop, 3 to 4 classes",2959.2454
+classes,48,"BIC drop, 4 to 5 classes",201.9592
+classes,48,split-half replication,0.962
+classes,48,"BIC, classes minus scales",-3748.4614
+classes,49,bic 1 classes,142041.1384
+classes,49,bic 2 classes,135868.9492
+classes,49,bic 3 classes,133254.5601
+classes,49,bic 4 classes,130349.2073
+classes,49,bic 5 classes,130155.6667
+classes,49,bic 6 classes,129937.3422
+classes,49,bic 7 classes,129907.5893
+classes,49,lowest-BIC number of classes,7.0
+classes,49,"BIC drop, 3 to 4 classes",2905.3529
+classes,49,"BIC drop, 4 to 5 classes",193.5406
+classes,49,split-half replication,0.9827
+classes,49,"BIC, classes minus scales",-3635.0163
+classes,50,bic 1 classes,141722.8767
+classes,50,bic 2 classes,135984.4015
+classes,50,bic 3 classes,133277.1062
+classes,50,bic 4 classes,130418.1184
+classes,50,bic 5 classes,130177.249
+classes,50,bic 6 classes,129955.0296
+classes,50,bic 7 classes,129840.3059
+classes,50,lowest-BIC number of classes,7.0
+classes,50,"BIC drop, 3 to 4 classes",2858.9878
+classes,50,"BIC drop, 4 to 5 classes",240.8693
+classes,50,split-half replication,0.9698
+classes,51,bic 1 classes,142635.0732
+classes,51,bic 2 classes,136685.6212
+classes,51,bic 3 classes,133812.1066
+classes,51,bic 4 classes,131101.4582
+classes,51,bic 5 classes,130876.2618
+classes,51,bic 6 classes,130695.735
+classes,51,bic 7 classes,130705.4462
+classes,51,lowest-BIC number of classes,6.0
+classes,51,"BIC drop, 3 to 4 classes",2710.6484
+classes,51,"BIC drop, 4 to 5 classes",225.1963
+classes,51,split-half replication,0.9813
+classes,52,bic 1 classes,142019.6595
+classes,52,bic 2 classes,135813.2608
+classes,52,bic 3 classes,133025.6348
+classes,52,bic 4 classes,130045.2796
+classes,52,bic 5 classes,129861.2112
+classes,52,bic 6 classes,129676.4827
+classes,52,bic 7 classes,129661.9129
+classes,52,lowest-BIC number of classes,7.0
+classes,52,"BIC drop, 3 to 4 classes",2980.3552
+classes,52,"BIC drop, 4 to 5 classes",184.0684
+classes,52,split-half replication,0.976
+classes,53,bic 1 classes,142316.8468
+classes,53,bic 2 classes,136337.2283
+classes,53,bic 3 classes,133806.5785
+classes,53,bic 4 classes,130861.6332
+classes,53,bic 5 classes,130633.9076
+classes,53,bic 6 classes,130481.6774
+classes,53,bic 7 classes,130359.0566
+classes,53,lowest-BIC number of classes,7.0
+classes,53,"BIC drop, 3 to 4 classes",2944.9453
+classes,53,"BIC drop, 4 to 5 classes",227.7256
+classes,53,split-half replication,0.9791
+classes,54,bic 1 classes,142176.7556
+classes,54,bic 2 classes,135831.9932
+classes,54,bic 3 classes,133137.3386
+classes,54,bic 4 classes,129998.8173
+classes,54,bic 5 classes,129821.9849
+classes,54,bic 6 classes,129628.7557
+classes,54,bic 7 classes,129710.2251
+classes,54,lowest-BIC number of classes,6.0
+classes,54,"BIC drop, 3 to 4 classes",3138.5212
+classes,54,"BIC drop, 4 to 5 classes",176.8325
+classes,54,split-half replication,0.9715
+classes,55,bic 1 classes,143534.1511
+classes,55,bic 2 classes,137014.8447
+classes,55,bic 3 classes,134444.2139
+classes,55,bic 4 classes,131403.7871
+classes,55,bic 5 classes,131207.9464
+classes,55,bic 6 classes,131006.9651
+classes,55,bic 7 classes,130877.7608
+classes,55,lowest-BIC number of classes,7.0
+classes,55,"BIC drop, 3 to 4 classes",3040.4268
+classes,55,"BIC drop, 4 to 5 classes",195.8407
+classes,55,split-half replication,0.9947
+classes,56,bic 1 classes,142377.4755
+classes,56,bic 2 classes,136622.7774
+classes,56,bic 3 classes,134034.3175
+classes,56,bic 4 classes,131096.6494
+classes,56,bic 5 classes,130875.0854
+classes,56,bic 6 classes,130687.0148
+classes,56,bic 7 classes,130543.0693
+classes,56,lowest-BIC number of classes,7.0
+classes,56,"BIC drop, 3 to 4 classes",2937.668
+classes,56,"BIC drop, 4 to 5 classes",221.564
+classes,56,split-half replication,0.9879
+classes,57,bic 1 classes,142421.6574
+classes,57,bic 2 classes,136477.3615
+classes,57,bic 3 classes,133684.389
+classes,57,bic 4 classes,130604.9697
+classes,57,bic 5 classes,130426.1733
+classes,57,bic 6 classes,130259.8208
+classes,57,bic 7 classes,130343.1846
+classes,57,lowest-BIC number of classes,6.0
+classes,57,"BIC drop, 3 to 4 classes",3079.4193
+classes,57,"BIC drop, 4 to 5 classes",178.7964
+classes,57,split-half replication,0.9738
+classes,58,bic 1 classes,142044.4307
+classes,58,bic 2 classes,135668.0884
+classes,58,bic 3 classes,133099.3895
+classes,58,bic 4 classes,130181.2704
+classes,58,bic 5 classes,129943.791
+classes,58,bic 6 classes,129776.9613
+classes,58,bic 7 classes,129665.8977
+classes,58,lowest-BIC number of classes,7.0
+classes,58,"BIC drop, 3 to 4 classes",2918.1191
+classes,58,"BIC drop, 4 to 5 classes",237.4794
+classes,58,split-half replication,0.9811
+classes,59,bic 1 classes,142290.3801
+classes,59,bic 2 classes,136075.7743
+classes,59,bic 3 classes,133295.6191
+classes,59,bic 4 classes,130426.308
+classes,59,bic 5 classes,130273.2319
+classes,59,bic 6 classes,130095.1455
+classes,59,bic 7 classes,130008.3672
+classes,59,lowest-BIC number of classes,7.0
+classes,59,"BIC drop, 3 to 4 classes",2869.3111
+classes,59,"BIC drop, 4 to 5 classes",153.0761
+classes,59,split-half replication,0.9809
+classes,60,bic 1 classes,141665.0469
+classes,60,bic 2 classes,135901.7995
+classes,60,bic 3 classes,133140.862
+classes,60,bic 4 classes,130202.3434
+classes,60,bic 5 classes,130006.8954
+classes,60,bic 6 classes,129827.114
+classes,60,bic 7 classes,129832.4098
+classes,60,lowest-BIC number of classes,6.0
+classes,60,"BIC drop, 3 to 4 classes",2938.5186
+classes,60,"BIC drop, 4 to 5 classes",195.4479
+classes,60,split-half replication,0.978
+classes,61,bic 1 classes,142326.1945
+classes,61,bic 2 classes,136204.4103
+classes,61,bic 3 classes,133504.0165
+classes,61,bic 4 classes,130446.8645
+classes,61,bic 5 classes,130215.4179
+classes,61,bic 6 classes,130051.0334
+classes,61,bic 7 classes,130026.752
+classes,61,lowest-BIC number of classes,7.0
+classes,61,"BIC drop, 3 to 4 classes",3057.152
+classes,61,"BIC drop, 4 to 5 classes",231.4466
+classes,61,split-half replication,0.9716
+classes,62,bic 1 classes,142585.2597
+classes,62,bic 2 classes,136261.1565
+classes,62,bic 3 classes,133583.346
+classes,62,bic 4 classes,130882.45
+classes,62,bic 5 classes,130654.5312
+classes,62,bic 6 classes,130445.488
+classes,62,bic 7 classes,130474.6613
+classes,62,lowest-BIC number of classes,6.0
+classes,62,"BIC drop, 3 to 4 classes",2700.896
+classes,62,"BIC drop, 4 to 5 classes",227.9188
+classes,62,split-half replication,0.9568
+classes,63,bic 1 classes,142528.1123
+classes,63,bic 2 classes,136289.7735
+classes,63,bic 3 classes,133595.269
+classes,63,bic 4 classes,130693.3575
+classes,63,bic 5 classes,130497.4202
+classes,63,bic 6 classes,130284.8146
+classes,63,bic 7 classes,130160.1026
+classes,63,lowest-BIC number of classes,7.0
+classes,63,"BIC drop, 3 to 4 classes",2901.9114
+classes,63,"BIC drop, 4 to 5 classes",195.9374
+classes,63,split-half replication,0.9705
+classes,64,bic 1 classes,141749.8844
+classes,64,bic 2 classes,135601.3982
+classes,64,bic 3 classes,132997.7118
+classes,64,bic 4 classes,129956.6255
+classes,64,bic 5 classes,129780.3917
+classes,64,bic 6 classes,129566.7066
+classes,64,bic 7 classes,129420.7355
+classes,64,lowest-BIC number of classes,7.0
+classes,64,"BIC drop, 3 to 4 classes",3041.0862
+classes,64,"BIC drop, 4 to 5 classes",176.2339
+classes,64,split-half replication,0.9653
+classes,65,bic 1 classes,142885.0959
+classes,65,bic 2 classes,136988.4686
+classes,65,bic 3 classes,134540.6533
+classes,65,bic 4 classes,131652.5416
+classes,65,bic 5 classes,131439.7829
+classes,65,bic 6 classes,131218.824
+classes,65,bic 7 classes,131104.5498
+classes,65,lowest-BIC number of classes,7.0
+classes,65,"BIC drop, 3 to 4 classes",2888.1117
+classes,65,"BIC drop, 4 to 5 classes",212.7587
+classes,65,split-half replication,0.9682
+classes,66,bic 1 classes,142089.6151
+classes,66,bic 2 classes,136176.1555
+classes,66,bic 3 classes,133509.278
+classes,66,bic 4 classes,130586.0116
+classes,66,bic 5 classes,130398.8781
+classes,66,bic 6 classes,130241.371
+classes,66,bic 7 classes,130101.8639
+classes,66,lowest-BIC number of classes,7.0
+classes,66,"BIC drop, 3 to 4 classes",2923.2663
+classes,66,"BIC drop, 4 to 5 classes",187.1335
+classes,66,split-half replication,0.9612
+classes,67,bic 1 classes,143702.6555
+classes,67,bic 2 classes,137363.5329
+classes,67,bic 3 classes,134748.3025
+classes,67,bic 4 classes,131749.4695
+classes,67,bic 5 classes,131609.3715
+classes,67,bic 6 classes,131321.5771
+classes,67,bic 7 classes,131394.2483
+classes,67,lowest-BIC number of classes,6.0
+classes,67,"BIC drop, 3 to 4 classes",2998.833
+classes,67,"BIC drop, 4 to 5 classes",140.098
+classes,67,split-half replication,0.9816
+classes,68,bic 1 classes,142325.5313
+classes,68,bic 2 classes,136414.5427
+classes,68,bic 3 classes,133646.0339
+classes,68,bic 4 classes,130584.4445
+classes,68,bic 5 classes,130384.119
+classes,68,bic 6 classes,130207.9491
+classes,68,bic 7 classes,130125.1267
+classes,68,lowest-BIC number of classes,7.0
+classes,68,"BIC drop, 3 to 4 classes",3061.5895
+classes,68,"BIC drop, 4 to 5 classes",200.3255
+classes,68,split-half replication,0.995
+classes,69,bic 1 classes,142198.223
+classes,69,bic 2 classes,136204.9335
+classes,69,bic 3 classes,133438.7235
+classes,69,bic 4 classes,130411.7613
+classes,69,bic 5 classes,130231.9132
+classes,69,bic 6 classes,130173.8079
+classes,69,bic 7 classes,129926.2895
+classes,69,lowest-BIC number of classes,7.0
+classes,69,"BIC drop, 3 to 4 classes",3026.9622
+classes,69,"BIC drop, 4 to 5 classes",179.8481
+classes,69,split-half replication,0.9781
+classes,70,bic 1 classes,142600.6866
+classes,70,bic 2 classes,136681.5757
+classes,70,bic 3 classes,134056.0077
+classes,70,bic 4 classes,131027.1007
+classes,70,bic 5 classes,130834.3136
+classes,70,bic 6 classes,130642.3901
+classes,70,bic 7 classes,130617.9605
+classes,70,lowest-BIC number of classes,7.0
+classes,70,"BIC drop, 3 to 4 classes",3028.907
+classes,70,"BIC drop, 4 to 5 classes",192.7871
+classes,70,split-half replication,0.969
+classes,71,bic 1 classes,141408.4279
+classes,71,bic 2 classes,135437.2655
+classes,71,bic 3 classes,132777.6687
+classes,71,bic 4 classes,129818.5732
+classes,71,bic 5 classes,129591.6471
+classes,71,bic 6 classes,129422.1196
+classes,71,bic 7 classes,129347.7529
+classes,71,lowest-BIC number of classes,7.0
+classes,71,"BIC drop, 3 to 4 classes",2959.0955
+classes,71,"BIC drop, 4 to 5 classes",226.9261
+classes,71,split-half replication,0.9725
+classes,72,bic 1 classes,141686.6394
+classes,72,bic 2 classes,135727.2941
+classes,72,bic 3 classes,133032.4134
+classes,72,bic 4 classes,130250.079
+classes,72,bic 5 classes,130017.7605
+classes,72,bic 6 classes,129901.6395
+classes,72,bic 7 classes,129873.7997
+classes,72,lowest-BIC number of classes,7.0
+classes,72,"BIC drop, 3 to 4 classes",2782.3344
+classes,72,"BIC drop, 4 to 5 classes",232.3185
+classes,72,split-half replication,0.9831
+classes,73,bic 1 classes,141347.4454
+classes,73,bic 2 classes,135545.6519
+classes,73,bic 3 classes,132858.2092
+classes,73,bic 4 classes,130052.3186
+classes,73,bic 5 classes,129826.7228
+classes,73,bic 6 classes,129635.2084
+classes,73,bic 7 classes,129599.0391
+classes,73,lowest-BIC number of classes,7.0
+classes,73,"BIC drop, 3 to 4 classes",2805.8906
+classes,73,"BIC drop, 4 to 5 classes",225.5959
+classes,73,split-half replication,0.9845
+classes,74,bic 1 classes,142119.1611
+classes,74,bic 2 classes,136216.6625
+classes,74,bic 3 classes,133545.6757
+classes,74,bic 4 classes,130650.2329
+classes,74,bic 5 classes,130356.6209
+classes,74,bic 6 classes,130150.8358
+classes,74,bic 7 classes,130122.3623
+classes,74,lowest-BIC number of classes,7.0
+classes,74,"BIC drop, 3 to 4 classes",2895.4427
+classes,74,"BIC drop, 4 to 5 classes",293.6121
+classes,74,split-half replication,0.9816
+classes,75,bic 1 classes,142646.1311
+classes,75,bic 2 classes,136744.777
+classes,75,bic 3 classes,133956.2209
+classes,75,bic 4 classes,131182.2377
+classes,75,bic 5 classes,131016.7017
+classes,75,bic 6 classes,130914.6105
+classes,75,bic 7 classes,130886.2555
+classes,75,lowest-BIC number of classes,7.0
+classes,75,"BIC drop, 3 to 4 classes",2773.9832
+classes,75,"BIC drop, 4 to 5 classes",165.536
+classes,75,split-half replication,0.9747
+classes,76,bic 1 classes,141479.8155
+classes,76,bic 2 classes,135786.6142
+classes,76,bic 3 classes,133122.7001
+classes,76,bic 4 classes,130293.1374
+classes,76,bic 5 classes,130146.1814
+classes,76,bic 6 classes,130031.3757
+classes,76,bic 7 classes,129799.986
+classes,76,lowest-BIC number of classes,7.0
+classes,76,"BIC drop, 3 to 4 classes",2829.5627
+classes,76,"BIC drop, 4 to 5 classes",146.956
+classes,76,split-half replication,0.9703
+classes,77,bic 1 classes,143459.0943
+classes,77,bic 2 classes,137110.5255
+classes,77,bic 3 classes,134505.533
+classes,77,bic 4 classes,131647.3005
+classes,77,bic 5 classes,131440.6529
+classes,77,bic 6 classes,131273.2248
+classes,77,bic 7 classes,131245.6493
+classes,77,lowest-BIC number of classes,7.0
+classes,77,"BIC drop, 3 to 4 classes",2858.2326
+classes,77,"BIC drop, 4 to 5 classes",206.6475
+classes,77,split-half replication,0.9543
+classes,78,bic 1 classes,142211.4722
+classes,78,bic 2 classes,136148.5806
+classes,78,bic 3 classes,133281.1833
+classes,78,bic 4 classes,130325.0758
+classes,78,bic 5 classes,130120.5395
+classes,78,bic 6 classes,129959.3427
+classes,78,bic 7 classes,129824.2441
+classes,78,lowest-BIC number of classes,7.0
+classes,78,"BIC drop, 3 to 4 classes",2956.1075
+classes,78,"BIC drop, 4 to 5 classes",204.5363
+classes,78,split-half replication,0.9835
+classes,79,bic 1 classes,142215.2673
+classes,79,bic 2 classes,136221.1835
+classes,79,bic 3 classes,133390.1769
+classes,79,bic 4 classes,130492.9946
+classes,79,bic 5 classes,130259.8213
+classes,79,bic 6 classes,130123.0498
+classes,79,bic 7 classes,130095.2746
+classes,79,lowest-BIC number of classes,7.0
+classes,79,"BIC drop, 3 to 4 classes",2897.1822
+classes,79,"BIC drop, 4 to 5 classes",233.1733
+classes,79,split-half replication,0.9484
+classes,80,bic 1 classes,141881.4935
+classes,80,bic 2 classes,135479.49
+classes,80,bic 3 classes,132788.7054
+classes,80,bic 4 classes,129787.002
+classes,80,bic 5 classes,129595.6078
+classes,80,bic 6 classes,129420.4087
+classes,80,bic 7 classes,129306.5214
+classes,80,lowest-BIC number of classes,7.0
+classes,80,"BIC drop, 3 to 4 classes",3001.7034
+classes,80,"BIC drop, 4 to 5 classes",191.3942
+classes,80,split-half replication,0.9791
+classes,81,bic 1 classes,143052.9489
+classes,81,bic 2 classes,137156.9816
+classes,81,bic 3 classes,134427.205
+classes,81,bic 4 classes,131535.4676
+classes,81,bic 5 classes,131282.0298
+classes,81,bic 6 classes,131116.5063
+classes,81,bic 7 classes,131124.9463
+classes,81,lowest-BIC number of classes,6.0
+classes,81,"BIC drop, 3 to 4 classes",2891.7374
+classes,81,"BIC drop, 4 to 5 classes",253.4378
+classes,81,split-half replication,0.9658
+classes,82,bic 1 classes,141950.5945
+classes,82,bic 2 classes,135994.1571
+classes,82,bic 3 classes,133315.9428
+classes,82,bic 4 classes,130339.0824
+classes,82,bic 5 classes,130121.2922
+classes,82,bic 6 classes,129935.631
+classes,82,bic 7 classes,129916.6347
+classes,82,lowest-BIC number of classes,7.0
+classes,82,"BIC drop, 3 to 4 classes",2976.8605
+classes,82,"BIC drop, 4 to 5 classes",217.7901
+classes,82,split-half replication,0.9825
+classes,83,bic 1 classes,140675.2059
+classes,83,bic 2 classes,134491.6252
+classes,83,bic 3 classes,131764.1311
+classes,83,bic 4 classes,128927.0917
+classes,83,bic 5 classes,128673.6002
+classes,83,bic 6 classes,128481.8939
+classes,83,bic 7 classes,128310.8167
+classes,83,lowest-BIC number of classes,7.0
+classes,83,"BIC drop, 3 to 4 classes",2837.0393
+classes,83,"BIC drop, 4 to 5 classes",253.4915
+classes,83,split-half replication,0.988
+classes,84,bic 1 classes,141828.3654
+classes,84,bic 2 classes,135921.5862
+classes,84,bic 3 classes,133284.401
+classes,84,bic 4 classes,130250.0003
+classes,84,bic 5 classes,130140.9079
+classes,84,bic 6 classes,129914.679
+classes,84,bic 7 classes,129876.5546
+classes,84,lowest-BIC number of classes,7.0
+classes,84,"BIC drop, 3 to 4 classes",3034.4007
+classes,84,"BIC drop, 4 to 5 classes",109.0924
+classes,84,split-half replication,0.9853
+classes,85,bic 1 classes,142234.8003
+classes,85,bic 2 classes,136402.7435
+classes,85,bic 3 classes,133800.4794
+classes,85,bic 4 classes,131075.7776
+classes,85,bic 5 classes,130855.1229
+classes,85,bic 6 classes,130625.8592
+classes,85,bic 7 classes,130588.8355
+classes,85,lowest-BIC number of classes,7.0
+classes,85,"BIC drop, 3 to 4 classes",2724.7018
+classes,85,"BIC drop, 4 to 5 classes",220.6546
+classes,85,split-half replication,0.9801
+classes,86,bic 1 classes,142307.8762
+classes,86,bic 2 classes,136283.9731
+classes,86,bic 3 classes,133545.9844
+classes,86,bic 4 classes,130590.8384
+classes,86,bic 5 classes,130399.093
+classes,86,bic 6 classes,130293.9041
+classes,86,bic 7 classes,130378.4953
+classes,86,lowest-BIC number of classes,6.0
+classes,86,"BIC drop, 3 to 4 classes",2955.1461
+classes,86,"BIC drop, 4 to 5 classes",191.7454
+classes,86,split-half replication,0.9881
+classes,87,bic 1 classes,141718.2781
+classes,87,bic 2 classes,135711.689
+classes,87,bic 3 classes,133092.8037
+classes,87,bic 4 classes,130160.5639
+classes,87,bic 5 classes,129927.4875
+classes,87,bic 6 classes,129767.7019
+classes,87,bic 7 classes,129602.9269
+classes,87,lowest-BIC number of classes,7.0
+classes,87,"BIC drop, 3 to 4 classes",2932.2398
+classes,87,"BIC drop, 4 to 5 classes",233.0764
+classes,87,split-half replication,0.997
+classes,88,bic 1 classes,142218.4078
+classes,88,bic 2 classes,136298.5049
+classes,88,bic 3 classes,133562.5302
+classes,88,bic 4 classes,130800.1052
+classes,88,bic 5 classes,130591.635
+classes,88,bic 6 classes,130388.6953
+classes,88,bic 7 classes,130360.1529
+classes,88,lowest-BIC number of classes,7.0
+classes,88,"BIC drop, 3 to 4 classes",2762.425
+classes,88,"BIC drop, 4 to 5 classes",208.4702
+classes,88,split-half replication,0.9822
+classes,89,bic 1 classes,141169.9843
+classes,89,bic 2 classes,135256.4317
+classes,89,bic 3 classes,132599.7375
+classes,89,bic 4 classes,129841.4357
+classes,89,bic 5 classes,129620.8841
+classes,89,bic 6 classes,129436.3081
+classes,89,bic 7 classes,129316.6929
+classes,89,lowest-BIC number of classes,7.0
+classes,89,"BIC drop, 3 to 4 classes",2758.3018
+classes,89,"BIC drop, 4 to 5 classes",220.5517
+classes,89,split-half replication,0.9531
+classes,90,bic 1 classes,142811.6647
+classes,90,bic 2 classes,136689.7747
+classes,90,bic 3 classes,134091.7893
+classes,90,bic 4 classes,131150.6816
+classes,90,bic 5 classes,130911.1481
+classes,90,bic 6 classes,130750.6179
+classes,90,bic 7 classes,130620.1511
+classes,90,lowest-BIC number of classes,7.0
+classes,90,"BIC drop, 3 to 4 classes",2941.1077
+classes,90,"BIC drop, 4 to 5 classes",239.5335
+classes,90,split-half replication,0.9761
+classes,91,bic 1 classes,141335.2393
+classes,91,bic 2 classes,135261.6205
+classes,91,bic 3 classes,132663.7826
+classes,91,bic 4 classes,129752.1167
+classes,91,bic 5 classes,129550.0922
+classes,91,bic 6 classes,129332.568
+classes,91,bic 7 classes,129324.1904
+classes,91,lowest-BIC number of classes,7.0
+classes,91,"BIC drop, 3 to 4 classes",2911.6659
+classes,91,"BIC drop, 4 to 5 classes",202.0244
+classes,91,split-half replication,0.9684
+classes,92,bic 1 classes,141694.2212
+classes,92,bic 2 classes,135627.2959
+classes,92,bic 3 classes,133000.1177
+classes,92,bic 4 classes,130061.4791
+classes,92,bic 5 classes,129861.5502
+classes,92,bic 6 classes,129612.125
+classes,92,bic 7 classes,129599.183
+classes,92,lowest-BIC number of classes,7.0
+classes,92,"BIC drop, 3 to 4 classes",2938.6386
+classes,92,"BIC drop, 4 to 5 classes",199.929
+classes,92,split-half replication,0.9522
+classes,93,bic 1 classes,142397.6234
+classes,93,bic 2 classes,136427.6716
+classes,93,bic 3 classes,133635.3253
+classes,93,bic 4 classes,130720.8434
+classes,93,bic 5 classes,130478.5343
+classes,93,bic 6 classes,130313.7033
+classes,93,bic 7 classes,130191.114
+classes,93,lowest-BIC number of classes,7.0
+classes,93,"BIC drop, 3 to 4 classes",2914.4819
+classes,93,"BIC drop, 4 to 5 classes",242.3091
+classes,93,split-half replication,0.9678
+classes,94,bic 1 classes,141356.957
+classes,94,bic 2 classes,135271.3773
+classes,94,bic 3 classes,132620.2578
+classes,94,bic 4 classes,129822.2058
+classes,94,bic 5 classes,129578.1431
+classes,94,bic 6 classes,129421.4958
+classes,94,bic 7 classes,129424.344
+classes,94,lowest-BIC number of classes,6.0
+classes,94,"BIC drop, 3 to 4 classes",2798.0519
+classes,94,"BIC drop, 4 to 5 classes",244.0628
+classes,94,split-half replication,0.9736
+classes,95,bic 1 classes,142677.5704
+classes,95,bic 2 classes,136383.47
+classes,95,bic 3 classes,133590.0302
+classes,95,bic 4 classes,130625.6976
+classes,95,bic 5 classes,130400.4741
+classes,95,bic 6 classes,130206.7665
+classes,95,bic 7 classes,130096.5094
+classes,95,lowest-BIC number of classes,7.0
+classes,95,"BIC drop, 3 to 4 classes",2964.3327
+classes,95,"BIC drop, 4 to 5 classes",225.2235
+classes,95,split-half replication,0.9956
+classes,96,bic 1 classes,142082.3845
+classes,96,bic 2 classes,135897.708
+classes,96,bic 3 classes,133052.3236
+classes,96,bic 4 classes,130081.6946
+classes,96,bic 5 classes,129834.0396
+classes,96,bic 6 classes,129634.6372
+classes,96,bic 7 classes,129631.4519
+classes,96,lowest-BIC number of classes,7.0
+classes,96,"BIC drop, 3 to 4 classes",2970.629
+classes,96,"BIC drop, 4 to 5 classes",247.6549
+classes,96,split-half replication,0.959
+classes,97,bic 1 classes,142938.7212
+classes,97,bic 2 classes,136695.0713
+classes,97,bic 3 classes,134030.818
+classes,97,bic 4 classes,131248.1874
+classes,97,bic 5 classes,131001.2288
+classes,97,bic 6 classes,130797.2311
+classes,97,bic 7 classes,130679.3973
+classes,97,lowest-BIC number of classes,7.0
+classes,97,"BIC drop, 3 to 4 classes",2782.6306
+classes,97,"BIC drop, 4 to 5 classes",246.9587
+classes,97,split-half replication,0.9695
+classes,98,bic 1 classes,142005.8878
+classes,98,bic 2 classes,136206.1056
+classes,98,bic 3 classes,133409.8084
+classes,98,bic 4 classes,130529.0722
+classes,98,bic 5 classes,130278.3966
+classes,98,bic 6 classes,130060.5738
+classes,98,bic 7 classes,130033.5137
+classes,98,lowest-BIC number of classes,7.0
+classes,98,"BIC drop, 3 to 4 classes",2880.7362
+classes,98,"BIC drop, 4 to 5 classes",250.6756
+classes,98,split-half replication,0.9966
+classes,99,bic 1 classes,142670.7947
+classes,99,bic 2 classes,136426.1295
+classes,99,bic 3 classes,133720.6303
+classes,99,bic 4 classes,130671.4893
+classes,99,bic 5 classes,130541.653
+classes,99,bic 6 classes,130303.9896
+classes,99,bic 7 classes,130284.9989
+classes,99,lowest-BIC number of classes,7.0
+classes,99,"BIC drop, 3 to 4 classes",3049.1411
+classes,99,"BIC drop, 4 to 5 classes",129.8363
+classes,99,split-half replication,0.9885
+scales,0,bic 1 classes,143722.8301
+scales,0,bic 2 classes,138484.7716
+scales,0,bic 3 classes,136203.6079
+scales,0,bic 4 classes,134842.317
+scales,0,bic 5 classes,134634.0963
+scales,0,bic 6 classes,134546.2386
+scales,0,bic 7 classes,134370.6839
+scales,0,lowest-BIC number of classes,7.0
+scales,0,"BIC drop, 3 to 4 classes",1361.2908
+scales,0,"BIC drop, 4 to 5 classes",208.2207
+scales,0,split-half replication,0.9196
+scales,0,"BIC, classes minus scales",-261.0354
+scales,1,bic 1 classes,145084.7333
+scales,1,bic 2 classes,139635.3669
+scales,1,bic 3 classes,137542.598
+scales,1,bic 4 classes,136185.3737
+scales,1,bic 5 classes,136056.724
+scales,1,bic 6 classes,135900.557
+scales,1,bic 7 classes,135682.0411
+scales,1,lowest-BIC number of classes,7.0
+scales,1,"BIC drop, 3 to 4 classes",1357.2243
+scales,1,"BIC drop, 4 to 5 classes",128.6497
+scales,1,split-half replication,0.9284
+scales,1,"BIC, classes minus scales",-410.2717
+scales,2,bic 1 classes,144615.8956
+scales,2,bic 2 classes,139254.3203
+scales,2,bic 3 classes,137168.0812
+scales,2,bic 4 classes,135843.9838
+scales,2,bic 5 classes,135600.7413
+scales,2,bic 6 classes,135549.497
+scales,2,bic 7 classes,135343.188
+scales,2,lowest-BIC number of classes,7.0
+scales,2,"BIC drop, 3 to 4 classes",1324.0974
+scales,2,"BIC drop, 4 to 5 classes",243.2425
+scales,2,split-half replication,0.9572
+scales,2,"BIC, classes minus scales",-286.9624
+scales,3,bic 1 classes,144784.9323
+scales,3,bic 2 classes,139467.9689
+scales,3,bic 3 classes,137237.8167
+scales,3,bic 4 classes,136018.6339
+scales,3,bic 5 classes,135841.5301
+scales,3,bic 6 classes,135581.974
+scales,3,bic 7 classes,135307.2274
+scales,3,lowest-BIC number of classes,7.0
+scales,3,"BIC drop, 3 to 4 classes",1219.1829
+scales,3,"BIC drop, 4 to 5 classes",177.1038
+scales,3,split-half replication,0.9748
+scales,3,"BIC, classes minus scales",-256.5764
+scales,4,bic 1 classes,144715.55
+scales,4,bic 2 classes,139573.3129
+scales,4,bic 3 classes,137372.6862
+scales,4,bic 4 classes,136092.2244
+scales,4,bic 5 classes,135951.6403
+scales,4,bic 6 classes,135786.9441
+scales,4,bic 7 classes,135736.8384
+scales,4,lowest-BIC number of classes,7.0
+scales,4,"BIC drop, 3 to 4 classes",1280.4617
+scales,4,"BIC drop, 4 to 5 classes",140.5842
+scales,4,split-half replication,0.8747
+scales,4,"BIC, classes minus scales",-396.8054
+scales,5,bic 1 classes,145091.5222
+scales,5,bic 2 classes,139861.6825
+scales,5,bic 3 classes,137711.1027
+scales,5,bic 4 classes,136382.6463
+scales,5,bic 5 classes,136208.7997
+scales,5,bic 6 classes,136114.1445
+scales,5,bic 7 classes,135923.8213
+scales,5,lowest-BIC number of classes,7.0
+scales,5,"BIC drop, 3 to 4 classes",1328.4565
+scales,5,"BIC drop, 4 to 5 classes",173.8466
+scales,5,split-half replication,0.9521
+scales,5,"BIC, classes minus scales",-314.1497
+scales,6,bic 1 classes,145241.4884
+scales,6,bic 2 classes,139626.8255
+scales,6,bic 3 classes,137633.5191
+scales,6,bic 4 classes,136135.4843
+scales,6,bic 5 classes,136043.5678
+scales,6,bic 6 classes,135917.9596
+scales,6,bic 7 classes,135508.7876
+scales,6,lowest-BIC number of classes,7.0
+scales,6,"BIC drop, 3 to 4 classes",1498.0348
+scales,6,"BIC drop, 4 to 5 classes",91.9164
+scales,6,split-half replication,0.974
+scales,6,"BIC, classes minus scales",-609.6721
+scales,7,bic 1 classes,144097.8067
+scales,7,bic 2 classes,139186.4312
+scales,7,bic 3 classes,137050.5827
+scales,7,bic 4 classes,135679.0435
+scales,7,bic 5 classes,135491.5395
+scales,7,bic 6 classes,135381.0337
+scales,7,bic 7 classes,135069.8198
+scales,7,lowest-BIC number of classes,7.0
+scales,7,"BIC drop, 3 to 4 classes",1371.5392
+scales,7,"BIC drop, 4 to 5 classes",187.504
+scales,7,split-half replication,0.9548
+scales,7,"BIC, classes minus scales",-516.4794
+scales,8,bic 1 classes,144527.9485
+scales,8,bic 2 classes,139321.2059
+scales,8,bic 3 classes,137227.8857
+scales,8,bic 4 classes,135895.8647
+scales,8,bic 5 classes,135679.1587
+scales,8,bic 6 classes,135538.8998
+scales,8,bic 7 classes,135252.5142
+scales,8,lowest-BIC number of classes,7.0
+scales,8,"BIC drop, 3 to 4 classes",1332.021
+scales,8,"BIC drop, 4 to 5 classes",216.706
+scales,8,split-half replication,0.951
+scales,8,"BIC, classes minus scales",-415.6378
+scales,9,bic 1 classes,144651.4465
+scales,9,bic 2 classes,139352.8044
+scales,9,bic 3 classes,137126.1538
+scales,9,bic 4 classes,135773.0465
+scales,9,bic 5 classes,135608.3545
+scales,9,bic 6 classes,135373.9283
+scales,9,bic 7 classes,135201.002
+scales,9,lowest-BIC number of classes,7.0
+scales,9,"BIC drop, 3 to 4 classes",1353.1072
+scales,9,"BIC drop, 4 to 5 classes",164.692
+scales,9,split-half replication,0.9298
+scales,9,"BIC, classes minus scales",-528.8214
+scales,10,bic 1 classes,143568.6751
+scales,10,bic 2 classes,138388.1222
+scales,10,bic 3 classes,136198.375
+scales,10,bic 4 classes,134887.0429
+scales,10,bic 5 classes,134697.5011
+scales,10,bic 6 classes,134478.0219
+scales,10,bic 7 classes,134293.926
+scales,10,lowest-BIC number of classes,7.0
+scales,10,"BIC drop, 3 to 4 classes",1311.3321
+scales,10,"BIC drop, 4 to 5 classes",189.5418
+scales,10,split-half replication,0.9527
+scales,10,"BIC, classes minus scales",-388.7426
+scales,11,bic 1 classes,145432.0162
+scales,11,bic 2 classes,140198.7415
+scales,11,bic 3 classes,138110.6507
+scales,11,bic 4 classes,136878.3179
+scales,11,bic 5 classes,136643.2849
+scales,11,bic 6 classes,136354.8564
+scales,11,bic 7 classes,136155.7608
+scales,11,lowest-BIC number of classes,7.0
+scales,11,"BIC drop, 3 to 4 classes",1232.3328
+scales,11,"BIC drop, 4 to 5 classes",235.033
+scales,11,split-half replication,0.9713
+scales,11,"BIC, classes minus scales",-416.7699
+scales,12,bic 1 classes,144485.875
+scales,12,bic 2 classes,139148.6154
+scales,12,bic 3 classes,136941.8946
+scales,12,bic 4 classes,135519.0097
+scales,12,bic 5 classes,135334.3344
+scales,12,bic 6 classes,135271.0875
+scales,12,bic 7 classes,135225.4018
+scales,12,lowest-BIC number of classes,7.0
+scales,12,"BIC drop, 3 to 4 classes",1422.8849
+scales,12,"BIC drop, 4 to 5 classes",184.6753
+scales,12,split-half replication,0.9242
+scales,12,"BIC, classes minus scales",-377.496
+scales,13,bic 1 classes,144732.1831
+scales,13,bic 2 classes,139685.8521
+scales,13,bic 3 classes,137522.8495
+scales,13,bic 4 classes,136228.382
+scales,13,bic 5 classes,136033.9452
+scales,13,bic 6 classes,135914.8279
+scales,13,bic 7 classes,135565.4008
+scales,13,lowest-BIC number of classes,7.0
+scales,13,"BIC drop, 3 to 4 classes",1294.4675
+scales,13,"BIC drop, 4 to 5 classes",194.4368
+scales,13,split-half replication,0.6357
+scales,13,"BIC, classes minus scales",-240.1253
+scales,14,bic 1 classes,144145.1731
+scales,14,bic 2 classes,138715.4888
+scales,14,bic 3 classes,136512.0247
+scales,14,bic 4 classes,135241.269
+scales,14,bic 5 classes,135058.4833
+scales,14,bic 6 classes,134866.6154
+scales,14,bic 7 classes,134661.3102
+scales,14,lowest-BIC number of classes,7.0
+scales,14,"BIC drop, 3 to 4 classes",1270.7556
+scales,14,"BIC drop, 4 to 5 classes",182.7858
+scales,14,split-half replication,0.9713
+scales,14,"BIC, classes minus scales",-473.8508
+scales,15,bic 1 classes,144193.2097
+scales,15,bic 2 classes,139067.0567
+scales,15,bic 3 classes,136857.7438
+scales,15,bic 4 classes,135555.7026
+scales,15,bic 5 classes,135341.1166
+scales,15,bic 6 classes,135128.3936
+scales,15,bic 7 classes,134972.2724
+scales,15,lowest-BIC number of classes,7.0
+scales,15,"BIC drop, 3 to 4 classes",1302.0411
+scales,15,"BIC drop, 4 to 5 classes",214.586
+scales,15,split-half replication,0.9829
+scales,15,"BIC, classes minus scales",-310.6994
+scales,16,bic 1 classes,145142.8755
+scales,16,bic 2 classes,139920.5755
+scales,16,bic 3 classes,137873.7857
+scales,16,bic 4 classes,136491.45
+scales,16,bic 5 classes,136362.8871
+scales,16,bic 6 classes,136220.3403
+scales,16,bic 7 classes,136007.8474
+scales,16,lowest-BIC number of classes,7.0
+scales,16,"BIC drop, 3 to 4 classes",1382.3358
+scales,16,"BIC drop, 4 to 5 classes",128.5629
+scales,16,split-half replication,0.8961
+scales,16,"BIC, classes minus scales",-321.4286
+scales,17,bic 1 classes,144669.3655
+scales,17,bic 2 classes,139207.0226
+scales,17,bic 3 classes,137052.219
+scales,17,bic 4 classes,135715.7407
+scales,17,bic 5 classes,135527.2574
+scales,17,bic 6 classes,135283.5919
+scales,17,bic 7 classes,135064.0708
+scales,17,lowest-BIC number of classes,7.0
+scales,17,"BIC drop, 3 to 4 classes",1336.4783
+scales,17,"BIC drop, 4 to 5 classes",188.4833
+scales,17,split-half replication,0.6322
+scales,17,"BIC, classes minus scales",-270.3691
+scales,18,bic 1 classes,144759.891
+scales,18,bic 2 classes,139332.0611
+scales,18,bic 3 classes,137171.2826
+scales,18,bic 4 classes,135887.99
+scales,18,bic 5 classes,135620.1288
+scales,18,bic 6 classes,135516.1329
+scales,18,bic 7 classes,135239.0221
+scales,18,lowest-BIC number of classes,7.0
+scales,18,"BIC drop, 3 to 4 classes",1283.2926
+scales,18,"BIC drop, 4 to 5 classes",267.8612
+scales,18,split-half replication,0.934
+scales,18,"BIC, classes minus scales",-448.2905
+scales,19,bic 1 classes,144234.6924
+scales,19,bic 2 classes,138902.1482
+scales,19,bic 3 classes,136811.6716
+scales,19,bic 4 classes,135460.1682
+scales,19,bic 5 classes,135242.3151
+scales,19,bic 6 classes,135027.3066
+scales,19,bic 7 classes,134866.8129
+scales,19,lowest-BIC number of classes,7.0
+scales,19,"BIC drop, 3 to 4 classes",1351.5034
+scales,19,"BIC drop, 4 to 5 classes",217.8531
+scales,19,split-half replication,0.9656
+scales,19,"BIC, classes minus scales",-465.2182
+scales,20,bic 1 classes,145740.2006
+scales,20,bic 2 classes,140317.0465
+scales,20,bic 3 classes,138348.245
+scales,20,bic 4 classes,137032.6376
+scales,20,bic 5 classes,136882.1035
+scales,20,bic 6 classes,136600.793
+scales,20,bic 7 classes,136394.8056
+scales,20,lowest-BIC number of classes,7.0
+scales,20,"BIC drop, 3 to 4 classes",1315.6073
+scales,20,"BIC drop, 4 to 5 classes",150.5342
+scales,20,split-half replication,0.9434
+scales,20,"BIC, classes minus scales",-403.7389
+scales,21,bic 1 classes,144416.5978
+scales,21,bic 2 classes,139153.1725
+scales,21,bic 3 classes,136966.0324
+scales,21,bic 4 classes,135647.4113
+scales,21,bic 5 classes,135555.0105
+scales,21,bic 6 classes,135353.9514
+scales,21,bic 7 classes,134984.9819
+scales,21,lowest-BIC number of classes,7.0
+scales,21,"BIC drop, 3 to 4 classes",1318.6211
+scales,21,"BIC drop, 4 to 5 classes",92.4007
+scales,21,split-half replication,0.9863
+scales,21,"BIC, classes minus scales",-296.9443
+scales,22,bic 1 classes,144120.5289
+scales,22,bic 2 classes,138805.8162
+scales,22,bic 3 classes,136684.8115
+scales,22,bic 4 classes,135332.8999
+scales,22,bic 5 classes,135078.023
+scales,22,bic 6 classes,135003.2566
+scales,22,bic 7 classes,134601.2733
+scales,22,lowest-BIC number of classes,7.0
+scales,22,"BIC drop, 3 to 4 classes",1351.9116
+scales,22,"BIC drop, 4 to 5 classes",254.8769
+scales,22,split-half replication,0.9179
+scales,22,"BIC, classes minus scales",-304.8056
+scales,23,bic 1 classes,143940.2752
+scales,23,bic 2 classes,138473.8873
+scales,23,bic 3 classes,136321.759
+scales,23,bic 4 classes,134904.5087
+scales,23,bic 5 classes,134692.3305
+scales,23,bic 6 classes,134488.7411
+scales,23,bic 7 classes,134279.5385
+scales,23,lowest-BIC number of classes,7.0
+scales,23,"BIC drop, 3 to 4 classes",1417.2503
+scales,23,"BIC drop, 4 to 5 classes",212.1782
+scales,23,split-half replication,0.9293
+scales,23,"BIC, classes minus scales",-500.6364
+scales,24,bic 1 classes,144679.2693
+scales,24,bic 2 classes,139208.9581
+scales,24,bic 3 classes,137062.3393
+scales,24,bic 4 classes,135698.364
+scales,24,bic 5 classes,135507.4636
+scales,24,bic 6 classes,135387.0041
+scales,24,bic 7 classes,135133.3448
+scales,24,lowest-BIC number of classes,7.0
+scales,24,"BIC drop, 3 to 4 classes",1363.9752
+scales,24,"BIC drop, 4 to 5 classes",190.9005
+scales,24,split-half replication,0.941
+scales,24,"BIC, classes minus scales",-258.0322
+scales,25,bic 1 classes,144688.6091
+scales,25,bic 2 classes,139382.3721
+scales,25,bic 3 classes,137371.6816
+scales,25,bic 4 classes,135945.4751
+scales,25,bic 5 classes,135859.7105
+scales,25,bic 6 classes,135554.5568
+scales,25,bic 7 classes,135396.4834
+scales,25,lowest-BIC number of classes,7.0
+scales,25,"BIC drop, 3 to 4 classes",1426.2065
+scales,25,"BIC drop, 4 to 5 classes",85.7646
+scales,25,split-half replication,0.9411
+scales,25,"BIC, classes minus scales",-384.1584
+scales,26,bic 1 classes,144609.9519
+scales,26,bic 2 classes,139523.4455
+scales,26,bic 3 classes,137332.9584
+scales,26,bic 4 classes,136005.0124
+scales,26,bic 5 classes,135835.1709
+scales,26,bic 6 classes,135587.1961
+scales,26,bic 7 classes,135550.4237
+scales,26,lowest-BIC number of classes,7.0
+scales,26,"BIC drop, 3 to 4 classes",1327.9461
+scales,26,"BIC drop, 4 to 5 classes",169.8415
+scales,26,split-half replication,0.9596
+scales,26,"BIC, classes minus scales",-359.8778
+scales,27,bic 1 classes,145462.8645
+scales,27,bic 2 classes,140063.9809
+scales,27,bic 3 classes,137966.3117
+scales,27,bic 4 classes,136578.5552
+scales,27,bic 5 classes,136339.3872
+scales,27,bic 6 classes,136248.9091
+scales,27,bic 7 classes,135950.5703
+scales,27,lowest-BIC number of classes,7.0
+scales,27,"BIC drop, 3 to 4 classes",1387.7564
+scales,27,"BIC drop, 4 to 5 classes",239.1681
+scales,27,split-half replication,0.898
+scales,27,"BIC, classes minus scales",-542.886
+scales,28,bic 1 classes,144842.1988
+scales,28,bic 2 classes,139492.0554
+scales,28,bic 3 classes,137288.2432
+scales,28,bic 4 classes,135995.8485
+scales,28,bic 5 classes,135721.5433
+scales,28,bic 6 classes,135662.0378
+scales,28,bic 7 classes,135327.5644
+scales,28,lowest-BIC number of classes,7.0
+scales,28,"BIC drop, 3 to 4 classes",1292.3947
+scales,28,"BIC drop, 4 to 5 classes",274.3052
+scales,28,split-half replication,0.9822
+scales,28,"BIC, classes minus scales",-255.011
+scales,29,bic 1 classes,145947.9987
+scales,29,bic 2 classes,140633.9365
+scales,29,bic 3 classes,138534.9399
+scales,29,bic 4 classes,137296.8618
+scales,29,bic 5 classes,137099.8236
+scales,29,bic 6 classes,137022.9802
+scales,29,bic 7 classes,136666.7723
+scales,29,lowest-BIC number of classes,7.0
+scales,29,"BIC drop, 3 to 4 classes",1238.0782
+scales,29,"BIC drop, 4 to 5 classes",197.0381
+scales,29,split-half replication,0.9162
+scales,29,"BIC, classes minus scales",-226.0892
+scales,30,bic 1 classes,144449.5284
+scales,30,bic 2 classes,139042.3096
+scales,30,bic 3 classes,136889.5923
+scales,30,bic 4 classes,135563.0434
+scales,30,bic 5 classes,135364.2437
+scales,30,bic 6 classes,135259.787
+scales,30,bic 7 classes,134929.7926
+scales,30,lowest-BIC number of classes,7.0
+scales,30,"BIC drop, 3 to 4 classes",1326.5489
+scales,30,"BIC drop, 4 to 5 classes",198.7997
+scales,30,split-half replication,0.9713
+scales,30,"BIC, classes minus scales",-687.983
+scales,31,bic 1 classes,143679.4241
+scales,31,bic 2 classes,138597.3349
+scales,31,bic 3 classes,136428.8457
+scales,31,bic 4 classes,135182.3329
+scales,31,bic 5 classes,134891.7469
+scales,31,bic 6 classes,134707.3229
+scales,31,bic 7 classes,134524.7948
+scales,31,lowest-BIC number of classes,7.0
+scales,31,"BIC drop, 3 to 4 classes",1246.5128
+scales,31,"BIC drop, 4 to 5 classes",290.586
+scales,31,split-half replication,0.9719
+scales,31,"BIC, classes minus scales",-210.3226
+scales,32,bic 1 classes,144715.9575
+scales,32,bic 2 classes,139571.2096
+scales,32,bic 3 classes,137398.9657
+scales,32,bic 4 classes,135939.5337
+scales,32,bic 5 classes,135758.6399
+scales,32,bic 6 classes,135528.7575
+scales,32,bic 7 classes,135350.1687
+scales,32,lowest-BIC number of classes,7.0
+scales,32,"BIC drop, 3 to 4 classes",1459.432
+scales,32,"BIC drop, 4 to 5 classes",180.8938
+scales,32,split-half replication,0.9554
+scales,32,"BIC, classes minus scales",-498.3274
+scales,33,bic 1 classes,144168.7668
+scales,33,bic 2 classes,138783.663
+scales,33,bic 3 classes,136659.8704
+scales,33,bic 4 classes,135320.2737
+scales,33,bic 5 classes,135087.8882
+scales,33,bic 6 classes,134828.4228
+scales,33,bic 7 classes,134661.6968
+scales,33,lowest-BIC number of classes,7.0
+scales,33,"BIC drop, 3 to 4 classes",1339.5967
+scales,33,"BIC drop, 4 to 5 classes",232.3855
+scales,33,split-half replication,0.941
+scales,33,"BIC, classes minus scales",-431.9783
+scales,34,bic 1 classes,144317.4324
+scales,34,bic 2 classes,139276.8678
+scales,34,bic 3 classes,137171.7003
+scales,34,bic 4 classes,135899.2323
+scales,34,bic 5 classes,135731.6393
+scales,34,bic 6 classes,135477.2785
+scales,34,bic 7 classes,135254.7116
+scales,34,lowest-BIC number of classes,7.0
+scales,34,"BIC drop, 3 to 4 classes",1272.4679
+scales,34,"BIC drop, 4 to 5 classes",167.5931
+scales,34,split-half replication,0.9807
+scales,34,"BIC, classes minus scales",-394.1301
+scales,35,bic 1 classes,145023.2058
+scales,35,bic 2 classes,139907.9494
+scales,35,bic 3 classes,137775.4554
+scales,35,bic 4 classes,136460.9424
+scales,35,bic 5 classes,136283.1494
+scales,35,bic 6 classes,136260.1778
+scales,35,bic 7 classes,136018.5079
+scales,35,lowest-BIC number of classes,7.0
+scales,35,"BIC drop, 3 to 4 classes",1314.513
+scales,35,"BIC drop, 4 to 5 classes",177.793
+scales,35,split-half replication,0.9569
+scales,35,"BIC, classes minus scales",-270.7699
+scales,36,bic 1 classes,144385.5395
+scales,36,bic 2 classes,139152.4409
+scales,36,bic 3 classes,136911.7183
+scales,36,bic 4 classes,135508.2886
+scales,36,bic 5 classes,135294.9581
+scales,36,bic 6 classes,135218.0925
+scales,36,bic 7 classes,134865.4257
+scales,36,lowest-BIC number of classes,7.0
+scales,36,"BIC drop, 3 to 4 classes",1403.4297
+scales,36,"BIC drop, 4 to 5 classes",213.3305
+scales,36,split-half replication,0.6052
+scales,36,"BIC, classes minus scales",-464.9163
+scales,37,bic 1 classes,144937.8065
+scales,37,bic 2 classes,139432.4542
+scales,37,bic 3 classes,137190.4998
+scales,37,bic 4 classes,135753.2111
+scales,37,bic 5 classes,135550.1016
+scales,37,bic 6 classes,135461.2627
+scales,37,bic 7 classes,135147.6427
+scales,37,lowest-BIC number of classes,7.0
+scales,37,"BIC drop, 3 to 4 classes",1437.2887
+scales,37,"BIC drop, 4 to 5 classes",203.1095
+scales,37,split-half replication,0.9693
+scales,37,"BIC, classes minus scales",-328.5054
+scales,38,bic 1 classes,144245.2941
+scales,38,bic 2 classes,139028.8589
+scales,38,bic 3 classes,136703.6533
+scales,38,bic 4 classes,135390.8086
+scales,38,bic 5 classes,135320.9387
+scales,38,bic 6 classes,135102.2437
+scales,38,bic 7 classes,135062.5733
+scales,38,lowest-BIC number of classes,7.0
+scales,38,"BIC drop, 3 to 4 classes",1312.8447
+scales,38,"BIC drop, 4 to 5 classes",69.8699
+scales,38,split-half replication,0.9787
+scales,38,"BIC, classes minus scales",-327.8113
+scales,39,bic 1 classes,145089.1805
+scales,39,bic 2 classes,139850.6787
+scales,39,bic 3 classes,137916.281
+scales,39,bic 4 classes,136585.1804
+scales,39,bic 5 classes,136430.8866
+scales,39,bic 6 classes,136336.4227
+scales,39,bic 7 classes,136115.0841
+scales,39,lowest-BIC number of classes,7.0
+scales,39,"BIC drop, 3 to 4 classes",1331.1006
+scales,39,"BIC drop, 4 to 5 classes",154.2939
+scales,39,split-half replication,0.9532
+scales,39,"BIC, classes minus scales",-382.0696
+scales,40,bic 1 classes,145202.322
+scales,40,bic 2 classes,140004.035
+scales,40,bic 3 classes,137836.8298
+scales,40,bic 4 classes,136562.1809
+scales,40,bic 5 classes,136420.2207
+scales,40,bic 6 classes,136325.0366
+scales,40,bic 7 classes,135986.7495
+scales,40,lowest-BIC number of classes,7.0
+scales,40,"BIC drop, 3 to 4 classes",1274.6489
+scales,40,"BIC drop, 4 to 5 classes",141.9603
+scales,40,split-half replication,0.9588
+scales,40,"BIC, classes minus scales",-303.679
+scales,41,bic 1 classes,145873.6268
+scales,41,bic 2 classes,140471.8237
+scales,41,bic 3 classes,138377.0181
+scales,41,bic 4 classes,137029.6896
+scales,41,bic 5 classes,136824.3008
+scales,41,bic 6 classes,136736.3923
+scales,41,bic 7 classes,136458.3606
+scales,41,lowest-BIC number of classes,7.0
+scales,41,"BIC drop, 3 to 4 classes",1347.3285
+scales,41,"BIC drop, 4 to 5 classes",205.3887
+scales,41,split-half replication,0.6059
+scales,41,"BIC, classes minus scales",-496.1478
+scales,42,bic 1 classes,145153.275
+scales,42,bic 2 classes,139810.6308
+scales,42,bic 3 classes,137750.8801
+scales,42,bic 4 classes,136424.3162
+scales,42,bic 5 classes,136241.9605
+scales,42,bic 6 classes,136004.7798
+scales,42,bic 7 classes,135914.0842
+scales,42,lowest-BIC number of classes,7.0
+scales,42,"BIC drop, 3 to 4 classes",1326.5639
+scales,42,"BIC drop, 4 to 5 classes",182.3556
+scales,42,split-half replication,0.9523
+scales,42,"BIC, classes minus scales",-200.3523
+scales,43,bic 1 classes,144635.2477
+scales,43,bic 2 classes,139178.4671
+scales,43,bic 3 classes,137167.2405
+scales,43,bic 4 classes,135842.8274
+scales,43,bic 5 classes,135655.5865
+scales,43,bic 6 classes,135385.3298
+scales,43,bic 7 classes,135226.9697
+scales,43,lowest-BIC number of classes,7.0
+scales,43,"BIC drop, 3 to 4 classes",1324.4131
+scales,43,"BIC drop, 4 to 5 classes",187.2409
+scales,43,split-half replication,0.9222
+scales,43,"BIC, classes minus scales",-413.6625
+scales,44,bic 1 classes,144385.2208
+scales,44,bic 2 classes,139013.5221
+scales,44,bic 3 classes,136896.0607
+scales,44,bic 4 classes,135554.3448
+scales,44,bic 5 classes,135442.5024
+scales,44,bic 6 classes,135288.4491
+scales,44,bic 7 classes,134858.3807
+scales,44,lowest-BIC number of classes,7.0
+scales,44,"BIC drop, 3 to 4 classes",1341.7158
+scales,44,"BIC drop, 4 to 5 classes",111.8424
+scales,44,split-half replication,0.9375
+scales,44,"BIC, classes minus scales",-224.9761
+scales,45,bic 1 classes,144763.3287
+scales,45,bic 2 classes,139109.8423
+scales,45,bic 3 classes,137110.2268
+scales,45,bic 4 classes,135713.5594
+scales,45,bic 5 classes,135524.5174
+scales,45,bic 6 classes,135455.9846
+scales,45,bic 7 classes,135127.0643
+scales,45,lowest-BIC number of classes,7.0
+scales,45,"BIC drop, 3 to 4 classes",1396.6674
+scales,45,"BIC drop, 4 to 5 classes",189.042
+scales,45,split-half replication,0.9012
+scales,45,"BIC, classes minus scales",-356.7829
+scales,46,bic 1 classes,145867.7933
+scales,46,bic 2 classes,140463.9318
+scales,46,bic 3 classes,138378.0478
+scales,46,bic 4 classes,137008.3567
+scales,46,bic 5 classes,136751.7336
+scales,46,bic 6 classes,136677.3627
+scales,46,bic 7 classes,136263.3418
+scales,46,lowest-BIC number of classes,7.0
+scales,46,"BIC drop, 3 to 4 classes",1369.6911
+scales,46,"BIC drop, 4 to 5 classes",256.6231
+scales,46,split-half replication,0.9522
+scales,46,"BIC, classes minus scales",-727.3836
+scales,47,bic 1 classes,144433.5556
+scales,47,bic 2 classes,139181.4787
+scales,47,bic 3 classes,137127.7069
+scales,47,bic 4 classes,135635.0797
+scales,47,bic 5 classes,135481.0539
+scales,47,bic 6 classes,135447.708
+scales,47,bic 7 classes,135077.3252
+scales,47,lowest-BIC number of classes,7.0
+scales,47,"BIC drop, 3 to 4 classes",1492.6272
+scales,47,"BIC drop, 4 to 5 classes",154.0257
+scales,47,split-half replication,0.9716
+scales,47,"BIC, classes minus scales",-576.4908
+scales,48,bic 1 classes,145258.5781
+scales,48,bic 2 classes,139790.246
+scales,48,bic 3 classes,137680.2018
+scales,48,bic 4 classes,136299.2307
+scales,48,bic 5 classes,136120.2861
+scales,48,bic 6 classes,136034.4429
+scales,48,bic 7 classes,135685.3428
+scales,48,lowest-BIC number of classes,7.0
+scales,48,"BIC drop, 3 to 4 classes",1380.9711
+scales,48,"BIC drop, 4 to 5 classes",178.9446
+scales,48,split-half replication,0.9676
+scales,48,"BIC, classes minus scales",-427.9071
+scales,49,bic 1 classes,144812.8165
+scales,49,bic 2 classes,139534.5218
+scales,49,bic 3 classes,137451.0886
+scales,49,bic 4 classes,136106.0639
+scales,49,bic 5 classes,135839.6474
+scales,49,bic 6 classes,135619.9423
+scales,49,bic 7 classes,135448.0283
+scales,49,lowest-BIC number of classes,7.0
+scales,49,"BIC drop, 3 to 4 classes",1345.0247
+scales,49,"BIC drop, 4 to 5 classes",266.4165
+scales,49,split-half replication,0.9517
+scales,49,"BIC, classes minus scales",-424.4836
+scales,50,bic 1 classes,144510.998
+scales,50,bic 2 classes,139323.7605
+scales,50,bic 3 classes,137211.559
+scales,50,bic 4 classes,135882.836
+scales,50,bic 5 classes,135712.7728
+scales,50,bic 6 classes,135627.4971
+scales,50,bic 7 classes,135287.0981
+scales,50,lowest-BIC number of classes,7.0
+scales,50,"BIC drop, 3 to 4 classes",1328.723
+scales,50,"BIC drop, 4 to 5 classes",170.0632
+scales,50,split-half replication,0.9637
+scales,51,bic 1 classes,144817.819
+scales,51,bic 2 classes,139662.3568
+scales,51,bic 3 classes,137419.7524
+scales,51,bic 4 classes,136102.5197
+scales,51,bic 5 classes,135909.1685
+scales,51,bic 6 classes,135814.5007
+scales,51,bic 7 classes,135529.3788
+scales,51,lowest-BIC number of classes,7.0
+scales,51,"BIC drop, 3 to 4 classes",1317.2327
+scales,51,"BIC drop, 4 to 5 classes",193.3512
+scales,51,split-half replication,0.947
+scales,52,bic 1 classes,145109.301
+scales,52,bic 2 classes,139893.1772
+scales,52,bic 3 classes,137901.3711
+scales,52,bic 4 classes,136606.3008
+scales,52,bic 5 classes,136414.3429
+scales,52,bic 6 classes,136359.6962
+scales,52,bic 7 classes,135934.1834
+scales,52,lowest-BIC number of classes,7.0
+scales,52,"BIC drop, 3 to 4 classes",1295.0703
+scales,52,"BIC drop, 4 to 5 classes",191.9579
+scales,52,split-half replication,0.8782
+scales,53,bic 1 classes,143775.6319
+scales,53,bic 2 classes,138299.5351
+scales,53,bic 3 classes,136164.9589
+scales,53,bic 4 classes,134863.7898
+scales,53,bic 5 classes,134681.4131
+scales,53,bic 6 classes,134602.5588
+scales,53,bic 7 classes,134250.9265
+scales,53,lowest-BIC number of classes,7.0
+scales,53,"BIC drop, 3 to 4 classes",1301.1691
+scales,53,"BIC drop, 4 to 5 classes",182.3766
+scales,53,split-half replication,0.9745
+scales,54,bic 1 classes,144833.1862
+scales,54,bic 2 classes,139313.4768
+scales,54,bic 3 classes,137176.96
+scales,54,bic 4 classes,135789.7065
+scales,54,bic 5 classes,135571.4233
+scales,54,bic 6 classes,135502.1328
+scales,54,bic 7 classes,135137.928
+scales,54,lowest-BIC number of classes,7.0
+scales,54,"BIC drop, 3 to 4 classes",1387.2535
+scales,54,"BIC drop, 4 to 5 classes",218.2833
+scales,54,split-half replication,0.9605
+scales,55,bic 1 classes,145247.6452
+scales,55,bic 2 classes,139828.9167
+scales,55,bic 3 classes,137680.38
+scales,55,bic 4 classes,136304.5313
+scales,55,bic 5 classes,136081.7995
+scales,55,bic 6 classes,135869.1255
+scales,55,bic 7 classes,135671.6644
+scales,55,lowest-BIC number of classes,7.0
+scales,55,"BIC drop, 3 to 4 classes",1375.8487
+scales,55,"BIC drop, 4 to 5 classes",222.7318
+scales,55,split-half replication,0.9444
+scales,56,bic 1 classes,144604.0242
+scales,56,bic 2 classes,139172.9558
+scales,56,bic 3 classes,137058.4921
+scales,56,bic 4 classes,135640.9888
+scales,56,bic 5 classes,135423.1116
+scales,56,bic 6 classes,135349.5093
+scales,56,bic 7 classes,135120.1746
+scales,56,lowest-BIC number of classes,7.0
+scales,56,"BIC drop, 3 to 4 classes",1417.5033
+scales,56,"BIC drop, 4 to 5 classes",217.8773
+scales,56,split-half replication,0.5238
+scales,57,bic 1 classes,144387.5909
+scales,57,bic 2 classes,138999.6487
+scales,57,bic 3 classes,136999.7884
+scales,57,bic 4 classes,135642.955
+scales,57,bic 5 classes,135550.0929
+scales,57,bic 6 classes,135182.2414
+scales,57,bic 7 classes,134992.5096
+scales,57,lowest-BIC number of classes,7.0
+scales,57,"BIC drop, 3 to 4 classes",1356.8334
+scales,57,"BIC drop, 4 to 5 classes",92.8621
+scales,57,split-half replication,0.9576
+scales,58,bic 1 classes,144848.6525
+scales,58,bic 2 classes,139583.6501
+scales,58,bic 3 classes,137481.6422
+scales,58,bic 4 classes,136181.623
+scales,58,bic 5 classes,135994.0108
+scales,58,bic 6 classes,135729.8575
+scales,58,bic 7 classes,135557.1466
+scales,58,lowest-BIC number of classes,7.0
+scales,58,"BIC drop, 3 to 4 classes",1300.0192
+scales,58,"BIC drop, 4 to 5 classes",187.6122
+scales,58,split-half replication,0.9786
+scales,59,bic 1 classes,145948.6022
+scales,59,bic 2 classes,140285.0049
+scales,59,bic 3 classes,138244.1356
+scales,59,bic 4 classes,136874.8132
+scales,59,bic 5 classes,136701.1406
+scales,59,bic 6 classes,136580.8594
+scales,59,bic 7 classes,136238.45
+scales,59,lowest-BIC number of classes,7.0
+scales,59,"BIC drop, 3 to 4 classes",1369.3224
+scales,59,"BIC drop, 4 to 5 classes",173.6726
+scales,59,split-half replication,0.9608
+scales,60,bic 1 classes,144425.7944
+scales,60,bic 2 classes,139476.2085
+scales,60,bic 3 classes,137411.6274
+scales,60,bic 4 classes,136143.5139
+scales,60,bic 5 classes,135978.2328
+scales,60,bic 6 classes,135721.4118
+scales,60,bic 7 classes,135626.636
+scales,60,lowest-BIC number of classes,7.0
+scales,60,"BIC drop, 3 to 4 classes",1268.1135
+scales,60,"BIC drop, 4 to 5 classes",165.2811
+scales,60,split-half replication,0.9828
+scales,61,bic 1 classes,143923.0172
+scales,61,bic 2 classes,139110.5495
+scales,61,bic 3 classes,137106.2616
+scales,61,bic 4 classes,135796.1374
+scales,61,bic 5 classes,135627.3891
+scales,61,bic 6 classes,135525.1644
+scales,61,bic 7 classes,135461.2799
+scales,61,lowest-BIC number of classes,7.0
+scales,61,"BIC drop, 3 to 4 classes",1310.1241
+scales,61,"BIC drop, 4 to 5 classes",168.7483
+scales,61,split-half replication,0.9932
+scales,62,bic 1 classes,145241.5363
+scales,62,bic 2 classes,140125.6237
+scales,62,bic 3 classes,137787.0481
+scales,62,bic 4 classes,136522.4997
+scales,62,bic 5 classes,136286.1577
+scales,62,bic 6 classes,136061.0054
+scales,62,bic 7 classes,135764.8247
+scales,62,lowest-BIC number of classes,7.0
+scales,62,"BIC drop, 3 to 4 classes",1264.5485
+scales,62,"BIC drop, 4 to 5 classes",236.3419
+scales,62,split-half replication,0.9301
+scales,63,bic 1 classes,145043.2785
+scales,63,bic 2 classes,139770.0279
+scales,63,bic 3 classes,137649.2027
+scales,63,bic 4 classes,136344.8247
+scales,63,bic 5 classes,136161.7415
+scales,63,bic 6 classes,135908.0315
+scales,63,bic 7 classes,135715.5979
+scales,63,lowest-BIC number of classes,7.0
+scales,63,"BIC drop, 3 to 4 classes",1304.378
+scales,63,"BIC drop, 4 to 5 classes",183.0832
+scales,63,split-half replication,0.9669
+scales,64,bic 1 classes,145314.6985
+scales,64,bic 2 classes,139683.3461
+scales,64,bic 3 classes,137395.6273
+scales,64,bic 4 classes,136107.0992
+scales,64,bic 5 classes,135936.6454
+scales,64,bic 6 classes,135702.0635
+scales,64,bic 7 classes,135492.6379
+scales,64,lowest-BIC number of classes,7.0
+scales,64,"BIC drop, 3 to 4 classes",1288.5281
+scales,64,"BIC drop, 4 to 5 classes",170.4538
+scales,64,split-half replication,0.9793
+scales,65,bic 1 classes,144610.0831
+scales,65,bic 2 classes,139208.4691
+scales,65,bic 3 classes,137090.6307
+scales,65,bic 4 classes,135738.5984
+scales,65,bic 5 classes,135497.3842
+scales,65,bic 6 classes,135394.1405
+scales,65,bic 7 classes,135035.0842
+scales,65,lowest-BIC number of classes,7.0
+scales,65,"BIC drop, 3 to 4 classes",1352.0323
+scales,65,"BIC drop, 4 to 5 classes",241.2142
+scales,65,split-half replication,0.973
+scales,66,bic 1 classes,145799.0113
+scales,66,bic 2 classes,140634.892
+scales,66,bic 3 classes,138617.2346
+scales,66,bic 4 classes,137257.3847
+scales,66,bic 5 classes,137028.7322
+scales,66,bic 6 classes,136795.8379
+scales,66,bic 7 classes,136643.1556
+scales,66,lowest-BIC number of classes,7.0
+scales,66,"BIC drop, 3 to 4 classes",1359.8499
+scales,66,"BIC drop, 4 to 5 classes",228.6526
+scales,66,split-half replication,0.9076
+scales,67,bic 1 classes,145619.8723
+scales,67,bic 2 classes,140422.1891
+scales,67,bic 3 classes,138503.2256
+scales,67,bic 4 classes,137208.5722
+scales,67,bic 5 classes,137043.9553
+scales,67,bic 6 classes,136859.769
+scales,67,bic 7 classes,136954.1576
+scales,67,lowest-BIC number of classes,6.0
+scales,67,"BIC drop, 3 to 4 classes",1294.6534
+scales,67,"BIC drop, 4 to 5 classes",164.6169
+scales,67,split-half replication,0.9431
+scales,68,bic 1 classes,144721.0697
+scales,68,bic 2 classes,139415.757
+scales,68,bic 3 classes,137424.4161
+scales,68,bic 4 classes,136017.5453
+scales,68,bic 5 classes,135867.7879
+scales,68,bic 6 classes,135816.4611
+scales,68,bic 7 classes,135447.9936
+scales,68,lowest-BIC number of classes,7.0
+scales,68,"BIC drop, 3 to 4 classes",1406.8708
+scales,68,"BIC drop, 4 to 5 classes",149.7574
+scales,68,split-half replication,0.538
+scales,69,bic 1 classes,146240.5966
+scales,69,bic 2 classes,140539.4196
+scales,69,bic 3 classes,138448.0084
+scales,69,bic 4 classes,137096.6289
+scales,69,bic 5 classes,136919.8721
+scales,69,bic 6 classes,136669.6122
+scales,69,bic 7 classes,136480.7492
+scales,69,lowest-BIC number of classes,7.0
+scales,69,"BIC drop, 3 to 4 classes",1351.3795
+scales,69,"BIC drop, 4 to 5 classes",176.7568
+scales,69,split-half replication,0.9595
+scales,70,bic 1 classes,144675.0797
+scales,70,bic 2 classes,139490.3613
+scales,70,bic 3 classes,137575.3034
+scales,70,bic 4 classes,136233.9168
+scales,70,bic 5 classes,136026.7462
+scales,70,bic 6 classes,135822.1801
+scales,70,bic 7 classes,135568.8917
+scales,70,lowest-BIC number of classes,7.0
+scales,70,"BIC drop, 3 to 4 classes",1341.3866
+scales,70,"BIC drop, 4 to 5 classes",207.1705
+scales,70,split-half replication,0.9178
+scales,71,bic 1 classes,144686.9054
+scales,71,bic 2 classes,139555.6123
+scales,71,bic 3 classes,137368.707
+scales,71,bic 4 classes,136125.2645
+scales,71,bic 5 classes,135947.2896
+scales,71,bic 6 classes,135762.1008
+scales,71,bic 7 classes,135578.5528
+scales,71,lowest-BIC number of classes,7.0
+scales,71,"BIC drop, 3 to 4 classes",1243.4425
+scales,71,"BIC drop, 4 to 5 classes",177.9749
+scales,71,split-half replication,0.9727
+scales,72,bic 1 classes,145555.3702
+scales,72,bic 2 classes,140333.7511
+scales,72,bic 3 classes,138124.5028
+scales,72,bic 4 classes,136802.0502
+scales,72,bic 5 classes,136651.6004
+scales,72,bic 6 classes,136601.744
+scales,72,bic 7 classes,136247.9125
+scales,72,lowest-BIC number of classes,7.0
+scales,72,"BIC drop, 3 to 4 classes",1322.4526
+scales,72,"BIC drop, 4 to 5 classes",150.4498
+scales,72,split-half replication,0.9806
+scales,73,bic 1 classes,144683.0885
+scales,73,bic 2 classes,139454.5243
+scales,73,bic 3 classes,137296.237
+scales,73,bic 4 classes,135970.2714
+scales,73,bic 5 classes,135895.093
+scales,73,bic 6 classes,135739.8172
+scales,73,bic 7 classes,135400.2837
+scales,73,lowest-BIC number of classes,7.0
+scales,73,"BIC drop, 3 to 4 classes",1325.9656
+scales,73,"BIC drop, 4 to 5 classes",75.1785
+scales,73,split-half replication,0.9368
+scales,74,bic 1 classes,144915.2523
+scales,74,bic 2 classes,139899.4386
+scales,74,bic 3 classes,137783.7745
+scales,74,bic 4 classes,136449.8056
+scales,74,bic 5 classes,136383.0322
+scales,74,bic 6 classes,136202.6317
+scales,74,bic 7 classes,135865.4016
+scales,74,lowest-BIC number of classes,7.0
+scales,74,"BIC drop, 3 to 4 classes",1333.9689
+scales,74,"BIC drop, 4 to 5 classes",66.7734
+scales,74,split-half replication,0.9601
+scales,75,bic 1 classes,144954.8955
+scales,75,bic 2 classes,139817.3861
+scales,75,bic 3 classes,137752.3502
+scales,75,bic 4 classes,136423.5123
+scales,75,bic 5 classes,136271.3356
+scales,75,bic 6 classes,135999.608
+scales,75,bic 7 classes,135782.013
+scales,75,lowest-BIC number of classes,7.0
+scales,75,"BIC drop, 3 to 4 classes",1328.8379
+scales,75,"BIC drop, 4 to 5 classes",152.1766
+scales,75,split-half replication,0.93
+scales,76,bic 1 classes,144188.2793
+scales,76,bic 2 classes,139112.9604
+scales,76,bic 3 classes,137046.038
+scales,76,bic 4 classes,135764.2841
+scales,76,bic 5 classes,135528.9094
+scales,76,bic 6 classes,135488.4921
+scales,76,bic 7 classes,135160.2881
+scales,76,lowest-BIC number of classes,7.0
+scales,76,"BIC drop, 3 to 4 classes",1281.7539
+scales,76,"BIC drop, 4 to 5 classes",235.3747
+scales,76,split-half replication,0.9777
+scales,77,bic 1 classes,144301.4024
+scales,77,bic 2 classes,139390.828
+scales,77,bic 3 classes,137324.0146
+scales,77,bic 4 classes,135927.4577
+scales,77,bic 5 classes,135730.7273
+scales,77,bic 6 classes,135541.1168
+scales,77,bic 7 classes,135350.5
+scales,77,lowest-BIC number of classes,7.0
+scales,77,"BIC drop, 3 to 4 classes",1396.5569
+scales,77,"BIC drop, 4 to 5 classes",196.7304
+scales,77,split-half replication,0.9542
+scales,78,bic 1 classes,144452.7231
+scales,78,bic 2 classes,139092.0869
+scales,78,bic 3 classes,136995.5485
+scales,78,bic 4 classes,135677.4685
+scales,78,bic 5 classes,135515.2136
+scales,78,bic 6 classes,135485.6011
+scales,78,bic 7 classes,135130.9312
+scales,78,lowest-BIC number of classes,7.0
+scales,78,"BIC drop, 3 to 4 classes",1318.08
+scales,78,"BIC drop, 4 to 5 classes",162.2549
+scales,78,split-half replication,0.9626
+scales,79,bic 1 classes,144731.2068
+scales,79,bic 2 classes,139664.0431
+scales,79,bic 3 classes,137591.3367
+scales,79,bic 4 classes,136333.12
+scales,79,bic 5 classes,136219.3344
+scales,79,bic 6 classes,136007.9141
+scales,79,bic 7 classes,135835.9666
+scales,79,lowest-BIC number of classes,7.0
+scales,79,"BIC drop, 3 to 4 classes",1258.2167
+scales,79,"BIC drop, 4 to 5 classes",113.7856
+scales,79,split-half replication,0.9764
+scales,80,bic 1 classes,144125.3379
+scales,80,bic 2 classes,139066.9548
+scales,80,bic 3 classes,137084.1948
+scales,80,bic 4 classes,135646.0268
+scales,80,bic 5 classes,135445.4021
+scales,80,bic 6 classes,135404.857
+scales,80,bic 7 classes,135132.7835
+scales,80,lowest-BIC number of classes,7.0
+scales,80,"BIC drop, 3 to 4 classes",1438.168
+scales,80,"BIC drop, 4 to 5 classes",200.6247
+scales,80,split-half replication,0.9436
+scales,81,bic 1 classes,145568.4723
+scales,81,bic 2 classes,140047.5973
+scales,81,bic 3 classes,137952.0421
+scales,81,bic 4 classes,136549.5788
+scales,81,bic 5 classes,136325.1345
+scales,81,bic 6 classes,136056.669
+scales,81,bic 7 classes,135864.4168
+scales,81,lowest-BIC number of classes,7.0
+scales,81,"BIC drop, 3 to 4 classes",1402.4633
+scales,81,"BIC drop, 4 to 5 classes",224.4442
+scales,81,split-half replication,0.981
+scales,82,bic 1 classes,144451.5895
+scales,82,bic 2 classes,139264.4481
+scales,82,bic 3 classes,137061.1767
+scales,82,bic 4 classes,135682.2823
+scales,82,bic 5 classes,135596.2408
+scales,82,bic 6 classes,135475.9671
+scales,82,bic 7 classes,135110.711
+scales,82,lowest-BIC number of classes,7.0
+scales,82,"BIC drop, 3 to 4 classes",1378.8945
+scales,82,"BIC drop, 4 to 5 classes",86.0415
+scales,82,split-half replication,0.9353
+scales,83,bic 1 classes,142932.1775
+scales,83,bic 2 classes,138015.9874
+scales,83,bic 3 classes,135666.5358
+scales,83,bic 4 classes,134271.3112
+scales,83,bic 5 classes,134142.4729
+scales,83,bic 6 classes,134054.6878
+scales,83,bic 7 classes,133788.7226
+scales,83,lowest-BIC number of classes,7.0
+scales,83,"BIC drop, 3 to 4 classes",1395.2246
+scales,83,"BIC drop, 4 to 5 classes",128.8383
+scales,83,split-half replication,0.9502
+scales,84,bic 1 classes,145019.9304
+scales,84,bic 2 classes,139798.9665
+scales,84,bic 3 classes,137718.8743
+scales,84,bic 4 classes,136447.659
+scales,84,bic 5 classes,136260.1809
+scales,84,bic 6 classes,136224.2399
+scales,84,bic 7 classes,135880.1288
+scales,84,lowest-BIC number of classes,7.0
+scales,84,"BIC drop, 3 to 4 classes",1271.2153
+scales,84,"BIC drop, 4 to 5 classes",187.4781
+scales,84,split-half replication,0.9414
+scales,85,bic 1 classes,144701.0824
+scales,85,bic 2 classes,139274.1538
+scales,85,bic 3 classes,137167.0429
+scales,85,bic 4 classes,135789.048
+scales,85,bic 5 classes,135688.3878
+scales,85,bic 6 classes,135570.0321
+scales,85,bic 7 classes,135200.4445
+scales,85,lowest-BIC number of classes,7.0
+scales,85,"BIC drop, 3 to 4 classes",1377.9948
+scales,85,"BIC drop, 4 to 5 classes",100.6603
+scales,85,split-half replication,0.9672
+scales,86,bic 1 classes,144367.1241
+scales,86,bic 2 classes,138845.4776
+scales,86,bic 3 classes,136699.8163
+scales,86,bic 4 classes,135358.7001
+scales,86,bic 5 classes,135202.9107
+scales,86,bic 6 classes,135134.5349
+scales,86,bic 7 classes,134819.4583
+scales,86,lowest-BIC number of classes,7.0
+scales,86,"BIC drop, 3 to 4 classes",1341.1162
+scales,86,"BIC drop, 4 to 5 classes",155.7894
+scales,86,split-half replication,0.9114
+scales,87,bic 1 classes,145588.6643
+scales,87,bic 2 classes,140145.2887
+scales,87,bic 3 classes,138006.2156
+scales,87,bic 4 classes,136507.2025
+scales,87,bic 5 classes,136368.0498
+scales,87,bic 6 classes,136314.4373
+scales,87,bic 7 classes,136008.3042
+scales,87,lowest-BIC number of classes,7.0
+scales,87,"BIC drop, 3 to 4 classes",1499.013
+scales,87,"BIC drop, 4 to 5 classes",139.1527
+scales,87,split-half replication,0.9299
+scales,88,bic 1 classes,144425.7206
+scales,88,bic 2 classes,139527.82
+scales,88,bic 3 classes,137351.6354
+scales,88,bic 4 classes,136080.5808
+scales,88,bic 5 classes,135917.2624
+scales,88,bic 6 classes,135779.9388
+scales,88,bic 7 classes,135588.8968
+scales,88,lowest-BIC number of classes,7.0
+scales,88,"BIC drop, 3 to 4 classes",1271.0546
+scales,88,"BIC drop, 4 to 5 classes",163.3184
+scales,88,split-half replication,0.9728
+scales,89,bic 1 classes,144285.9698
+scales,89,bic 2 classes,139250.1187
+scales,89,bic 3 classes,136966.9671
+scales,89,bic 4 classes,135716.7185
+scales,89,bic 5 classes,135506.2702
+scales,89,bic 6 classes,135184.197
+scales,89,bic 7 classes,134950.0197
+scales,89,lowest-BIC number of classes,7.0
+scales,89,"BIC drop, 3 to 4 classes",1250.2486
+scales,89,"BIC drop, 4 to 5 classes",210.4483
+scales,89,split-half replication,0.9812
+scales,90,bic 1 classes,144689.7698
+scales,90,bic 2 classes,139600.0399
+scales,90,bic 3 classes,137629.0945
+scales,90,bic 4 classes,136232.0409
+scales,90,bic 5 classes,136047.4201
+scales,90,bic 6 classes,135958.0646
+scales,90,bic 7 classes,135675.5821
+scales,90,lowest-BIC number of classes,7.0
+scales,90,"BIC drop, 3 to 4 classes",1397.0536
+scales,90,"BIC drop, 4 to 5 classes",184.6208
+scales,90,split-half replication,0.9462
+scales,91,bic 1 classes,144212.401
+scales,91,bic 2 classes,139158.4213
+scales,91,bic 3 classes,137161.7129
+scales,91,bic 4 classes,135694.4211
+scales,91,bic 5 classes,135576.3911
+scales,91,bic 6 classes,135190.7426
+scales,91,bic 7 classes,135074.587
+scales,91,lowest-BIC number of classes,7.0
+scales,91,"BIC drop, 3 to 4 classes",1467.2918
+scales,91,"BIC drop, 4 to 5 classes",118.0299
+scales,91,split-half replication,0.9356
+scales,92,bic 1 classes,144703.8959
+scales,92,bic 2 classes,139497.3304
+scales,92,bic 3 classes,137341.5261
+scales,92,bic 4 classes,135862.8385
+scales,92,bic 5 classes,135659.9037
+scales,92,bic 6 classes,135477.1226
+scales,92,bic 7 classes,135327.2239
+scales,92,lowest-BIC number of classes,7.0
+scales,92,"BIC drop, 3 to 4 classes",1478.6877
+scales,92,"BIC drop, 4 to 5 classes",202.9348
+scales,92,split-half replication,0.9362
+scales,93,bic 1 classes,144191.4557
+scales,93,bic 2 classes,139047.3486
+scales,93,bic 3 classes,136973.9617
+scales,93,bic 4 classes,135560.3759
+scales,93,bic 5 classes,135319.107
+scales,93,bic 6 classes,135271.1954
+scales,93,bic 7 classes,134925.8514
+scales,93,lowest-BIC number of classes,7.0
+scales,93,"BIC drop, 3 to 4 classes",1413.5858
+scales,93,"BIC drop, 4 to 5 classes",241.2688
+scales,93,split-half replication,0.9205
+scales,94,bic 1 classes,144073.5759
+scales,94,bic 2 classes,138802.7205
+scales,94,bic 3 classes,136737.8929
+scales,94,bic 4 classes,135476.2366
+scales,94,bic 5 classes,135269.0367
+scales,94,bic 6 classes,135210.436
+scales,94,bic 7 classes,134872.9696
+scales,94,lowest-BIC number of classes,7.0
+scales,94,"BIC drop, 3 to 4 classes",1261.6563
+scales,94,"BIC drop, 4 to 5 classes",207.1999
+scales,94,split-half replication,0.9498
+scales,95,bic 1 classes,144961.1872
+scales,95,bic 2 classes,139682.7381
+scales,95,bic 3 classes,137609.4215
+scales,95,bic 4 classes,136330.1816
+scales,95,bic 5 classes,136107.9586
+scales,95,bic 6 classes,135859.4133
+scales,95,bic 7 classes,135621.0191
+scales,95,lowest-BIC number of classes,7.0
+scales,95,"BIC drop, 3 to 4 classes",1279.2399
+scales,95,"BIC drop, 4 to 5 classes",222.223
+scales,95,split-half replication,0.9474
+scales,96,bic 1 classes,145207.2028
+scales,96,bic 2 classes,139603.1132
+scales,96,bic 3 classes,137538.1675
+scales,96,bic 4 classes,136072.1595
+scales,96,bic 5 classes,135994.2679
+scales,96,bic 6 classes,135713.7307
+scales,96,bic 7 classes,135655.8703
+scales,96,lowest-BIC number of classes,7.0
+scales,96,"BIC drop, 3 to 4 classes",1466.008
+scales,96,"BIC drop, 4 to 5 classes",77.8916
+scales,96,split-half replication,0.9895
+scales,97,bic 1 classes,144841.7276
+scales,97,bic 2 classes,139537.017
+scales,97,bic 3 classes,137569.5773
+scales,97,bic 4 classes,136225.5117
+scales,97,bic 5 classes,136062.9958
+scales,97,bic 6 classes,136021.9045
+scales,97,bic 7 classes,135810.4667
+scales,97,lowest-BIC number of classes,7.0
+scales,97,"BIC drop, 3 to 4 classes",1344.0656
+scales,97,"BIC drop, 4 to 5 classes",162.5159
+scales,97,split-half replication,0.9758
+scales,98,bic 1 classes,145098.867
+scales,98,bic 2 classes,139720.7243
+scales,98,bic 3 classes,137611.1151
+scales,98,bic 4 classes,136261.1759
+scales,98,bic 5 classes,136095.7194
+scales,98,bic 6 classes,135985.3949
+scales,98,bic 7 classes,135684.4633
+scales,98,lowest-BIC number of classes,7.0
+scales,98,"BIC drop, 3 to 4 classes",1349.9391
+scales,98,"BIC drop, 4 to 5 classes",165.4565
+scales,98,split-half replication,0.935
+scales,99,bic 1 classes,144816.7346
+scales,99,bic 2 classes,139469.8947
+scales,99,bic 3 classes,137134.54
+scales,99,bic 4 classes,135724.8106
+scales,99,bic 5 classes,135566.2398
+scales,99,bic 6 classes,135329.0105
+scales,99,bic 7 classes,135128.4269
+scales,99,lowest-BIC number of classes,7.0
+scales,99,"BIC drop, 3 to 4 classes",1409.7294
+scales,99,"BIC drop, 4 to 5 classes",158.5708
+scales,99,split-half replication,0.9718
