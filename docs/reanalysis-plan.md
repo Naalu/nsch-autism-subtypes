@@ -94,3 +94,27 @@ Found from variable names and codebooks alone, before any row of adversity data 
 
 Under the rule set on 2026-12-24 (commit before data), a paper that cannot be reproduced from the public files is dropped. Step 1 for this paper is on hold until the twelfth item is obtained from the dataset the paper used, or the paper is dropped. An eleven-item model is not run in its place.
 
+### 2026-12-24: Lew and Xian 2019 added, details fixed before its data are opened
+
+Why it is added, after the results above were seen: He et al. 2026 did not reproduce and Krishnan and Orsmond 2025 is on hold for an item the public files lack, which would leave no reanalysis. Lew and Xian 2019 (Child Psychiatry Hum Dev 50:668-680, doi:10.1007/s10578-019-00871-y) uses only public items, a plain class model and the same survey. It was chosen for those reasons from a skim of three candidate papers, before any of its results were computed here. It was read in full on this date. The adversity items of the 2016 file have not been opened in this project.
+
+What the paper did, as it reports it:
+
+- Sample. 2016 survey, children aged 6 to 17 (35,718). The class model was fitted only to children with at least one adversity; children with none were set aside as a "class 0" (18,086). The four classes together hold 17,170 children.
+- Items. Nine yes-or-no adversity items: hard to get by on the family's income (yes for "somewhat often" or "very often"), parent divorced, parent died, parent in jail, domestic violence, neighborhood violence, lived with someone mentally ill, lived with someone with a substance problem, treated unfairly because of race or ethnicity.
+- Model. Latent class models with one to seven classes in the R package poLCA, unweighted; no covariates in the class model are mentioned. Four classes were chosen from "BIC, elbow plots, and theoretical hypotheses", although BIC kept falling through seven classes (133,574.9; 127,101.2; 125,806.0; 124,547.6; 124,222.7; 123,891.7; 123,582.3).
+- Published classes: income hardship only (2,797; 16.3% of 17,170), divorce only (7,235; 42.1%), mental illness or substance use (4,546; 26.5%), high adversity overall (2,592; 15.1%).
+- Outcomes. Ever told the child has anxiety or depression (any), and both; survey-weighted logistic regressions on class with class 0 as the reference, adjusted for the child's sex, age, race, health rating, unmet health care need and insurance, birth order, family type, income relative to poverty, household size, and the parent's nativity, employment and mental health.
+- The paper's own check on the classes: the BIC table and an elbow plot. No replication, no second method.
+
+Step 1, reproduction. Same rule: reproduced if the children in the class model are within 1% of 17,170 (172 children) and each of the four class shares, by assigned class, is within 2 points of the published share. Children with at least one adversity reported and all nine items answered (poLCA drops incomplete rows by default); class models with 1 to 7 classes, 20 starts, unweighted. Reported beside the rule and not part of it: our BIC at each number of classes against the published table. If the rule fails, the result is "not reproduced" and nothing below is run without a new dated entry.
+
+Steps 2 to 4, only if step 1 passes:
+
+- The paper fitted its model to children with at least one adversity without allowing for that cut. Both kinds of model are fitted the same way here, to the same children, and simulated surveys are drawn from a fitted model with all-"no" children redrawn, so every simulated survey has the same cut. This is a limit of the comparison and is stated wherever the result is.
+- Latent trait models with one to three scales; BIC table beside 1 to 7 classes.
+- 100 surveys from the four classes as fitted and 100 from the best scale model. On each: BIC at 1 to 7 classes (the paper's check: is BIC still falling at seven, and how the drops from three to four and four to five compare with the published ones), split-half replication at four classes (pass mark 0.65), and on the first 50 of each the BIC gap between four classes and the best scale model.
+- Class label against count: five-fold cross-validated log loss for the two published outcomes among children with at least one adversity, with the count (1 to 9), the class label, and both, each added to the paper's covariates as far as the public file carries them (any that it does not are listed).
+
+Wording stays as fixed above. The "two papers" of this plan are now this one and, if its twelfth item is obtained, Krishnan and Orsmond 2025.
+
