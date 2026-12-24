@@ -35,3 +35,11 @@ BIC gaps (four and eight ordinary groups minus four scales) on 20 surveys from t
 ## What will be reported
 
 All of it, whichever way it comes out. If linked groups reach a lower BIC than every scale model, the paper will say that fit does not favor scales over groups once diagnoses may be linked inside a group.
+
+## Log
+
+### 2026-12-24, after the fits to the real children, before any simulation
+
+- Result: Links B with four groups has the lowest BIC of the twenty linked models (105,131). Four scales have 104,877 and ordinary groups at best 105,655. So one generating model, Links B with four groups, covers items 1 and 2 of the simulation list.
+- Added: the four replication tests on the real children with the linked four-group model itself, because the model BIC picks here also has four groups and a reader will ask whether it replicates.
+- Added: the linked four-group model fitted to the 20 simulated surveys from the smooth bell, the two bells and three scales, and to the 20 from linked groups. The gap that matters is now linked groups against scales, and it needs the same calibration as the others.
