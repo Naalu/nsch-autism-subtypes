@@ -251,6 +251,7 @@ CALIBRATION_ROWS = [
     "gap_1_4",
 ]
 FIT_OF = {
+    "three_scales": "threescales",
     "gap_1_4": "wide",
     "linked_groups": "linked",
     "four_groups": "groups",
@@ -279,7 +280,11 @@ def later_fits(real: dict) -> dict:
     """The two BIC gaps under the generating models added in revision, 20 surveys each."""
     out = {}
     wide = wide_hybrid_gaps()
-    for key, gaps in (("wide", None if wide is None else wide[0]), ("linked", linked_calibration().loc["linked"])):
+    for key, gaps in (
+        ("wide", None if wide is None else wide[0]),
+        ("linked", linked_calibration().loc["linked"]),
+        ("threescales", linked_calibration().loc["threescales"]),
+    ):
         if gaps is not None:
             out[key] = {
                 k: {"low": gaps[k].min(), "high": gaps[k].max(), "n": len(gaps), "at_or_above": int((gaps[k] >= real[k]).sum())} for k in ("four", "eight")
@@ -334,7 +339,14 @@ def table_linked() -> str:
 
 def supp_linked_heldout() -> str:
     held = pd.read_csv(TABLES / "linked_heldout.csv").set_index(["split", "model"])
-    names = {"4 groups": "Four groups", "8 groups": "Eight groups", "2 scales": "Two scales", "3 scales": "Three scales", "4 scales": "Four scales"}
+    names = {
+        "seven groups, four linked": "Seven groups, four diagnoses linked",
+        "4 groups": "Four groups",
+        "8 groups": "Eight groups",
+        "2 scales": "Two scales",
+        "3 scales": "Three scales",
+        "4 scales": "Four scales",
+    }
     body = []
     for model, name in names.items():
         cells = [f"{whole(held.loc[(s, model), 'linked_minus_model'])} ({held.loc[(s, model), 'se']:.0f})" for s in ("2022_24", "2025")]
@@ -383,6 +395,8 @@ def linked_macros() -> list[str]:
         "LinkedAK": WORDS[int(best_a.groups)].lower(),
         "LinkedGapFour": round(best.bic) - round(base["Four scales, one bell"]),
         "LinkedGapThree": round(best.bic) - round(base["Three scales"]),
+        "LinkedLeadLow": f"{abs(gaps.loc['linked'].linked_four.max()):.0f}",
+        "LinkedLeadHigh": f"{abs(gaps.loc['linked'].linked_four.min()):.0f}",
         "LinkedGapOwnLow": whole(gaps.loc["linked"].linked_four.min()),
         "LinkedGapOwnHigh": whole(gaps.loc["linked"].linked_four.max()),
         "LinkedGapScalesLow": whole(gaps.loc[["bell", "threescales", "twobells"]].linked_four.min()),
@@ -1011,6 +1025,7 @@ THREE_SCALE_ROWS = {
     "threescales": "Scales: three scales",
     "bell": "Scales: smooth bell",
     "twobells": "Hybrid: two bells",
+    "linked": "Four groups, diagnoses linked",
 }
 
 
@@ -1020,7 +1035,10 @@ def three_scale_gaps() -> tuple[dict, dict]:
     table["four"] = table["4 groups"] - table["three scales"]
     table["eight"] = table["8 groups"] - table["three scales"]
     real = table[table.data == "real"].iloc[0]
-    return {"four": real.four, "eight": real.eight}, {k: g for k, g in table[table.data != "real"].groupby("data")}
+    by = {k: g for k, g in table[table.data != "real"].groupby("data")}
+    wide = pd.read_csv(TABLES / "linked_calibration_linked.csv").pivot_table(index=["data", "replicate"], columns="check", values="bic").loc["linked"]
+    by["linked"] = pd.DataFrame({"four": wide["4 groups"] - wide["3 scales"], "eight": wide["8 groups"] - wide["3 scales"]})
+    return {"four": real.four, "eight": real.eight}, by
 
 
 def three_scale_macros() -> list[str]:

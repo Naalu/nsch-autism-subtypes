@@ -80,6 +80,7 @@ def heldout(table: pd.DataFrame, flags: list[str], seed: int) -> pd.DataFrame:
         train = to_flag_matrix(everyone[everyone["year"].isin(list(fit_years))], flags)
         test = to_flag_matrix(everyone[everyone["year"].isin(list(test_years))], flags)
         scored = {"linked four groups": log_likelihood(test, fit_linked_lca(train, 4, columns("B", flags), seed=seed))}
+        scored["seven groups, four linked"] = log_likelihood(test, fit_linked_lca(train, 7, columns("A", flags), seed=seed))
         for k in (4, 8):
             fit = fit_lca_fast(train, k, seed=seed)
             scored[f"{k} groups"] = class_model_log_likelihood(test, fit.class_sizes, fit.condition_rates, per_child=True)

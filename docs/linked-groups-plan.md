@@ -61,3 +61,8 @@ All of it, whichever way it comes out. If linked groups reach a lower BIC than e
 - Result so far: linked groups also replicate in surveys from three scales (0.32 to 0.90). So the real children's 0.16 to 0.29 fits neither model, and the low scores cannot be read as evidence against linked groups.
 - Likely reason: these surveys come from models fitted once to all children, so nothing in them changes with age or year. The paper's own replication calibration fits every generating model within four cells of age band and era for that reason.
 - Changed: the pooled runs stop here. The test is repeated on 20 surveys each from linked groups and from three scales fitted within the four cells, the design of the main calibration; the smooth bell follows if time allows. The pooled results are kept and reported.
+
+### 2026-12-24, after an independent check of the draft
+
+- Added: the held-out scores of the best model with four linked diagnoses (seven groups), which the plan promised and the first run had left out. It scores below the model with eight linked diagnoses on both sets (8, SE 10, on 2025; 20, SE 13, on 2022 to 2024).
+- Reported: against three scales, surveys from linked groups reach both of the real gaps of the ordinary groups (6 and 1 of 20), so the statement that they miss the eight-group gap holds only against four scales.
