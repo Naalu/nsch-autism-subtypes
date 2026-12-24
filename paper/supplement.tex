@@ -74,7 +74,7 @@ Both kinds & 18\% & 17\% \\
 
 \begin{table}[h]
 \centering
-\caption{Every agreement check at $K=4$: adjusted Rand index (ARI) with a 95\% interval from 500 resamples of children with both labelings held fixed, which leaves out the uncertainty of refitting. Pass mark 0.65. Pass counts for the four replication tests in simulated surveys are in Table~1 of the paper and Supplementary Table S7. The ages 12--17 refit and the survey-weighted fit have the same rounded values.}
+\caption{Every agreement check, at $K=4$ unless stated: adjusted Rand index (ARI; mean Jaccard in the bootstrap row) with a 95\% interval from 500 resamples of children with both labelings held fixed, which leaves out the uncertainty of refitting. Pass mark 0.65. Pass counts for the four replication tests in simulated surveys are in Table~1 of the paper and Supplementary Table S7. The ages 12--17 refit and the survey-weighted fit have the same rounded values.}
 \small
 \begin{tabular}{p{0.44\linewidth}lp{0.34\linewidth}}
 \toprule
@@ -170,7 +170,7 @@ Mean gap in pair rates from the real survey & & 0.0026 & 0.0033 \\
 \input{generated/supp_dropped}
 \end{table}
 
-\paragraph{Supplementary Note 1. Decisions made after results were seen.} A dated analysis plan named the clustering method, BIC for choosing the number of groups, a second method (average-linkage hierarchical clustering), the four agreement tests with their pass mark and the comparison of a group label with a count of diagnoses. The plan was presented on October 13, 2026, and is in the first commit of the public repository (October 18); it was not independently registered. Decided after results were seen: the rule for choosing the number of groups; the switch of the second method from hierarchical clustering to $k$-means; the comparison with scale models, by BIC and by held-out likelihood; the calibration of every test against simulated surveys; fitting the generating models within age band and survey era, after a pilot with models fitted once (Supplementary Table S8); the bunching score and its four-scale version; the two-bell and blurred-copy models; the separation sweep and its 10\% closer setting; the rule for a match; and the stricter pass mark. In a second round after drafts were read (December 2, 2026): choosing the number of groups inside simulated surveys, the two-bell sweep and its 1.4 setting, the calibration of BIC, and the eight-group model in that calibration. In a third round (December 24, 2026): the BIC calibration against three scales (Supplementary Table S16); the reanalysis of published class analyses (Supplementary Note 4) and, within it, the comparison on all children.
+\paragraph{Supplementary Note 1. Decisions made after results were seen.} A dated analysis plan named the clustering method, BIC for choosing the number of groups, a second method (average-linkage hierarchical clustering), the four agreement tests with their pass mark and the comparison of a group label with a count of diagnoses in predicting parent-rated severity. The plan was presented on October 13, 2026, and is in the first commit of the public repository (October 18); it was not independently registered. Decided after results were seen: missed care and emergency visits as further outcomes (November 5, 2026, before any model of them was fit); the rule for choosing the number of groups; the switch of the second method from hierarchical clustering to $k$-means; the comparison with scale models, by BIC and by held-out likelihood; the calibration of every test against simulated surveys; fitting the generating models within age band and survey era, after a pilot with models fitted once (Supplementary Table S8); the bunching score and its four-scale version; the two-bell and blurred-copy models; the separation sweep and its 10\% closer setting; the rule for a match; and the stricter pass mark. In a second round after drafts were read (December 2, 2026): choosing the number of groups inside simulated surveys, the two-bell sweep and its 1.4 setting, the calibration of BIC, and the eight-group model in that calibration. In a third round (December 24, 2026): while the paper was being revised, the BIC calibration against three scales (Supplementary Table S16), the comparison of scores and the ratios (Tables S17 and S18), the refits with overlapping items merged (Table S19) and the count as categories; the reanalysis of published class analyses (Supplementary Note 4) and, within it, the comparison on all children.
 
 \paragraph{Supplementary Note 2. Stability of the fits.} With 50, 100 or 200 bootstrap resamples and a threshold anywhere from 0.7 to 0.8, the stability rule gives four groups on the real children. The rule exactly as it ran inside simulated surveys (50 resamples of 5 starts, stopping after two unstable values) also chooses \InsideRuleK{} groups on the real children. Fits of the four-scale model (\RefitFourStarts) reached BIC values up to \RefitFourSpread{} apart, every one with the ADHD slope at the bound of 10; a grid of 9 points per scale in place of 7 and a slope bound of 20 in place of 10 each moved the BIC by less than 20. Starts of the three-scale model (\RefitThreeStarts) reached BIC values \RefitThreeSpread{} apart, none with a slope at the bound.
 
@@ -203,9 +203,30 @@ Mean gap in pair rates from the real survey & & 0.0026 & 0.0033 \\
 
 \begin{table}[h]
 \centering
-\caption{The BIC calibration of Table 2 of the paper repeated with three scales, which has no slope at the bound, as the scale model. Range over the simulated surveys and, in parentheses, the number at or above the real children's gap; positive favors scales. Generating models fitted once to all children. The surveys are the first 20 of those in Table 2, except those from three scales, which were simulated for this table. Added on December 24, 2026.}
+\caption{The BIC calibration of Table 2 of the paper repeated with three scales, which has no slope at the bound, as the scale model. Range over the simulated surveys and, in parentheses, the number at or above the real children's gap; positive favors scales. Generating models fitted once to all children. The real gaps differ slightly from Table 3 of the paper because the three-scale model was fitted with one start here. The surveys are the first 20 of those in Table 2, except those from three scales, which were simulated for this table. Added on December 24, 2026.}
 \small
 \input{generated/supp_three_scales}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{The real children's four replication scores against 100 surveys from each generating model. Unseen: surveys passing the two tests on children the models had not seen (held-out years and 2025). As far out: surveys whose four scores lie at least as far from the model's average as the real children's do (Mahalanobis distance); a small number means the real scores are unusual for that model. Log density: of the real scores under a multivariate normal distribution fitted to the model's surveys (higher means closer).}
+\small
+\input{generated/supp_scores}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{How much more often surveys from a four-group model passed than surveys from a scale or hybrid model: ratios of the counts in Tables 1 and 2 of the paper, with 95\% intervals for the simulation error only. The blurred copy never ended as the real children did, so it has no second ratio.}
+\small
+\input{generated/supp_ratios}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Model fit with four overlapping items (developmental delay, speech or language disorder, learning disability, intellectual disability) merged into one, leaving 15 items, for the same 8,891 children. BIC values cannot be compared with those for 18 items. Behind best: BIC minus that of the best model. Not calibrated by simulation.}
+\small
+\input{generated/supp_merged}
 \end{table}
 
 \emph{He et al. (2026)} (doi:10.1002/gps3.70048): four groups from nine diagnoses in the 2023 survey. Our sample was \HeChildren{} children against the published \HePublished{} (\HeOverPercent\% over), and the shares of the four groups were \HeShares\% against \HePublishedShares\%, so by our rule the paper counted as not reproduced. This says nothing against the paper: the difference may lie in our reading of its sample or model. In a diagnosis logged before it was run, the published Akaike information criterion (AIC) and BIC were consistent with \HeImplied{} parameters at two to five groups, where a latent class model of nine items with no covariates has \HePlain{} (six more for every group after the first); we could not tell from the paper what the additional parameters are. None of \HeStarts{} single random starts of the model without covariates came within the tolerance (closest: \HeClosest{} points). Nothing further was run on these data.

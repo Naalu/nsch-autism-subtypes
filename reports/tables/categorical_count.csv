@@ -1,0 +1,7 @@
+outcome,count_as,n_test,loss_count,gain_percent,se_percent
+severity,line,1498,0.83261,3.92637,0.70865
+severity,categories,1498,0.82739,3.42168,0.6567
+forgone_care,line,1504,0.33107,0.81531,0.67463
+forgone_care,categories,1504,0.33036,0.8233,0.64547
+er_visits,line,1501,0.61994,0.37262,0.32218
+er_visits,categories,1501,0.62058,0.29532,0.32038

@@ -296,7 +296,9 @@ def separation(real: dict, rows: list[Summary], bells: list[Summary]) -> None:
         xs = [s.bunching2["median"] for s in bell_path]
         ys = [100 * s.passing / s.surveys for s in bell_path]
         ax.plot(xs, ys, color=SCALES_INK, linewidth=1.2, linestyle="--", zorder=2)
-        ax.scatter(xs[1:], ys[1:], s=30, marker="P", facecolors="white", edgecolors=SCALES_INK, linewidths=1.1, zorder=3)
+        ax.scatter(xs[1:], ys[1:], s=9, marker="o", color=SCALES_INK, zorder=3)  # sweep settings; the matched one is drawn larger
+        tuned = [i for i, s in enumerate(bell_path) if s.kind.gap == 1.4]
+        ax.scatter([xs[i] for i in tuned], [ys[i] for i in tuned], s=46, marker="P", facecolors="white", edgecolors=SCALES_INK, linewidths=1.1, zorder=4)
         for s, x, y in zip(bell_path[1:], xs[1:], ys[1:], strict=True):
             if s.kind.gap in (1.4, 2.0):  # label the tuned setting and the far end; the dashed line carries the rest
                 ax.annotate(f"two bells \u00d7{s.kind.gap:g}", (x, y), xytext=(6, 5), textcoords="offset points", fontsize=7.5, color=SCALES_INK)
@@ -310,17 +312,15 @@ def separation(real: dict, rows: list[Summary], bells: list[Summary]) -> None:
             ax.annotate(
                 name,
                 (xm, y),
-                xytext=(32, -14),
+                xytext=(34, -42),
                 textcoords="offset points",
                 fontsize=8,
                 color=color(s),
                 arrowprops={"arrowstyle": "-", "color": color(s), "linewidth": 0.6},
             )
         else:
-            offset = (4, 12) if s.kind.key == "two_bells" else (7, -10)  # two bells sits at the start of its dashed path
-            ax.annotate(
-                name, (xm, y), xytext=offset, textcoords="offset points", fontsize=8, color=color(s), ha="center" if s.kind.key == "two_bells" else "left"
-            )
+            offset, side = {"two_bells": ((4, 12), "center"), "six_groups": ((-7, -10), "right")}.get(s.kind.key, ((7, -10), "left"))
+            ax.annotate(name, (xm, y), xytext=offset, textcoords="offset points", fontsize=8, color=color(s), ha=side)
     ax.axvline(real["bunching2"], color=INK, linewidth=2, zorder=0)
     ax.text(real["bunching2"] + 3, 2, f"Real children {real['bunching2']:.0f}", fontsize=8.5, color=INK, va="bottom")
     ax.set_xlim(0, 215)

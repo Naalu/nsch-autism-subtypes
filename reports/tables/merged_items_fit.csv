@@ -1,0 +1,15 @@
+family,size,bic,log_likelihood,at_bound
+latent class,1,84564.288,-42213.948,
+latent class,2,81149.345,-40433.734,
+latent class,3,80526.035,-40049.337,
+latent class,4,80168.462,-39797.808,
+latent class,5,79990.261,-39635.965,
+latent class,6,79928.285,-39532.235,
+latent class,7,79995.485,-39493.092,
+latent class,8,80078.608,-39461.912,
+latent class,9,80149.142,-39424.436,
+latent class,10,80247.015,-39400.63,
+latent trait,1,81015.394,-40371.305,False
+latent trait,2,79821.174,-39710.546,False
+latent trait,3,79596.979,-39539.345,False
+latent trait,4,79612.234,-39492.416,True

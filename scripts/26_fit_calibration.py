@@ -81,7 +81,7 @@ def main() -> None:
     parser.add_argument("--n-starts", type=int, default=10, help="random starts for each group model")
     parser.add_argument("--eight-results", type=Path, default=Path("results"), help="folder with step 3's lca_k8.npz (generator eight)")
     parser.add_argument(
-        "--scale-dims", type=int, choices=(3, 4), default=4, help="scales in the scale model fitted to every survey (3 was added after referee reading)"
+        "--scale-dims", type=int, choices=(3, 4), default=4, help="scales in the scale model fitted to every survey (3 was added during revision of the paper)"
     )
     parser.add_argument("--scales-only", action="store_true", help="fit only the scale model, to add it to surveys whose group fits are already stored")
     parser.add_argument("--skip-real", action="store_true", help="do not refit the real children (pieces after the first)")

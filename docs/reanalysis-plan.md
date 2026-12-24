@@ -196,3 +196,7 @@ No new analysis of the reanalysis data. Changes to how stored results are report
 ### 2026-12-24, after a second cold reading
 
 No new analysis of the reanalysis data. The paper now says that Lew and Xian chose four groups from a table of BIC values and an elbow plot (their BIC falls through seven groups), and gives both simulated ranges for the BIC gap on their sample, with the real gap between them, in place of calling BIC uninformative.
+
+### 2026-12-24, third revision of the paper
+
+- What changed: wording only for the Lew and Xian (2019) analysis. The abstract and Discussion now claim agreement with the main analysis for the replication test alone, because BIC favored groups on the published sample. No new analysis of these data was run.

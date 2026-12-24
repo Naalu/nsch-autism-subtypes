@@ -1,4 +1,4 @@
-"""Three descriptions added after referee-style readings of the paper.
+"""Three descriptions added after critical readings of the paper.
 
 1. The stability rule for K exactly as it runs inside simulated surveys (step 15
    ``--select-k``: 50 resamples, 5 starts each, stop after two unstable K), applied to
