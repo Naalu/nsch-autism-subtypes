@@ -28,7 +28,7 @@ from _common import MAIN_YEARS, REPO, load_analysis, load_lca_fit, log, make_par
 from nsch_subtypes.data import to_flag_matrix
 from nsch_subtypes.latent_trait import fit_latent_trait
 from nsch_subtypes.lca import fit_lca
-from nsch_subtypes.matched_kinds import MATCHED, STRICT_MARK, real_scores, replication_scores, select_k
+from nsch_subtypes.matched_kinds import LINKED_GROUPS, MATCHED, STRICT_MARK, real_scores, replication_scores, select_k
 from nsch_subtypes.validate import ARI_PASS, _fit_ordinal, _outcome_designs, _outcome_frame, child_log_losses, class_probabilities
 
 TABLES = REPO / "reports" / "tables"
@@ -61,7 +61,7 @@ def ratio_interval(a: int, b: int, n: int = 100) -> tuple[float, float, float]:
 def scores_table() -> pd.DataFrame:
     real = real_scores(TABLES)["replication"]
     rows = []
-    for kind in MATCHED:
+    for kind in (*MATCHED, LINKED_GROUPS):
         s = replication_scores(TABLES, kind)
         if s is None:
             continue

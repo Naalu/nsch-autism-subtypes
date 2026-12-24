@@ -2,7 +2,7 @@
 \begin{figure}[p]
 \centering
 \input{figures/design}
-\caption{The design. Every generating model is fitted to the real children of 2016 to 2024 and simulated, and each simulated survey is put through the steps below (Tables~\ref{tab:kinds} and \ref{tab:calibration} mark the steps not run for a model): 100 surveys per model for replication and for choosing the number of groups ($K$), 50 for bunching and for the Bayesian information criterion (BIC). Models are fitted within age band and survey era except for BIC, where they are fitted once to all children. The groups pulled closer keep group sizes and each condition's overall rate ($\bar\theta_j$) and move every group's rates $\theta_{kj}$ toward it, keeping a share $s$ of their fitted distance; $g$ is the factor by which the two bells are moved apart.}
+\caption{The design. Every generating model is fitted to the real children of 2016 to 2024 and simulated, and each simulated survey is put through the steps below (Tables~\ref{tab:kinds} and \ref{tab:calibration} mark the steps not run for a model): 100 surveys per model for replication and for choosing the number of groups ($K$), 50 for bunching and for the Bayesian information criterion (BIC). Models are fitted within age band and survey era except for BIC, where they are fitted once to all children. The groups pulled closer keep group sizes and each condition's overall rate ($\bar\theta_j$) and move every group's rates $\theta_{kj}$ toward it, keeping a share $s$ of their fitted distance; $g$ is the factor by which the two bells are moved apart. Four groups with linked diagnoses, added later, went through every step except bunching.}
 \label{fig:design}
 \end{figure}
 
@@ -34,11 +34,4 @@
 \includegraphics[width=\textwidth]{fit_calibration.png}
 \caption{Bayesian information criterion (BIC) of four groups (left) and eight groups (right) minus that of four scales with one normal spread, in each of 50 surveys simulated from each generating model fitted once to all children; negative favors the group model, positive favors scales. Navy: latent class models; green: the smooth bell and the two-bell hybrid. Black line: the real children. No survey from a group model reached either real gap, and no survey from the smooth bell or the hybrid fell as low as the real eight-group gap.}
 \label{fig:fitcal}
-\end{figure}
-
-\begin{figure}[p]
-\centering
-\includegraphics[width=\textwidth]{missed_care_within.png}
-\caption{Share of children who needed health care in the past 12 months and did not get it, by number of reported conditions within each group, weighted, 2016 to 2024, with 95\% design-based intervals. Numbers below the zero line: children in each band, in the group's color and in the order of the key; 17 children had no answer. Bands with no children in a group are empty. Added after results were seen. Not adjusted for insurance or income. The same rates by group alone and by count alone are in Supplementary Figure S4.}
-\label{fig:care}
 \end{figure}
