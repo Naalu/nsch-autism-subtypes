@@ -1,0 +1,10 @@
+diagnosis,ours any,published any,ours only,published only,"any, ours over published (%)"
+adhd,4913,4863,901,892,1.03
+anxiety,5812,5742,1650,1624,1.22
+autism,1441,1424,67,65,1.19
+behavior,3445,3410,361,355,1.03
+depression,2639,2616,228,226,0.88
+dev_delay_or_intellectual,2482,2450,131,127,1.31
+learning,3075,3037,308,303,1.25
+speech,2966,2938,832,830,0.95
+tourette,130,130,27,27,0.0

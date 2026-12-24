@@ -54,3 +54,12 @@ What the diagnosis may do, and nothing else:
 What happens after: if the published materials document a specification that differs from ours, step 30 is rerun once with that specification and the same rule (sample within 1%, every share within 2 points). If the cause cannot be established from the published materials, the result stays "not reproduced" and is reported that way. Whatever the outcome, this entry and the first result are reported in the supplement.
 
 No latent trait model, simulated survey or outcome model is run on these data during the diagnosis.
+
+### 2026-12-24: result of the diagnosis (step 31)
+
+- Counts. Our counts of each diagnosis run 0.9 to 1.3% above Supporting Table S3 (Tourette syndrome matches exactly at 130), in line with a sample that is 1.1% larger. The supplement gives 30,586 complete cases in Table S2 where the text gives 30,556. A search over one-variable changes to the 24 items found 24 different changes that land on one of those two numbers, so the search cannot say which definition the paper used.
+- Fit. The published AIC and BIC imply 25, 41, 57 and 73 parameters at two to five classes. A plain latent class model of nine yes-or-no items has 19, 29, 39 and 49. The difference is 6 for every class after the first, which is what a class model with six covariate terms predicting membership would have. The published log-likelihood per child at four classes (-2.123) is also better than our plain model's (-2.176). The paper does not say that the class model included covariates or which ones.
+- Starts. Of 100 single random starts at four classes, 83 reached the best solution found and 17 a worse one. Neither has shares within 2 points of the published ones (closest: 3.0 points).
+
+Conclusion under the entry above: the published classes come from a model with covariates that the published materials do not specify, and the sample definition cannot be recovered from them. There is no documented specification to rerun, so He et al. 2026 stays "not reproduced". No further analysis is run on these data unless a later dated entry says so.
+

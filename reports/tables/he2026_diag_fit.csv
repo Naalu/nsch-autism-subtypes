@@ -1,0 +1,5 @@
+classes,published AIC,published BIC,parameters implied,"parameters, plain class model",published log-likelihood per child,our log-likelihood per child,our AIC,our BIC,our smallest class (%),our entropy
+2,138636,138845,25.1,19,-2.2677,-2.2796,140897,141056,19.2,0.839
+3,132320,132661,40.95,29,-2.1639,-2.2036,136218,136459,8.9,0.833
+4,129844,130319,57.04,39,-2.1228,-2.1759,134527,134852,6.0,0.89
+5,129277,129885,73.01,49,-2.113,-2.1551,133264,133673,3.2,0.883
