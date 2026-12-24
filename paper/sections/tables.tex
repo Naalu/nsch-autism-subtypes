@@ -2,14 +2,14 @@
 
 \begin{table}[h]
 \centering
-\caption{Replication in surveys simulated from every generating model, each fitted within age band and survey era (100 surveys each). All four: surveys passing every test at the pre-set mark (adjusted Rand index, ARI, of \PassMark), with a 95\% Wilson interval. Each test: surveys passing that test. Last two columns: surveys passing all four when the scale models were refitted on other hardware (rerun) and, in the pilot, when each model was fitted once to all children. Bottom row: the real children's four scores.}
+\caption{Replication in surveys simulated from every generating model, each fitted within age band and survey era (100 surveys each). All four: surveys passing every test at the pre-set mark (adjusted Rand index, ARI, of \PassMark), with a 95\% Wilson interval. Each test: surveys passing that test (Years: 2016 to 2021 against 2022 to 2024). Last two columns: surveys passing all four when the scale models were refitted on other hardware (rerun) and, in the pilot, when each model was fitted once to all children. Bottom row: the real children's four scores, which are ARIs and not counts.}
 \label{tab:kinds}
 \small
 \setlength{\tabcolsep}{4pt}
 \resizebox{\textwidth}{!}{\input{generated/table_kinds}}
 \\[3pt]
 \begin{minipage}{0.95\linewidth}\footnotesize
-$^{a}$ Every group's condition rates moved 10\% of the way toward the overall rates; chosen because its two-scale bunching is closest to the real children's. $^{b}$ The real children's own spread on four scales, blurred. $^{c}$ The two bells moved apart around their weighted center to 1.4 times their fitted distance; chosen from the sweep in Supplementary Table S10 because its bunching is closest on both measures. $^{d}$ A mixture of two normal spreads on the scales, which is a two-class factor mixture model. $^{e}$ The runs behind the left half of Table~\ref{tab:calibration}. $^{f}$ The pilot (Supplementary Table S8). A dash: not run.
+$^{a}$ Every group's condition rates moved 10\% of the way toward the overall rates; chosen because its two-scale bunching is closest to the real children's. $^{b}$ The real children's own spread on four scales, blurred. $^{c}$ A mixture of two normal spreads on the scales, which is a two-class factor mixture model. $^{d}$ The two bells moved apart around their weighted center to 1.4 times their fitted distance; the only setting in Supplementary Table S10 that matches the real children's bunching on both measures. $^{e}$ The runs behind the left half of Table~\ref{tab:calibration}. $^{f}$ The pilot (Supplementary Table S8). A dash: not run.
 \end{minipage}
 \end{table}
 
@@ -22,18 +22,18 @@ $^{a}$ Every group's condition rates moved 10\% of the way toward the overall ra
 \resizebox{\textwidth}{!}{\input{generated/table_calibration}}
 \\[3pt]
 \begin{minipage}{0.95\linewidth}\footnotesize
-$^{a}$ Every group's condition rates moved 10\% of the way toward the overall rates. $^{b}$ The real children's own spread on four scales, blurred. $^{d}$ A two-class factor mixture model. Left: generating models fitted within age band and survey era, in the rerun of Table~\ref{tab:kinds}. Right: generating models fitted once to all children, each survey and the real children fitted with the same settings; Figure~\ref{fig:fitcal} shows every survey. Not run: choosing $K$ for eight groups, and BIC for three scales and the blurred copy.
+$^{a}$ Every group's condition rates moved 10\% of the way toward the overall rates. $^{b}$ The real children's own spread on four scales, blurred. $^{c}$ A two-class factor mixture model. Left: generating models fitted within age band and survey era, in the rerun of Table~\ref{tab:kinds}. Right: generating models fitted once to all children, each survey and the real children fitted with the same settings; Figure~\ref{fig:fitcal} shows every survey. Not run: choosing $K$ for eight groups, and BIC for the blurred copy. Supplementary Table S16 has three scales.
 \end{minipage}
 \end{table}
 \begin{table}[h]
 \centering
-\caption{Fit of scale, mixture and group models to the 8,891 children of 2016 to 2024, by the Bayesian information criterion (BIC $= -2\log L + p\log n$; lower is better). Every latent class and latent trait model, with held-out log-likelihood, is in Supplementary Table S14.}
+\caption{Fit of scale, mixture and group models to the 8,891 children of 2016 to 2024, by the Bayesian information criterion (BIC $= -2\log L + p\log n$, for log-likelihood $\log L$, $p$ parameters and $n$ children; lower is better). Models with one to eight groups and one to four scales, with held-out log-likelihood, are in Supplementary Table S14.}
 \label{tab:fit}
 \small
 \input{generated/table_fit}
 \\[3pt]
 \begin{minipage}{0.8\linewidth}\footnotesize
-Difference: from four scales with one bell (one normal spread). The four-scale fits are boundary solutions (one scale is ADHD alone, with a slope at the upper bound); across \RefitFourStarts{} starts their BIC varied by \RefitFourSpread. Two groups on top: the best of the factor mixture models. Not fitted: the rates were set from the four-group fit, and the row gives their log-likelihood on the real children. Groups beyond eight (nine to twelve) fit worse than eight.
+Difference: from four scales with one bell (one normal spread). The four-scale fits are boundary solutions (one scale is ADHD alone, with a slope at the upper bound); across \RefitFourStarts{} fits their BIC varied by \RefitFourSpread. Two groups on top: the best of the factor mixture models. Not fitted: the rates were set from the four-group fit, and the row gives their log-likelihood on the real children. Groups beyond eight (nine to twelve) fit worse than eight.
 \end{minipage}
 \end{table}
 

@@ -192,3 +192,7 @@ No new analysis of the reanalysis data. Changes to how stored results are report
 - The main text now says that the first reproduction attempt failed the rule, and that our BIC equals the published value at every number of groups but five.
 - The wording on He et al. (2026) says only what was found: our model on the public file did not reproduce the published shares within tolerance, and the published AIC and BIC are consistent with more parameters than a class model without covariates has. It no longer says what those parameters are.
 - "Before any of the papers' data were opened" was inexact, since the public files were already in use for the main analysis. The paper now says the plan was committed before any of these analyses were run.
+
+### 2026-12-24, after a second cold reading
+
+No new analysis of the reanalysis data. The paper now says that Lew and Xian chose four groups from a table of BIC values and an elbow plot (their BIC falls through seven groups), and gives both simulated ranges for the BIC gap on their sample, with the real gap between them, in place of calling BIC uninformative.

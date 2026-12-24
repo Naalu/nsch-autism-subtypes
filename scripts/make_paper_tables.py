@@ -82,15 +82,15 @@ MACRO_NAME = {
 }
 FIT_MACRO = {"groups": "FourGroups", "tuned": "Tuned", "eight": "EightGroups", "bell": "SmoothBell", "twobells": "TwoBells"}
 TEST_NAME = dict(zip(CHECKS, ["Years", "Forward", "Younger", "Older"], strict=True))
-MAIN_ROWS = ["four_groups", "sep_0_9", "eight_groups", "six_groups", "three_scales", "two_bells", "smooth_bell", "blurred_copy", "gap_1_4"]
+MAIN_ROWS = ["four_groups", "sep_0_9", "eight_groups", "six_groups", "three_scales", "smooth_bell", "blurred_copy", "two_bells", "gap_1_4"]
 TABLE_LABEL = {
     "four_groups": "Four groups as fitted",
     "sep_0_9": "Four groups, 10\\% closer$^{a}$",
     "eight_groups": "Eight groups",
     "six_groups": "Six groups",
     "three_scales": "Scales: three scales",
-    "two_bells": "Scales: two bells$^{d}$",
-    "gap_1_4": "Scales: two bells, 40\\% further apart$^{c,d}$",
+    "two_bells": "Hybrid: two bells$^{c}$",
+    "gap_1_4": "Hybrid: two bells, 40\\% further apart$^{d}$",
     "smooth_bell": "Scales: smooth bell",
     "blurred_copy": "Scales: blurred copy$^{b}$",
 }
@@ -176,7 +176,7 @@ def table_kinds(rows: list[Summary], once: list[Summary], real: dict) -> str:
         s = by[key]
         each = " & ".join(str(s.each_test[c]) for c in CHECKS)
         body.append(f"{TABLE_LABEL[key]} & {interval(s)} & {each} & {rerun.get(key, '--')} & {pilot.get(key, '--')} \\\\")
-        if key in ("six_groups",):
+        if key in ("six_groups", "blurred_copy"):
             body.append("\\addlinespace")
     scores = " & ".join(f"{real['replication'][c]:.2f}" for c in CHECKS)
     body += ["\\addlinespace", f"Real children (ARI) & pass & {scores} & & \\\\"]
@@ -232,7 +232,7 @@ def supp_bells(rows: list[Summary]) -> str:
     )
 
 
-CALIBRATION_ROWS = ["four_groups", "sep_0_9", "eight_groups", "two_bells", "smooth_bell", "three_scales", "blurred_copy"]
+CALIBRATION_ROWS = ["four_groups", "sep_0_9", "eight_groups", "three_scales", "smooth_bell", "blurred_copy", "two_bells"]
 FIT_OF = {"four_groups": "groups", "sep_0_9": "tuned", "eight_groups": "eight", "two_bells": "twobells", "smooth_bell": "bell"}
 
 
@@ -254,7 +254,7 @@ def table_calibration() -> str:
         four = f"{whole(fit['four']['low'])} to {whole(fit['four']['high'])} ({fit['four']['at_or_above']})" if fit else "not run"
         eight = f"{whole(fit['eight']['low'])} to {whole(fit['eight']['high'])} ({fit['eight']['at_or_above']})" if fit else "not run"
         body.append(f"{TABLE_LABEL[key]} & {ks} & {both} & {four} & {eight} \\\\")
-        if key == "eight_groups":
+        if key in ("eight_groups", "blurred_copy"):
             body.append("\\addlinespace")
     body.append("\\addlinespace")
     body.append(f"Real children & 4 & yes & {whole(real['four'])} & {whole(real['eight'])} \\\\")
@@ -300,6 +300,13 @@ def calibration_macros() -> str:
     return "\n".join(lines + extra_macros())
 
 
+# The groups by their three highest condition rates (step 37), so a relabeled fit cannot swap them silently.
+GROUP_TOPS = {
+    "adhd behavior dev_delay": "Fewer",
+    "dev_delay learning speech": "Developmental",
+    "anxiety adhd behavior": "Mental",
+    "dev_delay learning anxiety": "Both",
+}
 WORDS = {4: "Four", 5: "Five", 6: "Six", 7: "Seven", 8: "Eight"}
 
 
@@ -333,15 +340,45 @@ def extra_macros() -> list[str]:
         lines.append(f"\\newcommand{{\\CareSix{tag}Low}}{{{100 * r.low:.1f}}}")
         lines.append(f"\\newcommand{{\\CareSix{tag}High}}{{{100 * r.high:.1f}}}")
     refits = pd.read_csv(TABLES / "four_scale_refits.csv")
+    checks = pd.read_csv(TABLES / "checks_by_k.csv").set_index("K")
+    for k in (5, 6, 7, 8):
+        lines.append(f"\\newcommand{{\\CheckYears{WORDS[k]}}}{{{checks.loc[k, 'held-out years']:.2f}}}")
+        lines.append(f"\\newcommand{{\\CheckForward{WORDS[k]}}}{{{checks.loc[k, '2025 forward test']:.2f}}}")
+    inside = pd.read_csv(TABLES / "stability_rule_inside.csv")
+    lines.append(f"\\newcommand{{\\InsideRuleK}}{{{WORDS[int(inside.chosen.iloc[0])].lower()}}}")
+    sizes = pd.read_csv(TABLES / "group_sizes.csv").set_index("highest_rates")["children"]
+    for tops, tag in GROUP_TOPS.items():
+        lines.append(f"\\newcommand{{\\GroupN{tag}}}{{{sizes[tops]:,d}}}")
+    lines += three_scale_macros()
     base = refits[(refits.scales == 4) & (refits.grid_points == 7) & (refits.slope_limit == 10)]
     three = refits[refits.scales == 3]
+    other_four = float(pd.read_csv(TABLES / "model_comparison.csv").query("family == 'latent trait' and size == 4").bic.iloc[0])  # step 12's fit
     lines += [
-        f"\\newcommand{{\\RefitFourStarts}}{{{len(base)}}}",
-        f"\\newcommand{{\\RefitFourSpread}}{{{base.bic.max() - base.bic.min():.0f}}}",
+        f"\\newcommand{{\\RefitFourStarts}}{{{len(base) + 1}}}",
+        f"\\newcommand{{\\RefitFourSpread}}{{{max(base.bic.max(), other_four) - min(base.bic.min(), other_four):.0f}}}",
         f"\\newcommand{{\\RefitThreeStarts}}{{{len(three)}}}",
         f"\\newcommand{{\\RefitThreeSpread}}{{{three.bic.max() - three.bic.min():.0f}}}",
     ]
     return lines
+
+
+def supp_prevalence() -> str:
+    """How common each condition is, unweighted and weighted (step 37)."""
+    table = pd.read_csv(TABLES / "condition_prevalence.csv")
+    labels = pd.read_csv(REPO / "data" / "processed" / "codebook.csv").set_index("flag")["label"]
+    body = [f"{labels[r.condition]} & {r.children:,d} & {r.percent:.1f} & {r.weighted_percent:.1f} \\\\" for r in table.itertuples()]
+    return "\n".join(
+        [
+            "% Generated by scripts/make_paper_tables.py. Do not edit by hand.",
+            "\\begin{tabular}{lrrr}",
+            "\\toprule",
+            "Condition & Children & Unweighted (\\%) & Weighted (\\%) \\\\",
+            "\\midrule",
+            *body,
+            "\\bottomrule",
+            "\\end{tabular}",
+        ]
+    )
 
 
 def supp_fit_all() -> str:
@@ -350,12 +387,15 @@ def supp_fit_all() -> str:
     held = pd.read_csv(TABLES / "heldout_selection.csv")
     held["split"] = held["split"].astype(str)
     held = held.set_index(["split", "family", "size"])
+    fits = {name: bic for name, _, bic in fit_rows()}
+    table3 = {("latent trait", 4): fits["Four scales, one bell"], ("latent trait", 2): fits["Two scales"]}  # the fits Table 3 reports
     body = []
     for family, sizes, word in (("latent class", range(1, 9), "groups"), ("latent trait", range(1, 5), "scales")):
         for size in sizes:
             name = f"{size} {word if size > 1 else word[:-1]}"
             row = comparison.loc[(family, size)]
-            cells = [f"{name}", f"{int(row.n_parameters)}", f"{round(row.bic):,d}"]
+            bic = table3.get((family, size), row.bic)
+            cells = [f"{name}", f"{int(row.n_parameters)}", f"{round(bic):,d}"]
             for split in ("2022_24", "2025"):
                 h = held.loc[(split, family, size)]
                 cells.append(f"$-${abs(h.heldout_ll):,.0f}")
@@ -419,7 +459,8 @@ def supp_once(once: list[Summary], rows: list[Summary]) -> str:
             if s.bunching4
             else "not run"
         )
-        body.append(f"{s.kind.label} & {s.passing} & {t.passing} & {s.passing_strict} & {t.passing_strict} & {bunch} \\\\")
+        label = s.kind.label.replace("No groups: two bells", "Hybrid: two bells").replace("No groups: ", "Scales: ")
+        body.append(f"{label} & {s.passing} & {t.passing} & {s.passing_strict} & {t.passing_strict} & {bunch} \\\\")
     return "\n".join(
         [
             "% Generated by scripts/make_paper_tables.py. Do not edit by hand.",
@@ -627,6 +668,63 @@ def supp_cells() -> str | None:
     )
 
 
+THREE_SCALE_ROWS = {
+    "groups": "Four groups as fitted",
+    "tuned": "Four groups, 10\\% closer",
+    "eight": "Eight groups",
+    "threescales": "Scales: three scales",
+    "bell": "Scales: smooth bell",
+    "twobells": "Hybrid: two bells",
+}
+
+
+def three_scale_gaps() -> tuple[dict, dict]:
+    """The BIC gaps over three scales (step 26 with ``--scale-dims 3``): the real children's, and each generating model's surveys'."""
+    table = pd.read_csv(TABLES / "fit_calibration_three_scales.csv")
+    table["four"] = table["4 groups"] - table["three scales"]
+    table["eight"] = table["8 groups"] - table["three scales"]
+    real = table[table.data == "real"].iloc[0]
+    return {"four": real.four, "eight": real.eight}, {k: g for k, g in table[table.data != "real"].groupby("data")}
+
+
+def three_scale_macros() -> list[str]:
+    real, by = three_scale_gaps()
+    lines = [f"\\newcommand{{\\ThreeReal{n.title()}}}{{{whole(real[n])}}}" for n in ("four", "eight")]
+    for key, tag in (("groups", "Groups"), ("tuned", "Tuned"), ("eight", "Eight"), ("threescales", "Three"), ("bell", "Bell"), ("twobells", "Bells")):
+        for n in ("four", "eight"):
+            g = by[key][n]
+            lines += [
+                f"\\newcommand{{\\Three{n.title()}Low{tag}}}{{{whole(g.min())}}}",
+                f"\\newcommand{{\\Three{n.title()}High{tag}}}{{{whole(g.max())}}}",
+                f"\\newcommand{{\\Three{n.title()}AtAbove{tag}}}{{{int((g >= real[n]).sum())}}}",
+            ]
+    lines.append(f"\\newcommand{{\\ThreeSurveys}}{{{len(by['groups'])}}}")
+    return lines
+
+
+def supp_three_scales() -> str:
+    """The BIC calibration with three scales, which has no boundary slope, as the scale model."""
+    real, by = three_scale_gaps()
+    body = []
+    for key, label in THREE_SCALE_ROWS.items():
+        cells = [f"{whole(by[key][n].min())} to {whole(by[key][n].max())} ({int((by[key][n] >= real[n]).sum())})" for n in ("four", "eight")]
+        body.append(f"{label} & {len(by[key])} & " + " & ".join(cells) + " \\\\")
+    return "\n".join(
+        [
+            "% Generated by scripts/make_paper_tables.py. Do not edit by hand.",
+            "\\begin{tabular}{lrrr}",
+            "\\toprule",
+            "Generating model & Surveys & Four groups minus three scales & Eight groups minus three scales \\\\",
+            "\\midrule",
+            *body,
+            "\\addlinespace",
+            f"Real children & & {whole(real['four'])} & {whole(real['eight'])} \\\\",
+            "\\bottomrule",
+            "\\end{tabular}",
+        ]
+    )
+
+
 def supp_dropped() -> str | None:
     """Step 29: the children kept against those dropped for a blank answer."""
     path = TABLES / "dropped_children.csv"
@@ -708,6 +806,8 @@ def main() -> None:
         "supp_cells.tex": supp_cells(),
         "supp_dropped.tex": supp_dropped(),
         "supp_fit_all.tex": supp_fit_all(),
+        "supp_prevalence.tex": supp_prevalence(),
+        "supp_three_scales.tex": supp_three_scales(),
     }
     _, bells = summarize(TABLES, BELL_SWEEP)
     files["supp_bells.tex"] = supp_bells(bells)
