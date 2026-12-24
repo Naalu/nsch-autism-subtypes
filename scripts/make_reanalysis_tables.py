@@ -156,7 +156,7 @@ def main() -> None:
     numbers += all_children()
     (GENERATED / "reanalysis_numbers.tex").write_text(numbers)
 
-    def panel(tag: str, k_words: str, top: int) -> list[tuple[str, str, str, str]]:
+    def panel(tag: str, k_words: str, top: int, drop: str, drop_words: str) -> list[tuple[str, str, str, str]]:
         """Rows of the main table for one sample ('' = the paper's sample, '_all' = all children)."""
         data = pd.read_csv(TABLES / f"lew2019_calibration{tag}.csv")
 
@@ -183,8 +183,8 @@ def main() -> None:
             ("Split-half replication (ARI)", f"{real(split):.2f}", span("classes", split, digits=2), span("scales", split, digits=2)),
             (f"\\quad surveys passing {ARI_PASS}", "pass" if real(split) >= ARI_PASS else "fail", passes("classes"), passes("scales")),
             (f"Groups with the lowest BIC (1 to {top})", str(int(real(lowest))), chosen("classes"), chosen("scales")),
-            ("BIC drop, three to four groups", whole(real(drop)), span("classes", drop), span("scales", drop)),
-            (f"BIC, scales minus {k_words} groups$^{{a}}$", whole(-real(gap)), span("classes", gap, sign=-1.0), span("scales", gap, sign=-1.0)),
+            (f"BIC drop, {drop_words} groups", whole(real(drop)), span("classes", drop), span("scales", drop)),
+            (f"BIC, {k_words} groups minus scales$^{{a}}$", whole(real(gap)), span("classes", gap), span("scales", gap)),
         ]
 
     n_all = pd.read_csv(TABLES / "lew2019_outcome_sample_all.csv")["children"].iloc[0]
@@ -192,10 +192,10 @@ def main() -> None:
     table += (
         f"\\multicolumn{{4}}{{l}}{{\\emph{{Children with at least one adversity ({whole(flow['in the class model'])}), four groups, as published}}}} \\\\\n"
     )
-    table += "".join(" & ".join(row) + " \\\\\n" for row in panel("", "four", 7))
+    table += "".join(" & ".join(row) + " \\\\\n" for row in panel("", "four", 7, drop, "three to four"))
     table += "\\midrule\n"
     table += f"\\multicolumn{{4}}{{l}}{{\\emph{{All children ({whole(n_all)}), five groups$^{{b}}$}}}} \\\\\n"
-    table += "".join(" & ".join(row) + " \\\\\n" for row in panel("_all", "five", 8))
+    table += "".join(" & ".join(row) + " \\\\\n" for row in panel("_all", "five", 8, "BIC drop, 4 to 5 classes", "four to five"))
     table += "\\bottomrule\n\\end{tabular}\n"
     (GENERATED / "table_reanalysis.tex").write_text(table)
 

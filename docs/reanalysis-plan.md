@@ -182,3 +182,13 @@ The results on the paper's own sample stay the primary ones; these are reported 
 
 The lean toward groups on the paper's sample went away without the cut, which supports the cut as its cause.
 
+
+### 2026-12-24, after a cold reading of the paper by five simulated referees
+
+No new analysis of the reanalysis data. Changes to how stored results are reported:
+
+- Table 4 now gives the BIC gap as groups minus scales (positive favors scales), the convention of the paper's other tables. The values are unchanged.
+- For all children, Table 4 reports the BIC drop from four to five groups (already in `lew2019_calibration_all.csv`) in place of the drop from three to four, since that panel is about five groups.
+- The main text now says that the first reproduction attempt failed the rule, and that our BIC equals the published value at every number of groups but five.
+- The wording on He et al. (2026) says only what was found: our model on the public file did not reproduce the published shares within tolerance, and the published AIC and BIC are consistent with more parameters than a class model without covariates has. It no longer says what those parameters are.
+- "Before any of the papers' data were opened" was inexact, since the public files were already in use for the main analysis. The paper now says the plan was committed before any of these analyses were run.

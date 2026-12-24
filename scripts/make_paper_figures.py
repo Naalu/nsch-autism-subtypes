@@ -68,11 +68,11 @@ SHORT = {
     "sep_0_9": "Four groups, 10% closer (tuned)",
     "eight_groups": "Eight groups",
     "six_groups": "Six groups",
-    "three_scales": "No groups: three scales",
-    "gap_1_4": "No groups: two bells, 40% apart (tuned)",
-    "two_bells": "No groups: two bells",
-    "smooth_bell": "No groups: smooth bell",
-    "blurred_copy": "No groups: blurred copy",
+    "three_scales": "Scales: three scales",
+    "two_bells": "Scales: two bells",
+    "smooth_bell": "Scales: smooth bell",
+    "blurred_copy": "Scales: blurred copy",
+    "gap_1_4": "Scales: two bells, 40% further apart (tuned)",
 }
 SHOWN = list(SHORT)  # the kinds drawn in the by-kind figures, in this order
 
@@ -171,8 +171,8 @@ FIT_ROWS = [  # generating model of step 26, label, marker style key (for shape 
     ("groups", "Four groups as fitted", "four_groups"),
     ("tuned", "Four groups, 10% closer", "sep_0_9"),
     ("eight", "Eight groups as fitted", "eight_groups"),
-    ("twobells", "No groups: two bells", "two_bells"),
-    ("bell", "No groups: smooth bell", "smooth_bell"),
+    ("twobells", "Scales: two bells", "two_bells"),
+    ("bell", "Scales: smooth bell", "smooth_bell"),
 ]
 
 
@@ -304,7 +304,7 @@ def separation(real: dict, rows: list[Summary], bells: list[Summary]) -> None:
         if s.kind.separation is not None or s.bunching2 is None or not s.surveys or s.kind.key == "gap_1_4":
             continue
         xm, y = place(ax, s)
-        name = SHORT[s.kind.key].replace("No groups: ", "")
+        name = SHORT[s.kind.key].replace("Scales: ", "")
         name = name[0].upper() + name[1:]
         if s.kind.key == "eight_groups":  # label goes right of the real children's line, with a leader
             ax.annotate(
