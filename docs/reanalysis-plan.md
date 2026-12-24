@@ -118,3 +118,11 @@ Steps 2 to 4, only if step 1 passes:
 
 Wording stays as fixed above. The "two papers" of this plan are now this one and, if its twelfth item is obtained, Krishnan and Orsmond 2025.
 
+### 2026-12-24: Lew and Xian 2019, first result and a correction to the sample definition
+
+First result (step 32 as specified above): 35,718 children aged 6 to 17 and 18,086 with all nine items answered "no" both match the paper exactly. The class-model sample did not: 14,954 children with all nine answered and at least one yes, against 17,170 (12.9% under). Shares at four classes were 43.7, 21.1, 19.4 and 15.9% against 42.1, 26.5, 16.3 and 15.1%. Under the rule this is "not reproduced".
+
+The miss is in the entry above, not in the paper: "all nine items answered" was our assumption about poLCA's default, and the paper's own counts contradict it. 35,718 less the 18,086 with no adversity leaves 17,632, and the four classes hold 17,170, so the paper kept children with some items blank and left out 462. This follows from the published numbers alone.
+
+Correction, applied once: the class-model sample is every child aged 6 to 17 except those with all nine items answered "no" and those with all nine blank; blanks stay in the model (a child is scored on the items answered, as poLCA does when incomplete rows are kept). The rule and its tolerances are unchanged and are applied to this sample. If it fails again the result is "not reproduced" and nothing further is run. Both results are reported.
+
