@@ -1,0 +1,14 @@
+outcome,children,with outcome and every covariate,with the outcome (%),covariate,variable
+any anxiety or depression,35256.0,32164.0,13.5,sex,sc_sex
+both anxiety and depression,35256.0,32149.0,4.5,age,sc_age_years
+,,,,race or ethnicity,"sc_hispanic_r, sc_race_r"
+,,,,parent's rating of child's health,k2q01
+,,,,needed health care not received,k4q27
+,,,,currently insured,currcov
+,,,,birth order,agepos4
+,,,,family type,family
+,,,,income relative to poverty,fpl_i1
+,,,,people in household,hhcount
+,,,,parent born in the United States,a1_born
+,,,,parent employed 50 of 52 weeks,a1_k11q50_r
+,,,,parent's mental health,a1_menthealth

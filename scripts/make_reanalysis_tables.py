@@ -60,6 +60,45 @@ def other_papers() -> str:
     return out
 
 
+def all_children() -> str:
+    """Macros for the comparison on all children (added after the first results; see the plan's log)."""
+    fit = pd.read_csv(TABLES / "lew2019_fit_comparison_all.csv")
+    long = pd.read_csv(TABLES / "lew2019_calibration_all.csv")
+    outcomes = pd.read_csv(TABLES / "lew2019_label_vs_count_all.csv").set_index("outcome")
+    groups, scales = fit[fit["kind"] == "classes"], fit[fit["kind"] == "scales"]
+    best_groups, best_scales = groups.loc[groups["bic"].idxmin()], scales.loc[scales["bic"].idxmin()]
+    five = groups[groups["size"] == 5].iloc[0]
+
+    def values(data: str, quantity: str) -> pd.Series:
+        return long[(long["data"] == data) & (long["quantity"] == quantity)]["value"]
+
+    gap, split, lowest = "BIC, classes minus scales", "split-half replication", "lowest-BIC number of classes"
+    out = macro("LewAllChildren", whole(pd.read_csv(TABLES / "lew2019_outcome_sample_all.csv")["children"].iloc[0]))
+    out += macro("LewAllBicScales", whole(best_scales["bic"]))
+    out += macro("LewAllBestGroups", {5: "five", 6: "six", 7: "seven", 8: "eight"}.get(int(best_groups["size"]), str(int(best_groups["size"]))))
+    out += macro("LewAllGapBest", whole(best_groups["bic"] - best_scales["bic"]))
+    out += macro("LewAllGapFive", whole(five["bic"] - best_scales["bic"]))
+    out += macro("LewAllGapReal", whole(float(values("real", gap).iloc[0])))
+    out += macro("LewAllSplitReal", f"{float(values('real', split).iloc[0]):.2f}")
+    out += macro("LewAllLowestReal", str(int(values("real", lowest).iloc[0])))
+    for generator, tag in (("classes", "Groups"), ("scales", "Scales")):
+        g, ari = values(generator, gap), values(generator, split)
+        margin = -g if generator == "classes" else g  # the margin by which the generating family wins
+        out += macro(f"LewAllWinLow{tag}", whole(margin.min()))
+        out += macro(f"LewAllWinHigh{tag}", whole(margin.max()))
+        out += macro(f"LewAllSplitPass{tag}", str(int((ari >= ARI_PASS).sum())))
+        out += macro(f"LewAllSplitLow{tag}", f"{ari.min():.2f}")
+        out += macro(f"LewAllSplitHigh{tag}", f"{ari.max():.2f}")
+        out += macro(f"LewAllSurveys{tag}", str(len(g)))
+    for generator, tag in (("classes", "Groups"), ("scales", "Scales")):
+        k = values(generator, lowest)
+        out += macro(f"LewAllFiveChosen{tag}", str(int((k == 5).sum())))
+        out += macro(f"LewAllSixChosen{tag}", str(int((k == 6).sum())))
+    out += macro("LewAllLabelWorseAny", f"{outcomes.loc['any anxiety or depression', 'label minus count (%)']:.1f}")
+    out += macro("LewAllLabelWorseBoth", f"{outcomes.loc['both anxiety and depression', 'label minus count (%)']:.1f}")
+    return out
+
+
 def main() -> None:
     flow = pd.read_csv(TABLES / "lew2019_sample_flow.csv").set_index("stage")["ours"]
     classes = pd.read_csv(TABLES / "lew2019_classes.csv")
@@ -114,29 +153,49 @@ def main() -> None:
     numbers += macro("LewBothGainAnySE", f"{any_['both minus count, SE']:.5f}")
     numbers += macro("LewOutcomeChildren", whole(any_["children"]))
     numbers += other_papers()
+    numbers += all_children()
     (GENERATED / "reanalysis_numbers.tex").write_text(numbers)
 
-    def span(generator: str, quantity: str, sign: float = 1.0, digits: int = 0) -> str:
-        values = sign * simulated(generator, quantity)
-        return f"{values.min():.{digits}f} to {values.max():.{digits}f}" if digits else f"{whole(values.min())} to {whole(values.max())}"
+    def panel(tag: str, k_words: str, top: int) -> list[tuple[str, str, str, str]]:
+        """Rows of the main table for one sample ('' = the paper's sample, '_all' = all children)."""
+        data = pd.read_csv(TABLES / f"lew2019_calibration{tag}.csv")
 
-    def passes(generator: str) -> str:
-        ari = simulated(generator, split)
-        return f"{int((ari >= ARI_PASS).sum())} of {len(ari)}"
+        def sim(generator: str, quantity: str) -> pd.Series:
+            return data[(data["data"] == generator) & (data["quantity"] == quantity)]["value"]
 
-    def at_seven(generator: str) -> str:
-        k = simulated(generator, lowest)
-        return f"7 in {int((k == 7).sum())} of {len(k)}"
+        def real(quantity: str) -> float:
+            return float(sim("real", quantity).iloc[0])
 
-    rows = [
-        ("Split-half replication (ARI)", f"{real_split:.2f}", span("classes", split, digits=2), span("scales", split, digits=2)),
-        (f"\\quad surveys passing {ARI_PASS}", "pass", passes("classes"), passes("scales")),
-        ("Groups with the lowest BIC (1 to 7)", str(int(summary.loc[lowest, "real children"])), at_seven("classes"), at_seven("scales")),
-        ("BIC drop, three to four groups", whole(summary.loc[drop, "real children"]), span("classes", drop), span("scales", drop)),
-        ("BIC, scales minus four groups$^{a}$", whole(-summary.loc[gap, "real children"]), span("classes", gap, sign=-1.0), span("scales", gap, sign=-1.0)),
-    ]
-    table = HEADER + "\\begin{tabular}{lrrr}\n\\toprule\n & Real children & Surveys from four groups & Surveys from scales \\\\\n\\midrule\n"
-    table += "".join(" & ".join(row) + " \\\\\n" for row in rows)
+        def span(generator: str, quantity: str, sign: float = 1.0, digits: int = 0) -> str:
+            v = sign * sim(generator, quantity)
+            return f"{v.min():.{digits}f} to {v.max():.{digits}f}" if digits else f"{whole(v.min())} to {whole(v.max())}"
+
+        def passes(generator: str) -> str:
+            ari = sim(generator, split)
+            return f"{int((ari >= ARI_PASS).sum())} of {len(ari)}"
+
+        def chosen(generator: str) -> str:
+            k = sim(generator, lowest).astype(int)
+            mode = int(k.mode().iloc[0])
+            return f"{mode} in {int((k == mode).sum())} of {len(k)}"
+
+        return [
+            ("Split-half replication (ARI)", f"{real(split):.2f}", span("classes", split, digits=2), span("scales", split, digits=2)),
+            (f"\\quad surveys passing {ARI_PASS}", "pass" if real(split) >= ARI_PASS else "fail", passes("classes"), passes("scales")),
+            (f"Groups with the lowest BIC (1 to {top})", str(int(real(lowest))), chosen("classes"), chosen("scales")),
+            ("BIC drop, three to four groups", whole(real(drop)), span("classes", drop), span("scales", drop)),
+            (f"BIC, scales minus {k_words} groups$^{{a}}$", whole(-real(gap)), span("classes", gap, sign=-1.0), span("scales", gap, sign=-1.0)),
+        ]
+
+    n_all = pd.read_csv(TABLES / "lew2019_outcome_sample_all.csv")["children"].iloc[0]
+    table = HEADER + "\\begin{tabular}{lrrr}\n\\toprule\n & Real children & Surveys from groups & Surveys from scales \\\\\n\\midrule\n"
+    table += (
+        f"\\multicolumn{{4}}{{l}}{{\\emph{{Children with at least one adversity ({whole(flow['in the class model'])}), four groups, as published}}}} \\\\\n"
+    )
+    table += "".join(" & ".join(row) + " \\\\\n" for row in panel("", "four", 7))
+    table += "\\midrule\n"
+    table += f"\\multicolumn{{4}}{{l}}{{\\emph{{All children ({whole(n_all)}), five groups$^{{b}}$}}}} \\\\\n"
+    table += "".join(" & ".join(row) + " \\\\\n" for row in panel("_all", "five", 8))
     table += "\\bottomrule\n\\end{tabular}\n"
     (GENERATED / "table_reanalysis.tex").write_text(table)
 

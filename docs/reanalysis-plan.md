@@ -172,3 +172,13 @@ What is run, and nothing else:
 
 The results on the paper's own sample stay the primary ones; these are reported beside them as an analysis added after results were seen.
 
+### 2026-12-24: result on all children
+
+- Fit. Three scales: BIC 164,578.5. Group models: lowest at six groups (164,684.2); five groups 164,712.8. Scales beat five groups by 134 and the best group model by 106.
+- Calibration (50 surveys each, 35,256 children, no cut). Five groups minus three scales: +134 on the real children; -258 to -76 on surveys from five groups (groups always win); +299 to +440 on surveys from scales (scales always win). Without the cut BIC separates the two kinds of survey completely; the real gap is between the two ranges, on the scales' side of zero, so by the rule the fit comparison is not decided.
+- Replication at five groups: 0.979 on the real children; 0.930 to 0.998 on group surveys (50 of 50 pass); 0.606 to 0.986 on scale surveys (49 of 50 pass). Did not distinguish.
+- Lowest BIC among 1 to 8 groups: six on the real children; five in all 50 group surveys; five in 20 and six in 30 scale surveys. On this number the real children look like the scale surveys.
+- Label against count (five-level label, count 0 to 9): the label predicts 0.44% and 0.70% worse than the count; added to the count it lowers the loss for any anxiety or depression (0.00023, standard error 0.00009) and not for both (0.00013, standard error 0.00016).
+
+The lean toward groups on the paper's sample went away without the cut, which supports the cut as its cause.
+
