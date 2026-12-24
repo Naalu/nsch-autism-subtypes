@@ -88,3 +88,9 @@ Steps 2 to 4, only if step 1 passes:
 
 Wording stays as fixed above.
 
+### 2026-12-24: Krishnan and Orsmond 2025 cannot be reproduced from the Census public files as they stand
+
+Found from variable names and codebooks alone, before any row of adversity data was read: the Census Bureau's public topical files for 2021 and 2022 carry ten adversity items (ACE1, ACE3 to ACE11) and the bullying item, eleven in all. The item on unfair treatment because of sexual orientation or gender identity, which the paper counts as one of its twelve, is not in either file or in the 2022 public variable list. The paper cites the combined 2021-2022 dataset of the Data Resource Center for Child and Adolescent Health, which may carry it.
+
+Under the rule set on 2026-12-24 (commit before data), a paper that cannot be reproduced from the public files is dropped. Step 1 for this paper is on hold until the twelfth item is obtained from the dataset the paper used, or the paper is dropped. An eleven-item model is not run in its place.
+
