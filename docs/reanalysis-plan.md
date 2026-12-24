@@ -63,3 +63,28 @@ No latent trait model, simulated survey or outcome model is run on these data du
 
 Conclusion under the entry above: the published classes come from a model with covariates that the published materials do not specify, and the sample definition cannot be recovered from them. There is no documented specification to rerun, so He et al. 2026 stays "not reproduced". No further analysis is run on these data unless a later dated entry says so.
 
+### 2026-12-24: details for Krishnan and Orsmond 2025, fixed before its data are opened
+
+The paper (J Autism Dev Disord, doi:10.1007/s10803-025-07104-3) was read in full on this date. The adversity items of the 2021 and 2022 files have not been opened in this project; our own study used those two files only for diagnoses, severity and care outcomes of autistic children aged 6 to 17. He et al. 2026 is out (entries above), so this is the one paper that goes through steps 1 to 4.
+
+What the paper did, as it reports it:
+
+- Sample. National Survey of Children's Health 2021 and 2022 combined (104,995 families). Youth aged 12 to 17 whose parent answered yes to both autism questions (ever told, and currently has it), leaving out 5 with every adversity item blank: 1,332 youth.
+- Items. Twelve yes-or-no items: the eleven adversity items (hard to cover basics on the family's income, coded yes for "somewhat often" or "very often"; parent divorced or separated; parent died; parent served time in jail; saw violence between adults at home; victim or witness of neighborhood violence; lived with someone mentally ill or suicidal; lived with someone with an alcohol or drug problem; treated unfairly because of race or ethnicity; because of sexual orientation or gender identity; because of a health condition or disability) and bullying in the past 12 months, coded yes for "1-2 times per month" or more often.
+- Model. Latent class models with 2 to 10 classes in Mplus 8.11; three classes chosen as the lowest BIC. No survey weights and no covariates in the class model are mentioned, and the published AIC and BIC imply 25 and 38 parameters at two and three classes, which is what a plain class model of twelve items has. Youth with some items blank stay in.
+- Published classes: Low (737; 55.3%), Bullying and Discrimination (377; 28.3%), Household Disruption and Community Violence (218; 16.4%). Published fit at three classes: AIC 12,310.8, BIC 12,508.2, entropy 0.688.
+- Outcomes. Current anxiety or depression (62.8% of the sample) and fair or poor general health, each in a logistic regression on the count of adversities (0 to 12) and, separately, on class membership, adjusted for age, sex, race, family income below 200% of the poverty level, intellectual disability, ADHD and parent-rated autism severity. The paper reports 22.8% of variance explained with the count and 21.1% with the classes for mental health, 13.8% and 13.3% for physical health, and concludes that the two "predicted similar amounts of variance".
+- The paper's own check on the classes: fit indices only (BIC, a likelihood ratio test, entropy). It reports no replication and no second clustering method.
+
+Noticed before opening the data: the paper reports that 36.5% of youth were treated unfairly because of sexual orientation or gender identity, which is high beside 6.4% and 6.5% for the two neighboring items. Items are coded as the paper describes whatever this turns out to be; if our prevalences differ from the paper's, that is reported, not adjusted.
+
+Step 1, reproduction. Same rule as above: reproduced if the sample is within 1% of 1,332 (13 youth) and each of the three class shares, by assigned class, is within 2 points of the published share. Class models with 1 to 10 classes, 20 starts, unweighted, blanks left in (a youth is scored on the items answered). Reported beside the rule and not part of it: item prevalences, the adversity count's mean (published 2.24), and AIC and BIC against the paper's Table 2. If the rule fails, the result is "not reproduced" and nothing below is run; a diagnosis would need its own dated entry.
+
+Steps 2 to 4, only if step 1 passes:
+
+- Both kinds of model are compared on the youth with all twelve items answered, so each sees the same children. Latent trait models with one to three scales; BIC table beside 1 to 10 classes.
+- 100 surveys simulated from the three classes as fitted and 100 from the best scale model, each with as many youth as the complete-case sample. On each: the paper's check (which number of classes, 1 to 10, has the lowest BIC, and whether it is 3), split-half replication at three classes (pass mark 0.65), and on the first 50 of each the BIC gap between three classes and the best scale model.
+- Class label against count: five-fold cross-validated log loss for the two published outcomes, with the count, the class label, and both, each added to the paper's covariates. The label "adds to the count" only if both together beat the count alone by more than the fold-to-fold standard error.
+
+Wording stays as fixed above.
+
