@@ -1,0 +1,41 @@
+data,replicate,test,ari
+real,-1,Years,0.1584
+real,-1,2025,0.2491
+real,-1,Ages 6 to 11,0.2051
+real,-1,Ages 12 to 17,0.292
+real,-1,against the ordinary four groups,0.3216
+threescales,0,Years,0.6317
+threescales,0,2025,0.4645
+threescales,0,Ages 6 to 11,0.6717
+threescales,0,Ages 12 to 17,0.3158
+threescales,0,against the ordinary four groups,0.3082
+threescales,1,Years,0.6331
+threescales,1,2025,0.5664
+threescales,1,Ages 6 to 11,0.4557
+threescales,1,Ages 12 to 17,0.8756
+threescales,1,against the ordinary four groups,0.1642
+threescales,2,Years,0.5414
+threescales,2,2025,0.5561
+threescales,2,Ages 6 to 11,0.7537
+threescales,2,Ages 12 to 17,0.6906
+threescales,2,against the ordinary four groups,0.2175
+threescales,3,Years,0.4975
+threescales,3,2025,0.5367
+threescales,3,Ages 6 to 11,0.4812
+threescales,3,Ages 12 to 17,0.4076
+threescales,3,against the ordinary four groups,0.279
+threescales,4,Years,0.8052
+threescales,4,2025,0.5036
+threescales,4,Ages 6 to 11,0.6823
+threescales,4,Ages 12 to 17,0.9044
+threescales,4,against the ordinary four groups,0.2491
+threescales,5,Years,0.7654
+threescales,5,2025,0.7859
+threescales,5,Ages 6 to 11,0.7365
+threescales,5,Ages 12 to 17,0.8995
+threescales,5,against the ordinary four groups,0.271
+threescales,6,Years,0.7674
+threescales,6,2025,0.5939
+threescales,6,Ages 6 to 11,0.7146
+threescales,6,Ages 12 to 17,0.8906
+threescales,6,against the ordinary four groups,0.1571

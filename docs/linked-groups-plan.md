@@ -55,3 +55,9 @@ All of it, whichever way it comes out. If linked groups reach a lower BIC than e
 
 - Result so far: linked groups replicate when they are the truth (0.38 to 0.90 across the tests) and the real children's scores (0.16 to 0.29) lie below every one of those surveys on every test.
 - Added: the same linked replication tests on 20 surveys each from three scales, the smooth bell and the two bells. If those give scores like the real children's, the test tells scales from linked groups; if they give scores like the linked surveys', the real children's low scores fit neither.
+
+### 2026-12-24, after 7 of the 20 surveys from three scales
+
+- Result so far: linked groups also replicate in surveys from three scales (0.32 to 0.90). So the real children's 0.16 to 0.29 fits neither model, and the low scores cannot be read as evidence against linked groups.
+- Likely reason: these surveys come from models fitted once to all children, so nothing in them changes with age or year. The paper's own replication calibration fits every generating model within four cells of age band and era for that reason.
+- Changed: the pooled runs stop here. The test is repeated on 20 surveys each from linked groups and from three scales fitted within the four cells, the design of the main calibration; the smooth bell follows if time allows. The pooled results are kept and reported.

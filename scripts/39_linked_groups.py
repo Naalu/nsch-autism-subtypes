@@ -112,17 +112,32 @@ def generating_model(generator: str, X: np.ndarray, block: list[int], seed: int)
     return fit_latent_trait(X, n_dims=4 if generator == "bell" else 3, seed=seed), simulate_latent_trait
 
 
-def replicate(table: pd.DataFrame, flags: list[str], generator: str, surveys: int, seed: int) -> None:
+def replicate(table: pd.DataFrame, flags: list[str], generator: str, surveys: int, seed: int, by_cell: bool = False) -> None:
     """The four tests with linked four-group models: on the real children, then on surveys simulated from ``generator``."""
     block = columns("B", flags)
     X, X_new = to_flag_matrix(table, flags), to_flag_matrix(load_analysis([2025])[0], flags)
-    (model, draw), rows = generating_model(generator, X, block, seed), []
+    rows = []
+    if by_cell:  # one model per age band and era, as in the paper's calibration of the replication tests
+        step15 = importlib.import_module("15_replication_calibration")
+        cells, cells_new = step15.strata(table, "age-year"), step15.strata(load_analysis([2025])[0], "age-year")
+        fitted = {int(c): generating_model(generator, X[cells == c], block, seed) for c in np.unique(cells)}
+        models, draw = {c: m for c, (m, _) in fitted.items()}, next(iter(fitted.values()))[1]
+
+        def survey(r: int) -> tuple[np.ndarray, np.ndarray]:
+            return tuple(step15.simulate_each_cell(draw, models, where, X.shape[1], seed=seed + s + r) for where, s in ((cells, 3300), (cells_new, 3400)))
+
+    else:
+        model, draw = generating_model(generator, X, block, seed)
+
+        def survey(r: int) -> tuple[np.ndarray, np.ndarray]:
+            return draw(model, len(X), seed=seed + 3100 + r), draw(model, len(X_new), seed=seed + 3200 + r)
+
     for r in range(-1, surveys):  # -1 is the real children
-        data = (X, X_new) if r < 0 else (draw(model, len(X), seed=seed + 3100 + r), draw(model, len(X_new), seed=seed + 3200 + r))
+        data = (X, X_new) if r < 0 else survey(r)
         scores = replication_scores(*data, table, block, seed)
         rows += [{"data": "real" if r < 0 else generator, "replicate": r, "test": name, "ari": ari} for name, ari in scores.items()]
         log(f"   {'real children' if r < 0 else f'survey {r}'}: " + ", ".join(f"{name} {ari:.2f}" for name, ari in scores.items()))
-        pd.DataFrame(rows).round(4).to_csv(TABLES / f"linked_replication_{generator}.csv", index=False)
+        pd.DataFrame(rows).round(4).to_csv(TABLES / f"linked_replication_{generator}{'_cells' if by_cell else ''}.csv", index=False)
 
 
 def label(X: np.ndarray, model: LinkedLCAResult) -> np.ndarray:
@@ -170,6 +185,7 @@ def main() -> None:
     parser.add_argument("--part", choices=("fits", "heldout", "replicate", "calibrate"), default="fits")
     parser.add_argument("--generator", choices=("linked", "bell", "twobells", "threescales"), default="linked", help="with --part calibrate")
     parser.add_argument("--surveys", type=int, nargs=2, default=(0, 20), help="with --part calibrate, first survey and one past the last")
+    parser.add_argument("--by-cell", action="store_true", help="with --part replicate, fit the generating model within age band and era")
     args = parser.parse_args()
     table, flags = load_analysis(MAIN_YEARS)
     X = to_flag_matrix(table, flags)
@@ -177,7 +193,7 @@ def main() -> None:
         heldout(table, flags, args.seed).round(3).to_csv(TABLES / "linked_heldout.csv", index=False)
         return
     if args.part == "replicate":
-        replicate(table, flags, args.generator, args.surveys[1], args.seed)
+        replicate(table, flags, args.generator, args.surveys[1], args.seed, args.by_cell)
         return
     if args.part == "calibrate":
         calibrate(X, flags, args.generator, range(*args.surveys), args.seed, args.results)
