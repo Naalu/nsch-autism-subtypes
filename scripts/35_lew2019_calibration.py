@@ -50,7 +50,7 @@ from multiprocessing import Pool
 import numpy as np
 import pandas as pd
 
-from _common import INTERIM_DIR, REPO, RESULTS_DIR, log
+from _common import REPO, RESULTS_DIR, log
 from nsch_subtypes.latent_trait import simulate_latent_trait
 from nsch_subtypes.lca import simulate_classes
 from nsch_subtypes.reanalysis import fit_lca_patterns, simulate_with_at_least_one_yes, split_half_ari
@@ -59,9 +59,10 @@ from nsch_subtypes.validate import ARI_PASS
 step32 = importlib.import_module("32_reproduce_lew2019")
 step34 = importlib.import_module("34_lew2019_scales")
 TABLES = REPO / "reports" / "tables"
-PARTS = RESULTS_DIR / "lew2019_calibration_parts"
 K = step34.PUBLISHED_K
 K_RANGE = range(1, 8)
+# The run's settings; ``main`` changes them for --sample all and passes them to the worker processes.
+SETTINGS = {"k": K, "k_range": K_RANGE, "cut": True}
 N_ITEMS = len(step32.ITEMS)
 POWERS = 2 ** np.arange(N_ITEMS)
 
@@ -71,26 +72,28 @@ STATE: dict = {}
 
 def measure(X: np.ndarray, seed: int, n_starts: int, scale_dims: int | None, scale_starts: int) -> dict[str, float]:
     """Every quantity of this step on one survey (real or simulated)."""
-    fits = {k: fit_lca_patterns(X, k, n_starts=n_starts, seed=seed) for k in K_RANGE}
-    bic = {k: fits[k].bic() for k in K_RANGE}
-    out = {f"bic {k} classes": bic[k] for k in K_RANGE}
+    k_published, k_range = SETTINGS["k"], SETTINGS["k_range"]
+    fits = {k: fit_lca_patterns(X, k, n_starts=n_starts, seed=seed) for k in k_range}
+    bic = {k: fits[k].bic() for k in k_range}
+    out = {f"bic {k} classes": bic[k] for k in k_range}
     out["lowest-BIC number of classes"] = float(min(bic, key=bic.get))
     out["BIC drop, 3 to 4 classes"] = bic[3] - bic[4]
     out["BIC drop, 4 to 5 classes"] = bic[4] - bic[5]
-    out["split-half replication"] = split_half_ari(X, K, n_starts=n_starts, seed=seed)
+    out["split-half replication"] = split_half_ari(X, k_published, n_starts=n_starts, seed=seed)
     if scale_dims is not None:
         scale = step34.best_scale_fit(X, scale_dims, scale_starts)
-        out["BIC, classes minus scales"] = bic[K] - scale.bic(len(X))
+        out["BIC, classes minus scales"] = bic[k_published] - scale.bic(len(X))
     return out
 
 
 def _start_worker(state: dict) -> None:
     STATE.update(state)
+    SETTINGS.update(state["settings"])
 
 
 def _one_survey(task: tuple[str, int]) -> None:
     generator, r = task
-    path = PARTS / f"{generator}_{r:03d}.json"
+    path = STATE["parts"] / f"{generator}_{r:03d}.json"
     if path.exists():
         return
     seed = STATE["seed"] + r
@@ -103,7 +106,10 @@ def _one_survey(task: tuple[str, int]) -> None:
         def draw(n, s):
             return simulate_latent_trait(STATE["scale_fit"], n, seed=s)
 
-    X = simulate_with_at_least_one_yes(draw, STATE["n"], seed=seed).astype(float)
+    if SETTINGS["cut"]:  # the paper's sample: only children with at least one adversity
+        X = simulate_with_at_least_one_yes(draw, STATE["n"], seed=seed).astype(float)
+    else:
+        X = np.asarray(draw(STATE["n"], seed), dtype=float)
     with_gap = r < STATE["gap_replicates"]
     values = measure(X, seed, STATE["n_starts"], STATE["scale_dims"] if with_gap else None, STATE["scale_starts"])
     counts = np.bincount((X.astype(int) @ POWERS), minlength=2**N_ITEMS).tolist()
@@ -129,25 +135,33 @@ def main() -> None:
     parser.add_argument("--scale-starts", type=int, default=3)
     parser.add_argument("--seed", type=int, default=3500)
     parser.add_argument("--workers", type=int, default=2)
+    parser.add_argument(
+        "--sample", choices=["at-least-one", "all"], default="at-least-one", help="the paper's sample, or all children (added later; see the plan)"
+    )
     args = parser.parse_args()
+    tag = step34.suffix(args.sample)
+    parts = RESULTS_DIR / f"lew2019_calibration_parts{tag}"
+    if args.sample == "all":  # five groups (the paper's four plus no adversity), 1 to 8 fitted, no cut on simulated children
+        SETTINGS.update(k=step34.PUBLISHED_K_ALL, k_range=range(1, 9), cut=False)
+    k_published = SETTINGS["k"]
 
-    sample = pd.read_parquet(INTERIM_DIR / "lew2019_sample.parquet")
-    X = sample[list(step32.ITEMS)].to_numpy(dtype=float)
+    X = step34.load_items(args.sample)
     n = len(X)
-    comparison = pd.read_csv(TABLES / "lew2019_fit_comparison.csv")
+    comparison = pd.read_csv(TABLES / f"lew2019_fit_comparison{tag}.csv")
     scales = comparison[comparison["kind"] == "scales"]
     scale_dims = int(scales.loc[scales["bic"].idxmin(), "size"])
     log(f"{n:,} real children; generating scale model: {scale_dims} scale(s), the lowest BIC in step 34")
 
-    class_fit = fit_lca_patterns(X, K, n_starts=100, seed=0)
+    class_fit = fit_lca_patterns(X, k_published, n_starts=100, seed=0)
     scale_fit = step34.best_scale_fit(X, scale_dims, args.scale_starts)
     real = measure(X, args.seed, args.n_starts, scale_dims, args.scale_starts)
     log("real children: " + ", ".join(f"{name} {value:,.3f}" for name, value in real.items() if not name.startswith("bic ")))
 
-    PARTS.mkdir(parents=True, exist_ok=True)
+    parts.mkdir(parents=True, exist_ok=True)
     state = dict(
         seed=args.seed, n=n, n_starts=args.n_starts, scale_starts=args.scale_starts, scale_dims=scale_dims,
         gap_replicates=args.gap_replicates, class_sizes=class_fit.class_sizes, condition_rates=class_fit.condition_rates, scale_fit=scale_fit,
+        settings=dict(SETTINGS), parts=parts,
     )  # fmt: skip
     # Surveys with the slower scale fit first, so an interrupted run has the gap results.
     tasks = sorted(((g, r) for g in ("classes", "scales") for r in range(args.replicates)), key=lambda t: (t[1] >= args.gap_replicates, t[1], t[0]))
@@ -160,12 +174,12 @@ def main() -> None:
     survey_counts = {}
     for generator in ("classes", "scales"):
         for r in range(args.replicates):
-            part = json.loads((PARTS / f"{generator}_{r:03d}.json").read_text())
+            part = json.loads((parts / f"{generator}_{r:03d}.json").read_text())
             rows += [{"data": generator, "replicate": r, "quantity": name, "value": value} for name, value in part["values"].items()]
             survey_counts[f"{generator}_{r:03d}"] = np.array(part["pattern_counts"], dtype=np.int32)
     long = pd.DataFrame(rows)
-    long.round({"value": 4}).to_csv(TABLES / "lew2019_calibration.csv", index=False)
-    np.savez_compressed(RESULTS_DIR / "lew2019_simulated_surveys.npz", **survey_counts)
+    long.round({"value": 4}).to_csv(TABLES / f"lew2019_calibration{tag}.csv", index=False)
+    np.savez_compressed(RESULTS_DIR / f"lew2019_simulated_surveys{tag}.npz", **survey_counts)
 
     summary = []
     for name in [q for q in real if not q.startswith("bic ")]:
@@ -186,10 +200,14 @@ def main() -> None:
     for generator in ("classes", "scales"):
         ari = long[(long["data"] == generator) & (long["quantity"] == "split-half replication")]["value"]
         best_k = long[(long["data"] == generator) & (long["quantity"] == "lowest-BIC number of classes")]["value"]
-        passes, at_seven, at_k = int((ari >= ARI_PASS).sum()), int((best_k == 7).sum()), int((best_k == K).sum())
-        log(f"surveys from {generator}: replication passes {passes} of {len(ari)}; BIC lowest at 7 classes in {at_seven}, at {K} in {at_k}")
+        passes, at_k = int((ari >= ARI_PASS).sum()), int((best_k == k_published).sum())
+        at_top = int((best_k == max(SETTINGS["k_range"])).sum())
+        log(
+            f"surveys from {generator}: replication passes {passes} of {len(ari)}; "
+            f"BIC lowest at the most classes fitted in {at_top}, at {k_published} in {at_k}"
+        )
     table = pd.DataFrame(summary).round(3)
-    table.to_csv(TABLES / "lew2019_calibration_summary.csv", index=False)
+    table.to_csv(TABLES / f"lew2019_calibration_summary{tag}.csv", index=False)
     log(table.to_string(index=False))
 
 

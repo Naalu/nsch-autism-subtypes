@@ -42,13 +42,33 @@ import importlib
 import numpy as np
 import pandas as pd
 
-from _common import INTERIM_DIR, REPO, RESULTS_DIR, log
+from _common import INTERIM_DIR, RAW_DIR, REPO, RESULTS_DIR, log
+from nsch_subtypes.data import find_dta
 from nsch_subtypes.latent_trait import fit_latent_trait
 from nsch_subtypes.reanalysis import fit_lca_patterns
 
 step32 = importlib.import_module("32_reproduce_lew2019")
 TABLES = REPO / "reports" / "tables"
 PUBLISHED_K = 4
+PUBLISHED_K_ALL = 5  # on all children: the paper's four groups plus its no-adversity group
+
+
+def load_items(sample: str) -> np.ndarray:
+    """The nine items (1, 0 or NaN) for the paper's sample or for all children.
+
+    ``at-least-one``: the 17,170 children of the paper's class model (step 32).
+    ``all``: every child aged 6 to 17 except those with all nine items blank,
+    which adds the 18,086 children with no adversity (plan, entry of 2026-12-24).
+    """
+    if sample == "at-least-one":
+        return pd.read_parquet(INTERIM_DIR / "lew2019_sample.parquet")[list(step32.ITEMS)].to_numpy(dtype=float)
+    raw = pd.read_stata(find_dta(step32.YEAR, RAW_DIR), columns=["sc_age_years", *step32.ITEMS.values()], convert_categoricals=False)
+    coded = step32.code_items(raw[raw["sc_age_years"].between(6, 17)])
+    return coded[~coded.isna().all(axis=1)].to_numpy(dtype=float)
+
+
+def suffix(sample: str) -> str:
+    return "" if sample == "at-least-one" else "_all"
 
 
 def best_scale_fit(X: np.ndarray, n_dims: int, n_starts: int):
@@ -61,16 +81,21 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--class-starts", type=int, default=100)
     parser.add_argument("--scale-starts", type=int, default=3)
+    parser.add_argument(
+        "--sample", choices=["at-least-one", "all"], default="at-least-one", help="the paper's sample, or all children (added later; see the plan)"
+    )
     args = parser.parse_args()
+    all_children = args.sample == "all"
+    published_k = PUBLISHED_K_ALL if all_children else PUBLISHED_K
 
-    sample = pd.read_parquet(INTERIM_DIR / "lew2019_sample.parquet")
-    X = sample[list(step32.ITEMS)].to_numpy(dtype=float)
+    X = load_items(args.sample)
     n = len(X)
     log(f"{n:,} children, {int(np.isnan(X).any(axis=1).sum()):,} with some items blank")
 
     rows, saved = [], {}
-    for k in range(1, 8):
+    for k in range(1, 9 if all_children else 8):
         fit = fit_lca_patterns(X, k, n_starts=args.class_starts, seed=0)
+        published = np.nan if all_children else step32.PUBLISHED_BIC[k]
         rows.append(
             {
                 "model": f"{k} classes",
@@ -79,12 +104,12 @@ def main() -> None:
                 "parameters": fit.n_parameters,
                 "log_likelihood": fit.log_likelihood,
                 "bic": fit.bic(),
-                "published bic": step32.PUBLISHED_BIC[k],
+                "published bic": published,
             }
         )
-        if k == PUBLISHED_K:
+        if k == published_k:
             saved.update(class_sizes=fit.class_sizes, condition_rates=fit.condition_rates, labels=fit.labels)
-        log(f"{k} classes: BIC {fit.bic():,.1f} (published {step32.PUBLISHED_BIC[k]:,.1f})")
+        log(f"{k} classes: BIC {fit.bic():,.1f} (published {published:,.1f})")
     for d in (1, 2, 3):
         fit = best_scale_fit(X, d, args.scale_starts)
         rows.append(
@@ -109,16 +134,16 @@ def main() -> None:
         log(f"{d} scale(s): BIC {fit.bic(n):,.1f}; converged {fit.converged}; slope at bound {fit.at_bound}")
 
     table = pd.DataFrame(rows)
-    reference = float(table.loc[(table["kind"] == "classes") & (table["size"] == PUBLISHED_K), "bic"].iloc[0])
-    table["bic minus four classes"] = table["bic"] - reference
-    table = table.round({"log_likelihood": 2, "bic": 1, "bic minus four classes": 1})
-    table.to_csv(TABLES / "lew2019_fit_comparison.csv", index=False)
+    reference = float(table.loc[(table["kind"] == "classes") & (table["size"] == published_k), "bic"].iloc[0])
+    table["bic minus published classes"] = table["bic"] - reference
+    table = table.round({"log_likelihood": 2, "bic": 1, "bic minus published classes": 1})
+    table.to_csv(TABLES / f"lew2019_fit_comparison{suffix(args.sample)}.csv", index=False)
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-    np.savez(RESULTS_DIR / "lew2019_models.npz", flags=np.array(list(step32.ITEMS)), **saved)
+    np.savez(RESULTS_DIR / f"lew2019_models{suffix(args.sample)}.npz", flags=np.array(list(step32.ITEMS)), **saved)
     log(table.to_string(index=False))
     scales = table[table["kind"] == "scales"]
     best = scales.loc[scales["bic"].idxmin()]
-    log(f"lowest-BIC scale model: {best['model']}; four classes minus it: {reference - best['bic']:+,.1f} (positive favors scales)")
+    log(f"lowest-BIC scale model: {best['model']}; {published_k} classes minus it: {reference - best['bic']:+,.1f} (positive favors scales)")
 
 
 if __name__ == "__main__":

@@ -152,14 +152,27 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--folds", type=int, default=5)
     parser.add_argument("--seed", type=int, default=3600)
+    parser.add_argument(
+        "--sample", choices=["at-least-one", "all"], default="at-least-one", help="the paper's class-model sample, or all children (added later; see the plan)"
+    )
     args = parser.parse_args()
+    tag = "" if args.sample == "at-least-one" else "_all"
 
     sample = pd.read_parquet(INTERIM_DIR / "lew2019_sample.parquet")
     models = np.load(RESULTS_DIR / "lew2019_models.npz", allow_pickle=False)
     names = step32.name_classes(models["condition_rates"])
     sample["label"] = [names[c] for c in models["labels"]]
     sample["count"] = sample[list(step32.ITEMS)].eq(1).sum(axis=1)
-    raw = pd.read_stata(find_dta(step32.YEAR, RAW_DIR), columns=RAW_COLUMNS, convert_categoricals=False)
+    raw = pd.read_stata(find_dta(step32.YEAR, RAW_DIR), columns=[*RAW_COLUMNS, *step32.ITEMS.values()], convert_categoricals=False)
+    reference = "divorce only"  # the largest of the four groups
+    if args.sample == "all":
+        # As the paper set its regressions up: children with no adversity are a fifth level, and the reference.
+        coded = step32.code_items(raw)
+        everyone = raw.loc[raw["sc_age_years"].between(6, 17) & ~coded.isna().all(axis=1), ["hhid"]].copy()
+        everyone["count"] = coded.loc[everyone.index].eq(1).sum(axis=1)
+        sample = everyone.merge(sample[["hhid", "label"]], on="hhid", how="left", validate="one_to_one")
+        sample["label"] = sample["label"].fillna("no adversity")
+        reference = "no adversity"
     merged = sample[["hhid", "label", "count"]].merge(raw, on="hhid", how="left", validate="one_to_one")
     covariates = covariate_frame(merged)
     anxiety, depression = merged["k2q33a"].map({1: 1.0, 2: 0.0}), merged["k2q32a"].map({1: 1.0, 2: 0.0})
@@ -172,7 +185,7 @@ def main() -> None:
 
     base = pd.get_dummies(covariates, drop_first=True, dtype=float)
     base = base.where(covariates.notna().all(axis=1))  # get_dummies turns a missing category into all zeros; keep it missing
-    label_dummies = pd.get_dummies(merged["label"], dtype=float).drop(columns="divorce only")  # the largest class is the reference
+    label_dummies = pd.get_dummies(merged["label"], dtype=float).drop(columns=reference)
     flow, summaries, fold_tables = [], [], []
     for outcome, y in outcomes.items():
         keep = (y.notna() & base.notna().all(axis=1)).to_numpy()
@@ -188,7 +201,7 @@ def main() -> None:
         flow.append(
             {
                 "outcome": outcome,
-                "children in the class model": len(sample),
+                "children": len(sample),
                 "with outcome and every covariate": int(keep.sum()),
                 "with the outcome (%)": round(100 * yk.mean(), 1),
             }
@@ -218,10 +231,10 @@ def main() -> None:
             }
         )
     summary = pd.DataFrame(summaries)
-    summary.to_csv(TABLES / "lew2019_label_vs_count.csv", index=False)
-    pd.concat(fold_tables).round(6).to_csv(TABLES / "lew2019_label_vs_count_folds.csv", index=False)
+    summary.to_csv(TABLES / f"lew2019_label_vs_count{tag}.csv", index=False)
+    pd.concat(fold_tables).round(6).to_csv(TABLES / f"lew2019_label_vs_count_folds{tag}.csv", index=False)
     used = pd.DataFrame({"covariate": list(COVARIATES), "variable": list(COVARIATES.values())})
-    pd.concat([pd.DataFrame(flow), used], axis=1).to_csv(TABLES / "lew2019_outcome_sample.csv", index=False)
+    pd.concat([pd.DataFrame(flow), used], axis=1).to_csv(TABLES / f"lew2019_outcome_sample{tag}.csv", index=False)
     log(pd.DataFrame(flow).to_string(index=False))
     log(summary.T.to_string())
 
