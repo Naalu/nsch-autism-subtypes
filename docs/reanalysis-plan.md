@@ -126,3 +126,9 @@ The miss is in the entry above, not in the paper: "all nine items answered" was 
 
 Correction, applied once: the class-model sample is every child aged 6 to 17 except those with all nine items answered "no" and those with all nine blank; blanks stay in the model (a child is scored on the items answered, as poLCA does when incomplete rows are kept). The rule and its tolerances are unchanged and are applied to this sample. If it fails again the result is "not reproduced" and nothing further is run. Both results are reported.
 
+### 2026-12-24: an earlier copy of the 2021 file, for Krishnan and Orsmond's twelfth item
+
+The item on unfair treatment because of sexual orientation or gender identity (ACE12) was in the public files until 2025 and was then removed from the questionnaires, documentation and data; an Information Collection Request of 2025-04-02 (reginfo.gov 202503-0607-004) gives Executive Order 14168 as the reason. A copy of the earlier files was posted by James Bailey on 2025-02-13 at https://osf.io/289h7/, taken from the Internet Archive and his own earlier downloads. On this date `nsch_2021e_topical.dta` (25,626,794 bytes) and `nsch_2020_topical.dta` (20,107,048 bytes) were downloaded from that page; the 2022 file has not been obtained yet.
+
+Before the reproduction: check that ACE12 is in the earlier 2021 file with yes and no answers, and that the file otherwise agrees with the current Census file for the same year (same children, same answers on the other eleven items). The reproduction of step 1 waits for the earlier 2022 file and then runs as specified above, on the earlier files for both years. The checksums of the files used are recorded with the result.
+
