@@ -43,3 +43,10 @@ All of it, whichever way it comes out. If linked groups reach a lower BIC than e
 - Result: Links B with four groups has the lowest BIC of the twenty linked models (105,131). Four scales have 104,877 and ordinary groups at best 105,655. So one generating model, Links B with four groups, covers items 1 and 2 of the simulation list.
 - Added: the four replication tests on the real children with the linked four-group model itself, because the model BIC picks here also has four groups and a reader will ask whether it replicates.
 - Added: the linked four-group model fitted to the 20 simulated surveys from the smooth bell, the two bells and three scales, and to the 20 from linked groups. The gap that matters is now linked groups against scales, and it needs the same calibration as the others.
+
+### 2026-12-24, after the held-out scores and the replication of the linked groups on the real children
+
+- Result: on children the models had not seen, the linked four groups are level with three scales and ahead of eight ordinary groups; four scales are ahead of them on 2022 to 2024 (52, SE 16) and level on 2025 (5, SE 8). Their own replication scores are 0.16 to 0.29.
+- Added: the same four tests, with linked four-group models, on 20 surveys simulated from the linked four groups. Low scores mean something only if groups like these would score higher when they are the truth.
+- Changed for computing time, before any of these runs finished: 50 surveys, not 100, for the choice of K under eight groups, six groups and the two bells at 1.4. The linked groups keep 100.
+- Changed: for surveys from the smooth bell, the two bells and three scales, the scale fits stored by step 26 are reused where the ordinary four-group BIC shows that the survey is the same one.

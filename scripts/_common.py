@@ -79,9 +79,9 @@ def make_parser(description: str, backend: bool = True) -> argparse.ArgumentPars
     if backend:
         parser.add_argument(
             "--backend",
-            choices=["ours", "reference"],
+            choices=["ours", "fast", "reference"],
             default="ours",
-            help="'ours' = the from-scratch code; 'reference' = StepMix / SciPy / scikit-learn",
+            help="'ours' = the from-scratch code; 'fast' = the same class model with a compiled EM loop; 'reference' = StepMix / SciPy / scikit-learn",
         )
     return parser
 

@@ -14,12 +14,17 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from . import hierarchical, lca, partition, reference
+from . import hierarchical, lca, lca_fast, partition, reference
 
 # Method name -> function, for each backend.
 BACKENDS: dict[str, dict[str, Callable]] = {
     "ours": {
         "lca": lca.fit_lca,
+        "hierarchical": hierarchical.cluster_hierarchical,
+        "kmeans": partition.cluster_kmeans,
+    },
+    "fast": {  # "ours" with the class model's EM in compiled code; for long simulations (see lca_fast)
+        "lca": lca_fast.fit_lca_fast,
         "hierarchical": hierarchical.cluster_hierarchical,
         "kmeans": partition.cluster_kmeans,
     },

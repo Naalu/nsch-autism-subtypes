@@ -320,6 +320,12 @@ def main() -> None:
         default=None,
         help="simulate only sets with types, from a model with this many classes fitted within each --depend-on cell (see the docstring)",
     )
+    parser.add_argument(
+        "--linked",
+        choices=("A", "B"),
+        default=None,
+        help="with --types-k, link the diagnoses of this block inside each class (step 39 and docs/linked-groups-plan.md)",
+    )
     parser.add_argument("--blurred-scales", action="store_true", help="simulate only sets from four scales with a blurred real spread (see the docstring)")
     parser.add_argument("--mixture-scales", action="store_true", help="simulate only sets from four scales with a two-bell spread (see the docstring)")
     parser.add_argument("--blur-width", type=float, default=1.0, help="with --blurred-scales, how far to blur the real spread, in scale units")
@@ -338,6 +344,8 @@ def main() -> None:
     args = parser.parse_args()
     if args.separation is not None and args.types_k is None:
         parser.error("--separation needs --types-k")
+    if args.linked is not None and (args.types_k is None or args.separation is not None):
+        parser.error("--linked needs --types-k and no --separation")
     if args.bell_gap is not None and not args.mixture_scales:
         parser.error("--bell-gap needs --mixture-scales")
 
@@ -380,6 +388,12 @@ def main() -> None:
             trait4 = fit_latent_trait(Xc, n_dims=4, seed=args.seed)
             spread = fit_latent_density(trait4, Xc, n_points=11)
             copies[int(cell)] = (trait4, spread.nodes, step18.blur_axes(spread.nodes, spread.weights, args.blur_width))
+    elif args.linked is not None:
+        from nsch_subtypes.linked_lca import fit_linked_lca, simulate_linked
+
+        stem += f"_linked{args.linked}{args.types_k}" + ("" if args.depend_on == "none" else f"_{args.depend_on}")
+        block = importlib.import_module("39_linked_groups").columns(args.linked, flags)
+        linked_models = {int(cell): fit_linked_lca(X[cells == cell], args.types_k, block, n_starts=args.n_starts, seed=args.seed) for cell in np.unique(cells)}
     elif args.types_k is not None:
         stem += f"_types{args.types_k}" + ("" if args.depend_on == "none" else f"_{args.depend_on}")
         log(f"fitting {args.types_k}-class models within each cell, to simulate sets with types")
@@ -415,6 +429,13 @@ def main() -> None:
                 "blurred spread": (
                     simulate_each_cell(draw_copy, copies, cells, X.shape[1], seed=args.seed + 1100 + r),
                     simulate_each_cell(draw_copy, copies, cells_2025, X.shape[1], seed=args.seed + 1200 + r),
+                )
+            }
+        elif args.linked is not None:
+            simulated = {
+                f"{args.types_k} linked types": (
+                    simulate_each_cell(simulate_linked, linked_models, cells, X.shape[1], seed=args.seed + 1500 + r),
+                    simulate_each_cell(simulate_linked, linked_models, cells_2025, X.shape[1], seed=args.seed + 1600 + r),
                 )
             }
         elif args.types_k is not None:
