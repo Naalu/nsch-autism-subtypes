@@ -12,6 +12,7 @@
 \usepackage[font=small,labelfont=bf]{caption}
 \usepackage[hidelinks]{hyperref}
 \input{generated/numbers}
+\input{generated/reanalysis_numbers}
 \graphicspath{{../reports/figures/results/}{../reports/figures/}}
 \renewcommand{\thetable}{S\arabic{table}}
 \renewcommand{\thefigure}{S\arabic{figure}}
@@ -152,6 +153,23 @@ Mean gap in pair rates from the real survey & & 0.0026 & 0.0033 \\
 \paragraph{Decisions made after results were seen.} A dated analysis plan named the clustering method, a second method, the four agreement tests with their pass mark and the comparison of a group label with a count of diagnoses. Decided after results were seen: the rule for choosing the number of groups; the switch of the second method from hierarchical clustering to $k$-means; the comparison with scale models; the calibration of every test against simulated surveys; the bunching score and its four-scale version; the two-bell and blurred-copy models; the separation sweep and its 10\% closer setting; the rule for a match; and the stricter pass mark. In a second round after drafts were read (December 2, 2026): choosing the number of groups inside simulated surveys, the two-bell sweep and its 1.4 setting, the calibration of BIC, and the eight-group model in that calibration.
 
 \paragraph{A rerun of the scale models.} The models behind each simulated survey were refitted for the second round of runs on other hardware, and the surveys from scale models changed. Passing all four tests, of 100: smooth bell \RerunSmoothBell{} (first run \PassSmoothBell), two bells \RerunTwoBells{} (\PassTwoBells), three scales \RerunThreeScales{} (\PassThreeScales), blurred copy \RerunBlurredCopy{} (\PassBlurredCopy). The group models gave the same surveys (\RerunFourGroups{} and \RerunTuned). Table~1 of the paper reports the first run; the choice-of-$K$ results in Table~2 come from the rerun.
+
+\paragraph{Published class analyses under the same calibration.} The plan for this part (\texttt{docs/reanalysis-plan.md} in the repository) was committed on December 24, 2026, before any of the papers' data were opened, and every later change is logged in it with its date and reason. It fixed the tolerances for reproducing a paper (sample within 1\%, every group share within 2 percentage points), the simulations, and the wording of the outcome. Three papers were named in it.
+
+\emph{Lew and Xian (2019).} The plan first assumed that the class model used only children with all nine items answered, which gave \LewFirstChildren{} children against the published \LewChildren, so the first attempt failed the rule. The paper's own counts show that children with some items blank were kept and only those with all nine blank left out; with that sample, logged before it was run and with the tolerances unchanged, the sample and all four group sizes matched exactly. \LewWithBlanks{} of the \LewChildren{} children have some items blank; both kinds of model score a child on the items answered. Table~S13 gives every model's fit. With 100 random starts our BIC equals the published value at one to four, six and seven groups and is lower at five. Two slopes of the \LewScaleDims-scale model sit at the bound of 10 used throughout. The simulated children have every item answered. Class models on simulated surveys had 20 random starts and the scale model the best of 3. The label and the count were compared among the \LewOutcomeChildren{} children with the outcome and all thirteen of the paper's covariates answered, unweighted; the paper's own regressions were survey-weighted and used children with no adversity as the reference group. The same comparison on all children, including those with no adversity, was not in the plan and was not run.
+
+\begin{table}[h]
+\centering
+\caption{Fit of group and scale models to the \LewChildren{} children of Lew and Xian (2019). BIC as in Table 3 of the main text; published BIC from the paper's Table 3.}
+\small
+\input{generated/supp_reanalysis_fit}
+\end{table}
+
+\emph{He et al. (2026)}, General Psychiatry, doi:10.1002/gps3.70048: four groups from nine diagnoses in the 2023 survey. Our sample was \HeChildren{} children against the published \HePublished{} (\HeOverPercent\% over), and the shares of the four groups were \HeShares\% against \HePublishedShares\%, so the paper counted as not reproduced. A diagnosis, logged before it was run, found that the published AIC and BIC imply \HeImplied{} parameters at two to five groups where a plain class model of nine items has \HePlain: six more for every group after the first, as a class model with six covariate terms would have. The paper does not describe covariates in its class model. None of \HeStarts{} single random starts of the plain model came within the tolerance (closest: \HeClosest{} points). With no documented specification to rerun, nothing further was run on these data.
+
+\emph{Krishnan and Orsmond (2025)}, Journal of Autism and Developmental Disorders, doi:10.1007/s10803-025-07104-3: three groups from twelve adversity items among autistic youth in the 2021 and 2022 surveys. One of the twelve items, unfair treatment because of sexual orientation or gender identity, has since been removed from the public files, so the analysis cannot be reproduced from the files now distributed.
+% [AUTHOR: update when an earlier copy of the 2022 file is found, or state that none was.]
+
 
 
 \begin{figure}[h]
