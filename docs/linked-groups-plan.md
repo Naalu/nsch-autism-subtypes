@@ -1,0 +1,37 @@
+# Plan: groups whose diagnoses are linked, and the choice of K for every generating model
+
+Written December 24, 2026, before any of the models or runs below was fitted. Later changes go at the end with a date and a reason.
+
+## Why
+
+Every critical reading of the paper raised the same gap. The latent class models assume that diagnoses are independent inside a group. Overlapping survey items (developmental delay, speech, learning, intellectual disability) would break that even if the groups were real, and a scale model absorbs such links. So "scales fit better" may only mean "independence fails". The paper also has no choice-of-K result for surveys simulated from six groups, eight groups, or the two bells moved 40% further apart.
+
+## Models
+
+A latent class model with linked items: inside group k, the items of a block have probability proportional to exp(sum_j a_kj x_j + sum_{i<j} b_ij x_i x_j). The link terms b are shared by all groups, so they add few parameters. Items outside the block stay independent.
+
+- Links A: the four overlapping developmental items (6 link terms).
+- Links B: those four plus anxiety, depression, ADHD and behavior problems, the four commonest mental health and behavior items (28 link terms).
+
+Nothing else will be tried. The blocks come from the wording of the items and their frequency, not from the residuals of a fit.
+
+## Fits to the real children (8,891; 2016 to 2024)
+
+K = 1 to 10 for Links A and Links B, 20 random starts, BIC with every link term counted. Held-out log-likelihood on 2025 (fit on 2016 to 2024) and on 2022 to 2024 (fit on 2016 to 2021) for the K with the lowest BIC of each. Compared with the stored fits of ordinary groups and of three and four scales.
+
+## Simulated surveys
+
+Generating models, each fitted within the four cells of age band and era as before:
+
+1. Links B with four groups
+2. Links B with the number of groups that has the lowest BIC on all children (if it is not four)
+
+100 surveys each: the four replication tests with ordinary four-group models, and the stability rule for K, with the settings of step 15. If the lower-BIC block is A, A replaces B in both.
+
+The stability rule is also run for surveys from six groups, eight groups and the two bells at 1.4 (100 each).
+
+BIC gaps (four and eight ordinary groups minus four scales) on 20 surveys from the linked model with the lowest BIC, fitted once to all children, as in step 26.
+
+## What will be reported
+
+All of it, whichever way it comes out. If linked groups reach a lower BIC than every scale model, the paper will say that fit does not favor scales over groups once diagnoses may be linked inside a group.
