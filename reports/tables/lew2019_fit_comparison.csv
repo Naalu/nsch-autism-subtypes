@@ -1,0 +1,11 @@
+model,kind,size,parameters,log_likelihood,bic,published bic,bic minus four classes
+1 classes,classes,1,9,-66743.55,133574.9,133574.9,9027.3
+2 classes,classes,2,19,-63457.97,127101.2,127101.2,2553.7
+3 classes,classes,3,29,-62761.6,125806.0,125806.0,1258.4
+4 classes,classes,4,39,-62083.64,124547.6,124547.6,0.0
+5 classes,classes,5,49,-61846.69,124171.2,124222.7,-376.4
+6 classes,classes,6,59,-61658.2,123891.7,123891.7,-655.9
+7 classes,classes,7,69,-61454.76,123582.3,123582.3,-965.2
+1 scale,scales,1,18,-63572.81,127321.1,,2773.6
+2 scales,scales,2,26,-63094.65,126442.8,,1895.3
+3 scales,scales,3,33,-62850.36,126022.5,,1475.0
