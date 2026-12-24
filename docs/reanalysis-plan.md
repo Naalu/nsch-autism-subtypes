@@ -159,3 +159,16 @@ Results:
 
 Not run, and would need its own entry: the same comparison on all 35,256 children with every item answered or at least one answer, including those with no adversity. The results above suggest the cut shapes both the classes and the fit comparison.
 
+### 2026-12-24: Lew and Xian 2019 on all children (added after the results above were seen)
+
+Why: on the paper's sample, four groups had the lower BIC even on surveys generated from scales, and the cut to children with at least one adversity is the likely reason. This entry adds the same comparison without the cut, to see whether the lean toward groups goes with it. Approved by Chris Reger on this date, after he had seen the results above.
+
+What is run, and nothing else:
+
+- Sample: every child aged 6 to 17 except the 462 with all nine items blank (35,256: the 17,170 of the paper's class model and the 18,086 with all nine answered "no").
+- Fit: class models with 1 to 8 groups (100 starts) and latent trait models with 1 to 3 scales (best of 3 starts), with BIC for each.
+- Calibration: 50 surveys of 35,256 children simulated from the five-group model as fitted (the closest analogue of the paper's four groups plus its no-adversity group) and 50 from the scale model with the lowest BIC, with no cut. On each and on the real children: BIC at 1 to 8 groups (20 starts), split-half replication at five groups, and BIC of five groups minus BIC of the scale model. Judged by the rule already fixed.
+- Label against count, as the paper set it up: the five-level label (no adversity, then the paper's four groups) against the count of adversities (0 to 9), for the paper's two outcomes, with the same covariates, folds and rule as step 36.
+
+The results on the paper's own sample stay the primary ones; these are reported beside them as an analysis added after results were seen.
+
