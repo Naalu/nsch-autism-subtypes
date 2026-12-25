@@ -6,6 +6,7 @@ The plan, with the reading of each result, is docs/planned-procedure-plan.md.
     --part fits       BIC and held-out scores of the scale models with linked diagnoses
     --part planned    year tests at eight groups, and BIC's choice of K followed by the four tests
     --part rule       the stability rule's choice of K on simulated surveys
+    --part second     the planned second method and k-means on partly shared surveys
     --part gaps       BIC of three scales on partly shared surveys
     --part designs    the four tests at four groups under shared and partly shared generating models
     --part stability  starts and resamples of the linked groups, on the real children and on simulated surveys
@@ -22,10 +23,12 @@ import pickle
 
 import numpy as np
 import pandas as pd
+from sklearn.cluster import KMeans
 
 from _common import MAIN_YEARS, load_analysis, log, make_parser
 from nsch_subtypes import class_cells, linked_lca, scale_links
 from nsch_subtypes.data import to_flag_matrix
+from nsch_subtypes.hierarchical import cluster_hierarchical
 from nsch_subtypes.latent_trait import fit_latent_trait
 from nsch_subtypes.lca_fast import fit_lca_fast
 from nsch_subtypes.mixture_spread import fit_latent_trait_mixture
@@ -221,6 +224,28 @@ def part_rule(name, design, folder, surveys, make, seed) -> None:
         pd.DataFrame(rows).round(4).to_csv(folder / f"rule_{name}_{design}_from{surveys.start:03d}.csv", index=False)
 
 
+def part_second(X, name, folder, surveys, make, seed) -> None:
+    """The planned second method (average linkage on Jaccard distances) and k-means against the four latent class groups."""
+    rows = []
+    for r in surveys:  # -1 is the real children
+        data = X if r < 0 else make(r)[0]
+        groups = fit_lca_fast(data, 4, n_starts=20, seed=seed).labels
+        tree = cluster_hierarchical(data, 4)
+        labels = tree.labels if hasattr(tree, "labels") else tree
+        means = KMeans(4, n_init=200, random_state=seed).fit_predict(data.astype(float))
+        rows.append(
+            {
+                "data": "real" if r < 0 else name,
+                "replicate": r,
+                "hierarchical": adjusted_rand_index(groups, labels),
+                "largest": np.bincount(labels).max() / len(labels),
+                "kmeans": adjusted_rand_index(groups, means),
+            }
+        )
+        log(f"   {name} {r}: hierarchical {rows[-1]['hierarchical']:.2f} (largest {rows[-1]['largest']:.2f}), k-means {rows[-1]['kmeans']:.2f}")
+        pd.DataFrame(rows).round(4).to_csv(folder / f"second_{name}_from{surveys.start:03d}.csv", index=False)
+
+
 def part_gaps(X, name, folder, surveys, make, seed) -> None:
     """BIC of three scales on partly shared surveys; the class fits of the same surveys are in planned_k."""
     rows = []
@@ -234,7 +259,7 @@ def part_gaps(X, name, folder, surveys, make, seed) -> None:
 
 def main() -> None:
     parser = make_parser(__doc__.splitlines()[0], backend=False)
-    parser.add_argument("--part", choices=("cells", "planned", "designs", "rule", "gaps"), required=True)
+    parser.add_argument("--part", choices=("cells", "planned", "designs", "rule", "gaps", "second"), required=True)
     parser.add_argument("--model", choices=list(MODELS), required=True)
     parser.add_argument("--design", choices=("shared", "partly", "separate"), default="partly")
     parser.add_argument("--surveys", type=int, nargs=2, default=(0, 50), help="first survey and one past the last; -1 is the real children")
@@ -263,6 +288,8 @@ def main() -> None:
         part_planned(X, X_new, table, args.model, args.design, folder, range(*args.surveys), args.choose, make, args.seed)
     elif args.part == "rule":
         part_rule(args.model, args.design, folder, range(*args.surveys), make, args.seed)
+    elif args.part == "second":
+        part_second(X, args.model, folder, range(*args.surveys), make, args.seed)
     elif args.part == "gaps":
         part_gaps(X, args.model, folder, range(*args.surveys), make, args.seed)
     else:

@@ -15,19 +15,15 @@
     Three or four scales; three with linked diagnoses\\
     Hybrid: four scales with a second cluster};
   \node[box=14.4cm, below=7mm of groups.south west, anchor=north west] (sim) {\textbf{Simulated surveys.} One row per real child, in the child's age band and survey era, plus 1,505 rows for the 2025 test.};
-  \node[box, below=7mm of sim.south west, anchor=north west] (four) {\textbf{Number of groups held at four}\\
-    Sort into four groups; four agreement tests\\ (pass mark ARI 0.65, fixed in advance).\\
-    100 surveys per model.};
-  \node[box, right=4mm of four.north east, anchor=north west] (bic) {\textbf{Planned procedure}\\
-    BIC chooses $K$ from 1 to 12; the same four tests at that $K$. 50 surveys per model.\\
-    Year tests at eight groups: 50 or 200 surveys.};
-  \node[box=14.4cm, below=7mm of four.south west, anchor=north west] (where) {\textbf{Question.} How often does each kind of survey pass, and which kind do the real children resemble?};
+  \node[box=14.4cm, below=7mm of sim.south west, anchor=north west] (tests) {\textbf{Three ways to arrive at the number of groups, then the same four agreement tests} (pass mark ARI 0.65)\\
+    1. Four groups, held fixed (100 surveys per model)\\
+    2. The stability rule chooses, as in the real children (50 surveys per model)\\
+    3. BIC chooses, as planned (50 surveys per model)};
+  \node[box=14.4cm, below=7mm of tests.south west, anchor=north west] (where) {\textbf{Question.} How often does each kind of survey pass, and which kind do the real children resemble?};
   \draw[arrow] (real.south -| groups.north) -- (groups.north);
   \draw[arrow] (real.south -| scales.north) -- (scales.north);
   \draw[arrow] (groups.south) -- (groups.south |- sim.north);
   \draw[arrow] (scales.south) -- (scales.south |- sim.north);
-  \draw[arrow] (sim.south -| four.north) -- (four.north);
-  \draw[arrow] (sim.south -| bic.north) -- (bic.north);
-  \draw[arrow] (four.south) -- (four.south |- where.north);
-  \draw[arrow] (bic.south) -- (bic.south |- where.north);
+  \draw[arrow] (sim.south) -- (sim.south |- tests.north);
+  \draw[arrow] (tests.south) -- (tests.south |- where.north);
 \end{tikzpicture}

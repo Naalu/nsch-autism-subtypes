@@ -144,11 +144,19 @@ def gather(folder) -> None:
         return pd.concat([pd.read_csv(f).assign(file=f.stem) for f in files], ignore_index=True)
 
     tests = pieces("planned_*_from*.csv", "planned_k")
-    tests["design"] = np.select([tests.file.str.contains("_shared_"), tests.file.str.contains("_separate_")], ["shared", "separate"], "partly")
+
+    def design_of(file: pd.Series) -> np.ndarray:
+        return np.select([file.str.contains("_shared_"), file.str.contains("_separate_")], ["shared", "separate"], "partly")
+
+    tests["design"] = design_of(tests.file)
+    chosen = pieces("planned_k_*.csv")
+    chosen["design"] = design_of(chosen.file)
     tests = tests.drop(columns="file").drop_duplicates(["data", "design", "replicate", "k", "why", "test"])
     out = {
         "planned_tests": tests,
-        "planned_k": pieces("planned_k_*.csv").drop(columns="file").drop_duplicates(["data", "replicate"]),
+        "planned_k": chosen.drop(columns="file").drop_duplicates(["data", "design", "replicate"]),
+        "planned_rule": pieces("rule_*.csv").drop(columns="file"),
+        "planned_gaps": pieces("gaps_*.csv").drop(columns="file").drop_duplicates(["data", "replicate"]),
         "planned_designs": pieces("designs_*.csv").drop(columns="file"),
         "cells_cv": pieces("cv_*.csv").drop(columns="file"),
         "linked_stability": pieces("stability_*_10x10_from*.csv").drop(columns="file"),

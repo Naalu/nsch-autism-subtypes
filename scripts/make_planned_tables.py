@@ -23,6 +23,7 @@ from make_paper_tables import OUT, TABLES, simple_table, whole  # noqa: E402
 
 FIGURES = REPO / "reports" / "figures" / "results"
 PASS = 0.65
+DESIGNS = ("partly", "shared", "separate")
 TESTS = ["Years", "2025", "Ages 6 to 11", "Ages 12 to 17"]
 MODELS = {
     "four_groups": "Four classes",
@@ -70,61 +71,92 @@ def separate_counts() -> dict[str, int]:
     return {key: int(numbers[name]) for key, name in names.items()}
 
 
+def as_far_out(scores: np.ndarray, real: np.ndarray) -> pd.Series:
+    """Surveys whose two scores lie at least as far from their model's average as the real ones (Mahalanobis distance)."""
+    centered, inverse = scores - scores.mean(axis=0), np.linalg.inv(np.cov(scores.T))
+    distance = np.einsum("ij,jk,ik->i", centered, inverse, centered)
+    away = real - scores.mean(axis=0)
+    return pd.Series({"far": int((distance >= away @ inverse @ away).sum()), "n": len(scores)})
+
+
 def load() -> dict:
     tests = pd.read_csv(TABLES / "planned_tests.csv")
     real = tests[(tests.data == "real") & (tests.why == "eight")].set_index("test").ari
     simulated = tests[tests.data != "real"]
     eight = simulated[simulated.why == "eight"].pivot_table(index=["design", "data", "replicate"], columns="test", values="ari")[["Years", "2025"]]
-    chosen = simulated[(simulated.why == "chosen by BIC") & (simulated.design == "partly")]
-    chosen = chosen.pivot_table(index=["data", "replicate"], columns="test", values="ari")[TESTS]
+    chosen = simulated[simulated.why == "chosen by BIC"].pivot_table(index=["design", "data", "replicate"], columns="test", values="ari")[TESTS]
     summary = pd.DataFrame({"passed": (eight >= PASS).all(axis=1), "low": (eight.Years <= real["Years"]) & (eight["2025"] <= real["2025"])})
     by = summary.groupby(level=["design", "data"])
     designs = pd.read_csv(TABLES / "planned_designs.csv").pivot_table(index=["design", "data", "replicate"], columns="test", values="ari")
-    k = pd.read_csv(TABLES / "planned_k.csv").query("data != 'real'")
-    outcome = k.set_index(["data", "replicate"]).k.eq(8).to_frame("eight").join((chosen >= PASS).all(axis=1).rename("passed"))
-    eight_and_fail = outcome[outcome.eight & ~outcome.passed.astype(bool)].groupby("data").size()
+    k = pd.read_csv(TABLES / "planned_k.csv")
+    rule = pd.read_csv(TABLES / "planned_rule.csv").groupby("data").four.agg(["sum", "size"])
+    gaps = k[k.design == "partly"].merge(pd.read_csv(TABLES / "planned_gaps.csv"), on=["data", "replicate"]).set_index(["data", "replicate"])
+    gaps = pd.DataFrame({"four": gaps.bic4 - gaps.scales3, "eight": gaps.bic8 - gaps.scales3})
     return {
         "real": real,
         "eight": eight,
         "eight_counts": by.sum().assign(n=by.size()),
-        "bic_pass": (chosen >= PASS).all(axis=1).groupby(level="data").agg(["sum", "size"]),
-        "k": k,
-        "eight_and_fail": eight_and_fail,
+        "far": eight.groupby(level=["design", "data"]).apply(lambda s: as_far_out(s.to_numpy(), real[["Years", "2025"]].to_numpy())),
+        "bic_pass": (chosen >= PASS).all(axis=1).groupby(level=["design", "data"]).agg(["sum", "size"]),
+        "k": k[(k.data != "real") & (k.design == "partly")],
+        "rule": rule["sum"],
+        "rule_n": rule["size"],
+        "gaps": gaps,
         "four": (designs >= PASS).all(axis=1).groupby(level=["design", "data"]).sum(),
         "separate": separate_counts(),
     }
 
 
-def whole_results(d: dict) -> pd.Series:
-    """Surveys with both parts of the real result: BIC chooses eight, and both year scores are as low as the real ones."""
-    picked = d["k"].set_index(["data", "replicate"]).k.eq(8).rename("eight")
-    e = d["eight"].loc["partly"].join(picked, how="inner")
-    return e[e.eight & (e["Years"] <= d["real"]["Years"]) & (e["2025"] <= d["real"]["2025"])].groupby(level="data").size()
+def count(passed, n) -> str:
+    return f"{int(passed)} of {int(n)}"
 
 
 def table_planned(d: dict) -> str:
-    whole = whole_results(d)
+    """Three procedures on the same generating models, and how typical the real scores at eight groups are."""
     body = []
     for key, name in MODELS.items():
-        n_k = d["bic_pass"].loc[key, "size"]
         ks = d["k"][d["k"].data == key].k.value_counts().sort_index()
-        e = d["eight_counts"].loc[("partly", key)]
+        bic = [count(*d["bic_pass"].loc[(design, key), ["sum", "size"]]) if (design, key) in d["bic_pass"].index else "--" for design in DESIGNS]
         body.append(
-            f"{name} & {d['four'][('partly', key)]} & {d['four'][('shared', key)]} & {d['separate'].get(key, '--')} & "
+            f"{name} & {d['four'][('partly', key)]} of 100 & {count(d['rule'][key], d['rule_n'][key])} & "
             + ", ".join(f"{k}: {n}" for k, n in ks.items())
-            + f" & {d['bic_pass'].loc[key, 'sum']} of {n_k} & {d['eight_and_fail'].get(key, 0)} of {n_k}"
-            f" & {int(e.passed)} of {int(e.n)} & {int(e.low)} of {int(e.n)} & {whole.get(key, 0)} of {n_k} \\\\"
+            + " & "
+            + " & ".join(bic)
+            + f" & {count(*d['far'].loc[('partly', key), ['far', 'n']])} \\\\"
         )
         if key in ("linked_groups", "three_scales_linked"):
             body.append("\\addlinespace")
-    body += ["\\addlinespace", "Real children & \\multicolumn{3}{c}{pass} & 8 & fail & yes & fail & & \\\\"]
+    body += ["\\addlinespace", "Real children & pass & four, pass & 8 & \\multicolumn{3}{c}{fail} & \\\\"]
     head = [
-        " & \\multicolumn{3}{c}{Four groups: pass all tests, of 100} & \\multicolumn{3}{c}{BIC chooses $K$, then four tests}"
-        " & \\multicolumn{2}{c}{Eight groups: two year tests} & Both \\\\",
-        "\\cmidrule(lr){2-4}\\cmidrule(lr){5-7}\\cmidrule(lr){8-9}",
-        "Generating model & Partly shared & Shared & Separate & $K$ chosen: surveys & Pass all & $K=8$, fail & Pass both & As low as real & (of 50) \\\\",
+        " & Four groups & Stability rule, & \\multicolumn{4}{c}{BIC chooses the number, then tests} & Eight groups: \\\\",
+        "\\cmidrule(lr){4-7}",
+        " & held fixed: & then tests: four & Number & Partly & & & as far out as \\\\",
+        "Generating model & pass & groups that pass & chosen & shared & Shared & Separate & the real scores \\\\",
     ]
-    return simple_table("lccccccccc", head, body)
+    return simple_table("lccccccc", head, body)
+
+
+def supp_fixed(d: dict) -> str:
+    """Four groups held fixed, under the three ways of fitting the generating models."""
+    body = [f"{name} & {d['four'][('partly', key)]} & {d['four'][('shared', key)]} & {d['separate'].get(key, '--')} \\\\" for key, name in MODELS.items()]
+    return simple_table("lccc", ["Generating model & Partly shared & Shared & Separate \\\\"], body)
+
+
+def supp_gaps(d: dict) -> str:
+    """BIC gaps on partly shared surveys: classes minus three scales."""
+    g = d["gaps"]
+    body = [
+        f"{name} & "
+        + " & ".join(
+            f"{whole(g.loc[key, c].min())} to {whole(g.loc[key, c].max())} ({int((g.loc[key, c] >= g.loc['real', c].iloc[0]).sum())})"
+            for c in ("four", "eight")
+        )
+        + " \\\\"
+        for key, name in MODELS.items()
+        if key in g.index.get_level_values(0)
+    ]
+    body += ["\\addlinespace", "Real children & " + " & ".join(whole(g.loc["real", c].iloc[0]) for c in ("four", "eight")) + " \\\\"]
+    return simple_table("lcc", ["Generating model & Four classes minus three scales & Eight classes minus three scales \\\\"], body)
 
 
 def table_stability() -> str:
@@ -188,10 +220,12 @@ def supp_designs(d: dict) -> str:
                 continue
             e, w = d["eight_counts"].loc[(design, key)], d["eight"].loc[(design, key)]
             cells = " & ".join(f"{w[t].median():.2f} ({w[t].min():.2f} to {w[t].max():.2f})" for t in ("Years", "2025"))
-            body.append(f"{name} & {MODELS[key]} & {cells} & {int(e.passed)} of {int(e.n)} & {int(e.low)} of {int(e.n)} \\\\")
+            body.append(
+                f"{name} & {MODELS[key]} & {cells} & {count(e.passed, e.n)} & {count(e.low, e.n)} & {count(*d['far'].loc[(design, key), ['far', 'n']])} \\\\"
+            )
         body.append("\\addlinespace")
-    body.append(f" & Real children & {d['real']['Years']:.2f} & {d['real']['2025']:.2f} & fail & \\\\")
-    return simple_table("llcccc", ["Design & Generating model & Years (ARI) & 2025 (ARI) & Pass both & As low as real \\\\"], body)
+    body.append(f" & Real children & {d['real']['Years']:.2f} & {d['real']['2025']:.2f} & fail & & \\\\")
+    return simple_table("llccccc", ["Design & Generating model & Years (ARI) & 2025 (ARI) & Pass both & As low as real & As far out \\\\"], body)
 
 
 def supp_age() -> str:
@@ -286,18 +320,24 @@ def macros(d: dict) -> list[str]:
     v: dict[str, object] = {"RealYearsEight": f"{d['real']['Years']:.2f}", "RealNewEight": f"{d['real']['2025']:.2f}"}
     for key, tag in TAG.items():
         v[f"Partly{tag}"], v[f"Once{tag}"], v[f"Apart{tag}"] = d["four"][("partly", key)], d["four"][("shared", key)], d["separate"].get(key, "--")
-        v[f"ChoseEight{tag}"], v[f"EightFail{tag}"] = int((d["k"][d["k"].data == key].k == 8).sum()), d["eight_and_fail"].get(key, 0)
-        v[f"BicPass{tag}"], v[f"BicN{tag}"] = d["bic_pass"].loc[key, "sum"], d["bic_pass"].loc[key, "size"]
+        v[f"ChoseEight{tag}"] = int((d["k"][d["k"].data == key].k == 8).sum())
+        v[f"Rule{tag}"] = d["rule"][key]
+        for design, where in zip(DESIGNS, ("", "Once", "Apart"), strict=True):
+            if (design, key) in d["bic_pass"].index:
+                v[f"BicPass{where}{tag}"], v[f"BicN{where}{tag}"] = d["bic_pass"].loc[(design, key), ["sum", "size"]]
+        v[f"Far{tag}"] = f"{100 * d['far'].loc[('partly', key), 'far'] / d['far'].loc[('partly', key), 'n']:.0f}"
         e = d["eight_counts"].loc[("partly", key)]
         v[f"EightPass{tag}"], v[f"EightLow{tag}"], v[f"EightN{tag}"] = int(e.passed), int(e.low), int(e.n)
     for design, tag in (("shared", "Once"), ("separate", "Apart")):
         for key in ("eight_groups", "three_scales"):
             e = d["eight_counts"].loc[(design, key)]
             v[f"EightPass{tag}{TAG[key]}"], v[f"EightLow{tag}{TAG[key]}"] = int(e.passed), int(e.low)
-    # Both parts of the real result: BIC chooses eight, and both year scores are as low as the real ones.
-    whole_result = whole_results(d)
-    v["WholeHybrid"], v["WholeLinkedS"] = whole_result.get("hybrid", 0), whole_result.get("three_scales_linked", 0)
-    v["WholeOthers"] = whole_result.drop(["hybrid", "three_scales_linked"], errors="ignore").sum()
+    # The whole real result: BIC chooses eight, and both year scores are as low as the real ones.
+    picked = d["k"].set_index(["data", "replicate"]).k.eq(8).rename("chose_eight")
+    e = d["eight"].loc["partly"].join(picked, how="inner")
+    matched = e[e.chose_eight & (e["Years"] <= d["real"]["Years"]) & (e["2025"] <= d["real"]["2025"])].groupby(level="data").size()
+    v["WholeHybrid"], v["WholeLinkedS"] = matched.get("hybrid", 0), matched.get("three_scales_linked", 0)
+    assert matched.drop(["hybrid", "three_scales_linked"], errors="ignore").sum() == 0  # the text says "none from the other six"
     a, b = d["eight_counts"].loc[("partly", "three_scales")], d["eight_counts"].loc[("partly", "eight_groups")]
     for design, tag in (("shared", "Once"), ("separate", "Apart")):
         x, y = d["eight_counts"].loc[(design, "three_scales")], d["eight_counts"].loc[(design, "eight_groups")]
@@ -306,8 +346,17 @@ def macros(d: dict) -> list[str]:
     for tag, r in (("LowRatio", ratio(a.low, a.n, b.low, b.n)), ("PassRatio", ratio(b.passed, b.n, a.passed, a.n))):
         v[tag], v[f"{tag}Low"], v[f"{tag}High"] = f"{r[0]:.0f}", f"{r[1]:.1f}" if r[1] < 10 else f"{r[1]:.0f}", f"{r[2]:.0f}"
     groups, scales = ["four_groups", "six_groups", "eight_groups"], ["three_scales", "four_scales"]
-    v["BicPassGroups"], v["BicNGroups"] = (d["bic_pass"].loc[groups, c].sum() for c in ("sum", "size"))
-    v["BicPassScales"], v["BicNScales"] = (d["bic_pass"].loc[scales, c].sum() for c in ("sum", "size"))
+    for design, where in zip(DESIGNS, ("", "Once", "Apart"), strict=True):
+        b = d["bic_pass"].loc[design]
+        v[f"BicPass{where}Groups"], v[f"BicN{where}Groups"] = b.loc[groups, "sum"].sum(), b.loc[groups, "size"].sum()
+        v[f"BicPass{where}Scales"], v[f"BicN{where}Scales"] = b.loc[scales, "sum"].sum(), b.loc[scales, "size"].sum()
+    v["FailScales"] = v["BicNScales"] - v["BicPassScales"]
+    v["FailLinked"], v["FailEight"] = v["BicNLinked"] - v["BicPassLinked"], v["BicNEight"] - v["BicPassEight"]
+    v["FarApartEight"] = f"{100 * d['far'].loc[('separate', 'eight_groups'), 'far'] / d['far'].loc[('separate', 'eight_groups'), 'n']:.0f}"
+    for key in ("linked_groups", "three_scales", "four_scales", "three_scales_linked", "hybrid"):
+        v[f"GapEight{TAG[key]}Low"], v[f"GapEight{TAG[key]}High"] = (whole(x) for x in (d["gaps"].loc[key, "eight"].min(), d["gaps"].loc[key, "eight"].max()))
+    for c, tag in (("four", "Four"), ("eight", "Eight")):
+        v[f"GapThree{tag}Real"] = whole(d["gaps"].loc["real", c].iloc[0])
     highest = max(
         ratio(d[w][k] if w == "separate" else d["four"][(w, k)], 100, d[w][s] if w == "separate" else d["four"][(w, s)], 100)
         for w in ("partly", "shared", "separate")
@@ -398,6 +447,40 @@ def figure(d: dict) -> None:
     log(f"   surveys outside the axes: {outside}")
 
 
+def wilson(x: int, n: int) -> tuple[float, float]:
+    p, z = x / n, 1.96
+    middle, half = (p + z**2 / (2 * n)) / (1 + z**2 / n), z * np.sqrt(p * (1 - p) / n + z**2 / (4 * n**2)) / (1 + z**2 / n)
+    return 100 * (middle - half), 100 * (middle + half)
+
+
+def figure_procedures(d: dict) -> None:
+    """How often each kind of survey passes, under three ways of arriving at the number of groups."""
+    fig, axes = plt.subplots(1, 3, figsize=(7.1, 3.1), sharey=True, layout="constrained")
+    panels = (
+        ("Four groups held fixed", {k: (d["four"][("partly", k)], 100) for k in MODELS}),
+        ("Stability rule chooses four,\nand the four pass", {k: (d["rule"][k], d["rule_n"][k]) for k in MODELS}),
+        ("BIC chooses the number,\nand the groups pass", {k: tuple(d["bic_pass"].loc[("partly", k), ["sum", "size"]]) for k in MODELS}),
+    )
+    for ax, (title, counts) in zip(axes, panels, strict=True):
+        for row, (key, (x, n)) in enumerate(counts.items()):
+            classes = "groups" in key
+            ink, marker = ("#1e3a8a", "s") if classes else ("#2f855a", "o") if key != "hybrid" else ("#8a4b08", "D")
+            low, high = wilson(int(x), int(n))
+            ax.plot([low, high], [row, row], color=ink, linewidth=1.2, zorder=2)
+            ax.plot(100 * x / n, row, marker=marker, color=ink, markerfacecolor="white" if classes else ink, markersize=6, linestyle="none", zorder=3)
+        ax.set_title(title, loc="left", fontsize=9)
+        ax.set(xlim=(-3, 103), xticks=[0, 25, 50, 75, 100])
+        ax.grid(axis="x", color="#e2e2e2", linewidth=0.6)
+        ax.set_axisbelow(True)
+        ax.axhline(3.5, color="#8a8a8a", linewidth=0.7)
+        ax.axhline(6.5, color="#8a8a8a", linewidth=0.7)
+    axes[0].set_yticks(range(len(MODELS)), list(MODELS.values()))
+    axes[0].invert_yaxis()
+    fig.supxlabel("Simulated surveys that pass (%)", fontsize=9)
+    fig.savefig(FIGURES / "procedures.png", dpi=400)
+    plt.close(fig)
+
+
 def main() -> None:
     d = load()
     files = {
@@ -405,6 +488,8 @@ def main() -> None:
         "table_stability": table_stability(),
         "supp_cv": supp_cv(),
         "supp_designs": supp_designs(d),
+        "supp_fixed": supp_fixed(d),
+        "supp_gaps": supp_gaps(d),
         "supp_age": supp_age(),
         "supp_without": supp_without(),
         "supp_fidelity": supp_fidelity(),
@@ -414,6 +499,7 @@ def main() -> None:
     for name, text in files.items():
         (OUT / f"{name}.tex").write_text(text + "\n")
     figure(d)
+    figure_procedures(d)
     log(f"wrote {len(files)} files to {OUT}")
 
 
