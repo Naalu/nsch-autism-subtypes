@@ -4,6 +4,7 @@ Parts 3 and 4 of docs/planned-procedure-plan.md.
 
     --part linked-scales  BIC and held-out log-likelihood of scales whose diagnoses may be linked
     --part starts         100 random starts of the linked groups on the real children, all run to convergence
+    --part tables         gather the pieces of steps 40 and 41 into reports/tables
     --part stability      starts, resamples and returning groups with lighter settings: ``--data`` real, linked_groups or three_scales
 """
 
@@ -96,7 +97,7 @@ def returning(X, X_new, table, block, pooled, n_starts, seed) -> dict[str, float
     """For each pooled group (largest intellectual disability rate first), its best Jaccard overlap with a refit's groups in every test."""
 
     def fit(rows):
-        return fit_linked_lca(rows, 4, block, n_starts=n_starts, seed=seed)
+        return fit_linked_lca(rows, 4, block, n_starts=n_starts, keep=min(5, max(n_starts // 3, 1)), seed=seed)
 
     def sort(rows, model):
         return linked_lca.class_scores(rows, model).argmax(axis=1)
@@ -116,7 +117,7 @@ def returning(X, X_new, table, block, pooled, n_starts, seed) -> dict[str, float
     return out
 
 
-def stability(data: str, X, X_new, table, block, surveys, starts, resamples, seed, folder, make) -> None:
+def stability(data: str, X, X_new, table, block, surveys, starts, resamples, refits, seed, folder, make) -> None:
     rows = []
     for r in surveys if data != "real" else [-1]:
         children, new = (X, X_new) if r < 0 else make(r)
@@ -124,26 +125,55 @@ def stability(data: str, X, X_new, table, block, surveys, starts, resamples, see
         best = fits[0]
 
         def refit(resampled: np.ndarray, k: int) -> np.ndarray:
-            return fit_linked_lca(resampled, k, block, n_starts=20, seed=seed).labels
+            return fit_linked_lca(resampled, k, block, n_starts=refits, keep=min(5, max(refits // 3, 1)), seed=seed).labels
 
         jaccard = bootstrap_stability(children, best.labels, refit, 4, n_boot=resamples, seed=seed).mean
         row = {"data": data, "replicate": r, **near_best(fits), "smallest_jaccard": jaccard.min()}
         row |= {f"jaccard {k}": v for k, v in enumerate(jaccard)} | {f"share {k}": v for k, v in enumerate(best.class_sizes)}
-        row |= returning(children, new, table, block, best, 20, seed)
+        row |= returning(children, new, table, block, best, refits, seed)
         rows.append(row)
         log(f"   {data} {r}: near {row['near']}, median ARI {row['near_median_ari']:.2f}; ten best {row['ten_median_ari']:.2f}; Jaccard {np.round(jaccard, 2)}")
         pd.DataFrame(rows).round(4).to_csv(folder / f"stability_{data}_{starts}x{resamples}_from{surveys.start:03d}.csv", index=False)
 
 
+def gather(folder) -> None:
+    """One table per part from the pieces the runs wrote; the raw scores of every survey are kept."""
+
+    def pieces(pattern: str, leave_out: str = "~") -> pd.DataFrame:
+        files = [f for f in sorted(folder.glob(pattern)) if leave_out not in f.name and f.stat().st_size > 5]
+        return pd.concat([pd.read_csv(f).assign(file=f.stem) for f in files], ignore_index=True)
+
+    tests = pieces("planned_*_from*.csv", "planned_k")
+    tests["design"] = np.select([tests.file.str.contains("_shared_"), tests.file.str.contains("_separate_")], ["shared", "separate"], "partly")
+    tests = tests.drop(columns="file").drop_duplicates(["data", "design", "replicate", "k", "why", "test"])
+    out = {
+        "planned_tests": tests,
+        "planned_k": pieces("planned_k_*.csv").drop(columns="file").drop_duplicates(["data", "replicate"]),
+        "planned_designs": pieces("designs_*.csv").drop(columns="file"),
+        "cells_cv": pieces("cv_*.csv").drop(columns="file"),
+        "linked_stability": pieces("stability_*_10x10_from*.csv").drop(columns="file"),
+        "linked_starts": pieces("linked_starts.csv").drop(columns="file"),
+        "linked_scales_fits": pieces("linked_scales_fits.csv").drop(columns="file"),
+        "linked_scales_heldout": pieces("linked_scales_heldout.csv").drop(columns="file"),
+    }
+    for name, table in out.items():
+        table.to_csv(linked.TABLES / f"{name}.csv", index=False)
+        log(f"   {name}: {len(table)} rows")
+
+
 def main() -> None:
     parser = make_parser(__doc__.splitlines()[0], backend=False)
-    parser.add_argument("--part", choices=("linked-scales", "starts", "stability"), required=True)
+    parser.add_argument("--part", choices=("linked-scales", "starts", "stability", "tables"), required=True)
     parser.add_argument("--data", choices=("real", "linked_groups", "three_scales"), default="real")
     parser.add_argument("--surveys", type=int, nargs=2, default=(0, 30))
     parser.add_argument("--starts", type=int, default=20)
     parser.add_argument("--resamples", type=int, default=20)
+    parser.add_argument("--refits", type=int, default=20, help="random starts of each refit")
     args = parser.parse_args()
     folder = args.results / "cells"
+    if args.part == "tables":
+        gather(folder)
+        return
     table, flags = load_analysis(MAIN_YEARS)
     new, _ = load_analysis([2025])
     X, X_new = to_flag_matrix(table, flags), to_flag_matrix(new, flags)
@@ -164,7 +194,7 @@ def main() -> None:
     make = None
     if args.data != "real":
         make = planned.surveys_from(args.data, "partly", folder, planned.cells_of(table), planned.cells_of(new), len(flags), args.seed)
-    stability(args.data, X, X_new, table, block, range(*args.surveys), args.starts, args.resamples, args.seed, folder, make)
+    stability(args.data, X, X_new, table, block, range(*args.surveys), args.starts, args.resamples, args.refits, args.seed, folder, make)
 
 
 if __name__ == "__main__":

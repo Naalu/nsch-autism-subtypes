@@ -931,6 +931,9 @@ def linked_rows() -> list[tuple[str, int, float]]:
     for block, what in (("B", "eight diagnoses linked"), ("A", "four diagnoses linked")):
         r = fits[fits.block == block].sort_values("bic").iloc[0]
         out.append((f"{WORDS[int(r.groups)]} groups, {what}", int(r.parameters), float(r.bic)))
+    scales = pd.read_csv(TABLES / "linked_scales_fits.csv").set_index("model")
+    for d, what in ((3, "Three scales, eight diagnoses linked"), (4, "Four scales, eight diagnoses linked")):
+        out.append((what, int(scales.loc[f"{d} scales, linked", "parameters"]), float(scales.loc[f"{d} scales, linked", "bic"])))
     return out
 
 
@@ -946,8 +949,18 @@ def table_fit(rows: list[tuple[str, int, float]]) -> str:
     how much of each gap is the penalty for size."""
     base = round(rows[1][2])
     log_n = math.log(children())
+    names = {
+        "Four scales, spread of two bells": "Hybrid: four scales with a second cluster",
+        "Four scales, one bell": "Four scales",
+        "Four scales, spread of three bells": "Hybrid: four scales with two more clusters",
+        "Two scales, two groups on top": "Hybrid: two scales with a second cluster",
+        "Four groups (ours)": "Four groups",
+    }
     body = []
-    for name, k, bic in rows:
+    for name, k, bic in sorted(rows, key=lambda r: r[2]):
+        if name.endswith("(not fitted)"):
+            continue
+        name = names.get(name, name)
         diff = round(bic) - base
         cell = "0" if diff == 0 else f"{'$-$' if diff < 0 else '+'}{abs(diff):,d}"
         log_lik = -(bic - k * log_n) / 2

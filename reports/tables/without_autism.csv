@@ -1,0 +1,22 @@
+comparison,replicate,n_each,first sorts second,second sorts first
+with against without autism,0,6770,0.5004,0.3537
+halves of the children with autism,0,3385,0.9166,0.9142
+halves of the children with autism,1,3385,0.8665,0.8431
+halves of the children with autism,2,3385,0.8734,0.8789
+halves of the children with autism,3,3385,0.8792,0.9096
+halves of the children with autism,4,3385,0.868,0.8759
+halves of the children with autism,5,3385,0.9096,0.9361
+halves of the children with autism,6,3385,0.839,0.8517
+halves of the children with autism,7,3385,0.7462,0.7353
+halves of the children with autism,8,3385,0.8677,0.8695
+halves of the children with autism,9,3385,0.9104,0.9255
+halves of the children with autism,10,3385,0.8827,0.9078
+halves of the children with autism,11,3385,0.8337,0.8356
+halves of the children with autism,12,3385,0.8986,0.8817
+halves of the children with autism,13,3385,0.8819,0.8761
+halves of the children with autism,14,3385,0.9199,0.9146
+halves of the children with autism,15,3385,0.8791,0.8878
+halves of the children with autism,16,3385,0.8729,0.8714
+halves of the children with autism,17,3385,0.8924,0.8882
+halves of the children with autism,18,3385,0.9145,0.9203
+halves of the children with autism,19,3385,0.8274,0.8441

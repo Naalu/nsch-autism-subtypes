@@ -2,29 +2,17 @@
 
 \begin{table}[h]
 \centering
-\caption{Replication in surveys simulated from every generating model, each fitted within age band and survey era (100 surveys each). All four: surveys passing every test at the pre-set mark (adjusted Rand index, ARI, of \PassMark), with a 95\% Wilson interval. Each test: surveys passing that test (Years: 2016 to 2021 against 2022 to 2024). Last two columns: surveys passing all four when the scale models were refitted on other hardware (rerun) and, in the pilot, when each model was fitted once to all children. Bottom row: the real children's four scores, which are ARIs and not counts.}
-\label{tab:kinds}
+\caption{The replication procedure in surveys simulated from models with classes (upper rows) and with scales only. Left: the number of groups is held at four; surveys, of 100, that pass all four tests at the pre-set mark (adjusted Rand index of \PassMark), for generating models that are partly shared between age bands and survey eras (the main ones), shared, or separate. Middle: the planned procedure on partly shared surveys; the number of groups $K$ that the Bayesian information criterion (BIC) chose, and how often those groups passed all four tests. Right: ordinary classes with eight groups, as BIC chose for the real children; surveys passing both tests across survey years, and surveys scoring as low as the real children on both.}
+\label{tab:planned}
 \small
 \setlength{\tabcolsep}{4pt}
-\resizebox{\textwidth}{!}{\input{generated/table_kinds}}
+\resizebox{\textwidth}{!}{\input{generated/table_planned}}
 \\[3pt]
 \begin{minipage}{0.95\linewidth}\footnotesize
-$^{a}$ Every group's condition rates moved 10\% of the way toward the overall rates; chosen because its two-scale bunching is closest to the real children's. $^{b}$ The real children's own spread on four scales, blurred. $^{c}$ A mixture of two normal spreads on the scales, which is a two-class factor mixture model. $^{d}$ The two bells moved apart around their weighted center to 1.4 times their fitted distance; the only setting in Supplementary Table S10 that matches the real children's bunching on both measures. $^{e}$ The runs behind the left half of Table~\ref{tab:calibration}. $^{f}$ The pilot (Supplementary Table S8). A dash: not run.
+Every survey was sorted by ordinary latent class models, including those simulated from linked groups. Separate: the first round of runs (Supplementary Table S26). Eight groups under the other two designs are in Supplementary Table S30.
 \end{minipage}
 \end{table}
 
-\begin{table}[h]
-\centering
-\caption{Choosing the number of groups and then testing them, and BIC, under known truth. Left: in 100 surveys from each generating model (50 where noted), the number of groups the stability rule chose (largest $K$ at which every group has mean bootstrap Jaccard of at least 0.75), and how many surveys ended as the real children did, choosing four groups and passing all four replication tests. Right: in 50 surveys from each model (20 where noted), the Bayesian information criterion (BIC) of four groups and of eight groups minus that of four scales with one normal spread (positive favors scales): the lowest and highest survey and, in parentheses, the number of surveys at or above the real children's gap.}
-\label{tab:calibration}
-\small
-\setlength{\tabcolsep}{4pt}
-\resizebox{\textwidth}{!}{\input{generated/table_calibration}}
-\\[3pt]
-\begin{minipage}{0.95\linewidth}\footnotesize
-$^{a}$ Every group's condition rates moved 10\% of the way toward the overall rates. $^{b}$ The real children's own spread on four scales, blurred. $^{c}$ A two-class factor mixture model. $^{d}$ Moved to 1.4 times the fitted distance. Left: generating models fitted within age band and survey era, in the rerun of Table~\ref{tab:kinds} where there was one. Right: generating models fitted once to all children, each survey and the real children fitted with the same settings; Figure~\ref{fig:fitcal} shows every survey. Not run: BIC for the blurred copy and six groups. Supplementary Table S16 has three scales.
-\end{minipage}
-\end{table}
 \begin{table}[h]
 \centering
 \caption{Fit of scale, mixture and group models to the 8,891 children of 2016 to 2024, by the Bayesian information criterion (BIC $= -2\log L + p\log n$, for log-likelihood $\log L$, $p$ parameters and $n$ children; lower is better). Models with one to eight groups and one to four scales, with held-out log-likelihood, are in Supplementary Table S14.}
@@ -33,15 +21,15 @@ $^{a}$ Every group's condition rates moved 10\% of the way toward the overall ra
 \input{generated/table_fit}
 \\[3pt]
 \begin{minipage}{0.8\linewidth}\footnotesize
-Difference: from four scales with one bell (one normal spread). The four-scale fits are boundary solutions (one scale is ADHD alone, with a slope at the upper bound); across \RefitFourStarts{} fits their BIC varied by \RefitFourSpread. Two groups on top: the best of the factor mixture models. Not fitted: the rates were set from the four-group fit, and the row gives their log-likelihood on the real children. Groups beyond eight (nine to twelve) fit worse than eight.
+Difference: from four scales. The four-scale fits are boundary solutions (one scale is ADHD alone, with a slope at the upper bound); across \RefitFourStarts{} fits their BIC varied by \RefitFourSpread. Hybrids: the children's positions form two or three normal clusters instead of one. Groups beyond eight (nine to twelve) fit worse than eight. The linked scales were fitted later from three starts; with those settings the unlinked fits reached 105,084 (three scales) and 104,870 (four).
 \end{minipage}
 \end{table}
 
 \begin{table}[h]
 \centering
-\caption{Four groups whose diagnoses may be linked: fit and replication, in the real children and in simulated surveys (20 from each generating model). Left: the Bayesian information criterion (BIC) of the linked groups minus that of four and of three scales; positive favors scales; generating models fitted once to all children. Right: the adjusted Rand index (ARI) of the four replication tests with linked groups in place of the ordinary ones; generating models fitted within age band and survey era. Ranges are the lowest and highest survey. The real gaps differ slightly from Table~\ref{tab:fit} because these fits used fewer starts. A dash: not run.}
-\label{tab:linked}
+\caption{Stability and replication of four groups with eight linked diagnoses, in the real children and in surveys simulated from partly shared models: median and, in parentheses, the lowest and highest survey. Least stable group: the smallest mean Jaccard similarity over 10 bootstrap resamples. ARI: adjusted Rand index in the four tests, with linked groups fitted throughout.}
+\label{tab:stability}
 \small
 \setlength{\tabcolsep}{4pt}
-\resizebox{\textwidth}{!}{\input{generated/table_linked}}
+\resizebox{\textwidth}{!}{\input{generated/table_stability}}
 \end{table}

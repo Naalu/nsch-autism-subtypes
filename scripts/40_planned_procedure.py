@@ -139,11 +139,17 @@ def tests(X: np.ndarray, X_new: np.ndarray, table: pd.DataFrame, k: int, seed: i
 
 
 def surveys_from(name: str, design: str, folder, cell, cell_new, n_flags: int, seed: int):
-    models = pickle.loads((folder / f"{name}.pkl").read_bytes())[design]
+    saved = pickle.loads((folder / f"{name}.pkl").read_bytes())
+    if design == "separate":  # each cell's own model, started from the model of all children
+        table, flags = load_analysis(MAIN_YEARS)
+        X, where, everyone = to_flag_matrix(table, flags), cells_of(table), saved["shared"][0]
+        models = {c: tools(name)[0].fit_toward(X[where == c], everyone, SEPARATE) for c in range(4)}
+    else:
+        models = saved[design]
     return lambda r: (draw(models, cell, n_flags, seed + 41_000 + 13 * r), draw(models, cell_new, n_flags, seed + 47_000 + 13 * r))
 
 
-def part_planned(X, X_new, table, name, folder, surveys, choose, make, seed) -> None:
+def part_planned(X, X_new, table, name, design, folder, surveys, choose, make, seed) -> None:
     """Year tests at eight groups on every survey; on those below ``choose``, BIC's K and the tests at that K."""
     rows, chosen = [], []
     for r in surveys:  # -1 is the real children
@@ -163,9 +169,10 @@ def part_planned(X, X_new, table, name, folder, surveys, choose, make, seed) -> 
             rows += [{"data": "real" if r < 0 else name, "replicate": r, "k": k, "why": why, "test": t, "ari": a} for t, a in scores.items()]
         years = found[8, "eight"]
         log(f"   {name} {r}: at eight, years {years['Years']:.2f}, 2025 {years['2025']:.2f}" + (f"; BIC chose {chosen[-1]['k']}" if r < choose else ""))
-        tag = f"{name}_from{surveys.start:03d}"
+        tag = f"{name}{'' if design == 'partly' else '_' + design}_from{surveys.start:03d}"
         pd.DataFrame(rows).round(4).to_csv(folder / f"planned_{tag}.csv", index=False)
-        pd.DataFrame(chosen).round(2).to_csv(folder / f"planned_k_{tag}.csv", index=False)
+        if chosen:
+            pd.DataFrame(chosen).round(2).to_csv(folder / f"planned_k_{tag}.csv", index=False)
 
 
 def part_designs(table, name, design, folder, surveys, make, seed) -> None:
@@ -182,7 +189,7 @@ def main() -> None:
     parser = make_parser(__doc__.splitlines()[0], backend=False)
     parser.add_argument("--part", choices=("cells", "planned", "designs"), required=True)
     parser.add_argument("--model", choices=list(MODELS), required=True)
-    parser.add_argument("--design", choices=("shared", "partly"), default="partly")
+    parser.add_argument("--design", choices=("shared", "partly", "separate"), default="partly")
     parser.add_argument("--surveys", type=int, nargs=2, default=(0, 50), help="first survey and one past the last; -1 is the real children")
     parser.add_argument("--choose", type=int, default=50, help="with --part planned, surveys below this number also get BIC's choice of K")
     args = parser.parse_args()
@@ -197,7 +204,7 @@ def main() -> None:
         return
     make = surveys_from(args.model, args.design, folder, cell, cell_new, len(flags), args.seed)
     if args.part == "planned":
-        part_planned(X, X_new, table, args.model, folder, range(*args.surveys), args.choose, make, args.seed)
+        part_planned(X, X_new, table, args.model, args.design, folder, range(*args.surveys), args.choose, make, args.seed)
     else:
         part_designs(table, args.model, args.design, folder, range(*args.surveys), make, args.seed)
 

@@ -52,3 +52,18 @@ Reading: at 0.65 or above in both directions, the paper says that the same group
 Age by group. The simulated-survey check of Table S5 on the surveys used. Tables and text follow.
 
 The work ends when these parts are reported, whatever they show.
+
+## Log
+
+### 2026-12-24, during the runs
+
+- Part 1 result: for all eight models the partly shared fit predicts left-out children best, better than separate and shared parameters (gains over shared of 552 to 648 log-likelihood units for the models finished so far). The chosen pull is 100 pseudo-children for classes and 10 or 3 for scales.
+- Part 3, changed for computing time after the real children were run with 100 starts, and with 20 starts and 20 resamples, and before any simulated survey was run: 10 starts, 10 resamples and 10 starts per refit (best three run to convergence), for the real children and for 30 surveys from each model.
+
+### 2026-12-24 (evening, America/Denver), after parts 1, 2, 4, 5 and most of 3
+
+- Result of part 2: with K chosen by BIC, all four tests passed in 50 of 50 surveys from four groups, 50 of 50 from six and 30 of 50 from eight, against 4 of 50 from three scales, 1 of 50 from the smooth bell and 8 of 50 from linked groups. Both year scores at eight groups were as low as the real ones in 0 of 200 surveys from eight groups and 14 of 200 from three scales (ratio 29, 95% interval 1.7 to 483). By the rule above, the failure counts against that eight-class model.
+- Added: the year tests at eight groups on 50 surveys each from eight groups and three scales under shared and under separate generating models, to see whether this result depends on the design.
+- Result of the added check: year tests at eight groups under the other two designs. Shared: both passed in 36 of 50 surveys from eight groups and 0 of 50 from three scales; both as low as the real scores in 0 and 4. Separate: passed in 0 and 2 of 50; as low in 0 and 3. So eight classes that are allowed to differ freely between ages and years fail the year tests too, and the reading of part 2 holds for classes that are the same or change moderately. Separate parameters predicted left-out children worse than partly shared ones (part 1).
+- Result of part 3: the least stable linked group had mean Jaccard 0.53 in the real children, 0.81 to 0.87 in 30 surveys from linked groups, and 0.33 to 0.78 in 30 from three scales. By the rule above this counts against the linked model.
+- Result of part 4: three linked scales lead the linked groups by 58 (SE 16) on 2022 to 2024 and 11 (SE 8) on 2025; four linked scales by 50 (18) and 16 (9). The rule asked for more than two standard errors on both sets, so it is not met.
