@@ -5,6 +5,8 @@ The plan, with the reading of each result, is docs/planned-procedure-plan.md.
     --part cells      cross-validate shared, partly shared and separate models, and save the partly shared and shared ones
     --part fits       BIC and held-out scores of the scale models with linked diagnoses
     --part planned    year tests at eight groups, and BIC's choice of K followed by the four tests
+    --part rule       the stability rule's choice of K on simulated surveys
+    --part gaps       BIC of three scales on partly shared surveys
     --part designs    the four tests at four groups under shared and partly shared generating models
     --part stability  starts and resamples of the linked groups, on the real children and on simulated surveys
 
@@ -27,10 +29,11 @@ from nsch_subtypes.data import to_flag_matrix
 from nsch_subtypes.latent_trait import fit_latent_trait
 from nsch_subtypes.lca_fast import fit_lca_fast
 from nsch_subtypes.mixture_spread import fit_latent_trait_mixture
-from nsch_subtypes.validate import adjusted_rand_index
+from nsch_subtypes.validate import adjusted_rand_index, bootstrap_stability
 
 linked = importlib.import_module("39_linked_groups")
 FOLDS = 5
+JACCARD_STABLE = 0.75
 PRIORS = (10, 30, 100, 300, 1000)
 PENALTIES = (0.3, 1, 3, 10, 30)
 SEPARATE = 0
@@ -188,9 +191,50 @@ def part_designs(table, name, design, folder, surveys, make, seed) -> None:
     log(f"   {name}, {design}: {int((wide >= 0.65).all(axis=1).sum())} of {len(wide)} pass all four")
 
 
+def rule_gives_four(X: np.ndarray, seed: int) -> tuple[bool, dict[int, float]]:
+    """Whether the stability rule of step 15 (``select_k``: 20 starts, 50 resamples of 5 starts, stop after two unstable K) ends at four.
+
+    It does when four groups are stable, five and six are not, and two or three groups were stable on the way.
+    The values of K are tried in the order that settles this soonest.
+    """
+    least = {}
+
+    def stable(k: int) -> bool:
+        reference = fit_lca_fast(X, k, n_starts=20, seed=seed)
+        least[k] = float(
+            bootstrap_stability(X, reference.labels, lambda Z, c: fit_lca_fast(Z, c, n_starts=5, seed=seed).labels, k, n_boot=50, seed=seed + 1).mean.min()
+        )
+        return least[k] >= JACCARD_STABLE
+
+    return stable(4) and not stable(5) and not stable(6) and (stable(3) or stable(2)), least
+
+
+def part_rule(name, design, folder, surveys, make, seed) -> None:
+    """The rule that chose four groups for the real children, on the surveys whose four groups passed the four tests."""
+    done = pd.read_csv(folder / f"designs_{name}_{design}_from000.csv").pivot(index="replicate", columns="test", values="ari")
+    passed = (done >= 0.65).all(axis=1)
+    rows = []
+    for r in surveys:
+        four, least = rule_gives_four(make(r)[0], seed + r) if passed[r] else (False, {})
+        rows.append({"data": name, "design": design, "replicate": r, "passed": bool(passed[r]), "four": four, **{f"least{k}": v for k, v in least.items()}})
+        log(f"   {name}, {design} {r}: passed {bool(passed[r])}, four {four}")
+        pd.DataFrame(rows).round(4).to_csv(folder / f"rule_{name}_{design}_from{surveys.start:03d}.csv", index=False)
+
+
+def part_gaps(X, name, folder, surveys, make, seed) -> None:
+    """BIC of three scales on partly shared surveys; the class fits of the same surveys are in planned_k."""
+    rows = []
+    for r in surveys:  # -1 is the real children
+        data = X if r < 0 else make(r)[0]
+        bic = fit_latent_trait(data, n_dims=3, seed=seed).bic()
+        rows.append({"data": "real" if r < 0 else name, "replicate": r, "scales3": bic})
+        log(f"   {name} {r}: three scales {bic:,.1f}")
+        pd.DataFrame(rows).round(2).to_csv(folder / f"gaps_{name}_from{surveys.start:03d}.csv", index=False)
+
+
 def main() -> None:
     parser = make_parser(__doc__.splitlines()[0], backend=False)
-    parser.add_argument("--part", choices=("cells", "planned", "designs"), required=True)
+    parser.add_argument("--part", choices=("cells", "planned", "designs", "rule", "gaps"), required=True)
     parser.add_argument("--model", choices=list(MODELS), required=True)
     parser.add_argument("--design", choices=("shared", "partly", "separate"), default="partly")
     parser.add_argument("--surveys", type=int, nargs=2, default=(0, 50), help="first survey and one past the last; -1 is the real children")
@@ -217,6 +261,10 @@ def main() -> None:
     make = surveys_from(args.model, args.design, folder, cell, cell_new, len(flags), args.seed)
     if args.part == "planned":
         part_planned(X, X_new, table, args.model, args.design, folder, range(*args.surveys), args.choose, make, args.seed)
+    elif args.part == "rule":
+        part_rule(args.model, args.design, folder, range(*args.surveys), make, args.seed)
+    elif args.part == "gaps":
+        part_gaps(X, args.model, folder, range(*args.surveys), make, args.seed)
     else:
         part_designs(table, args.model, args.design, folder, range(*args.surveys), make, args.seed)
 
