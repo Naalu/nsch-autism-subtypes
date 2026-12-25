@@ -91,7 +91,7 @@ def part_fidelity(X: np.ndarray, flags: list[str], surveys: range, cell, cell_ne
     pd.DataFrame(rows).round(5).to_csv(folder / "fidelity.csv", index=False)
 
 
-def part_refits(X: np.ndarray, X_new: np.ndarray, table: pd.DataFrame, resamples: int, seed: int, folder) -> None:
+def refit_scores(X: np.ndarray, X_new: np.ndarray, table: pd.DataFrame, resamples: int, seed: int) -> list[dict[str, float]]:
     """Resample the children of each side of a test, refit both models, and compare how they sort the original children."""
     late = (table["year"] >= 2022).to_numpy()
     bands = {f"Ages {low} to {high}": table["age"].between(low, high).to_numpy() for low, high in ((6, 11), (12, 17))}
@@ -100,8 +100,8 @@ def part_refits(X: np.ndarray, X_new: np.ndarray, table: pd.DataFrame, resamples
     def refit(rows: np.ndarray, starts: int = 10):
         return fit_lca_fast(rows[rng.integers(0, len(rows), len(rows))], 4, n_starts=starts, seed=seed)
 
-    rows = []
-    for b in range(resamples):
+    out = []
+    for _ in range(resamples):
         early_fit, late_fit, pooled, new_fit = refit(X[~late]), refit(X[late]), refit(X), refit(X_new)
         scores = {
             "Years": adjusted_rand_index(planned.label(X[late], early_fit), planned.label(X[late], late_fit)),
@@ -109,10 +109,23 @@ def part_refits(X: np.ndarray, X_new: np.ndarray, table: pd.DataFrame, resamples
         }
         for test, band in bands.items():
             scores[test] = adjusted_rand_index(planned.label(X[band], pooled), planned.label(X[band], refit(X[band])))
-        rows.append({"resample": b, **scores})
-    out = pd.DataFrame(rows)
+        out.append(scores)
+    return out
+
+
+def part_refits(X: np.ndarray, X_new: np.ndarray, table: pd.DataFrame, resamples: int, seed: int, folder) -> None:
+    out = pd.DataFrame([{"resample": b, **s} for b, s in enumerate(refit_scores(X, X_new, table, resamples, seed))])
     out.round(4).to_csv(folder / "refits.csv", index=False)
     log(out.drop(columns="resample").quantile([0.025, 0.5, 0.975]).round(3).to_string())
+
+
+def strata_of(table: pd.DataFrame) -> dict[str, pd.Series]:
+    """Race and ethnicity, and type of insurance, of every child in the table."""
+    extra = describe.read_characteristics(table, RAW)
+    return {
+        "race": pd.Series(describe.race_ethnicity(extra).to_numpy(), index=table.index),
+        "insurance": pd.Series(extra["instype"].map(describe.INSURANCE).to_numpy(), index=table.index),
+    }
 
 
 def weighted_multinomial(D: np.ndarray, y: np.ndarray, w: np.ndarray, n_groups: int) -> tuple[np.ndarray, np.ndarray]:

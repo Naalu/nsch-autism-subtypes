@@ -128,3 +128,17 @@ Asked for by the same five readings, on models and surveys that already exist.
 - **Refitting.** 95% intervals: Years 0.42 to 0.84, 2025 0.53 to 0.85, ages 6 to 11 0.56 to 0.89, ages 12 to 17 0.59 to 0.89. All four lower ends are below 0.65, so the paper says that the pass was not secure.
 - **Race, ethnicity and insurance.** Scales had a lower BIC than every number of ordinary classes in each of the five strata.
 - **Best fits.** Ten starts for each scale and hybrid model; `reports/tables/final_fits.csv` has every start. Table 2 takes the best. The order of scales and ordinary classes did not change.
+
+### 2026-12-25 (UTC), checks after a new reading by five referees
+
+Five new readings of the revised paper recommended major revision. They accepted the claim about four groups and asked where the real scores lie at four groups, for a scale model that bunches as the children do, and for more simulated surveys. What was already seen before this entry: the real scores against the saved surveys at four groups (partly shared: no survey from four classes is as far out as the real children; 67 to 95% of surveys from scales and the hybrid are, and 84% from linked classes; with separate models 3 of 100 from four classes).
+
+Before they are run:
+
+- **Two matched generating models, partly shared.** *Uneven scales*: three scales whose spread in each cell is the children's own free-shape spread, smoothed, with the smoothing width that brings the median bunching score of ten surveys closest to the real 94 (widths 0.2 to 0.9). *Closer classes*: four classes whose rates are pulled toward the overall rates until the bunching score matches in the same way (0.95 to 0.60 of the fitted distance). Each goes through the four tests at four groups (100 surveys), the stability rule (50), BIC and the tests at eight groups (50). Reading: they join the main tables as they come. If uneven scales pass the four tests in fewer than 25 of 100 surveys, the paper says that the headline pass rate depends on scales being smooth. If closer classes give the real scores at four groups, choose eight by BIC in at least 5 of 50 surveys and give the real scores at eight groups, the paper says that four classes are not ruled out.
+- **BIC gaps** on 50 surveys per model instead of 20.
+- **What BIC chooses** in the real children by survey era, age band and in 2025, and in 100 resamples. Descriptive.
+- **Held-out fit with partly shared models, per child**: differences between models with standard errors. Reading: a lead counts as clear at two standard errors.
+- **Joint pass when models are refitted**: ten resamples of each of 20 surveys from four classes and from three scales, next to the real 22%. Reading: the real rate is read against these two.
+- **The four tests within strata**: agreement of four groups fitted to White, Hispanic, Black, publicly and privately insured children alone with the groups fitted to everyone. Descriptive.
+- **Scale models in other software**: two and three scales in the R package mirt, same quadrature. Reading: log-likelihoods should agree to within 2 units; otherwise find out why before going on.
