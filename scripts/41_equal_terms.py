@@ -156,6 +156,7 @@ def gather(folder) -> None:
         "linked_scales_fits": pieces("linked_scales_fits.csv").drop(columns="file"),
         "linked_scales_heldout": pieces("linked_scales_heldout.csv").drop(columns="file"),
     }
+    out["planned_k"].loc[out["planned_k"].replicate < 0, "data"] = "real"
     for name, table in out.items():
         table.to_csv(linked.TABLES / f"{name}.csv", index=False)
         log(f"   {name}: {len(table)} rows")

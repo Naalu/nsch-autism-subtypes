@@ -67,3 +67,22 @@ The work ends when these parts are reported, whatever they show.
 - Result of the added check: year tests at eight groups under the other two designs. Shared: both passed in 36 of 50 surveys from eight groups and 0 of 50 from three scales; both as low as the real scores in 0 and 4. Separate: passed in 0 and 2 of 50; as low in 0 and 3. So eight classes that are allowed to differ freely between ages and years fail the year tests too, and the reading of part 2 holds for classes that are the same or change moderately. Separate parameters predicted left-out children worse than partly shared ones (part 1).
 - Result of part 3: the least stable linked group had mean Jaccard 0.53 in the real children, 0.81 to 0.87 in 30 surveys from linked groups, and 0.33 to 0.78 in 30 from three scales. By the rule above this counts against the linked model.
 - Result of part 4: three linked scales lead the linked groups by 58 (SE 16) on 2022 to 2024 and 11 (SE 8) on 2025; four linked scales by 50 (18) and 16 (9). The rule asked for more than two standard errors on both sets, so it is not met.
+
+### 2026-12-24 (night, America/Denver), after the listed runs and a reading by five fresh referees
+
+The plan said the work ends with the listed runs. These are added because the referees found gaps in how the runs were read, not because of what a result showed.
+
+- Corrected: part 2 fixed a reading for how low the scores at eight groups are and none for the choice of eight itself. The real result has both parts, so both are reported for every generating model: how often BIC chooses eight, how often it does so and the groups then fail, and how low the scores are.
+- Corrected: one table counted the real children among the 50 surveys from eight groups.
+- Added: the planned procedure (50 surveys) and the four tests at four groups (100 surveys) for two more generating models that fit the real children as well as four scales: the hybrid (four scales whose spread is two normal clusters; the spread fitted once, item parameters partly shared with the pull chosen for four scales) and three scales with eight linked diagnoses.
+- Added to part 6: the agreement between random halves of the matched children without autism, and between the groups fitted to each side and the paper's four groups on the same children.
+
+### 2026-12-25 (UTC), results of the added runs
+
+- Four tests at four groups, passes of 100 (partly shared, shared, separate): hybrid 58, 73, 63; three linked scales 55, 83, not run.
+- Planned procedure, of 50 surveys. Hybrid: BIC chose seven groups in 28, eight in 21 and nine in 1; no survey passed all four tests, and eight groups were chosen and then failed in 21. Three linked scales: six in 1, seven in 44, eight in 5; none passed; eight chosen and failed in 5.
+- Eight chosen and then failed, for the models run before: four classes 0, six 0, eight 19, linked classes 2, three scales 3, four scales 8.
+- Both year scores at eight groups as low as the real ones: hybrid 5 of 50, three linked scales 2 of 50. Both parts of the real result in one survey: hybrid 4 of 50, three linked scales 1 of 50, no survey from the other six models.
+- Reading: by the rule fixed in part 2 the scores count against the eight-class model. The choice of eight does not favor plain scales. The hybrid comes closest, was added after the first results, and is reported as exploratory.
+- Part 6, by its rule: agreement of 0.50 and 0.35 is below 0.65 both ways, so the groups differ. Random halves without autism agreed at 0.68 to 0.94. The paper's four groups agreed with those refitted to the matched autistic children at 0.42, so the comparison describes the refitted groups, and the paper reports it as sensitivity to which children are included.
+- After a recheck by two of the referees (minor revision from both), the hybrid was cut back in the abstract and Discussion: 4 of 50 against 1 of 50 from linked scales is within simulation error, and the hybrid also misses the real children's bunching and eight-class BIC gap. No model reproduces the real children in full.

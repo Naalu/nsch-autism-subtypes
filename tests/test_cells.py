@@ -94,3 +94,17 @@ def test_classes_by_cell(block):
     near, middle, far = (class_cells.fit_toward(cells[1], anchor, p) for p in (1e8, 100, 0.0))
     assert np.abs(near.condition_rates() - anchor.condition_rates()).max() < 0.01
     assert near.log_likelihood < middle.log_likelihood < far.log_likelihood
+
+
+def test_a_spread_of_two_clusters():
+    from dataclasses import replace
+
+    model = replace(scale_model(links=False), shares=np.array([0.8, 0.2]), means=np.array([[0.0, 0.0], [2.0, -1.0]]))
+    everyone = (np.arange(2**7)[:, None] >> np.arange(7)) & 1
+    probability = np.exp(scale_links.log_likelihood(everyone, model))
+    assert probability.sum() == pytest.approx(1.0)
+    X = scale_links.simulate_scales(model, 200_000, seed=4)
+    assert np.abs(X.mean(axis=0) - probability @ everyone).max() < 0.01
+    cell = scale_links.fit_toward(X[:3000], model, 1.0)
+    assert cell.log_likelihood >= scale_links.log_likelihood(X[:3000], model).sum() - 1e-6
+    assert np.array_equal(cell.shares, model.shares)

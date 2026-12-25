@@ -29,6 +29,7 @@ from scipy.optimize import minimize
 
 from nsch_subtypes.latent_trait import MAX_INTERCEPT, MAX_SLOPE, _quadrature_grid, fit_latent_trait
 from nsch_subtypes.linked_lca import LIMIT, _design
+from nsch_subtypes.mixture_spread import MixtureSpreadResult, _prior
 
 GRID = {1: 21, 2: 15, 3: 11}
 
@@ -45,6 +46,8 @@ class ScaleModel:
     n_children: int = 0
     converged: bool = False
     start_log_likelihoods: list[float] = field(default_factory=list, repr=False)
+    shares: np.ndarray | None = None  # (K,) and (K, D): a spread of K normal clusters instead of one, held fixed when a cell is fitted
+    means: np.ndarray | None = None
 
     @property
     def n_dims(self) -> int:
@@ -114,11 +117,17 @@ def _grid(d: int) -> tuple[np.ndarray, np.ndarray]:
     return _quadrature_grid(d, GRID.get(d, 7))
 
 
+def _positions(model: ScaleModel) -> tuple[np.ndarray, np.ndarray]:
+    """Grid points and their prior weights: one standard normal, or the clusters of ``shares`` and ``means``."""
+    nodes, prior = _grid(model.n_dims)
+    return (nodes, prior) if getattr(model, "shares", None) is None else (nodes, _prior(prior, nodes, model.shares, model.means)[0])
+
+
 def _fit(cells, start: ScaleModel, penalty: float = 0.0, anchor: ScaleModel | None = None, free_spread: bool = False, max_iter: int = 3000):
     """L-BFGS over shared item parameters and, with ``free_spread``, the mean and log spread of every cell but the first."""
     j, d = start.slopes.shape
     n_links, block = len(start.links), start.block
-    nodes, prior = _grid(d)
+    nodes, prior = _positions(start)
     prepared = [(rows, weights, _pairs(rows, block)) for rows, weights in cells]
     extra = 2 * d * (len(cells) - 1) if free_spread else 0
     goal = None if anchor is None else np.concatenate([anchor.slopes.ravel(), anchor.intercepts, anchor.links])
@@ -164,7 +173,7 @@ def _fit(cells, start: ScaleModel, penalty: float = 0.0, anchor: ScaleModel | No
 
 
 def pattern_log_likelihood(rows: np.ndarray, model: ScaleModel) -> np.ndarray:
-    nodes, prior = _grid(model.n_dims)
+    nodes, prior = _positions(model)
     where = nodes * model.spread + model.mean
     rows = np.asarray(rows, dtype=float)
     return _value_and_gradient(rows, None, _pairs(rows, model.block), model.slopes, model.intercepts, model.links, model.block, where, prior, gradient=False)[0]
@@ -179,6 +188,13 @@ def log_likelihood(X: np.ndarray, model: ScaleModel) -> np.ndarray:
 def from_latent_trait(fit, n: int) -> ScaleModel:
     d = fit.n_dims
     return ScaleModel(fit.unrotated_slopes, fit.intercepts, np.zeros(0), [], np.zeros(d), np.ones(d), fit.log_likelihood, n, fit.converged)
+
+
+def from_mixture(fit: MixtureSpreadResult) -> ScaleModel:
+    """The hybrid of ``mixture_spread.py`` as a scale model whose spread is several clusters."""
+    d = fit.n_dims
+    model = ScaleModel(fit.slopes, fit.intercepts, np.zeros(0), [], np.zeros(d), np.ones(d), fit.log_likelihood, fit.n_children, fit.converged)
+    return replace(model, shares=fit.shares, means=fit.means)
 
 
 def fit_scales(X: np.ndarray, n_dims: int, block: list[int] | None = None, n_starts: int = 1, seed: int = 0) -> ScaleModel:
@@ -212,7 +228,10 @@ def fit_toward(X: np.ndarray, anchor: ScaleModel, penalty: float) -> ScaleModel:
 def simulate_scales(model: ScaleModel, n: int, seed: int = 0) -> np.ndarray:
     """Draw ``n`` children: a position, then the linked items together and the others independently."""
     rng = np.random.default_rng(seed)
-    z = rng.standard_normal((n, model.n_dims)) * model.spread + model.mean
+    z = rng.standard_normal((n, model.n_dims))
+    if getattr(model, "shares", None) is not None:
+        z += model.means[rng.choice(len(model.shares), size=n, p=model.shares / model.shares.sum())]
+    z = z * model.spread + model.mean
     eta = z @ model.slopes.T + model.intercepts
     X = (rng.random(eta.shape) < 1.0 / (1.0 + np.exp(-eta))).astype(np.uint8)
     if model.block:

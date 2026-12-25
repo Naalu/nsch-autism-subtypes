@@ -93,7 +93,7 @@ TABLE_LABEL = {
     "sep_0_9": "Four groups, 10\\% closer$^{a}$",
     "eight_groups": "Eight groups",
     "six_groups": "Six groups",
-    "linked_groups": "Four groups, diagnoses linked",
+    "linked_groups": "Four classes, diagnoses linked",
     "three_scales": "Scales: three scales",
     "two_bells": "Hybrid: two bells$^{c}$",
     "gap_1_4": "Hybrid: two bells, 40\\% further apart$^{d}$",
@@ -311,7 +311,7 @@ def table_linked() -> str:
     def ari(values: pd.Series) -> str:
         return f"{values.min():.2f} to {values.max():.2f}"
 
-    names = {"linked": "Four groups, diagnoses linked", "threescales": "Scales: three scales", "bell": "Scales: smooth bell", "twobells": "Hybrid: two bells"}
+    names = {"linked": "Four classes, diagnoses linked", "threescales": "Scales: three scales", "bell": "Scales: smooth bell", "twobells": "Hybrid: two bells"}
     body = []
     for key, name in names.items():
         cells = [span(gaps.loc[key][c]) for c in ("linked_four", "linked_three")]
@@ -330,7 +330,7 @@ def table_linked() -> str:
         + " \\\\",
     ]
     head = [
-        " & \\multicolumn{2}{c}{BIC of linked groups minus that of} & \\multicolumn{4}{c}{Replication of linked groups (ARI)} \\\\",
+        " & \\multicolumn{2}{c}{BIC of linked classes minus that of} & \\multicolumn{4}{c}{Replication of linked classes (ARI)} \\\\",
         "\\cmidrule(lr){2-3}\\cmidrule(lr){4-7}",
         "Surveys from & Four scales & Three scales & Years & 2025 & Ages 6--11 & Ages 12--17 \\\\",
     ]
@@ -340,9 +340,9 @@ def table_linked() -> str:
 def supp_linked_heldout() -> str:
     held = pd.read_csv(TABLES / "linked_heldout.csv").set_index(["split", "model"])
     names = {
-        "seven groups, four linked": "Seven groups, four diagnoses linked",
-        "4 groups": "Four groups",
-        "8 groups": "Eight groups",
+        "seven groups, four linked": "Seven classes, four diagnoses linked",
+        "4 groups": "Four classes",
+        "8 groups": "Eight classes",
         "2 scales": "Two scales",
         "3 scales": "Three scales",
         "4 scales": "Four scales",
@@ -351,7 +351,7 @@ def supp_linked_heldout() -> str:
     for model, name in names.items():
         cells = [f"{whole(held.loc[(s, model), 'linked_minus_model'])} ({held.loc[(s, model), 'se']:.0f})" for s in ("2022_24", "2025")]
         body.append(f"{name} & " + " & ".join(cells) + " \\\\")
-    return simple_table("lrr", ["Linked groups against & Lead on 2022 to 2024 (SE) & Lead on 2025 (SE) \\\\"], body)
+    return simple_table("lrr", ["Linked classes against & Lead on 2022 to 2024 (SE) & Lead on 2025 (SE) \\\\"], body)
 
 
 def supp_linked_fits() -> str:
@@ -729,9 +729,9 @@ def supp_fit_all() -> str:
     fits = {name: bic for name, _, bic in fit_rows()}
     table3 = {("latent trait", 4): fits["Four scales, one bell"], ("latent trait", 2): fits["Two scales"]}  # the fits Table 3 reports
     body = []
-    for family, sizes, word in (("latent class", range(1, 9), "groups"), ("latent trait", range(1, 5), "scales")):
+    for family, sizes, word in (("latent class", range(1, 9), "classes"), ("latent trait", range(1, 5), "scales")):
         for size in sizes:
-            name = f"{size} {word if size > 1 else word[:-1]}"
+            name = f"{size} {word}" if size > 1 else "1 class" if word == "classes" else "1 scale"
             row = comparison.loc[(family, size)]
             bic = table3.get((family, size), row.bic)
             cells = [f"{name}", f"{int(row.n_parameters)}", f"{round(bic):,d}"]
@@ -960,7 +960,7 @@ def table_fit(rows: list[tuple[str, int, float]]) -> str:
     for name, k, bic in sorted(rows, key=lambda r: r[2]):
         if name.endswith("(not fitted)"):
             continue
-        name = names.get(name, name)
+        name = names.get(name, name).replace(" groups", " classes").replace(" group,", " class,")
         diff = round(bic) - base
         cell = "0" if diff == 0 else f"{'$-$' if diff < 0 else '+'}{abs(diff):,d}"
         log_lik = -(bic - k * log_n) / 2
@@ -1038,7 +1038,7 @@ THREE_SCALE_ROWS = {
     "threescales": "Scales: three scales",
     "bell": "Scales: smooth bell",
     "twobells": "Hybrid: two bells",
-    "linked": "Four groups, diagnoses linked",
+    "linked": "Four classes, diagnoses linked",
 }
 
 

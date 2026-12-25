@@ -25,14 +25,25 @@ FIGURES = REPO / "reports" / "figures" / "results"
 PASS = 0.65
 TESTS = ["Years", "2025", "Ages 6 to 11", "Ages 12 to 17"]
 MODELS = {
-    "four_groups": "Four groups",
-    "six_groups": "Six groups",
-    "eight_groups": "Eight groups",
-    "linked_groups": "Four groups, diagnoses linked",
+    "four_groups": "Four classes",
+    "six_groups": "Six classes",
+    "eight_groups": "Eight classes",
+    "linked_groups": "Four classes, diagnoses linked",
     "three_scales": "Three scales",
     "four_scales": "Four scales",
+    "three_scales_linked": "Three scales, diagnoses linked",
+    "hybrid": "Four scales with a second cluster",
 }
-TAG = {"four_groups": "Four", "six_groups": "Six", "eight_groups": "Eight", "linked_groups": "Linked", "three_scales": "ThreeS", "four_scales": "FourS"}
+TAG = {
+    "four_groups": "Four",
+    "six_groups": "Six",
+    "eight_groups": "Eight",
+    "linked_groups": "Linked",
+    "three_scales": "ThreeS",
+    "four_scales": "FourS",
+    "three_scales_linked": "LinkedS",
+    "hybrid": "Hybrid",
+}
 
 
 def ratio(a: int, n: int, b: int, m: int) -> tuple[float, float, float]:
@@ -54,6 +65,7 @@ def separate_counts() -> dict[str, int]:
         "linked_groups": "PassLinkedGroups",
         "three_scales": "PassThreeScales",
         "four_scales": "PassSmoothBell",
+        "hybrid": "PassTwoBells",
     }
     return {key: int(numbers[name]) for key, name in names.items()}
 
@@ -68,42 +80,56 @@ def load() -> dict:
     summary = pd.DataFrame({"passed": (eight >= PASS).all(axis=1), "low": (eight.Years <= real["Years"]) & (eight["2025"] <= real["2025"])})
     by = summary.groupby(level=["design", "data"])
     designs = pd.read_csv(TABLES / "planned_designs.csv").pivot_table(index=["design", "data", "replicate"], columns="test", values="ari")
+    k = pd.read_csv(TABLES / "planned_k.csv").query("data != 'real'")
+    outcome = k.set_index(["data", "replicate"]).k.eq(8).to_frame("eight").join((chosen >= PASS).all(axis=1).rename("passed"))
+    eight_and_fail = outcome[outcome.eight & ~outcome.passed.astype(bool)].groupby("data").size()
     return {
         "real": real,
         "eight": eight,
         "eight_counts": by.sum().assign(n=by.size()),
         "bic_pass": (chosen >= PASS).all(axis=1).groupby(level="data").agg(["sum", "size"]),
-        "k": pd.read_csv(TABLES / "planned_k.csv"),
+        "k": k,
+        "eight_and_fail": eight_and_fail,
         "four": (designs >= PASS).all(axis=1).groupby(level=["design", "data"]).sum(),
         "separate": separate_counts(),
     }
 
 
+def whole_results(d: dict) -> pd.Series:
+    """Surveys with both parts of the real result: BIC chooses eight, and both year scores are as low as the real ones."""
+    picked = d["k"].set_index(["data", "replicate"]).k.eq(8).rename("eight")
+    e = d["eight"].loc["partly"].join(picked, how="inner")
+    return e[e.eight & (e["Years"] <= d["real"]["Years"]) & (e["2025"] <= d["real"]["2025"])].groupby(level="data").size()
+
+
 def table_planned(d: dict) -> str:
+    whole = whole_results(d)
     body = []
     for key, name in MODELS.items():
+        n_k = d["bic_pass"].loc[key, "size"]
         ks = d["k"][d["k"].data == key].k.value_counts().sort_index()
         e = d["eight_counts"].loc[("partly", key)]
         body.append(
-            f"{name} & {d['four'][('partly', key)]} & {d['four'][('shared', key)]} & {d['separate'][key]} & "
+            f"{name} & {d['four'][('partly', key)]} & {d['four'][('shared', key)]} & {d['separate'].get(key, '--')} & "
             + ", ".join(f"{k}: {n}" for k, n in ks.items())
-            + f" & {d['bic_pass'].loc[key, 'sum']} of {d['bic_pass'].loc[key, 'size']} & {int(e.passed)} of {int(e.n)} & {int(e.low)} of {int(e.n)} \\\\"
+            + f" & {d['bic_pass'].loc[key, 'sum']} of {n_k} & {d['eight_and_fail'].get(key, 0)} of {n_k}"
+            f" & {int(e.passed)} of {int(e.n)} & {int(e.low)} of {int(e.n)} & {whole.get(key, 0)} of {n_k} \\\\"
         )
-        if key == "linked_groups":
+        if key in ("linked_groups", "three_scales_linked"):
             body.append("\\addlinespace")
-    body += ["\\addlinespace", "Real children & \\multicolumn{3}{c}{pass} & 8 & fail & fail & \\\\"]
+    body += ["\\addlinespace", "Real children & \\multicolumn{3}{c}{pass} & 8 & fail & yes & fail & & \\\\"]
     head = [
-        " & \\multicolumn{3}{c}{Four groups: pass all tests, of 100} & \\multicolumn{2}{c}{BIC chooses $K$, then four tests}"
-        " & \\multicolumn{2}{c}{Eight groups: two year tests} \\\\",
-        "\\cmidrule(lr){2-4}\\cmidrule(lr){5-6}\\cmidrule(lr){7-8}",
-        "Generating model & Partly shared & Shared & Separate & $K$ chosen: surveys & Pass all & Pass both & As low as real \\\\",
+        " & \\multicolumn{3}{c}{Four groups: pass all tests, of 100} & \\multicolumn{3}{c}{BIC chooses $K$, then four tests}"
+        " & \\multicolumn{2}{c}{Eight groups: two year tests} & Both \\\\",
+        "\\cmidrule(lr){2-4}\\cmidrule(lr){5-7}\\cmidrule(lr){8-9}",
+        "Generating model & Partly shared & Shared & Separate & $K$ chosen: surveys & Pass all & $K=8$, fail & Pass both & As low as real & (of 50) \\\\",
     ]
-    return simple_table("lccccccc", head, body)
+    return simple_table("lccccccccc", head, body)
 
 
 def table_stability() -> str:
     s = pd.read_csv(TABLES / "linked_stability.csv")
-    names = {"linked_groups": "Four groups, diagnoses linked", "three_scales": "Three scales"}
+    names = {"linked_groups": "Four classes, diagnoses linked", "three_scales": "Three scales"}
     columns = ["smallest_jaccard", *(f"{t}: ari" for t in TESTS)]
     body = []
     for key, name in names.items():
@@ -112,7 +138,7 @@ def table_stability() -> str:
     r = s[s.data == "real"].iloc[0]
     body += ["\\addlinespace", "Real children & " + " & ".join(f"{r[c]:.2f}" for c in columns) + " \\\\"]
     head = [
-        " & Least stable group & \\multicolumn{4}{c}{Replication of linked groups (ARI)} \\\\",
+        " & Least stable class & \\multicolumn{4}{c}{Replication of four linked classes (ARI)} \\\\",
         "\\cmidrule(lr){3-6}",
         "Children & (mean Jaccard) & Years & 2025 & Ages 6--11 & Ages 12--17 \\\\",
     ]
@@ -120,10 +146,10 @@ def table_stability() -> str:
 
 
 CV_NAMES = {
-    "four_groups": "Four groups",
-    "six_groups": "Six groups",
-    "eight_groups": "Eight groups",
-    "linked_groups": "Four groups, eight diagnoses linked",
+    "four_groups": "Four classes",
+    "six_groups": "Six classes",
+    "eight_groups": "Eight classes",
+    "linked_groups": "Four classes, eight diagnoses linked",
     "three_scales": "Three scales",
     "four_scales": "Four scales",
     "three_scales_linked": "Three scales, eight diagnoses linked",
@@ -221,7 +247,7 @@ def supp_fidelity() -> str:
     body = []
     for column, name, form in rows:
         cells = [form.format(real[column]) if column != "pair_gap" else ""]
-        for key in MODELS:
+        for key in [m for m in MODELS if m in set(f.data)]:
             g = f[f.data == key][column]
             cells.append(f"{form.format(g.min())}--{form.format(g.max())}")
         body.append(f"{name} & " + " & ".join(cells) + " \\\\")
@@ -238,12 +264,12 @@ def supp_equal() -> str:
     fits = pd.read_csv(TABLES / "linked_scales_fits.csv").set_index("model")
     held = pd.read_csv(TABLES / "linked_scales_heldout.csv").set_index(["split", "model"])
     names = {
-        "linked four groups": "Four groups, eight diagnoses linked",
+        "linked four groups": "Four classes, eight diagnoses linked",
         "3 scales": "Three scales",
         "4 scales": "Four scales",
         "3 scales, linked": "Three scales, eight diagnoses linked",
         "4 scales, linked": "Four scales, eight diagnoses linked",
-        "8 groups": "Eight groups",
+        "8 groups": "Eight classes",
     }
     body = []
     for key, name in names.items():
@@ -252,14 +278,15 @@ def supp_equal() -> str:
             for s in ("2022_24", "2025")
         ]
         body.append(f"{name} & {int(fits.loc[key, 'parameters'])} & {fits.loc[key, 'bic']:,.0f} & " + " & ".join(lead) + " \\\\")
-    head = [" & & & \\multicolumn{2}{c}{Lead over linked groups (SE)} \\\\", "\\cmidrule(lr){4-5}", "Model & Parameters & BIC & 2022 to 2024 & 2025 \\\\"]
+    head = [" & & & \\multicolumn{2}{c}{Lead over linked classes (SE)} \\\\", "\\cmidrule(lr){4-5}", "Model & Parameters & BIC & 2022 to 2024 & 2025 \\\\"]
     return simple_table("lrrrr", head, body)
 
 
 def macros(d: dict) -> list[str]:
     v: dict[str, object] = {"RealYearsEight": f"{d['real']['Years']:.2f}", "RealNewEight": f"{d['real']['2025']:.2f}"}
     for key, tag in TAG.items():
-        v[f"Partly{tag}"], v[f"Once{tag}"], v[f"Apart{tag}"] = d["four"][("partly", key)], d["four"][("shared", key)], d["separate"][key]
+        v[f"Partly{tag}"], v[f"Once{tag}"], v[f"Apart{tag}"] = d["four"][("partly", key)], d["four"][("shared", key)], d["separate"].get(key, "--")
+        v[f"ChoseEight{tag}"], v[f"EightFail{tag}"] = int((d["k"][d["k"].data == key].k == 8).sum()), d["eight_and_fail"].get(key, 0)
         v[f"BicPass{tag}"], v[f"BicN{tag}"] = d["bic_pass"].loc[key, "sum"], d["bic_pass"].loc[key, "size"]
         e = d["eight_counts"].loc[("partly", key)]
         v[f"EightPass{tag}"], v[f"EightLow{tag}"], v[f"EightN{tag}"] = int(e.passed), int(e.low), int(e.n)
@@ -267,7 +294,15 @@ def macros(d: dict) -> list[str]:
         for key in ("eight_groups", "three_scales"):
             e = d["eight_counts"].loc[(design, key)]
             v[f"EightPass{tag}{TAG[key]}"], v[f"EightLow{tag}{TAG[key]}"] = int(e.passed), int(e.low)
+    # Both parts of the real result: BIC chooses eight, and both year scores are as low as the real ones.
+    whole_result = whole_results(d)
+    v["WholeHybrid"], v["WholeLinkedS"] = whole_result.get("hybrid", 0), whole_result.get("three_scales_linked", 0)
+    v["WholeOthers"] = whole_result.drop(["hybrid", "three_scales_linked"], errors="ignore").sum()
     a, b = d["eight_counts"].loc[("partly", "three_scales")], d["eight_counts"].loc[("partly", "eight_groups")]
+    for design, tag in (("shared", "Once"), ("separate", "Apart")):
+        x, y = d["eight_counts"].loc[(design, "three_scales")], d["eight_counts"].loc[(design, "eight_groups")]
+        r = ratio(x.low, x.n, y.low, y.n)
+        v[f"LowRatio{tag}"], v[f"LowRatio{tag}Low"], v[f"LowRatio{tag}High"] = f"{r[0]:.0f}", f"{r[1]:.1f}", f"{r[2]:.0f}"
     for tag, r in (("LowRatio", ratio(a.low, a.n, b.low, b.n)), ("PassRatio", ratio(b.passed, b.n, a.passed, a.n))):
         v[tag], v[f"{tag}Low"], v[f"{tag}High"] = f"{r[0]:.0f}", f"{r[1]:.1f}" if r[1] < 10 else f"{r[1]:.0f}", f"{r[2]:.0f}"
     groups, scales = ["four_groups", "six_groups", "eight_groups"], ["three_scales", "four_scales"]
@@ -306,8 +341,15 @@ def macros(d: dict) -> list[str]:
             )
     w = pd.read_csv(TABLES / "without_autism.csv")
     r = w[w.comparison.str.startswith("with against")].iloc[0]
-    h = w[w.comparison.str.startswith("halves")][["first sorts second", "second sorts first"]].to_numpy()
-    v["WithoutPairs"], v["WithoutA"], v["WithoutB"] = f"{int(r.n_each):,d}", f"{r['first sorts second']:.2f}", f"{r['second sorts first']:.2f}"
+    both_ways = ["first sorts second", "second sorts first"]
+    other = w[w.comparison == "halves of the children without autism"][both_ways].to_numpy()
+    v["OtherHalvesLow"], v["OtherHalvesHigh"] = f"{other.min():.2f}", f"{other.max():.2f}"
+    paper = w[w.comparison.str.startswith("the paper's")].set_index("comparison")["first sorts second"]
+    for side, tag in (("with", "PaperWith"), ("without", "PaperWithout")):
+        v[tag] = f"{paper[f'the paper{chr(39)}s groups against the {side}-autism fit']:.2f}"
+    h = w[w.comparison == "halves of the children with autism"][both_ways].to_numpy()
+    v["WithoutPairs"] = f"{int(r.n_each):,d}"
+    v["WithoutA"], v["WithoutB"] = f"{r['first sorts second']:.2f}", f"{r['second sorts first']:.2f}"
     v["HalvesLow"], v["HalvesHigh"], v["HalvesMean"] = f"{h.min():.2f}", f"{h.max():.2f}", f"{h.mean():.2f}"
     age = pd.read_csv(TABLES / "age_by_group.csv").set_index("group")
     v["AgeMental"], v["AgeDevelopmental"] = f"{age.loc['Mental health and behavior', 'mean']:.1f}", f"{age.loc['Developmental and language', 'mean']:.1f}"
@@ -329,7 +371,7 @@ def figure(d: dict) -> None:
     )
     fig, ax = plt.subplots(figsize=(4.6, 4.3), layout="constrained")
     for key, name, marker, fill, ink in (
-        ("eight_groups", "Surveys simulated from eight groups", "s", False, "#1e3a8a"),
+        ("eight_groups", "Surveys simulated from eight classes", "s", False, "#1e3a8a"),
         ("three_scales", "Surveys simulated from three scales", "o", True, "#2f855a"),
     ):
         w = d["eight"].loc[("partly", key)]

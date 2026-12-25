@@ -13,10 +13,10 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from _common import MAIN_YEARS, RAW_DIR, kept_flags, log, make_parser
+from _common import MAIN_YEARS, RAW_DIR, kept_flags, load_analysis, log, make_parser
 from nsch_subtypes import class_cells, linked_lca
 from nsch_subtypes.config import load_config
-from nsch_subtypes.data import AGE_MAX, AGE_MIN, NO, YES, encode_flag, read_year
+from nsch_subtypes.data import AGE_MAX, AGE_MIN, NO, YES, encode_flag, read_year, to_flag_matrix
 from nsch_subtypes.lca_fast import fit_lca_fast
 from nsch_subtypes.validate import adjusted_rand_index
 
@@ -86,6 +86,21 @@ def main() -> None:
                 **cross(with_autism[order[:half]], with_autism[order[half:]], 4, args.seed),
             }
         )
+        order, half = rng.permutation(len(without)), len(without) // 2
+        rows.append(
+            {
+                "comparison": "halves of the children without autism",
+                "replicate": r,
+                "n_each": half,
+                **cross(without[order[:half]], without[order[half:]], 4, args.seed),
+            }
+        )
+    # The paper's four groups, fitted to all autistic children, against the groups fitted to each side here.
+    main_table, _ = load_analysis(MAIN_YEARS)
+    paper = class_cells.from_lca(fit_lca_fast(to_flag_matrix(main_table, flags), 4, seed=args.seed))
+    for side, X in (("with", with_autism), ("without", without)):
+        agree = adjusted_rand_index(linked_lca.class_scores(X, paper).argmax(axis=1), fit_lca_fast(X, 4, seed=args.seed).labels)
+        rows.append({"comparison": f"the paper's groups against the {side}-autism fit", "replicate": 0, "n_each": len(X), "first sorts second": agree})
     out = pd.DataFrame(rows).round(4)
     log(out.groupby("comparison")[["first sorts second", "second sorts first"]].describe().T.to_string())
     out.to_csv(TABLES / "without_autism.csv", index=False)

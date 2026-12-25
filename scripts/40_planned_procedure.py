@@ -24,7 +24,9 @@ import pandas as pd
 from _common import MAIN_YEARS, load_analysis, log, make_parser
 from nsch_subtypes import class_cells, linked_lca, scale_links
 from nsch_subtypes.data import to_flag_matrix
+from nsch_subtypes.latent_trait import fit_latent_trait
 from nsch_subtypes.lca_fast import fit_lca_fast
+from nsch_subtypes.mixture_spread import fit_latent_trait_mixture
 from nsch_subtypes.validate import adjusted_rand_index
 
 linked = importlib.import_module("39_linked_groups")
@@ -42,6 +44,7 @@ MODELS = {
     "four_scales": ("scales", 4, False),
     "three_scales_linked": ("scales", 3, True),
     "four_scales_linked": ("scales", 4, True),
+    "hybrid": ("scales", 4, False),  # four scales whose spread is two normal clusters
 }
 
 
@@ -160,7 +163,7 @@ def part_planned(X, X_new, table, name, design, folder, surveys, choose, make, s
             fits = {k: eight if k == 8 else fit_lca_fast(data, k, n_starts=10, seed=seed) for k in range(1, 13)}
             bic = {k: f.bic() for k, f in fits.items()}
             best = min(bic, key=bic.get)
-            chosen.append({"data": name, "replicate": r, "k": best, **{f"bic{k}": v for k, v in bic.items()}})
+            chosen.append({"data": "real" if r < 0 else name, "replicate": r, "k": best, **{f"bic{k}": v for k, v in bic.items()}})
             found[best, "chosen by BIC"] = found[8, "eight"] if best == 8 else tests(data, new, table, best, seed, 10, fits[best])
             own = MODELS[name][1] if MODELS[name][0] == "classes" and not MODELS[name][2] and r >= 0 else None
             if own and own != 8:
@@ -199,6 +202,15 @@ def main() -> None:
     new, _ = load_analysis([2025])
     X, X_new = to_flag_matrix(table, flags), to_flag_matrix(new, flags)
     cell, cell_new = cells_of(table), cells_of(new)
+    if args.part == "cells" and args.model == "hybrid":
+        # The clusters are fitted once; the pull is the one cross-validation chose for four scales.
+        trait = fit_latent_trait(X, n_dims=4, seed=args.seed)
+        everyone = scale_links.from_mixture(fit_latent_trait_mixture(X, trait, n_components=2, seed=args.seed))
+        pull = pickle.loads((folder / "four_scales.pkl").read_bytes())["pull"]
+        partly = {c: scale_links.fit_toward(X[cell == c], everyone, pull) for c in range(4)}
+        (folder / "hybrid.pkl").write_bytes(pickle.dumps({"shared": dict.fromkeys(range(4), everyone), "partly": partly, "pull": pull}))
+        log(f"   hybrid: log-likelihood {everyone.log_likelihood:.1f}, clusters {np.round(everyone.shares, 3)}")
+        return
     if args.part == "cells":
         part_cells(X, cell, args.model, linked.columns("B", flags), args.seed, folder)
         return
