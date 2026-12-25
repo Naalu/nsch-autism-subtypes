@@ -350,6 +350,10 @@ def macros(d: dict) -> list[str]:
         b = d["bic_pass"].loc[design]
         v[f"BicPass{where}Groups"], v[f"BicN{where}Groups"] = b.loc[groups, "sum"].sum(), b.loc[groups, "size"].sum()
         v[f"BicPass{where}Scales"], v[f"BicN{where}Scales"] = b.loc[scales, "sum"].sum(), b.loc[scales, "size"].sum()
+    second = pd.read_csv(TABLES / "planned_second.csv").query("data != 'real'")
+    own = second[second.data == "four_groups"]
+    v["SecondHighest"], v["SecondN"] = f"{second.hierarchical.max():.2f}", len(second)
+    v["KmeansFourLow"], v["KmeansFourHigh"] = f"{own.kmeans.min():.2f}", f"{own.kmeans.max():.2f}"
     v["FailScales"] = v["BicNScales"] - v["BicPassScales"]
     v["FailLinked"], v["FailEight"] = v["BicNLinked"] - v["BicPassLinked"], v["BicNEight"] - v["BicPassEight"]
     v["FarApartEight"] = f"{100 * d['far'].loc[('separate', 'eight_groups'), 'far'] / d['far'].loc[('separate', 'eight_groups'), 'n']:.0f}"

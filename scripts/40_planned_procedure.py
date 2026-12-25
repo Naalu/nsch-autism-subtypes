@@ -23,7 +23,6 @@ import pickle
 
 import numpy as np
 import pandas as pd
-from sklearn.cluster import KMeans
 
 from _common import MAIN_YEARS, load_analysis, log, make_parser
 from nsch_subtypes import class_cells, linked_lca, scale_links
@@ -226,12 +225,14 @@ def part_rule(name, design, folder, surveys, make, seed) -> None:
 
 def part_second(X, name, folder, surveys, make, seed) -> None:
     """The planned second method (average linkage on Jaccard distances) and k-means against the four latent class groups."""
+    from sklearn.cluster import KMeans
+
     rows = []
     for r in surveys:  # -1 is the real children
         data = X if r < 0 else make(r)[0]
         groups = fit_lca_fast(data, 4, n_starts=20, seed=seed).labels
-        tree = cluster_hierarchical(data, 4)
-        labels = tree.labels if hasattr(tree, "labels") else tree
+        patterns, inverse, counts = np.unique(data, axis=0, return_inverse=True, return_counts=True)
+        labels = np.asarray(cluster_hierarchical(patterns, 4, weights=counts).labels)[inverse.ravel()]
         means = KMeans(4, n_init=200, random_state=seed).fit_predict(data.astype(float))
         rows.append(
             {

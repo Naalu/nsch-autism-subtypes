@@ -158,6 +158,7 @@ def gather(folder) -> None:
         "planned_rule": pieces("rule_*.csv").drop(columns="file"),
         "planned_gaps": pieces("gaps_*.csv").drop(columns="file").drop_duplicates(["data", "replicate"]),
         "planned_designs": pieces("designs_*.csv").drop(columns="file"),
+        "planned_second": pieces("second_*.csv").drop(columns="file").sort_values(["data", "replicate"]),
         "cells_cv": pieces("cv_*.csv").drop(columns="file"),
         "linked_stability": pieces("stability_*_10x10_from*.csv").drop(columns="file"),
         "linked_starts": pieces("linked_starts.csv").drop(columns="file"),

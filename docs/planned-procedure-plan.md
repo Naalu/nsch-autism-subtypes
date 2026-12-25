@@ -107,3 +107,5 @@ Without new runs: the real result at eight groups is no longer counted as eight 
 ### 2026-12-25 (UTC), before one more small run
 
 A reader noted that the failure of the planned second method was never calibrated. Average linkage on Jaccard distances and k-means (scikit-learn, 200 starts), each at four clusters, are compared with the four latent class groups on the first 20 partly shared surveys from four classes, eight classes, three scales and the hybrid, and on the real children. Reading: if either method also stays below 0.65 in surveys that contain four ordinary classes, its failure is not evidence about the children, and the paper says so and takes it out of the abstract and Discussion.
+
+Result: average linkage scored between -0.02 and 0.01 against the four groups in all 80 surveys, with 93 to 96% of children in one cluster, also when four ordinary classes were present. k-means scored 0.53 to 0.71 in surveys from four classes (1 of 20 at 0.65 or above), 0.47 to 0.66 in the others and 0.58 in the real children with these settings. By the rule above, neither failure is evidence about the children; both left the abstract and Discussion.
