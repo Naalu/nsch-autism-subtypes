@@ -109,3 +109,14 @@ Without new runs: the real result at eight groups is no longer counted as eight 
 A reader noted that the failure of the planned second method was never calibrated. Average linkage on Jaccard distances and k-means (scikit-learn, 200 starts), each at four clusters, are compared with the four latent class groups on the first 20 partly shared surveys from four classes, eight classes, three scales and the hybrid, and on the real children. Reading: if either method also stays below 0.65 in surveys that contain four ordinary classes, its failure is not evidence about the children, and the paper says so and takes it out of the abstract and Discussion.
 
 Result: average linkage scored between -0.02 and 0.01 against the four groups in all 80 surveys, with 93 to 96% of children in one cluster, also when four ordinary classes were present. k-means scored 0.53 to 0.71 in surveys from four classes (1 of 20 at 0.65 or above), 0.47 to 0.66 in the others and 0.58 in the real children with these settings. By the rule above, neither failure is evidence about the children; both left the abstract and Discussion.
+
+### 2026-12-25 (UTC), the last checks, before they are run
+
+Asked for by the same five readings, on models and surveys that already exist.
+
+- **Best fits (Table 2).** Ten random starts for every scale and hybrid model, the best reported. Reading: the table takes the best fit of each model, whatever it does to the differences; if the order of scales and ordinary classes changes, the paper says so.
+- **Bunching under the main design.** The two-scale score on 50 partly shared surveys from each of the eight models. Reading: a model matches when at least one survey in ten scores above the real children and one in ten below, the rule used before.
+- **Realism.** The simple counts of Supplementary Table S34 for all eight models, 20 surveys each.
+- **Refitting.** The four replication scores with children resampled and every model refitted, 200 times. Resampling lowers agreement, so the interval is a cautious one. Reading: where its lower end falls below 0.65, the paper says that the pass was not secure.
+- **Race, ethnicity and insurance.** Shares of the four groups by race and ethnicity from a survey-weighted multinomial regression adjusted for age, sex and year, and again with insurance and income; and the fit of two to eight classes and two and three scales within White, Hispanic and Black children and within public and private insurance. Reading: descriptive; if ordinary classes fit better than scales in any stratum, the paper says so.
+- **Other pass marks.** Pass counts at marks from 0.60 to 0.80, from the scores already saved (seen before this entry was written: at 0.75, four classes pass 88 times in 100 and scales 9 to 20).
