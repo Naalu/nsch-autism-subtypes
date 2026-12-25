@@ -184,7 +184,9 @@ def part_tables(folder) -> None:
     single = {"matched_settings": "matched_settings", "choice": "bic_choice", "strata": "replication_strata"}
     for source, target in single.items():
         pd.read_csv(folder / f"{source}.csv").to_csv(TABLES / f"{target}.csv", index=False)
-    pd.concat([gather(folder, f"joint_{m}") for m in ("four_groups", "three_scales")]).to_csv(TABLES / "joint_refits.csv", index=False)
+    pd.concat([gather(folder, f"joint_{m}") for m in planned.MODELS if list(folder.glob(f"joint_{m}_from*.csv"))]).to_csv(
+        TABLES / "joint_refits.csv", index=False
+    )
     base = np.load(folder / "heldout_four_scales.npy")
     rows = []
     for name in HELD_OUT:

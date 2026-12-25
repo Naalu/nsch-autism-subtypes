@@ -142,3 +142,5 @@ Before they are run:
 - **Joint pass when models are refitted**: ten resamples of each of 20 surveys from four classes and from three scales, next to the real 22%. Reading: the real rate is read against these two.
 - **The four tests within strata**: agreement of four groups fitted to White, Hispanic, Black, publicly and privately insured children alone with the groups fitted to everyone. Descriptive.
 - **Scale models in other software**: two and three scales in the R package mirt, same quadrature. Reading: log-likelihoods should agree to within 2 units; otherwise find out why before going on.
+
+First result of these: when 20 simulated surveys are each resampled and refitted ten times, all four tests pass together in 98% of refits from four classes and 26% from three scales, against 22% in the real children. After seeing this, the same run was extended to the other generating models (written down before those were run), with no further reading than the place of the real 22% among them.
