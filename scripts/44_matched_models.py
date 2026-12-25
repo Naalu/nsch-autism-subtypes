@@ -15,6 +15,8 @@ the way the others are:
     --part later     the same for one model of all children, fitted to earlier years and scored on later ones
     --part joint     how often all four tests pass together when simulated surveys are resampled and refitted
     --part strata    four groups fitted within race and insurance groups against the groups of all children
+    --part merged    the four tests at four groups with the overlapping developmental items merged
+    --part small     groups fitted to small random samples, to read the result of --part strata
     --part fidelity  simple counts in surveys from the two models
     --part exact     log-likelihood of the scale and hybrid fits of step 43 with a fine integration, for --model and its random starts --surveys
     --part export    the answer patterns for the check in other software
@@ -249,6 +251,36 @@ def part_exact(X: np.ndarray, flags: list[str], name: str, starts: range, folder
         pd.DataFrame(rows).round(2).to_csv(folder / f"exact_{name}_from{starts.start:03d}.csv", index=False)
 
 
+def part_merged(X, X_new, table, flags, names, surveys: range, cell, cell_new, seed: int, folder) -> None:
+    """The four tests at four groups with the four overlapping developmental items merged into one."""
+    block = linked.columns("A", flags)
+
+    def merge(data: np.ndarray) -> np.ndarray:
+        return np.column_stack([np.delete(data, block, axis=1), data[:, block].max(axis=1)])
+
+    rows = [{"data": "real", "replicate": -1, **planned.tests(merge(X), merge(X_new), table, 4, seed, 20)}]
+    log(f"   real: {rows[0]}")
+    for name in names:
+        make = planned.surveys_from(name, "partly", folder, cell, cell_new, len(flags), seed)
+        for r in surveys:
+            rows.append({"data": name, "replicate": r, **planned.tests(*(merge(z) for z in make(r)), table, 4, seed, 20)})
+        pd.DataFrame(rows).round(4).to_csv(folder / "merged_tests.csv", index=False)
+        log(f"   {name} done")
+
+
+def part_small(X: np.ndarray, table: pd.DataFrame, draws: int, seed: int, folder) -> None:
+    """Groups fitted to random samples of White children as small as the sample of Black children, against the groups of all children."""
+    everyone, race = fit_lca_fast(X, 4, n_starts=20, seed=seed), last.strata_of(table)["race"]
+    white, size = np.flatnonzero(race == "White, non-Hispanic"), int((race == "Black, non-Hispanic").sum())
+    rng, rows = np.random.default_rng(seed + 45), []
+    for b in range(draws):
+        here = rng.choice(white, size, replace=False)
+        own = fit_lca_fast(X[here], 4, n_starts=20, seed=seed)
+        rows.append({"draw": b, "n": size, "ari": adjusted_rand_index(planned.label(X[here], everyone), own.labels)})
+    pd.DataFrame(rows).round(4).to_csv(folder / "small_samples.csv", index=False)
+    log(pd.DataFrame(rows).ari.describe().round(2).to_string())
+
+
 def gather(folder, stem: str) -> pd.DataFrame:
     return pd.concat([pd.read_csv(p) for p in sorted(folder.glob(f"{stem}_from*.csv"))], ignore_index=True)
 
@@ -256,7 +288,13 @@ def gather(folder, stem: str) -> pd.DataFrame:
 def part_tables(folder) -> None:
     counts = pd.concat([pd.read_csv(folder / "fidelity.csv"), pd.read_csv(folder / "fidelity_matched.csv")])
     counts.to_csv(TABLES / "planned_fidelity.csv", index=False)
-    single = {"matched_settings": "matched_settings", "choice": "bic_choice", "strata": "replication_strata"}
+    single = {
+        "matched_settings": "matched_settings",
+        "choice": "bic_choice",
+        "strata": "replication_strata",
+        "merged_tests": "merged_tests",
+        "small_samples": "small_samples",
+    }
     for source, target in single.items():
         pd.read_csv(folder / f"{source}.csv").to_csv(TABLES / f"{target}.csv", index=False)
     pd.concat([gather(folder, f"joint_{m}") for m in planned.MODELS if list(folder.glob(f"joint_{m}_from*.csv"))]).to_csv(
@@ -279,7 +317,25 @@ def part_tables(folder) -> None:
 
 def main() -> None:
     parser = make_parser(__doc__.splitlines()[0], backend=False)
-    parts = ("make", "designs", "rule", "planned", "bunching", "gaps", "choice", "heldout", "later", "joint", "strata", "fidelity", "exact", "export", "tables")
+    parts = (
+        "make",
+        "designs",
+        "rule",
+        "planned",
+        "bunching",
+        "gaps",
+        "choice",
+        "heldout",
+        "later",
+        "joint",
+        "strata",
+        "merged",
+        "small",
+        "fidelity",
+        "exact",
+        "export",
+        "tables",
+    )
     parser.add_argument("--part", choices=parts, required=True)
     parser.add_argument("--model", default=None, help="a generating model of step 40, free_scales or four_close; for --part exact, a name of step 43's fits")
     parser.add_argument("--surveys", type=int, nargs=2, default=(0, 50))
@@ -301,6 +357,10 @@ def main() -> None:
         part_choice(X, X_new, table, args.resamples, seed, folder)
     elif args.part == "strata":
         part_strata(X, table, seed, folder)
+    elif args.part == "merged":
+        part_merged(X, X_new, table, flags, ("four_groups", "four_close", "three_scales", "free_scales"), span, cell, cell_new, seed, folder)
+    elif args.part == "small":
+        part_small(X, table, args.resamples, seed, folder)
     elif args.part == "fidelity":
         part_fidelity(X, flags, cell, cell_new, seed, folder)
     elif args.part == "heldout":

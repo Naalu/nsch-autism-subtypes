@@ -130,7 +130,9 @@ def load() -> dict:
     checks = pd.read_csv(TABLES / "checks_by_k.csv").set_index("K").loc[4]
     real_four = checks[["held-out years", "2025 forward test", "age 6-11 refit", "age 12-17 refit"]].to_numpy(float)
     joint = pd.read_csv(TABLES / "joint_refits.csv")
-    joint = 100 * (joint[TESTS] >= PASS).all(axis=1).groupby(joint.data).mean()
+    passed = 100 * (joint[TESTS] >= PASS).all(axis=1)
+    joint_by_survey = passed.groupby([joint.data, joint.survey]).mean()
+    joint = passed.groupby(joint.data).mean()
     apart = separate_scores()
     return {
         "scores": designs[TESTS],
@@ -141,7 +143,9 @@ def load() -> dict:
                 pd.concat({"separate": apart.groupby(level="data").apply(lambda s: as_far_out(s.to_numpy(), real_four))}, names=["design"]),
             ]
         ),
+        "far_years": designs[TESTS].groupby(level=["design", "data"]).apply(lambda s: as_far_out(s[TESTS[:2]].to_numpy(), real_four[:2])),
         "joint": joint,
+        "joint_by_survey": joint_by_survey,
         "lowest": designs[TESTS].min(axis=1),
         "k_all": k[k.data != "real"],
         "bunching": bunching.drop("real"),
@@ -165,6 +169,64 @@ def count(passed, n) -> str:
     return f"{int(passed)} of {int(n)}"
 
 
+def middle(values: pd.Series) -> str:
+    low, high = values.quantile([0.25, 0.75])
+    return f"{low:.0f}--{high:.0f}"
+
+
+def supp_power(d: dict) -> str:
+    """How often a survey from one model (rows) has four scores typical of another (columns), by the measure used for the children."""
+    scores = d["scores"].loc["partly"]
+    keys = list(MODELS)
+    share = pd.DataFrame(index=keys, columns=keys, dtype=float)
+    for to in keys:
+        own = scores.loc[to].to_numpy()
+        center, inverse = own.mean(axis=0), np.linalg.inv(np.cov(own.T))
+
+        def distance(x: np.ndarray, center=center, inverse=inverse) -> np.ndarray:
+            return np.einsum("ij,jk,ik->i", x - center, inverse, x - center)
+
+        reach = distance(own)
+        for key in keys:
+            share.loc[key, to] = 100 * np.mean([(reach >= v).mean() >= 0.05 for v in distance(scores.loc[key].to_numpy())])
+    body = [f"{MODELS[key]} & " + " & ".join(f"{share.loc[key, to]:.0f}" for to in keys) + " \\\\" for key in keys]
+    short = ("Four", "Closer", "Six", "Eight", "Linked", "Three", "Four", "Linked", "Uneven", "")
+    head = [
+        " & \\multicolumn{5}{c}{Typical of classes} & \\multicolumn{4}{c}{Typical of scales} & Hybrid \\\\",
+        "\\cmidrule(lr){2-6}\\cmidrule(lr){7-10}",
+        "Surveys from & " + " & ".join(short) + " \\\\",
+    ]
+    return simple_table("l" + "c" * 10, head, body)
+
+
+def supp_bic_pass(d: dict) -> str:
+    """Surveys whose BIC-chosen groups pass all four tests, by how the generating model was fitted."""
+    b = d["bic_pass"]
+    body = [
+        f"{name} & " + " & ".join(count(*b.loc[(w, key), ["sum", "size"]]) if (w, key) in b.index else "--" for w in DESIGNS) + " \\\\"
+        for key, name in MODELS.items()
+    ]
+    return simple_table("lccc", ["Generating model & Partly shared & Shared & Separate \\\\"], body)
+
+
+def supp_merged_tests() -> str:
+    m = pd.read_csv(TABLES / "merged_tests.csv")
+    real = m[m.data == "real"].iloc[0]
+    body = []
+    for key in ("four_groups", "four_close", "three_scales", "free_scales"):
+        g = m[m.data == key]
+        cells = [f"{g[test].median():.2f} ({g[test].min():.2f} to {g[test].max():.2f})" for test in TESTS]
+        far = [int(as_far_out(g[tests].to_numpy(), real[tests].to_numpy(float))["far"]) for tests in (TESTS[:2], TESTS)]
+        body.append(f"{MODELS[key]} & " + " & ".join(cells) + f" & {int((g[TESTS] >= PASS).all(axis=1).sum())} & {far[0]} & {far[1]} \\\\")
+    body += ["\\addlinespace", "Real children & " + " & ".join(f"{real[test]:.2f}" for test in TESTS) + " & fail & -- & -- \\\\"]
+    head = [
+        " & & & & & Pass & \\multicolumn{2}{c}{As far out as the children} \\\\",
+        "\\cmidrule(lr){7-8}",
+        "Generating model & Years & 2025 & Ages 6--11 & Ages 12--17 & all four & new children & all four \\\\",
+    ]
+    return simple_table("lccccccc", head, body)
+
+
 def table_planned(d: dict) -> str:
     """The main table: how surveys from each generating model fare at four groups, with BIC choosing, and at eight groups."""
     body = []
@@ -173,7 +235,8 @@ def table_planned(d: dict) -> str:
         far, eight = d["far_four"].loc[("partly", key)], d["far"].loc[("partly", key)]
         passed = d["bic_pass"].loc[("partly", key), "sum"]
         body.append(
-            f"{name} & {d['four'][('partly', key)]} & {int(far.far)} & {d['joint'][key]:.0f} & "
+            f"{name} & {d['four'][('partly', key)]} & {int(d['far_years'].loc[('partly', key), 'far'])} & {int(far.far)} & "
+            f"{d['joint'][key]:.0f} ({middle(d['joint_by_survey'][key])}) & "
             + ", ".join(f"{k}: {2 * n}" for k, n in ks.items())
             + f" & {2 * passed} & {100 * eight.far / eight.n:.0f} \\\\"
         )
@@ -181,14 +244,14 @@ def table_planned(d: dict) -> str:
             body.append("\\addlinespace")
     refits = pd.read_csv(TABLES / "replication_refits.csv")
     joint = 100 * (refits[TESTS] >= PASS).all(axis=1).mean()
-    body += ["\\addlinespace", f"Real children & passed & -- & {joint:.0f} & eight & failed & -- \\\\"]
+    body += ["\\addlinespace", f"Real children & passed & -- & -- & {joint:.0f} & eight & failed & -- \\\\"]
     head = [
-        " & \\multicolumn{3}{c}{Four groups} & \\multicolumn{2}{c}{BIC chooses the number} & Eight groups \\\\",
-        "\\cmidrule(lr){2-4}\\cmidrule(lr){5-6}\\cmidrule(lr){7-7}",
-        " & Pass all & As far out as & Pass all four & Number chosen & Those groups & As far out as \\\\",
-        "Generating model & four tests & the real scores & when refitted & (number: \\%) & pass all four & the real scores \\\\",
+        " & \\multicolumn{4}{c}{Four groups} & \\multicolumn{2}{c}{BIC chooses the number} & Eight groups \\\\",
+        "\\cmidrule(lr){2-5}\\cmidrule(lr){6-7}\\cmidrule(lr){8-8}",
+        " & Pass all & \\multicolumn{2}{c}{As far out as the children} & Refits that & Number chosen & Those groups & As far out as \\\\",
+        "Generating model & four tests & new children & all four tests & pass all four & (number: \\%) & pass all four & the children \\\\",
     ]
-    return simple_table("lcccccc", head, body)
+    return simple_table("lccccccc", head, body)
 
 
 def supp_scores(d: dict) -> str:
@@ -654,7 +717,27 @@ def macros(d: dict) -> list[str]:
         s = d["scores"].loc[("partly", key)]
         for test, short in zip(TESTS, ("Years", "New", "Young", "Old"), strict=True):
             v[f"Med{short}{tag}"] = f"{s[test].median():.2f}"
-    plain = ["three_scales", "four_scales", "three_scales_linked"]
+        v[f"FarYears{tag}"] = int(d["far_years"].loc[("partly", key), "far"])
+        joined = d["k"].set_index(["data", "replicate"]).k.loc[key].eq(8).to_frame("eight")
+        tested = pd.read_csv(TABLES / "planned_tests.csv").query("data == @key and design == 'partly' and why == 'chosen by BIC'")
+        tested = (tested.pivot_table(index="replicate", columns="test", values="ari")[TESTS] >= PASS).all(axis=1)
+        v[f"EightFail{tag}"] = int((joined.eight & ~tested.reindex(joined.index, fill_value=False)).sum())
+    plain = ["three_scales", "four_scales", "three_scales_linked", "free_scales"]
+    far_years = [int(d["far_years"].loc[("partly", k), "far"]) for k in plain]
+    v["FarYearsScaleLow"], v["FarYearsScaleHigh"] = min(far_years), max(far_years)
+    v["PartlyScaleLow"], v["PartlyScaleHigh"] = min(d["four"][("partly", k)] for k in plain), max(d["four"][("partly", k)] for k in plain)
+    merged = pd.read_csv(TABLES / "merged_tests.csv")
+    real_merged = merged.loc[merged.data == "real", TESTS].iloc[0].to_numpy(float)
+    for tag, key in (("Four", "four_groups"), ("Close", "four_close"), ("ThreeS", "three_scales"), ("FreeS", "free_scales")):
+        scores = merged.loc[merged.data == key, TESTS]
+        if len(scores) != 100 or scores.isna().any().any():
+            raise ValueError(f"merged_tests.csv is incomplete for {key}")
+        v[f"MergedFar{tag}"] = int(as_far_out(scores.to_numpy(), real_merged)["far"])
+        v[f"MergedPass{tag}"] = int((scores >= PASS).all(axis=1).sum())
+    v["MergedPassHigh"] = max(v[f"MergedPass{tag}"] for tag in ("Four", "Close", "ThreeS", "FreeS"))
+    v["MergedRealNew"] = f"{real_merged[1]:.2f}"
+    small = pd.read_csv(TABLES / "small_samples.csv").ari
+    v["SmallMean"], v["SmallLow"], v["SmallHigh"] = (f"{x:.2f}" for x in (small.mean(), small.quantile(0.025), small.quantile(0.975)))
     v["JointScaleLow"], v["JointScaleHigh"] = f"{min(d['joint'][k] for k in plain):.0f}", f"{max(d['joint'][k] for k in plain):.0f}"
     far_plain = [int(d["far_four"].loc[("partly", k), "far"]) for k in plain]
     v["FarFourthScaleLow"], v["FarFourthScaleHigh"] = min(far_plain), max(far_plain)
@@ -869,6 +952,9 @@ def main() -> None:
         "supp_designs": supp_designs(d),
         "supp_paths": supp_paths(d),
         "supp_marks": supp_marks(d),
+        "supp_power": supp_power(d),
+        "supp_bic_pass": supp_bic_pass(d),
+        "supp_merged_tests": supp_merged_tests(),
         "supp_four_scores": supp_scores(d),
         "supp_heldout": supp_heldout(),
         "supp_choice": supp_choice(),

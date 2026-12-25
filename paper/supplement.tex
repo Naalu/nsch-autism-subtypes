@@ -1,4 +1,4 @@
-% Supporting information for "Groups of co-occurring diagnoses in autistic children replicate no better than groups in simulated data without subtypes".
+% Supporting information for "Replicated groups of co-occurring diagnoses in autistic children do not distinguish subtypes from differences of degree".
 % Build: `latexmk -pdf supplement.tex` here. Every value comes from a table in ../reports/tables/
 % or from the site data files built from the same results.
 
@@ -27,7 +27,7 @@
 \begin{center}
 {\large\bfseries Supporting information\par}
 \smallskip
-Groups of co-occurring diagnoses in autistic children replicate no better than groups in simulated data without subtypes\\
+Replicated groups of co-occurring diagnoses in autistic children do not distinguish subtypes from differences of degree\\
 Chris Reger and Haley Berger
 \end{center}
 
@@ -166,7 +166,8 @@ Dec 24 & How typical the real scores at eight groups are of each model, with its
 Dec 25 & The second method and $k$-means on simulated surveys; ten starts for every scale model; bunching and simple counts under partly shared models; refitting the replication scores; race, ethnicity and insurance & Readings committed before the runs \\
 Dec 25 & Pass counts at other marks; the distance of the children's four scores from each model's surveys at four groups & Read from scores already saved \\
 Dec 25 & Two more generating models (uneven scales, closer classes); refitting simulated surveys from four classes and three scales; BIC's choice in resamples; left-out children per child; groups fitted within race and insurance; check in mirt & Readings committed before the runs \\
-Dec 25 & Refitting surveys from the other models; fine integration of the scale fits & After the first results of the row above \\
+Dec 25 & Refitting surveys from the other models; fine integration of the scale fits; distances on the two tests with new children alone; how well scores tell models apart & After the first results of the row above \\
+Dec 25 & The four tests with overlapping items merged; small random samples of White children & Readings written in the plan before the runs, but committed only afterwards \\
 \end{longtable}
 \end{small}
 
@@ -215,10 +216,19 @@ Eight groups: ages 6--11, ages 12--17 & \RealEightYoung, \RealEightOld & \\
 
 \begin{table}[!htbp]
 \centering
-\caption{Four groups fitted only to children of one race and ethnicity or type of insurance, against the groups fitted to all children, on the same children. Groups of fewer than 600 children are not shown. ARI falls with the number of children as well as with real differences.}
+\caption{Four groups fitted only to children of one race and ethnicity or type of insurance, against the groups fitted to all children, on the same children. Groups of fewer than 600 children are not shown. In 100 random samples of 612 White children, as many as there are Black children, the ARI averaged \SmallMean{} (95\% of samples \SmallLow{} to \SmallHigh).}
 \label{S:strata}
 \small
 \input{generated/supp_strata}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{The four tests at four groups when developmental delay, speech or language disorder, learning disability and intellectual disability are merged into one item: ARI in the children, and median (lowest to highest) in 100 surveys from each of four generating models. The last columns give the surveys whose scores lie at least as far from their model's average as the children's, on the two tests with new children and on all four; under 5 is read as untypical. The generating models were fitted to all 18 items and their surveys merged afterwards.}
+\label{S:mergedtests}
+\small
+\setlength{\tabcolsep}{5pt}
+\resizebox{\textwidth}{!}{\input{generated/supp_merged_tests}}
 \end{table}
 
 \emph{The stability rule.} With 50, 100 or 200 bootstrap resamples and a threshold anywhere from 0.7 to 0.8, the stability rule gives four groups on the real children. The rule exactly as it ran inside simulated surveys (50 resamples of 5 starts, stopping after two unstable values) also chooses \InsideRuleK{} groups on the real children.
@@ -274,6 +284,15 @@ Eight groups: ages 6--11, ages 12--17 & \RealEightYoung, \RealEightOld & \\
 
 \begin{table}[!htbp]
 \centering
+\caption{How well the four scores at four groups tell generating models apart: percentage of 100 surveys from the model in each row whose scores are typical of the model in each column (at least 5\% of that model's surveys lie as far from its average). Partly shared models. Classes: four, four closer, six, eight, four linked. Scales: three, four, three linked, three uneven.}
+\label{S:power}
+\small
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{\input{generated/supp_power}}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
 \caption{Four groups held fixed (surveys, of 100, that pass all four tests), and the path that led to four (surveys in which the stability rule chooses four groups and the four pass), by how the generating model was fitted. A dash: not run.}
 \label{S:paths}
 \small
@@ -296,6 +315,14 @@ Eight groups: ages 6--11, ages 12--17 & \RealEightYoung, \RealEightOld & \\
 \label{S:k}
 \small
 \input{generated/supp_k}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{The planned procedure: surveys in which the groups BIC chose pass all four tests, by how the generating model was fitted. A dash: not run.}
+\label{S:bicpass}
+\small
+\input{generated/supp_bic_pass}
 \end{table}
 
 \begin{landscape}
@@ -332,7 +359,7 @@ Eight groups: ages 6--11, ages 12--17 & \RealEightYoung, \RealEightOld & \\
 \FloatBarrier
 \section*{S5. Fit}
 
-\emph{Integration.} The likelihood of a scale model is an integral over children's positions. Fits use Gauss-Hermite grids of 15, 11 and 7 points per scale for two, three and four scales. Checked against 65,536 quasi-random positions, these grids overstate the log-likelihood by about \GridThree{} units for three scales and \GridFour{} for four, where one slope is at its limit of 10. Table 2 of the paper, Table~\ref{S:classfits} and Table~\ref{S:heldout} therefore use the fine integration. Tables~\ref{S:cells} to \ref{S:merged} and the simulated surveys use the fitting grids; the overstatement, at most about 60 BIC units, is small against the gaps shown there and applies alike to real and simulated surveys. The four-scale fits varied by \BestSpreadFourS{} BIC units over ten starts and the hybrid by \BestSpreadHybrid{} over \HybridStarts. In the hybrid that generated the simulated surveys, the second cluster held 12\% of the children, almost none of them with ADHD or a developmental, speech or learning diagnosis. In the four-scale model the ADHD scale also carries depression and anxiety (slopes 1.5 and 1.2); it is close to treating ADHD as an observed yes or no, so we use three scales as the main point of comparison.
+\emph{Integration.} The likelihood of a scale model is an integral over children's positions. Fits use Gauss-Hermite grids of 15, 11 and 7 points per scale for two, three and four scales. Checked against 65,536 quasi-random positions, these grids overstate the log-likelihood by about \GridThree{} units for three scales and \GridFour{} for four, where one slope is at its limit of 10. Table 2 of the paper, Table~\ref{S:classfits} and Table~\ref{S:heldout} therefore use the fine integration. Tables~\ref{S:cv}, \ref{S:gaps}, \ref{S:cells} to \ref{S:merged} and \ref{S:linkedfits} and the simulated surveys use the fitting grids; the overstatement, at most about 60 BIC units, is small against the gaps shown there and applies alike to real and simulated surveys. The four-scale fits varied by \BestSpreadFourS{} BIC units over ten starts and the hybrid by \BestSpreadHybrid{} over \HybridStarts. In the hybrid that generated the simulated surveys, the second cluster held 12\% of the children, almost none of them with ADHD or a developmental, speech or learning diagnosis. In the four-scale model the ADHD scale also carries depression and anxiety (slopes 1.5 and 1.2); it is close to treating ADHD as an observed yes or no, so we use three scales as the main point of comparison.
 
 \emph{Check in other software.} The R package mirt (version 1.49) gave a log-likelihood of $-$52,402.5 for two scales, against $-$52,403.2 from our code. For three scales it gave $-$52,234.0 to $-$52,235.8 from six random starts, against $-$52,233.6 to $-$52,236.0 for ours, finely integrated.
 

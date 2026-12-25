@@ -157,3 +157,11 @@ Results, 2026-12-25:
 - **BIC's choice**: eight in 73 of 100 resamples, seven in 15, nine in 12; four to seven within single eras or age bands.
 - **Held-out fit, partly shared**: against three scales, eight classes -46 (SE 32, not clear), linked classes +112 (29), four scales +87 (22), linked scales +132 (26).
 - **Strata**: White 0.90, Hispanic 0.72, Black 0.56, private 0.87, public 0.85.
+
+### 2026-12-25 (UTC), after a further reading by five referees
+
+All five again recommended major revision and again called nothing fatal. From scores already saved: on the two tests with different children alone, only four well-separated classes are untypical (1 of 100); closer classes (61), six (50) and eight (45) are as typical as scales (75 to 84). The rejection of closer and six classes at four groups rests on the two age-band tests. Surveys from linked or eight classes are often typical of scales and the reverse. The paper's claim is narrowed to this: replication rules out four well-separated classes and cannot tell scales from the other models.
+
+Before they are run: the four tests with the four overlapping developmental items merged (real children, and 100 surveys from four classes, closer classes, three scales and uneven scales), read as the main comparison is; and four groups fitted to 100 random samples of White children as small as the sample of Black children, read as the agreement that sample size alone would give.
+
+Results (the entry above was written before the runs and committed after them). Small samples: the groups of 612 White children agree with those of all children at 0.65 on average (95% of samples 0.41 to 0.84), so the 0.56 in Black children is within what sample size gives. Merged items: the children score 0.77, 0.42, 0.86 and 0.92, so four groups fail the 2025 test. Of 100 surveys, those as far out as the children on all four tests are 72 from four classes, 21 from closer classes, 8 from three scales and 2 from uneven scales. Read as the main comparison is, this turns the main result around: with these four diagnoses merged, the children look like four classes and not like uneven scales. The statement that replication rules out four well-separated classes holds only for the 18 separate items, and the paper says so in the abstract, Results, Discussion and Conclusion.
