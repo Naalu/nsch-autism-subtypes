@@ -120,3 +120,11 @@ Asked for by the same five readings, on models and surveys that already exist.
 - **Refitting.** The four replication scores with children resampled and every model refitted, 200 times. Resampling lowers agreement, so the interval is a cautious one. Reading: where its lower end falls below 0.65, the paper says that the pass was not secure.
 - **Race, ethnicity and insurance.** Shares of the four groups by race and ethnicity from a survey-weighted multinomial regression adjusted for age, sex and year, and again with insurance and income; and the fit of two to eight classes and two and three scales within White, Hispanic and Black children and within public and private insurance. Reading: descriptive; if ordinary classes fit better than scales in any stratum, the paper says so.
 - **Other pass marks.** Pass counts at marks from 0.60 to 0.80, from the scores already saved (seen before this entry was written: at 0.75, four classes pass 88 times in 100 and scales 9 to 20).
+
+### 2026-12-25 (UTC), the last checks, results
+
+- **Bunching.** Real children 94. Surveys at or above it, of 50: four classes 50, six 18, eight 42, linked classes 8, three scales 0, four scales 0, linked scales 0, hybrid 1. By the rule fixed above, six, eight and linked classes match and no scale model or hybrid does. This counts against scales, and the paper says so in the abstract, Results and Discussion. Table 3 of the paper, which sets four features side by side with a 5% cutoff, was added after these results were seen.
+- **Realism.** All eight models come close on the simple counts; misses are marked in the supplement.
+- **Refitting.** 95% intervals: Years 0.42 to 0.84, 2025 0.53 to 0.85, ages 6 to 11 0.56 to 0.89, ages 12 to 17 0.59 to 0.89. All four lower ends are below 0.65, so the paper says that the pass was not secure.
+- **Race, ethnicity and insurance.** Scales had a lower BIC than every number of ordinary classes in each of the five strata.
+- **Best fits.** Ten starts for each scale and hybrid model; `reports/tables/final_fits.csv` has every start. Table 2 takes the best. The order of scales and ordinary classes did not change.

@@ -9,20 +9,31 @@
 \resizebox{\textwidth}{!}{\input{generated/table_planned}}
 \\[3pt]
 \begin{minipage}{0.95\linewidth}\footnotesize
-Every survey was sorted by ordinary latent class models, including those simulated from linked classes. The pass mark is an adjusted Rand index of \PassMark. A dash: not run. Four groups under the other designs are in Supplementary Table S35.
+Every survey was sorted by ordinary latent class models, including those simulated from linked classes. The pass mark is an adjusted Rand index of \PassMark. A dash: not run. The other designs are in Supplementary Tables~\ref{S:paths}, \ref{S:k} and \ref{S:eight}.
 \end{minipage}
 \end{table}
 
 \begin{table}[h]
 \centering
-\caption{Fit of scale, hybrid and class models to the 8,891 children of 2016 to 2024, by the Bayesian information criterion (BIC $= -2\log L + p\log n$, for log-likelihood $\log L$, $p$ parameters and $n$ children; lower is better). Models with one to eight classes and one to four scales, with held-out log-likelihood, are in Supplementary Table S14.}
+\caption{Fit of scale, hybrid and class models to the 8,891 children of 2016 to 2024, by the Bayesian information criterion (BIC $= -2\log L + p\log n$, for log-likelihood $\log L$, $p$ parameters and $n$ children; lower is better). Models with one to eight classes and one to four scales, with held-out log-likelihood, are in Supplementary Table~\ref{S:fitall}.}
 \label{tab:fit}
 \small
-\input{generated/table_fit}
+\input{generated/table_fit_best}
 \\[3pt]
-\begin{minipage}{0.8\linewidth}\footnotesize
-Difference: from four scales. The four-scale fits are boundary solutions (one scale is ADHD alone, with a slope at the upper bound); across \RefitFourStarts{} fits their BIC varied by \RefitFourSpread. Hybrids: the children's positions form two or three normal clusters instead of one. Nine to twelve classes fit worse than eight. The linked scales were fitted later from three starts; with those settings the unlinked fits reached 105,084 (three scales) and 104,870 (four).
+\begin{minipage}{0.9\linewidth}\footnotesize
+Each row is the best fit from the number of random starts shown. Difference: from four scales. Hybrids: the children's positions form two or three normal clusters instead of one. Nine to twelve classes fit worse than eight.\\
+$^{a}$ Boundary solution: one slope at the upper limit of 10.
 \end{minipage}
 \end{table}
 
-
+\begin{table}[h]
+\centering
+\caption{Four features of the real children and how often surveys from each generating model (partly shared) show them: BIC chooses eight groups; at eight groups, the two scores across survey years lie at least as far from the model's average as the real ones; the children's positions on two scales bunch together at least as much; and eight classes trail three scales in BIC by at least as much. An asterisk marks a feature the model reproduces, meaning that the real value is not in the outer 5\% of the model's surveys.}
+\label{tab:match}
+\small
+\resizebox{\textwidth}{!}{\input{generated/table_match}}
+\\[3pt]
+\begin{minipage}{0.95\linewidth}\footnotesize
+The features were chosen after the results were known, and the 5\% cutoff was set for the scores and applied to the others. For bunching and BIC gaps, both very high and very low counts are misses. BIC, Bayesian information criterion.
+\end{minipage}
+\end{table}

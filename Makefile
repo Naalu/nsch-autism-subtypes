@@ -81,7 +81,7 @@ overview:
 	$(PY) scripts/make_data_overview.py
 
 paper:
-	cd paper && latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex && latexmk -pdf -interaction=nonstopmode -halt-on-error supplement.tex
+	cd paper && latexmk -pdf -interaction=nonstopmode -halt-on-error supplement.tex && latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
 
 class-paper:
 	cd paper/class && latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex

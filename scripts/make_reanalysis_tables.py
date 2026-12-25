@@ -183,25 +183,25 @@ def main() -> None:
             ("Split-half replication (ARI)", f"{real(split):.2f}", span("classes", split, digits=2), span("scales", split, digits=2)),
             (f"\\quad surveys passing {ARI_PASS}", "pass" if real(split) >= ARI_PASS else "fail", passes("classes"), passes("scales")),
             (f"Groups with the lowest BIC (1 to {top})", str(int(real(lowest))), chosen("classes"), chosen("scales")),
-            (f"BIC drop, {drop_words} groups", whole(real(drop)), span("classes", drop), span("scales", drop)),
-            (f"BIC, {k_words} groups minus scales$^{{a}}$", whole(real(gap)), span("classes", gap), span("scales", gap)),
+            (f"BIC drop, {drop_words} classes", whole(real(drop)), span("classes", drop), span("scales", drop)),
+            (f"BIC, {k_words} classes minus scales$^{{a}}$", whole(real(gap)), span("classes", gap), span("scales", gap)),
         ]
 
     n_all = pd.read_csv(TABLES / "lew2019_outcome_sample_all.csv")["children"].iloc[0]
-    table = HEADER + "\\begin{tabular}{lrrr}\n\\toprule\n & Real children & Surveys from groups & Surveys from scales \\\\\n\\midrule\n"
+    table = HEADER + "\\begin{tabular}{lrrr}\n\\toprule\n & Real children & Surveys from classes & Surveys from scales \\\\\n\\midrule\n"
     table += (
-        f"\\multicolumn{{4}}{{l}}{{\\emph{{Children with at least one adversity ({whole(flow['in the class model'])}), four groups, as published}}}} \\\\\n"
+        f"\\multicolumn{{4}}{{l}}{{\\emph{{Children with at least one adversity ({whole(flow['in the class model'])}), four classes, as published}}}} \\\\\n"
     )
     table += "".join(" & ".join(row) + " \\\\\n" for row in panel("", "four", 7, drop, "three to four"))
     table += "\\midrule\n"
-    table += f"\\multicolumn{{4}}{{l}}{{\\emph{{All children ({whole(n_all)}), five groups$^{{b}}$}}}} \\\\\n"
+    table += f"\\multicolumn{{4}}{{l}}{{\\emph{{All children ({whole(n_all)}), five classes$^{{b}}$}}}} \\\\\n"
     table += "".join(" & ".join(row) + " \\\\\n" for row in panel("_all", "five", 8, "BIC drop, 4 to 5 classes", "four to five"))
     table += "\\bottomrule\n\\end{tabular}\n"
     (GENERATED / "table_reanalysis.tex").write_text(table)
 
     supp = HEADER + "\\begin{tabular}{lrrrr}\n\\toprule\nModel & Parameters & Log-likelihood & BIC & Published BIC \\\\\n\\midrule\n"
     for _, row in fit.iterrows():
-        name = row["model"].replace("classes", "groups").replace("1 groups", "1 group")
+        name = row["model"].replace("1 classes", "1 class")
         published = f"{row['published bic']:,.1f}" if pd.notna(row["published bic"]) else "--"
         supp += f"{name} & {int(row['parameters'])} & {whole(row['log_likelihood'])} & {row['bic']:,.1f} & {published} \\\\\n"
     supp += "\\bottomrule\n\\end{tabular}\n"
