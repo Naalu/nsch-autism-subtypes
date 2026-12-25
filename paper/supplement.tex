@@ -1,4 +1,4 @@
-% Supporting information for "Four groups of co-occurring diagnoses replicate in autistic children, but often also in simulated data without subtypes".
+% Supporting information for "Groups of co-occurring diagnoses in autistic children replicate no better than groups in simulated data without subtypes".
 % Build: `latexmk -pdf supplement.tex` here. Every value comes from a table in ../reports/tables/
 % or from the site data files built from the same results.
 
@@ -27,11 +27,11 @@
 \begin{center}
 {\large\bfseries Supporting information\par}
 \smallskip
-Four groups of co-occurring diagnoses replicate in autistic children, but often also in simulated data without subtypes\\
+Groups of co-occurring diagnoses in autistic children replicate no better than groups in simulated data without subtypes\\
 Chris Reger and Haley Berger
 \end{center}
 
-\noindent As in the paper, \emph{classes} are what a model contains and \emph{groups} are the sorting of children that a fit returns. ARI, adjusted Rand index; BIC, Bayesian information criterion. Generating models are \emph{partly shared} between age bands and survey eras unless stated.
+\noindent As in the paper, \emph{classes} are what a model contains and \emph{groups} are the sorting of children that a fit returns. ADD/ADHD, attention-deficit/hyperactivity disorder; ARI, adjusted Rand index; BIC, Bayesian information criterion; SD, standard deviation; SE, standard error. Generating models are \emph{partly shared} between age bands and survey eras unless stated.
 
 \FloatBarrier
 \section*{S1. The children}
@@ -136,7 +136,7 @@ Both kinds & 18\% & 17\% \\
 \FloatBarrier
 \section*{S2. What was planned and what was added}
 
-The plan was presented on October 13, 2026. Its earliest public record is the repository's first commit, on October 18, which holds the planned checks and the code but no model result; results first appear in the repository on October 19. No dated copy of the plan from before October 18 survives, and it was not registered. Table~\ref{S:decisions} lists every later decision with its date. From December 24 on, each run was preceded by a committed plan with the reading of its result (\texttt{docs/linked-groups-plan.md}, \texttt{docs/reanalysis-plan.md} and \texttt{docs/planned-procedure-plan.md} in the repository), and the plans' logs record every change.
+The plan was presented on October 13, 2026. Its earliest public record is the repository's first commit, on October 18, which holds the planned checks and the code but no model result; results first appear in the repository on October 19. No dated copy of the plan from before October 18 survives, and it was not registered. Table~\ref{S:decisions} lists every later decision with its date. From December 24 on, runs were preceded by a committed plan with the reading of their results, except where the table says otherwise (\texttt{docs/linked-groups-plan.md}, \texttt{docs/reanalysis-plan.md} and \texttt{docs/planned-procedure-plan.md} in the repository), and the plans' logs record every change.
 
 \begin{small}
 \begin{longtable}{p{0.13\linewidth}p{0.55\linewidth}p{0.24\linewidth}}
@@ -153,25 +153,27 @@ Date & Decision & Status \\
 \endfoot
 Oct 13 & Latent class model; BIC for the number of groups; hierarchical clustering as a second method; four agreement tests with a pass mark of 0.65; group label against a count of diagnoses in predicting severity & Planned \\
 Oct 19 & Choosing the number of groups by stability; first comparison with scale models & After BIC chose eight groups and they failed \\
-Oct 28 & Stability rule in its final form; $k$-means in place of hierarchical clustering; held-out likelihood; first simulated checks & After the first results \\
+Oct 28 & Stability rule in its final form; $k$-means in place of hierarchical clustering; held-out likelihood; simulated checks of the clustering code & After the first results \\
 Nov 3 & The four tests on simulated surveys with known structure & After the four tests on the children \\
 Nov 5 & Missed care and emergency visits as further outcomes & Before any model of them \\
 Nov 18 & Hybrids of classes and scales & After the comparison with scales \\
-Dec 2--3 & First round of simulations: models fitted separately by age band and era, further generating models, the bunching score, the stability rule and BIC on simulated surveys & After all results above \\
+Dec 2--3 & First full round of simulations: models fitted separately by age band and era, further generating models, the bunching score, the stability rule and BIC on simulated surveys & After all results above \\
 Dec 24 & Linked diagnoses; published class analyses; refits by sex and with overlapping items merged & Plan committed before the runs of linked diagnoses and published analyses; the refits after \\
 Dec 24 & Partly shared models and cross-validation; the planned procedure on simulated surveys; stability of the linked classes; linked scales; children without autism & Plan and readings committed before the runs \\
 Dec 24 & The hybrid and linked scales as generating models; surveys matching the whole real result & After the first results of the planned procedure \\
 Dec 24 & The stability rule on partly shared surveys; the planned procedure under shared and separate models; BIC gaps under partly shared models & Readings committed before the runs \\
 Dec 24 & How typical the real scores at eight groups are of each model, with its 5\% cutoff & After the surveys had been scored \\
 Dec 25 & The second method and $k$-means on simulated surveys; ten starts for every scale model; bunching and simple counts under partly shared models; refitting the replication scores; race, ethnicity and insurance & Readings committed before the runs \\
-Dec 25 & Pass counts at other marks & Read from scores already saved \\
+Dec 25 & Pass counts at other marks; the distance of the children's four scores from each model's surveys at four groups & Read from scores already saved \\
+Dec 25 & Two more generating models (uneven scales, closer classes); refitting simulated surveys from four classes and three scales; BIC's choice in resamples; left-out children per child; groups fitted within race and insurance; check in mirt & Readings committed before the runs \\
+Dec 25 & Refitting surveys from the other models; fine integration of the scale fits & After the first results of the row above \\
 \end{longtable}
 \end{small}
 
 \FloatBarrier
 \section*{S3. Checks on the real children}
 
-Table~\ref{S:checks} gives every agreement check. With both labelings held fixed, the intervals describe only which children were drawn. The refit intervals also resample the children on both sides of a test and refit both models (200 times). Resampling itself lowers agreement, so these intervals are cautious. All four tests passed together in \RefitAllPass\% of the resamples.
+Table~\ref{S:checks} gives every agreement check. With both labelings held fixed, the intervals describe only which children were drawn. The refit intervals also resample the children on both sides of a test and refit both models (200 times). Resampling itself lowers agreement, so these intervals are cautious; the same was therefore done to simulated surveys (Table 1 of the paper, 20 surveys per model, ten resamples each). All four tests passed together in \RefitAllPass\% of the children's resamples. The agreement with groups from ``ever told'' items, which count a diagnosis the child no longer has, was 0.66. Table~\ref{S:choice} shows how unstable BIC's choice of eight was, and Table~\ref{S:strata} how four groups fitted within one group of children compare with those fitted to all.
 
 \begin{table}[!htbp]
 \centering
@@ -203,6 +205,22 @@ Eight groups: ages 6--11, ages 12--17 & \RealEightYoung, \RealEightOld & \\
 \end{tabular}
 \end{table}
 
+\begin{table}[!htbp]
+\centering
+\caption{The number of groups BIC chose (from 1 to 10, 10 random starts per fit) in parts of the sample and in 100 resamples of the 8,891 children (number: resamples).}
+\label{S:choice}
+\small
+\input{generated/supp_choice}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Four groups fitted only to children of one race and ethnicity or type of insurance, against the groups fitted to all children, on the same children. Groups of fewer than 600 children are not shown. ARI falls with the number of children as well as with real differences.}
+\label{S:strata}
+\small
+\input{generated/supp_strata}
+\end{table}
+
 \emph{The stability rule.} With 50, 100 or 200 bootstrap resamples and a threshold anywhere from 0.7 to 0.8, the stability rule gives four groups on the real children. The rule exactly as it ran inside simulated surveys (50 resamples of 5 starts, stopping after two unstable values) also chooses \InsideRuleK{} groups on the real children.
 
 \emph{The second method.} Average linkage on Jaccard distances and $k$-means (200 starts), cut to four clusters, were compared with the four latent class groups in 20 partly shared surveys each from four classes, eight classes, three scales and the hybrid. Average linkage put at least 93\% of children in one cluster in all \SecondN{} surveys (highest ARI \SecondHighest), so its failure in the real children is a property of the method on these data. $k$-means scored \KmeansFourLow{} to \KmeansFourHigh{} in surveys from four classes and 0.47 to 0.66 in the others.
@@ -220,7 +238,11 @@ Eight groups: ages 6--11, ages 12--17 & \RealEightYoung, \RealEightOld & \\
 \FloatBarrier
 \section*{S4. Generating models and simulated surveys}
 
-\emph{Partly shared models.} Each generating model is fitted to all children (shared), to each of the four cells of age band by survey era alone (separate), or to each cell with a pull toward the shared model (partly shared). For classes, the pull adds to each class 100 children who answer as that class does in the shared model; for scales, it is a penalty on the squared distance of each parameter from its shared value (strength 3 or 10). The strength was chosen by five-fold cross-validation, in which partly shared parameters predicted left-out children best for every model tried (Table~\ref{S:cv}). The hybrid was not cross-validated: its clusters come from the shared fit and the strength of its pull from four scales. Table~\ref{S:fidelity} compares simulated with real children on simple counts.
+\emph{Partly shared models.} Each generating model is fitted to all children (shared), to each of the four cells of age band by survey era alone (separate), or to each cell with a pull toward the shared model (partly shared). For classes, the pull adds to each class 100 children who answer as that class does in the shared model; for scales, it is a penalty on the squared distance of each parameter from its shared value (strength 3 or 10). The strength was chosen by five-fold cross-validation, in which partly shared parameters predicted left-out children best for every model tried (Table~\ref{S:cv}). The hybrid was not cross-validated: its clusters come from the shared fit and the strength of its pull from four scales.
+
+\emph{Uneven scales and closer classes.} For uneven scales we took the partly shared three-scale model, estimated the spread of positions in each cell without assuming a shape, and drew positions from that estimate with a little normal noise (0.2 standard deviations; seven widths from 0.2 to 0.9 were tried). For closer classes we moved the condition rates of the four partly shared classes toward the overall rates, to \CloseShare\% of their fitted distance (eight values from 60\% to 95\% were tried). In both cases the setting is the one whose median bunching score in ten surveys (see below) came nearest the children's \BunchReal. In the 50 surveys used here the median was \FreeBunch{} for uneven scales, the most this construction reached, and \CloseBunch{} for closer classes.
+
+\emph{Simple counts.} Table~\ref{S:fidelity} compares simulated with real children on simple counts.
 
 \begin{table}[!htbp]
 \centering
@@ -238,6 +260,17 @@ Eight groups: ages 6--11, ages 12--17 & \RealEightYoung, \RealEightOld & \\
 \setlength{\tabcolsep}{4pt}
 \resizebox{\textwidth}{!}{\input{generated/supp_fidelity}}
 \end{table}
+
+\begin{landscape}
+\begin{table}[!htbp]
+\centering
+\caption{Scores on the four tests at four groups in 100 surveys from each generating model, and the number of surveys, of 100, whose four scores lie at least as far from the model's average as the children's (Mahalanobis distance), by how the generating model was fitted. Under 5 means that the children's scores are untypical of the model. A dash: not run.}
+\label{S:scores}
+\small
+\setlength{\tabcolsep}{4pt}
+\resizebox{\linewidth}{!}{\input{generated/supp_four_scores}}
+\end{table}
+\end{landscape}
 
 \begin{table}[!htbp]
 \centering
@@ -278,13 +311,13 @@ Eight groups: ages 6--11, ages 12--17 & \RealEightYoung, \RealEightOld & \\
 
 \begin{table}[!htbp]
 \centering
-\caption{BIC of four and of eight classes minus that of three scales, in 20 surveys from each generating model: lowest to highest survey and, in parentheses, the number at or above the real children's gap. Positive favors scales. Class models from 10 random starts and scales from one, for the surveys and for the real children, so the real gaps differ slightly from those in Table 2 of the paper. Three scales are used because no slope reaches the limit.}
+\caption{BIC of four and of eight classes minus that of three scales, in 50 surveys from each generating model: lowest to highest survey and, in parentheses, the number at or above the real children's gap. Positive favors scales. Class models from 10 random starts and scales from one, for the surveys and for the real children, so the real gaps differ slightly from those in Table 2 of the paper. Three scales are used because no slope reaches the limit.}
 \label{S:gaps}
 \small
 \input{generated/supp_gaps}
 \end{table}
 
-\emph{Bunching.} Classes would make children's positions on the scales gather at a few places. Holding the item parameters of a two-scale model fixed, we estimated the spread of positions without assuming a shape (Laird, 1978; Lindsay, 1983) on a $41\times41$ grid. The bunching score is the log-likelihood this gains over a normal spread, and it is read only against simulated surveys (Table~\ref{S:bunching}). In surveys from three scales, four scales and linked scales, no survey bunched as much as the real children, and \BunchHybrid{} of 50 from the hybrid did; surveys from four classes always bunched more; six, eight and linked classes covered the real score.
+\emph{Bunching.} Classes would make children's positions on the scales gather at a few places. Holding the item parameters of a two-scale model fixed, we estimated the spread of positions without assuming a shape (Laird, 1978; Lindsay, 1983) on a $41\times41$ grid. The bunching score is the log-likelihood this gains over a normal spread, and it is read only against simulated surveys (Table~\ref{S:bunching}). No survey from three, four or linked scales with a normal spread bunched as much as the real children, and \BunchHybrid{} of 50 from the hybrid did; surveys from four classes always bunched more. Uneven scales (\BunchFreeS{} of 50 as much or more), closer classes (\BunchClose), six (\BunchSix), eight (\BunchEight) and linked classes (\BunchLinked) covered the real score.
 
 \begin{table}[!htbp]
 \centering
@@ -294,19 +327,29 @@ Eight groups: ages 6--11, ages 12--17 & \RealEightYoung, \RealEightOld & \\
 \input{generated/supp_bunching}
 \end{table}
 
-\emph{An earlier round.} A first round of simulations, on December 2 and 3, used separate models throughout, and some generating models that are not in the paper: four classes moved closer together or the hybrid's clusters moved further apart until their bunching matched the children's, and a copy of the children's own spread on four scales, blurred. With four groups held fixed, surveys from the four classes moved 10\% closer passed the four tests \PassTuned{} times in 100 and the blurred copy \PassBlurredCopy{} times; the stability rule followed by the tests gave the real result in \ChoseFourPassTuned{} and \ChoseFourPassBlurredCopy{} of 100. These runs led to the same conclusion about four groups. Their tables, figures and code are in the repository (\texttt{reports/tables}, steps 15 to 26).
+\emph{An earlier round.} A first round of simulations, on December 2 and 3, used separate models throughout. Tables~\ref{S:scores} to \ref{S:eight} give its results for the models of the paper. It also held two models of the same kind as the uneven scales and closer classes. With four groups held fixed, surveys from four classes moved 10\% closer passed the four tests \PassTuned{} times in 100, and surveys from a smoothed copy of the children's own spread on four scales \PassBlurredCopy{} times. On the path through the stability rule, which must also choose four, the closer classes gave the real result in \ChoseFourPassTuned{} of 100 surveys and the smoothed copy in \ChoseFourPassBlurredCopy, so on that path this round favored classes. Under the main design the same comparison gives \RuleClose{} against \RuleFreeS{} of 50 (Table~\ref{S:paths}). BIC, however, chose four groups in every survey from closer classes under the main design, against eight in the children. Tables, figures and code of the first round are in the repository.
 
 \FloatBarrier
 \section*{S5. Fit}
 
-Table 2 of the paper gives the best of ten random starts for scales and hybrids and of 20 for classes. The four-scale fits all have the ADHD slope at the limit of 10, and their BIC varied by \BestSpreadFourS{} over the ten starts; a finer grid or a limit of 20 changed it by less than 20. The BIC of the hybrid of four scales varied by \BestSpreadHybrid{} over its starts, against a lead of \BestGapHybrid{} over four scales. In the hybrid fit that generated the simulated surveys, the second cluster held 12\% of the children, almost none of them with ADHD or a developmental, speech or learning diagnosis.
+\emph{Integration.} The likelihood of a scale model is an integral over children's positions. Fits use Gauss-Hermite grids of 15, 11 and 7 points per scale for two, three and four scales. Checked against 65,536 quasi-random positions, these grids overstate the log-likelihood by about \GridThree{} units for three scales and \GridFour{} for four, where one slope is at its limit of 10. Table 2 of the paper, Table~\ref{S:classfits} and Table~\ref{S:heldout} therefore use the fine integration. Tables~\ref{S:cells} to \ref{S:merged} and the simulated surveys use the fitting grids; the overstatement, at most about 60 BIC units, is small against the gaps shown there and applies alike to real and simulated surveys. The four-scale fits varied by \BestSpreadFourS{} BIC units over ten starts and the hybrid by \BestSpreadHybrid{} over \HybridStarts. In the hybrid that generated the simulated surveys, the second cluster held 12\% of the children, almost none of them with ADHD or a developmental, speech or learning diagnosis. In the four-scale model the ADHD scale also carries depression and anxiety (slopes 1.5 and 1.2); it is close to treating ADHD as an observed yes or no, so we use three scales as the main point of comparison.
+
+\emph{Check in other software.} The R package mirt (version 1.49) gave a log-likelihood of $-$52,402.5 for two scales, against $-$52,403.2 from our code. For three scales it gave $-$52,234.0 to $-$52,235.8 from six random starts, against $-$52,233.6 to $-$52,236.0 for ours, finely integrated.
 
 \begin{table}[!htbp]
 \centering
-\caption{Latent class models with one to eight classes and latent trait models with one to four scales: parameters, BIC on the 8,891 children of 2016 to 2024, and held-out log-likelihood, for models fit on 2016 to 2021 and scored on the 4,316 children of 2022 to 2024, and fit on 2016 to 2024 and scored on the 1,505 children of 2025. Behind best: log-likelihood units behind four scales, with a standard error from per-child differences. Nine to twelve classes had a higher BIC than eight. BIC here is from the fits used for held-out scoring, which for scales can differ by a few units from the best fits in Table 2 of the paper.}
-\label{S:fitall}
+\caption{Latent class models with one to eight classes and scale models with one to four scales, fitted to the 8,891 children. Nine to twelve classes had a higher BIC than eight.}
+\label{S:classfits}
 \small
-\resizebox{\textwidth}{!}{\input{generated/supp_fit_all}}
+\input{generated/supp_class_fits}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Log-likelihood on children a model was not fitted to, and its difference from three and from four scales with a standard error from per-child differences; positive favors the model named. Partly shared: five-fold cross-validation of the models that generated the surveys. The other two: one model for all children, fitted to 2016 to 2021 and scored on 2022 to 2024, and fitted to 2016 to 2024 and scored on 2025. A difference of one unit means that the model gives the children's answers, taken together, 2.7 times the probability.}
+\label{S:heldout}
+\small
+\input{generated/supp_heldout}
 \end{table}
 
 \begin{table}[!htbp]
@@ -345,15 +388,15 @@ Table 2 of the paper gives the best of ten random starts for scales and hybrids 
 \FloatBarrier
 \section*{S6. Linked diagnoses}
 
-Inside class $k$, the $m$ diagnoses of the block have probability proportional to $\exp(\sum_j a_{kj}x_j+\sum_{i<j} b_{ij}x_ix_j)$. The link terms $b_{ij}$ are the same in every class, or at every position on the scales, and add $m(m-1)/2$ parameters; the other diagnoses stay independent. Class fits are by expectation-maximization with a Newton step for the block, from 20 random starts of which the best five run to convergence. One to ten classes were fitted with each block (Table~\ref{S:linkedfits}); four classes with the block of eight had the lowest BIC. They sorted the children differently from the paper's four groups (ARI \LinkedAgree), and one was a small class (5\%) with intellectual disability and often epilepsy, cerebral palsy, Down syndrome or sensory problems (Table~\ref{S:linkedprofiles}). In 20 surveys from linked classes (one model for all children), linked classes always had a lower BIC than three and four scales; in 20 each from three scales, four scales and the hybrid, never.
+Inside class $k$, the $m$ diagnoses of the block have probability proportional to $\exp(\sum_j a_{kj}x_j+\sum_{i<j} b_{ij}x_ix_j)$. The link terms $b_{ij}$ are the same in every class, or at every position on the scales, and add $m(m-1)/2$ parameters; the other diagnoses stay independent. Class fits are by expectation-maximization with a Newton step for the block, from 20 random starts of which the best five run to convergence. One to ten classes were fitted with this block of eight and with a block of the four developmental items alone (Table~\ref{S:linkedfits}); four classes with the block of eight had the lowest BIC. They sorted the children differently from the paper's four groups (ARI \LinkedAgree), and one was a small class (5\%) with intellectual disability and often epilepsy, cerebral palsy, Down syndrome or sensory problems (Table~\ref{S:linkedprofiles}). In 20 surveys from linked classes (one model for all children), linked classes always had a lower BIC than three and four scales; in 20 each from three scales, four scales and the hybrid, never.
 
-\emph{Stability.} We ran 100 random starts of the best linked model (four classes, eight linked diagnoses) on the real children. \StartsAtBest{} reached the best fit, but another solution only \StartsSecondBic{} BIC units away sorted the children differently (ARI \StartsSecondAri). With lighter settings, chosen for computing time after the real children had been run with heavier ones (10 starts, 10 bootstrap resamples), we then computed the bootstrap Jaccard similarity of each class and the four replication tests on the real children and on 30 surveys each from linked classes and from three scales (Table~\ref{S:stability}). The least stable class had a mean Jaccard of \JacRealLow{} in the real children, \JacOwnLow{} to \JacOwnHigh{} in surveys that contained linked classes and \JacScalesLow{} to \JacScalesHigh{} in surveys from three scales. On three of the four tests the real replication scores lay below the whole range of both kinds of survey, so they speak against both generating models; only the Jaccard separates the two, and it rests on few resamples. Under separate models the ranges were wider and covered the real scores on some tests (repository, step 39), so this rests on the partly shared design.
+\emph{Stability.} We ran 100 random starts of the best linked model (four classes, eight linked diagnoses) on the real children. \StartsAtBest{} reached the best fit, but another solution only \StartsSecondBic{} BIC units away sorted the children differently (ARI \StartsSecondAri). With lighter settings, chosen for computing time after the real children had been run with heavier ones (10 starts, 10 bootstrap resamples), we then computed the bootstrap Jaccard similarity of each class and the four replication tests on the real children and on 30 surveys each from linked classes and from three scales (Table~\ref{S:stability}). The least stable class had a mean Jaccard of \JacRealLow{} in the real children, \JacOwnLow{} to \JacOwnHigh{} in surveys that contained linked classes and \JacScalesLow{} to \JacScalesHigh{} in surveys from three scales. The real value lies inside the range of surveys from scales and outside that of surveys from linked classes, though it rests on few resamples. On three of the four tests the real replication scores lay below the whole range of both kinds of survey, so they speak against both. With separate models the ranges were wider and covered the real scores on some tests.
 
-\emph{Scales with the same links.} Three scales with the same block had a BIC \LinkedScalesLead{} lower than the linked classes and led by \LinkedScalesThreeLate{} log-likelihood units (SE \LinkedScalesThreeLateSE) on the 2022 to 2024 children and \LinkedScalesThreeNew{} (\LinkedScalesThreeNewSE) on the 2025 children, short of the margin of two standard errors on both sets that was fixed for a clear preference (Table~\ref{S:equal}).
+\emph{Scales with the same links.} Three scales with the same block led linked classes on every set of left-out children (Table~\ref{S:heldout}).
 
 \begin{table}[!htbp]
 \centering
-\caption{Latent class models with linked diagnoses, fitted to the 8,891 children of 2016 to 2024. Four linked: developmental delay, speech or language disorder, learning disability and intellectual disability. Eight linked: those and anxiety, depression, ADHD and behavior or conduct problems. Behind four scales: BIC minus that of the four-scale fit from the first start (104,877).}
+\caption{Latent class models with linked diagnoses, fitted to the 8,891 children of 2016 to 2024. Four linked: developmental delay, speech or language disorder, learning disability and intellectual disability. Eight linked: those and anxiety, depression, ADHD and behavior or conduct problems.}
 \label{S:linkedfits}
 \small
 \input{generated/supp_linked_fits}
@@ -375,13 +418,6 @@ Inside class $k$, the $m$ diagnoses of the block have probability proportional t
 \input{generated/table_stability}
 \end{table}
 
-\begin{table}[!htbp]
-\centering
-\caption{Classes and scales given the same freedom to link eight diagnoses: BIC on the 8,891 children of 2016 to 2024, and the lead in held-out log-likelihood over the linked classes, with a standard error (SE) from per-child differences (models fit on 2016 to 2021 and scored on 2022 to 2024, and fit on 2016 to 2024 and scored on 2025). Scale models here are the best of three starts.}
-\label{S:equal}
-\small
-\input{generated/supp_equal}
-\end{table}
 
 \FloatBarrier
 \section*{S7. Changing which children are included}
@@ -401,13 +437,13 @@ We took from the same files children aged 6 to 17 with current ADHD or developme
 
 The plan for this part (\texttt{docs/reanalysis-plan.md} in the repository) was committed on December 24, 2026, before any of these analyses were run, and every later change is logged in it with its date and reason. The public files themselves were already in use for the main analysis. It fixed the tolerances for reproducing a paper (sample within 1\%, every group share within 2 percentage points), the simulations, and the wording of the outcome. Three papers were named in it. Their authors were not contacted.
 
-For a reproduced paper we fitted latent trait models with one to three scales to the same children and simulated surveys from the published number of groups and from the scale model with the lowest BIC (100 of each; BIC on 50). On each survey we recorded a split-half replication test of our own (two random halves, pass mark \PassMark) and the BIC comparisons. The group label was compared with a count by cross-validated log loss, adjusted for the paper's covariates.
+For a reproduced paper we fitted latent trait models with one to three scales to the same children and simulated 100 surveys from a class model with the published number of classes and 100 from the scale model with the lowest BIC. On each survey we recorded a split-half replication test of our own (two random halves, pass mark \PassMark) and the BIC comparisons. The group label was compared with a count by cross-validated log loss, adjusted for the paper's covariates.
 
-\emph{Lew and Xian (2019).} They fitted latent classes to nine adverse childhood experiences among the \LewChildren{} children aged 6 to 17 in the 2016 survey who had at least one, and chose four groups. The plan first assumed that the class model used only children with all nine items answered, which gave \LewFirstChildren{} children against the published \LewChildren, so the first attempt failed the rule. The paper's own counts show that children with some items blank were kept and only those with all nine blank left out; with that sample, logged before it was run and with the tolerances unchanged, the sample and all four group sizes matched exactly. \LewWithBlanks{} of the \LewChildren{} children have some items blank; both kinds of model score a child on the items answered. Table~\ref{S:lewfit} gives every model's fit. With 100 random starts our BIC equals the published value at one to four, six and seven groups and is lower at five. Two slopes of the \LewScaleDims-scale model sit at the bound of 10 used throughout. The simulated children have every item answered. The models were fitted to children with at least one adversity without conditioning on that cut, and simulated children with none were redrawn, so on this sample the simulated surveys only approximate the fitted models; the comparison on all children has no cut. Class models on simulated surveys had 20 random starts and the scale model the best of 3. The label and the count were compared among the \LewOutcomeChildren{} children with the outcome and all thirteen of the paper's covariates answered, unweighted; the paper's own regressions were survey-weighted and used children with no adversity as the reference group. The comparison on all \LewAllChildren{} children (everyone except the 462 with all nine items blank) was added to the plan, with its date, after the results on the paper's sample were seen: class models with one to eight groups, the same three scale models, and \LewAllSurveysGroups{} simulated surveys from five groups and from three scales with no cut. On the real children BIC was lowest at \LewAllBestGroups{} groups among group models, as in \LewAllSixChosenScales{} of the \LewAllSurveysScales{} surveys from scales and none of those from groups, where it was always lowest at five. The label there has five levels, with no adversity as the reference, and the count runs from 0 to 9.
+\emph{Lew and Xian (2019).} They fitted latent classes to nine adverse childhood experiences among the \LewChildren{} children aged 6 to 17 in the 2016 survey who had at least one, and chose four groups. The plan first assumed that the class model used only children with all nine items answered, which gave \LewFirstChildren{} children against the published \LewChildren, so the first attempt failed the rule. The paper's own counts show that children with some items blank were kept and only those with all nine blank left out; with that sample, logged before it was run and with the tolerances unchanged, the sample and all four group sizes matched exactly. \LewWithBlanks{} of the \LewChildren{} children have some items blank; both kinds of model score a child on the items answered. Table~\ref{S:lewfit} gives every model's fit. With 100 random starts our BIC equals the published value at one to four, six and seven groups and is lower at five. Two slopes of the \LewScaleDims-scale model sit at the bound of 10 used throughout. The simulated children have every item answered. The models were fitted to children with at least one adversity without conditioning on that cut, and simulated children with none were redrawn, so on this sample the simulated surveys only approximate the fitted models; the comparison on all children has no cut. Class models on simulated surveys had 20 random starts and the scale model the best of 3. The label and the count were compared among the \LewOutcomeChildren{} children with the outcome and all thirteen of the paper's covariates answered, unweighted; the paper's own regressions were survey-weighted and used children with no adversity as the reference group. The comparison on all \LewAllChildren{} children (everyone except the 462 with all nine items blank) was added to the plan, with its date, after the results on the paper's sample were seen: models with one to eight classes, the same three scale models, and \LewAllSurveysGroups{} simulated surveys each from five classes and from three scales with no cut. On the real children BIC was lowest at \LewAllBestGroups{} classes, as in \LewAllSixChosenScales{} of the \LewAllSurveysScales{} surveys from scales and none of those from classes, where it was always lowest at five. The label there has five levels, with no adversity as the reference, and the count runs from 0 to 9.
 
-Split-half replication of the four groups scored \LewSplitReal{} on the real children (Table~\ref{S:lew}) and passed in all \LewSurveys{} surveys simulated from the four groups and in \LewSplitPassScales{} of \LewSurveys{} simulated from \LewScaleDims{} scales. On this sample four groups beat the best scale model on the real children, by \LewGapReal, and on every scored survey of either kind (by \LewGapLowGroups{} to \LewGapHighGroups{} from groups and \LewGapLowScales{} to \LewGapHighScales{} from scales), so BIC favored groups whichever model was true and the real gap lay between the two ranges. The BIC drop from three to four groups was that of surveys from scales (Table~\ref{S:lew}).
+Split-half replication of the four groups scored \LewSplitReal{} on the real children (Table~\ref{S:lew}) and passed in all \LewSurveys{} surveys simulated from four classes and in \LewSplitPassScales{} of \LewSurveys{} simulated from \LewScaleDims{} scales. On this sample four classes beat the best scale model on the real children, by \LewGapReal, and on every scored survey of either kind (by \LewGapLowGroups{} to \LewGapHighGroups{} from classes and \LewGapLowScales{} to \LewGapHighScales{} from scales), so BIC favored classes whichever model was true and the real gap lay between the two ranges. The BIC drop from three to four groups was that of surveys from scales (Table~\ref{S:lew}).
 
-In an analysis of all \LewAllChildren{} children, added after this result was seen, five groups (the paper's four and its group with no adversity) won on all \LewAllSurveysGroups{} surveys simulated from five groups, by \LewAllWinLowGroups{} to \LewAllWinHighGroups, and \LewScaleDims{} scales on all \LewAllSurveysScales{} from scales, by \LewAllWinLowScales{} to \LewAllWinHighScales. On the real children scales won by \LewAllGapFive, again between the two ranges. The group label predicted the paper's two outcomes \LewLabelWorseAny\% and \LewLabelWorseBoth\% worse than a count of adversities.
+In an analysis of all \LewAllChildren{} children, added after this result was seen, five classes (the paper's four and a class with no adversity) won on all \LewAllSurveysGroups{} surveys simulated from five classes, by \LewAllWinLowGroups{} to \LewAllWinHighGroups, and \LewScaleDims{} scales on all \LewAllSurveysScales{} from scales, by \LewAllWinLowScales{} to \LewAllWinHighScales. On the real children scales won by \LewAllGapFive, again between the two ranges. The group label predicted the paper's two outcomes \LewLabelWorseAny\% and \LewLabelWorseBoth\% worse than a count of adversities.
 
 \begin{table}[!htbp]
 \centering
@@ -423,6 +459,7 @@ In an analysis of all \LewAllChildren{} children, added after this result was se
 \label{S:lew}
 \small
 \input{generated/table_reanalysis}
+\\[2pt]\begin{minipage}{0.9\linewidth}\footnotesize $^{a}$ Negative favors classes. $^{b}$ The paper's four and a class with no adversity.\end{minipage}
 \end{table}
 
 \emph{Two analyses that could not be completed.} He et al. (2026; doi:10.1002/gps3.70048) reported four groups from nine diagnoses in the 2023 survey. Our sample was \HeOverPercent\% larger than theirs and the group shares differed by more than the tolerance (\HeShares\% against \HePublishedShares\%), so by our rule it was not reproduced and was not analyzed further; the difference may lie in our reading of their sample or model. Krishnan and Orsmond (2025; doi:10.1007/s10803-025-07104-3) reported three groups from twelve adversity items; one item is absent from the public files as re-released in 2025, so the analysis cannot be rerun from them. Neither is a finding about those papers.
@@ -454,8 +491,8 @@ Item & Recommendation (shortened) & Where \\
 8 & Sources of data and measurement & Methods, Data and sample \\
 9 & Efforts to address bias & Methods, Data and sample (blanks); Replication tests; Simulated surveys; Limitations \\
 10 & Study size & Methods, Data and sample; Table~\ref{S:years} \\
-11 & Quantitative variables & Methods, Data and sample; Outcome \\
-12a--b & Statistical methods; subgroups & Methods, Latent class model to Outcome; Sections S3 to S6 \\
+11 & Quantitative variables & Methods, Data and sample; Model comparison \\
+12a--b & Statistical methods; subgroups & Methods, Latent class model to Model comparison; Sections S3 to S6 \\
 12c & Missing data & Methods, Data and sample; Table~\ref{S:dropped} \\
 12d & Sampling strategy & Methods, Latent class model (weights and design); Limitations \\
 12e & Sensitivity analyses & Tables~\ref{S:checks}, \ref{S:marks}, \ref{S:paths}, \ref{S:cells} to \ref{S:merged} \\

@@ -1507,6 +1507,606 @@ eight_groups,49,8,chosen by BIC,Years,0.7626,shared
 eight_groups,49,8,chosen by BIC,2025,0.7049,shared
 eight_groups,49,8,chosen by BIC,Ages 6 to 11,0.9162,shared
 eight_groups,49,8,chosen by BIC,Ages 12 to 17,0.9194,shared
+four_close,0,8,eight,Years,0.4844,partly
+four_close,0,8,eight,2025,0.5448,partly
+four_close,0,8,eight,Ages 6 to 11,0.6846,partly
+four_close,0,8,eight,Ages 12 to 17,0.5873,partly
+four_close,0,4,chosen by BIC,Years,0.7992,partly
+four_close,0,4,chosen by BIC,2025,0.6613,partly
+four_close,0,4,chosen by BIC,Ages 6 to 11,0.8424,partly
+four_close,0,4,chosen by BIC,Ages 12 to 17,0.8489,partly
+four_close,0,4,generating,Years,0.7992,partly
+four_close,0,4,generating,2025,0.6613,partly
+four_close,0,4,generating,Ages 6 to 11,0.8424,partly
+four_close,0,4,generating,Ages 12 to 17,0.8489,partly
+four_close,1,8,eight,Years,0.7185,partly
+four_close,1,8,eight,2025,0.5519,partly
+four_close,1,8,eight,Ages 6 to 11,0.6688,partly
+four_close,1,8,eight,Ages 12 to 17,0.5974,partly
+four_close,1,4,chosen by BIC,Years,0.7759,partly
+four_close,1,4,chosen by BIC,2025,0.7445,partly
+four_close,1,4,chosen by BIC,Ages 6 to 11,0.8337,partly
+four_close,1,4,chosen by BIC,Ages 12 to 17,0.8428,partly
+four_close,1,4,generating,Years,0.7759,partly
+four_close,1,4,generating,2025,0.7445,partly
+four_close,1,4,generating,Ages 6 to 11,0.8337,partly
+four_close,1,4,generating,Ages 12 to 17,0.8428,partly
+four_close,2,8,eight,Years,0.5523,partly
+four_close,2,8,eight,2025,0.4399,partly
+four_close,2,8,eight,Ages 6 to 11,0.46,partly
+four_close,2,8,eight,Ages 12 to 17,0.6715,partly
+four_close,2,4,chosen by BIC,Years,0.7465,partly
+four_close,2,4,chosen by BIC,2025,0.6661,partly
+four_close,2,4,chosen by BIC,Ages 6 to 11,0.781,partly
+four_close,2,4,chosen by BIC,Ages 12 to 17,0.8851,partly
+four_close,2,4,generating,Years,0.7465,partly
+four_close,2,4,generating,2025,0.6661,partly
+four_close,2,4,generating,Ages 6 to 11,0.781,partly
+four_close,2,4,generating,Ages 12 to 17,0.8851,partly
+four_close,3,8,eight,Years,0.5246,partly
+four_close,3,8,eight,2025,0.5697,partly
+four_close,3,8,eight,Ages 6 to 11,0.4922,partly
+four_close,3,8,eight,Ages 12 to 17,0.5662,partly
+four_close,3,4,chosen by BIC,Years,0.7275,partly
+four_close,3,4,chosen by BIC,2025,0.7438,partly
+four_close,3,4,chosen by BIC,Ages 6 to 11,0.7542,partly
+four_close,3,4,chosen by BIC,Ages 12 to 17,0.7704,partly
+four_close,3,4,generating,Years,0.7275,partly
+four_close,3,4,generating,2025,0.7438,partly
+four_close,3,4,generating,Ages 6 to 11,0.7542,partly
+four_close,3,4,generating,Ages 12 to 17,0.7704,partly
+four_close,4,8,eight,Years,0.5407,partly
+four_close,4,8,eight,2025,0.4932,partly
+four_close,4,8,eight,Ages 6 to 11,0.4819,partly
+four_close,4,8,eight,Ages 12 to 17,0.6077,partly
+four_close,4,4,chosen by BIC,Years,0.6617,partly
+four_close,4,4,chosen by BIC,2025,0.73,partly
+four_close,4,4,chosen by BIC,Ages 6 to 11,0.8437,partly
+four_close,4,4,chosen by BIC,Ages 12 to 17,0.8878,partly
+four_close,4,4,generating,Years,0.6617,partly
+four_close,4,4,generating,2025,0.73,partly
+four_close,4,4,generating,Ages 6 to 11,0.8437,partly
+four_close,4,4,generating,Ages 12 to 17,0.8878,partly
+four_close,5,8,eight,Years,0.4746,partly
+four_close,5,8,eight,2025,0.4927,partly
+four_close,5,8,eight,Ages 6 to 11,0.7543,partly
+four_close,5,8,eight,Ages 12 to 17,0.5908,partly
+four_close,5,4,chosen by BIC,Years,0.7589,partly
+four_close,5,4,chosen by BIC,2025,0.7585,partly
+four_close,5,4,chosen by BIC,Ages 6 to 11,0.7967,partly
+four_close,5,4,chosen by BIC,Ages 12 to 17,0.8805,partly
+four_close,5,4,generating,Years,0.7589,partly
+four_close,5,4,generating,2025,0.7585,partly
+four_close,5,4,generating,Ages 6 to 11,0.7967,partly
+four_close,5,4,generating,Ages 12 to 17,0.8805,partly
+four_close,6,8,eight,Years,0.4323,partly
+four_close,6,8,eight,2025,0.5531,partly
+four_close,6,8,eight,Ages 6 to 11,0.3803,partly
+four_close,6,8,eight,Ages 12 to 17,0.5889,partly
+four_close,6,4,chosen by BIC,Years,0.678,partly
+four_close,6,4,chosen by BIC,2025,0.6799,partly
+four_close,6,4,chosen by BIC,Ages 6 to 11,0.8508,partly
+four_close,6,4,chosen by BIC,Ages 12 to 17,0.8367,partly
+four_close,6,4,generating,Years,0.678,partly
+four_close,6,4,generating,2025,0.6799,partly
+four_close,6,4,generating,Ages 6 to 11,0.8508,partly
+four_close,6,4,generating,Ages 12 to 17,0.8367,partly
+four_close,7,8,eight,Years,0.5271,partly
+four_close,7,8,eight,2025,0.5203,partly
+four_close,7,8,eight,Ages 6 to 11,0.439,partly
+four_close,7,8,eight,Ages 12 to 17,0.6095,partly
+four_close,7,4,chosen by BIC,Years,0.8044,partly
+four_close,7,4,chosen by BIC,2025,0.6707,partly
+four_close,7,4,chosen by BIC,Ages 6 to 11,0.7826,partly
+four_close,7,4,chosen by BIC,Ages 12 to 17,0.8699,partly
+four_close,7,4,generating,Years,0.8044,partly
+four_close,7,4,generating,2025,0.6707,partly
+four_close,7,4,generating,Ages 6 to 11,0.7826,partly
+four_close,7,4,generating,Ages 12 to 17,0.8699,partly
+four_close,8,8,eight,Years,0.5045,partly
+four_close,8,8,eight,2025,0.5931,partly
+four_close,8,8,eight,Ages 6 to 11,0.6034,partly
+four_close,8,8,eight,Ages 12 to 17,0.6778,partly
+four_close,8,4,chosen by BIC,Years,0.6866,partly
+four_close,8,4,chosen by BIC,2025,0.7116,partly
+four_close,8,4,chosen by BIC,Ages 6 to 11,0.7974,partly
+four_close,8,4,chosen by BIC,Ages 12 to 17,0.9328,partly
+four_close,8,4,generating,Years,0.6866,partly
+four_close,8,4,generating,2025,0.7116,partly
+four_close,8,4,generating,Ages 6 to 11,0.7974,partly
+four_close,8,4,generating,Ages 12 to 17,0.9328,partly
+four_close,9,8,eight,Years,0.5426,partly
+four_close,9,8,eight,2025,0.4354,partly
+four_close,9,8,eight,Ages 6 to 11,0.4308,partly
+four_close,9,8,eight,Ages 12 to 17,0.5505,partly
+four_close,9,4,chosen by BIC,Years,0.7447,partly
+four_close,9,4,chosen by BIC,2025,0.8036,partly
+four_close,9,4,chosen by BIC,Ages 6 to 11,0.8527,partly
+four_close,9,4,chosen by BIC,Ages 12 to 17,0.8363,partly
+four_close,9,4,generating,Years,0.7447,partly
+four_close,9,4,generating,2025,0.8036,partly
+four_close,9,4,generating,Ages 6 to 11,0.8527,partly
+four_close,9,4,generating,Ages 12 to 17,0.8363,partly
+four_close,10,8,eight,Years,0.5685,partly
+four_close,10,8,eight,2025,0.4712,partly
+four_close,10,8,eight,Ages 6 to 11,0.6378,partly
+four_close,10,8,eight,Ages 12 to 17,0.784,partly
+four_close,10,4,chosen by BIC,Years,0.7331,partly
+four_close,10,4,chosen by BIC,2025,0.6845,partly
+four_close,10,4,chosen by BIC,Ages 6 to 11,0.8779,partly
+four_close,10,4,chosen by BIC,Ages 12 to 17,0.8672,partly
+four_close,10,4,generating,Years,0.7331,partly
+four_close,10,4,generating,2025,0.6845,partly
+four_close,10,4,generating,Ages 6 to 11,0.8779,partly
+four_close,10,4,generating,Ages 12 to 17,0.8672,partly
+four_close,11,8,eight,Years,0.4995,partly
+four_close,11,8,eight,2025,0.5391,partly
+four_close,11,8,eight,Ages 6 to 11,0.5768,partly
+four_close,11,8,eight,Ages 12 to 17,0.5515,partly
+four_close,11,4,chosen by BIC,Years,0.6235,partly
+four_close,11,4,chosen by BIC,2025,0.6809,partly
+four_close,11,4,chosen by BIC,Ages 6 to 11,0.7926,partly
+four_close,11,4,chosen by BIC,Ages 12 to 17,0.8238,partly
+four_close,11,4,generating,Years,0.6235,partly
+four_close,11,4,generating,2025,0.6809,partly
+four_close,11,4,generating,Ages 6 to 11,0.7926,partly
+four_close,11,4,generating,Ages 12 to 17,0.8238,partly
+four_close,12,8,eight,Years,0.6176,partly
+four_close,12,8,eight,2025,0.5086,partly
+four_close,12,8,eight,Ages 6 to 11,0.7838,partly
+four_close,12,8,eight,Ages 12 to 17,0.6909,partly
+four_close,12,4,chosen by BIC,Years,0.7223,partly
+four_close,12,4,chosen by BIC,2025,0.6239,partly
+four_close,12,4,chosen by BIC,Ages 6 to 11,0.8568,partly
+four_close,12,4,chosen by BIC,Ages 12 to 17,0.8835,partly
+four_close,12,4,generating,Years,0.7223,partly
+four_close,12,4,generating,2025,0.6239,partly
+four_close,12,4,generating,Ages 6 to 11,0.8568,partly
+four_close,12,4,generating,Ages 12 to 17,0.8835,partly
+four_close,13,8,eight,Years,0.4398,partly
+four_close,13,8,eight,2025,0.4427,partly
+four_close,13,8,eight,Ages 6 to 11,0.4487,partly
+four_close,13,8,eight,Ages 12 to 17,0.6764,partly
+four_close,13,4,chosen by BIC,Years,0.7893,partly
+four_close,13,4,chosen by BIC,2025,0.7274,partly
+four_close,13,4,chosen by BIC,Ages 6 to 11,0.9302,partly
+four_close,13,4,chosen by BIC,Ages 12 to 17,0.861,partly
+four_close,13,4,generating,Years,0.7893,partly
+four_close,13,4,generating,2025,0.7274,partly
+four_close,13,4,generating,Ages 6 to 11,0.9302,partly
+four_close,13,4,generating,Ages 12 to 17,0.861,partly
+four_close,14,8,eight,Years,0.4399,partly
+four_close,14,8,eight,2025,0.5324,partly
+four_close,14,8,eight,Ages 6 to 11,0.6942,partly
+four_close,14,8,eight,Ages 12 to 17,0.7349,partly
+four_close,14,4,chosen by BIC,Years,0.6304,partly
+four_close,14,4,chosen by BIC,2025,0.7514,partly
+four_close,14,4,chosen by BIC,Ages 6 to 11,0.7716,partly
+four_close,14,4,chosen by BIC,Ages 12 to 17,0.8577,partly
+four_close,14,4,generating,Years,0.6304,partly
+four_close,14,4,generating,2025,0.7514,partly
+four_close,14,4,generating,Ages 6 to 11,0.7716,partly
+four_close,14,4,generating,Ages 12 to 17,0.8577,partly
+four_close,15,8,eight,Years,0.5315,partly
+four_close,15,8,eight,2025,0.4503,partly
+four_close,15,8,eight,Ages 6 to 11,0.5505,partly
+four_close,15,8,eight,Ages 12 to 17,0.7199,partly
+four_close,15,4,chosen by BIC,Years,0.764,partly
+four_close,15,4,chosen by BIC,2025,0.7513,partly
+four_close,15,4,chosen by BIC,Ages 6 to 11,0.8582,partly
+four_close,15,4,chosen by BIC,Ages 12 to 17,0.9111,partly
+four_close,15,4,generating,Years,0.764,partly
+four_close,15,4,generating,2025,0.7513,partly
+four_close,15,4,generating,Ages 6 to 11,0.8582,partly
+four_close,15,4,generating,Ages 12 to 17,0.9111,partly
+four_close,16,8,eight,Years,0.5581,partly
+four_close,16,8,eight,2025,0.5925,partly
+four_close,16,8,eight,Ages 6 to 11,0.4798,partly
+four_close,16,8,eight,Ages 12 to 17,0.6063,partly
+four_close,16,4,chosen by BIC,Years,0.8368,partly
+four_close,16,4,chosen by BIC,2025,0.8057,partly
+four_close,16,4,chosen by BIC,Ages 6 to 11,0.8859,partly
+four_close,16,4,chosen by BIC,Ages 12 to 17,0.9041,partly
+four_close,16,4,generating,Years,0.8368,partly
+four_close,16,4,generating,2025,0.8057,partly
+four_close,16,4,generating,Ages 6 to 11,0.8859,partly
+four_close,16,4,generating,Ages 12 to 17,0.9041,partly
+four_close,17,8,eight,Years,0.4423,partly
+four_close,17,8,eight,2025,0.529,partly
+four_close,17,8,eight,Ages 6 to 11,0.3786,partly
+four_close,17,8,eight,Ages 12 to 17,0.6626,partly
+four_close,17,4,chosen by BIC,Years,0.6446,partly
+four_close,17,4,chosen by BIC,2025,0.7399,partly
+four_close,17,4,chosen by BIC,Ages 6 to 11,0.809,partly
+four_close,17,4,chosen by BIC,Ages 12 to 17,0.8456,partly
+four_close,17,4,generating,Years,0.6446,partly
+four_close,17,4,generating,2025,0.7399,partly
+four_close,17,4,generating,Ages 6 to 11,0.809,partly
+four_close,17,4,generating,Ages 12 to 17,0.8456,partly
+four_close,18,8,eight,Years,0.4495,partly
+four_close,18,8,eight,2025,0.3443,partly
+four_close,18,8,eight,Ages 6 to 11,0.5815,partly
+four_close,18,8,eight,Ages 12 to 17,0.7207,partly
+four_close,18,4,chosen by BIC,Years,0.7563,partly
+four_close,18,4,chosen by BIC,2025,0.5946,partly
+four_close,18,4,chosen by BIC,Ages 6 to 11,0.878,partly
+four_close,18,4,chosen by BIC,Ages 12 to 17,0.8643,partly
+four_close,18,4,generating,Years,0.7563,partly
+four_close,18,4,generating,2025,0.5946,partly
+four_close,18,4,generating,Ages 6 to 11,0.878,partly
+four_close,18,4,generating,Ages 12 to 17,0.8643,partly
+four_close,19,8,eight,Years,0.5942,partly
+four_close,19,8,eight,2025,0.5512,partly
+four_close,19,8,eight,Ages 6 to 11,0.5224,partly
+four_close,19,8,eight,Ages 12 to 17,0.5978,partly
+four_close,19,4,chosen by BIC,Years,0.7424,partly
+four_close,19,4,chosen by BIC,2025,0.7987,partly
+four_close,19,4,chosen by BIC,Ages 6 to 11,0.8165,partly
+four_close,19,4,chosen by BIC,Ages 12 to 17,0.8091,partly
+four_close,19,4,generating,Years,0.7424,partly
+four_close,19,4,generating,2025,0.7987,partly
+four_close,19,4,generating,Ages 6 to 11,0.8165,partly
+four_close,19,4,generating,Ages 12 to 17,0.8091,partly
+four_close,20,8,eight,Years,0.688,partly
+four_close,20,8,eight,2025,0.44,partly
+four_close,20,8,eight,Ages 6 to 11,0.6327,partly
+four_close,20,8,eight,Ages 12 to 17,0.5551,partly
+four_close,20,4,chosen by BIC,Years,0.8372,partly
+four_close,20,4,chosen by BIC,2025,0.7034,partly
+four_close,20,4,chosen by BIC,Ages 6 to 11,0.8998,partly
+four_close,20,4,chosen by BIC,Ages 12 to 17,0.867,partly
+four_close,20,4,generating,Years,0.8372,partly
+four_close,20,4,generating,2025,0.7034,partly
+four_close,20,4,generating,Ages 6 to 11,0.8998,partly
+four_close,20,4,generating,Ages 12 to 17,0.867,partly
+four_close,21,8,eight,Years,0.5249,partly
+four_close,21,8,eight,2025,0.4683,partly
+four_close,21,8,eight,Ages 6 to 11,0.7134,partly
+four_close,21,8,eight,Ages 12 to 17,0.5332,partly
+four_close,21,4,chosen by BIC,Years,0.8263,partly
+four_close,21,4,chosen by BIC,2025,0.6599,partly
+four_close,21,4,chosen by BIC,Ages 6 to 11,0.8321,partly
+four_close,21,4,chosen by BIC,Ages 12 to 17,0.8938,partly
+four_close,21,4,generating,Years,0.8263,partly
+four_close,21,4,generating,2025,0.6599,partly
+four_close,21,4,generating,Ages 6 to 11,0.8321,partly
+four_close,21,4,generating,Ages 12 to 17,0.8938,partly
+four_close,22,8,eight,Years,0.4205,partly
+four_close,22,8,eight,2025,0.5829,partly
+four_close,22,8,eight,Ages 6 to 11,0.5422,partly
+four_close,22,8,eight,Ages 12 to 17,0.6116,partly
+four_close,22,4,chosen by BIC,Years,0.6846,partly
+four_close,22,4,chosen by BIC,2025,0.5866,partly
+four_close,22,4,chosen by BIC,Ages 6 to 11,0.9012,partly
+four_close,22,4,chosen by BIC,Ages 12 to 17,0.8537,partly
+four_close,22,4,generating,Years,0.6846,partly
+four_close,22,4,generating,2025,0.5866,partly
+four_close,22,4,generating,Ages 6 to 11,0.9012,partly
+four_close,22,4,generating,Ages 12 to 17,0.8537,partly
+four_close,23,8,eight,Years,0.5252,partly
+four_close,23,8,eight,2025,0.37,partly
+four_close,23,8,eight,Ages 6 to 11,0.4775,partly
+four_close,23,8,eight,Ages 12 to 17,0.5315,partly
+four_close,23,4,chosen by BIC,Years,0.6741,partly
+four_close,23,4,chosen by BIC,2025,0.8375,partly
+four_close,23,4,chosen by BIC,Ages 6 to 11,0.8253,partly
+four_close,23,4,chosen by BIC,Ages 12 to 17,0.9159,partly
+four_close,23,4,generating,Years,0.6741,partly
+four_close,23,4,generating,2025,0.8375,partly
+four_close,23,4,generating,Ages 6 to 11,0.8253,partly
+four_close,23,4,generating,Ages 12 to 17,0.9159,partly
+four_close,24,8,eight,Years,0.5056,partly
+four_close,24,8,eight,2025,0.4452,partly
+four_close,24,8,eight,Ages 6 to 11,0.5337,partly
+four_close,24,8,eight,Ages 12 to 17,0.7518,partly
+four_close,24,4,chosen by BIC,Years,0.6676,partly
+four_close,24,4,chosen by BIC,2025,0.6576,partly
+four_close,24,4,chosen by BIC,Ages 6 to 11,0.8376,partly
+four_close,24,4,chosen by BIC,Ages 12 to 17,0.916,partly
+four_close,24,4,generating,Years,0.6676,partly
+four_close,24,4,generating,2025,0.6576,partly
+four_close,24,4,generating,Ages 6 to 11,0.8376,partly
+four_close,24,4,generating,Ages 12 to 17,0.916,partly
+four_close,25,8,eight,Years,0.4631,partly
+four_close,25,8,eight,2025,0.464,partly
+four_close,25,8,eight,Ages 6 to 11,0.5533,partly
+four_close,25,8,eight,Ages 12 to 17,0.6848,partly
+four_close,25,4,chosen by BIC,Years,0.7079,partly
+four_close,25,4,chosen by BIC,2025,0.8175,partly
+four_close,25,4,chosen by BIC,Ages 6 to 11,0.8433,partly
+four_close,25,4,chosen by BIC,Ages 12 to 17,0.8559,partly
+four_close,25,4,generating,Years,0.7079,partly
+four_close,25,4,generating,2025,0.8175,partly
+four_close,25,4,generating,Ages 6 to 11,0.8433,partly
+four_close,25,4,generating,Ages 12 to 17,0.8559,partly
+four_close,26,8,eight,Years,0.4252,partly
+four_close,26,8,eight,2025,0.4964,partly
+four_close,26,8,eight,Ages 6 to 11,0.455,partly
+four_close,26,8,eight,Ages 12 to 17,0.5562,partly
+four_close,26,4,chosen by BIC,Years,0.6478,partly
+four_close,26,4,chosen by BIC,2025,0.6804,partly
+four_close,26,4,chosen by BIC,Ages 6 to 11,0.9041,partly
+four_close,26,4,chosen by BIC,Ages 12 to 17,0.8904,partly
+four_close,26,4,generating,Years,0.6478,partly
+four_close,26,4,generating,2025,0.6804,partly
+four_close,26,4,generating,Ages 6 to 11,0.9041,partly
+four_close,26,4,generating,Ages 12 to 17,0.8904,partly
+four_close,27,8,eight,Years,0.4885,partly
+four_close,27,8,eight,2025,0.4658,partly
+four_close,27,8,eight,Ages 6 to 11,0.7535,partly
+four_close,27,8,eight,Ages 12 to 17,0.5751,partly
+four_close,27,4,chosen by BIC,Years,0.6197,partly
+four_close,27,4,chosen by BIC,2025,0.6633,partly
+four_close,27,4,chosen by BIC,Ages 6 to 11,0.795,partly
+four_close,27,4,chosen by BIC,Ages 12 to 17,0.934,partly
+four_close,27,4,generating,Years,0.6197,partly
+four_close,27,4,generating,2025,0.6633,partly
+four_close,27,4,generating,Ages 6 to 11,0.795,partly
+four_close,27,4,generating,Ages 12 to 17,0.934,partly
+four_close,28,8,eight,Years,0.5026,partly
+four_close,28,8,eight,2025,0.308,partly
+four_close,28,8,eight,Ages 6 to 11,0.4226,partly
+four_close,28,8,eight,Ages 12 to 17,0.5693,partly
+four_close,28,4,chosen by BIC,Years,0.6577,partly
+four_close,28,4,chosen by BIC,2025,0.8277,partly
+four_close,28,4,chosen by BIC,Ages 6 to 11,0.8691,partly
+four_close,28,4,chosen by BIC,Ages 12 to 17,0.9236,partly
+four_close,28,4,generating,Years,0.6577,partly
+four_close,28,4,generating,2025,0.8277,partly
+four_close,28,4,generating,Ages 6 to 11,0.8691,partly
+four_close,28,4,generating,Ages 12 to 17,0.9236,partly
+four_close,29,8,eight,Years,0.4087,partly
+four_close,29,8,eight,2025,0.383,partly
+four_close,29,8,eight,Ages 6 to 11,0.5988,partly
+four_close,29,8,eight,Ages 12 to 17,0.5401,partly
+four_close,29,4,chosen by BIC,Years,0.8222,partly
+four_close,29,4,chosen by BIC,2025,0.6197,partly
+four_close,29,4,chosen by BIC,Ages 6 to 11,0.7218,partly
+four_close,29,4,chosen by BIC,Ages 12 to 17,0.8069,partly
+four_close,29,4,generating,Years,0.8222,partly
+four_close,29,4,generating,2025,0.6197,partly
+four_close,29,4,generating,Ages 6 to 11,0.7218,partly
+four_close,29,4,generating,Ages 12 to 17,0.8069,partly
+four_close,30,8,eight,Years,0.6504,partly
+four_close,30,8,eight,2025,0.4477,partly
+four_close,30,8,eight,Ages 6 to 11,0.5982,partly
+four_close,30,8,eight,Ages 12 to 17,0.6397,partly
+four_close,30,4,chosen by BIC,Years,0.7969,partly
+four_close,30,4,chosen by BIC,2025,0.5802,partly
+four_close,30,4,chosen by BIC,Ages 6 to 11,0.8243,partly
+four_close,30,4,chosen by BIC,Ages 12 to 17,0.816,partly
+four_close,30,4,generating,Years,0.7969,partly
+four_close,30,4,generating,2025,0.5802,partly
+four_close,30,4,generating,Ages 6 to 11,0.8243,partly
+four_close,30,4,generating,Ages 12 to 17,0.816,partly
+four_close,31,8,eight,Years,0.4478,partly
+four_close,31,8,eight,2025,0.4878,partly
+four_close,31,8,eight,Ages 6 to 11,0.5928,partly
+four_close,31,8,eight,Ages 12 to 17,0.5212,partly
+four_close,31,4,chosen by BIC,Years,0.729,partly
+four_close,31,4,chosen by BIC,2025,0.7925,partly
+four_close,31,4,chosen by BIC,Ages 6 to 11,0.8226,partly
+four_close,31,4,chosen by BIC,Ages 12 to 17,0.8223,partly
+four_close,31,4,generating,Years,0.729,partly
+four_close,31,4,generating,2025,0.7925,partly
+four_close,31,4,generating,Ages 6 to 11,0.8226,partly
+four_close,31,4,generating,Ages 12 to 17,0.8223,partly
+four_close,32,8,eight,Years,0.4375,partly
+four_close,32,8,eight,2025,0.5932,partly
+four_close,32,8,eight,Ages 6 to 11,0.6847,partly
+four_close,32,8,eight,Ages 12 to 17,0.6427,partly
+four_close,32,4,chosen by BIC,Years,0.7588,partly
+four_close,32,4,chosen by BIC,2025,0.7554,partly
+four_close,32,4,chosen by BIC,Ages 6 to 11,0.8304,partly
+four_close,32,4,chosen by BIC,Ages 12 to 17,0.8641,partly
+four_close,32,4,generating,Years,0.7588,partly
+four_close,32,4,generating,2025,0.7554,partly
+four_close,32,4,generating,Ages 6 to 11,0.8304,partly
+four_close,32,4,generating,Ages 12 to 17,0.8641,partly
+four_close,33,8,eight,Years,0.6045,partly
+four_close,33,8,eight,2025,0.3992,partly
+four_close,33,8,eight,Ages 6 to 11,0.6082,partly
+four_close,33,8,eight,Ages 12 to 17,0.7404,partly
+four_close,33,4,chosen by BIC,Years,0.7454,partly
+four_close,33,4,chosen by BIC,2025,0.7351,partly
+four_close,33,4,chosen by BIC,Ages 6 to 11,0.8356,partly
+four_close,33,4,chosen by BIC,Ages 12 to 17,0.7487,partly
+four_close,33,4,generating,Years,0.7454,partly
+four_close,33,4,generating,2025,0.7351,partly
+four_close,33,4,generating,Ages 6 to 11,0.8356,partly
+four_close,33,4,generating,Ages 12 to 17,0.7487,partly
+four_close,34,8,eight,Years,0.6371,partly
+four_close,34,8,eight,2025,0.4886,partly
+four_close,34,8,eight,Ages 6 to 11,0.6137,partly
+four_close,34,8,eight,Ages 12 to 17,0.5532,partly
+four_close,34,4,chosen by BIC,Years,0.7886,partly
+four_close,34,4,chosen by BIC,2025,0.7656,partly
+four_close,34,4,chosen by BIC,Ages 6 to 11,0.8425,partly
+four_close,34,4,chosen by BIC,Ages 12 to 17,0.8835,partly
+four_close,34,4,generating,Years,0.7886,partly
+four_close,34,4,generating,2025,0.7656,partly
+four_close,34,4,generating,Ages 6 to 11,0.8425,partly
+four_close,34,4,generating,Ages 12 to 17,0.8835,partly
+four_close,35,8,eight,Years,0.3972,partly
+four_close,35,8,eight,2025,0.502,partly
+four_close,35,8,eight,Ages 6 to 11,0.4742,partly
+four_close,35,8,eight,Ages 12 to 17,0.6928,partly
+four_close,35,4,chosen by BIC,Years,0.7279,partly
+four_close,35,4,chosen by BIC,2025,0.6861,partly
+four_close,35,4,chosen by BIC,Ages 6 to 11,0.8569,partly
+four_close,35,4,chosen by BIC,Ages 12 to 17,0.8384,partly
+four_close,35,4,generating,Years,0.7279,partly
+four_close,35,4,generating,2025,0.6861,partly
+four_close,35,4,generating,Ages 6 to 11,0.8569,partly
+four_close,35,4,generating,Ages 12 to 17,0.8384,partly
+four_close,36,8,eight,Years,0.6873,partly
+four_close,36,8,eight,2025,0.4185,partly
+four_close,36,8,eight,Ages 6 to 11,0.7418,partly
+four_close,36,8,eight,Ages 12 to 17,0.7223,partly
+four_close,36,4,chosen by BIC,Years,0.6705,partly
+four_close,36,4,chosen by BIC,2025,0.6536,partly
+four_close,36,4,chosen by BIC,Ages 6 to 11,0.8488,partly
+four_close,36,4,chosen by BIC,Ages 12 to 17,0.8229,partly
+four_close,36,4,generating,Years,0.6705,partly
+four_close,36,4,generating,2025,0.6536,partly
+four_close,36,4,generating,Ages 6 to 11,0.8488,partly
+four_close,36,4,generating,Ages 12 to 17,0.8229,partly
+four_close,37,8,eight,Years,0.4687,partly
+four_close,37,8,eight,2025,0.4849,partly
+four_close,37,8,eight,Ages 6 to 11,0.7396,partly
+four_close,37,8,eight,Ages 12 to 17,0.7624,partly
+four_close,37,4,chosen by BIC,Years,0.8724,partly
+four_close,37,4,chosen by BIC,2025,0.7646,partly
+four_close,37,4,chosen by BIC,Ages 6 to 11,0.8544,partly
+four_close,37,4,chosen by BIC,Ages 12 to 17,0.8176,partly
+four_close,37,4,generating,Years,0.8724,partly
+four_close,37,4,generating,2025,0.7646,partly
+four_close,37,4,generating,Ages 6 to 11,0.8544,partly
+four_close,37,4,generating,Ages 12 to 17,0.8176,partly
+four_close,38,8,eight,Years,0.3748,partly
+four_close,38,8,eight,2025,0.7047,partly
+four_close,38,8,eight,Ages 6 to 11,0.8198,partly
+four_close,38,8,eight,Ages 12 to 17,0.5554,partly
+four_close,38,4,chosen by BIC,Years,0.6441,partly
+four_close,38,4,chosen by BIC,2025,0.726,partly
+four_close,38,4,chosen by BIC,Ages 6 to 11,0.8576,partly
+four_close,38,4,chosen by BIC,Ages 12 to 17,0.7969,partly
+four_close,38,4,generating,Years,0.6441,partly
+four_close,38,4,generating,2025,0.726,partly
+four_close,38,4,generating,Ages 6 to 11,0.8576,partly
+four_close,38,4,generating,Ages 12 to 17,0.7969,partly
+four_close,39,8,eight,Years,0.4228,partly
+four_close,39,8,eight,2025,0.4153,partly
+four_close,39,8,eight,Ages 6 to 11,0.5652,partly
+four_close,39,8,eight,Ages 12 to 17,0.3871,partly
+four_close,39,4,chosen by BIC,Years,0.7699,partly
+four_close,39,4,chosen by BIC,2025,0.6322,partly
+four_close,39,4,chosen by BIC,Ages 6 to 11,0.8118,partly
+four_close,39,4,chosen by BIC,Ages 12 to 17,0.838,partly
+four_close,39,4,generating,Years,0.7699,partly
+four_close,39,4,generating,2025,0.6322,partly
+four_close,39,4,generating,Ages 6 to 11,0.8118,partly
+four_close,39,4,generating,Ages 12 to 17,0.838,partly
+four_close,40,8,eight,Years,0.5964,partly
+four_close,40,8,eight,2025,0.3796,partly
+four_close,40,8,eight,Ages 6 to 11,0.5034,partly
+four_close,40,8,eight,Ages 12 to 17,0.814,partly
+four_close,40,4,chosen by BIC,Years,0.7684,partly
+four_close,40,4,chosen by BIC,2025,0.7577,partly
+four_close,40,4,chosen by BIC,Ages 6 to 11,0.7995,partly
+four_close,40,4,chosen by BIC,Ages 12 to 17,0.9131,partly
+four_close,40,4,generating,Years,0.7684,partly
+four_close,40,4,generating,2025,0.7577,partly
+four_close,40,4,generating,Ages 6 to 11,0.7995,partly
+four_close,40,4,generating,Ages 12 to 17,0.9131,partly
+four_close,41,8,eight,Years,0.4582,partly
+four_close,41,8,eight,2025,0.5125,partly
+four_close,41,8,eight,Ages 6 to 11,0.4411,partly
+four_close,41,8,eight,Ages 12 to 17,0.6854,partly
+four_close,41,4,chosen by BIC,Years,0.747,partly
+four_close,41,4,chosen by BIC,2025,0.7213,partly
+four_close,41,4,chosen by BIC,Ages 6 to 11,0.8706,partly
+four_close,41,4,chosen by BIC,Ages 12 to 17,0.823,partly
+four_close,41,4,generating,Years,0.747,partly
+four_close,41,4,generating,2025,0.7213,partly
+four_close,41,4,generating,Ages 6 to 11,0.8706,partly
+four_close,41,4,generating,Ages 12 to 17,0.823,partly
+four_close,42,8,eight,Years,0.4354,partly
+four_close,42,8,eight,2025,0.5563,partly
+four_close,42,8,eight,Ages 6 to 11,0.6467,partly
+four_close,42,8,eight,Ages 12 to 17,0.6254,partly
+four_close,42,4,chosen by BIC,Years,0.7309,partly
+four_close,42,4,chosen by BIC,2025,0.648,partly
+four_close,42,4,chosen by BIC,Ages 6 to 11,0.8532,partly
+four_close,42,4,chosen by BIC,Ages 12 to 17,0.8183,partly
+four_close,42,4,generating,Years,0.7309,partly
+four_close,42,4,generating,2025,0.648,partly
+four_close,42,4,generating,Ages 6 to 11,0.8532,partly
+four_close,42,4,generating,Ages 12 to 17,0.8183,partly
+four_close,43,8,eight,Years,0.417,partly
+four_close,43,8,eight,2025,0.4907,partly
+four_close,43,8,eight,Ages 6 to 11,0.5659,partly
+four_close,43,8,eight,Ages 12 to 17,0.6396,partly
+four_close,43,4,chosen by BIC,Years,0.7944,partly
+four_close,43,4,chosen by BIC,2025,0.7733,partly
+four_close,43,4,chosen by BIC,Ages 6 to 11,0.813,partly
+four_close,43,4,chosen by BIC,Ages 12 to 17,0.9332,partly
+four_close,43,4,generating,Years,0.7944,partly
+four_close,43,4,generating,2025,0.7733,partly
+four_close,43,4,generating,Ages 6 to 11,0.813,partly
+four_close,43,4,generating,Ages 12 to 17,0.9332,partly
+four_close,44,8,eight,Years,0.4529,partly
+four_close,44,8,eight,2025,0.5366,partly
+four_close,44,8,eight,Ages 6 to 11,0.4852,partly
+four_close,44,8,eight,Ages 12 to 17,0.5692,partly
+four_close,44,4,chosen by BIC,Years,0.7195,partly
+four_close,44,4,chosen by BIC,2025,0.7658,partly
+four_close,44,4,chosen by BIC,Ages 6 to 11,0.9172,partly
+four_close,44,4,chosen by BIC,Ages 12 to 17,0.8739,partly
+four_close,44,4,generating,Years,0.7195,partly
+four_close,44,4,generating,2025,0.7658,partly
+four_close,44,4,generating,Ages 6 to 11,0.9172,partly
+four_close,44,4,generating,Ages 12 to 17,0.8739,partly
+four_close,45,8,eight,Years,0.497,partly
+four_close,45,8,eight,2025,0.5941,partly
+four_close,45,8,eight,Ages 6 to 11,0.49,partly
+four_close,45,8,eight,Ages 12 to 17,0.5283,partly
+four_close,45,4,chosen by BIC,Years,0.7158,partly
+four_close,45,4,chosen by BIC,2025,0.8049,partly
+four_close,45,4,chosen by BIC,Ages 6 to 11,0.8021,partly
+four_close,45,4,chosen by BIC,Ages 12 to 17,0.9369,partly
+four_close,45,4,generating,Years,0.7158,partly
+four_close,45,4,generating,2025,0.8049,partly
+four_close,45,4,generating,Ages 6 to 11,0.8021,partly
+four_close,45,4,generating,Ages 12 to 17,0.9369,partly
+four_close,46,8,eight,Years,0.5981,partly
+four_close,46,8,eight,2025,0.4775,partly
+four_close,46,8,eight,Ages 6 to 11,0.7298,partly
+four_close,46,8,eight,Ages 12 to 17,0.7955,partly
+four_close,46,4,chosen by BIC,Years,0.823,partly
+four_close,46,4,chosen by BIC,2025,0.7432,partly
+four_close,46,4,chosen by BIC,Ages 6 to 11,0.8026,partly
+four_close,46,4,chosen by BIC,Ages 12 to 17,0.8966,partly
+four_close,46,4,generating,Years,0.823,partly
+four_close,46,4,generating,2025,0.7432,partly
+four_close,46,4,generating,Ages 6 to 11,0.8026,partly
+four_close,46,4,generating,Ages 12 to 17,0.8966,partly
+four_close,47,8,eight,Years,0.5291,partly
+four_close,47,8,eight,2025,0.3214,partly
+four_close,47,8,eight,Ages 6 to 11,0.6253,partly
+four_close,47,8,eight,Ages 12 to 17,0.6311,partly
+four_close,47,4,chosen by BIC,Years,0.6516,partly
+four_close,47,4,chosen by BIC,2025,0.6929,partly
+four_close,47,4,chosen by BIC,Ages 6 to 11,0.8288,partly
+four_close,47,4,chosen by BIC,Ages 12 to 17,0.8869,partly
+four_close,47,4,generating,Years,0.6516,partly
+four_close,47,4,generating,2025,0.6929,partly
+four_close,47,4,generating,Ages 6 to 11,0.8288,partly
+four_close,47,4,generating,Ages 12 to 17,0.8869,partly
+four_close,48,8,eight,Years,0.6057,partly
+four_close,48,8,eight,2025,0.5823,partly
+four_close,48,8,eight,Ages 6 to 11,0.4763,partly
+four_close,48,8,eight,Ages 12 to 17,0.7394,partly
+four_close,48,4,chosen by BIC,Years,0.6691,partly
+four_close,48,4,chosen by BIC,2025,0.7522,partly
+four_close,48,4,chosen by BIC,Ages 6 to 11,0.8259,partly
+four_close,48,4,chosen by BIC,Ages 12 to 17,0.8683,partly
+four_close,48,4,generating,Years,0.6691,partly
+four_close,48,4,generating,2025,0.7522,partly
+four_close,48,4,generating,Ages 6 to 11,0.8259,partly
+four_close,48,4,generating,Ages 12 to 17,0.8683,partly
+four_close,49,8,eight,Years,0.5174,partly
+four_close,49,8,eight,2025,0.5205,partly
+four_close,49,8,eight,Ages 6 to 11,0.4754,partly
+four_close,49,8,eight,Ages 12 to 17,0.7825,partly
+four_close,49,4,chosen by BIC,Years,0.8238,partly
+four_close,49,4,chosen by BIC,2025,0.7707,partly
+four_close,49,4,chosen by BIC,Ages 6 to 11,0.7793,partly
+four_close,49,4,chosen by BIC,Ages 12 to 17,0.8995,partly
+four_close,49,4,generating,Years,0.8238,partly
+four_close,49,4,generating,2025,0.7707,partly
+four_close,49,4,generating,Ages 6 to 11,0.7793,partly
+four_close,49,4,generating,Ages 12 to 17,0.8995,partly
 four_groups,0,8,eight,Years,0.7566,partly
 four_groups,0,8,eight,2025,0.7579,partly
 four_groups,0,8,eight,Ages 6 to 11,0.7059,partly
@@ -4507,6 +5107,406 @@ four_scales,49,7,chosen by BIC,Years,0.6743,shared
 four_scales,49,7,chosen by BIC,2025,0.6645,shared
 four_scales,49,7,chosen by BIC,Ages 6 to 11,0.6923,shared
 four_scales,49,7,chosen by BIC,Ages 12 to 17,0.8265,shared
+free_scales,0,8,eight,Years,0.4935,partly
+free_scales,0,8,eight,2025,0.5656,partly
+free_scales,0,8,eight,Ages 6 to 11,0.4737,partly
+free_scales,0,8,eight,Ages 12 to 17,0.8249,partly
+free_scales,0,7,chosen by BIC,Years,0.5689,partly
+free_scales,0,7,chosen by BIC,2025,0.4741,partly
+free_scales,0,7,chosen by BIC,Ages 6 to 11,0.8368,partly
+free_scales,0,7,chosen by BIC,Ages 12 to 17,0.8422,partly
+free_scales,1,8,eight,Years,0.7177,partly
+free_scales,1,8,eight,2025,0.5024,partly
+free_scales,1,8,eight,Ages 6 to 11,0.4243,partly
+free_scales,1,8,eight,Ages 12 to 17,0.8427,partly
+free_scales,1,7,chosen by BIC,Years,0.6787,partly
+free_scales,1,7,chosen by BIC,2025,0.4615,partly
+free_scales,1,7,chosen by BIC,Ages 6 to 11,0.5357,partly
+free_scales,1,7,chosen by BIC,Ages 12 to 17,0.861,partly
+free_scales,2,8,eight,Years,0.4422,partly
+free_scales,2,8,eight,2025,0.3924,partly
+free_scales,2,8,eight,Ages 6 to 11,0.3306,partly
+free_scales,2,8,eight,Ages 12 to 17,0.8032,partly
+free_scales,2,8,chosen by BIC,Years,0.4422,partly
+free_scales,2,8,chosen by BIC,2025,0.3924,partly
+free_scales,2,8,chosen by BIC,Ages 6 to 11,0.3306,partly
+free_scales,2,8,chosen by BIC,Ages 12 to 17,0.8032,partly
+free_scales,3,8,eight,Years,0.5434,partly
+free_scales,3,8,eight,2025,0.4449,partly
+free_scales,3,8,eight,Ages 6 to 11,0.8216,partly
+free_scales,3,8,eight,Ages 12 to 17,0.8075,partly
+free_scales,3,7,chosen by BIC,Years,0.6663,partly
+free_scales,3,7,chosen by BIC,2025,0.5658,partly
+free_scales,3,7,chosen by BIC,Ages 6 to 11,0.79,partly
+free_scales,3,7,chosen by BIC,Ages 12 to 17,0.9107,partly
+free_scales,4,8,eight,Years,0.4674,partly
+free_scales,4,8,eight,2025,0.4121,partly
+free_scales,4,8,eight,Ages 6 to 11,0.7367,partly
+free_scales,4,8,eight,Ages 12 to 17,0.6493,partly
+free_scales,4,7,chosen by BIC,Years,0.7536,partly
+free_scales,4,7,chosen by BIC,2025,0.5988,partly
+free_scales,4,7,chosen by BIC,Ages 6 to 11,0.815,partly
+free_scales,4,7,chosen by BIC,Ages 12 to 17,0.6935,partly
+free_scales,5,8,eight,Years,0.478,partly
+free_scales,5,8,eight,2025,0.4609,partly
+free_scales,5,8,eight,Ages 6 to 11,0.6161,partly
+free_scales,5,8,eight,Ages 12 to 17,0.7261,partly
+free_scales,5,7,chosen by BIC,Years,0.504,partly
+free_scales,5,7,chosen by BIC,2025,0.5517,partly
+free_scales,5,7,chosen by BIC,Ages 6 to 11,0.5812,partly
+free_scales,5,7,chosen by BIC,Ages 12 to 17,0.921,partly
+free_scales,6,8,eight,Years,0.5845,partly
+free_scales,6,8,eight,2025,0.4664,partly
+free_scales,6,8,eight,Ages 6 to 11,0.562,partly
+free_scales,6,8,eight,Ages 12 to 17,0.6499,partly
+free_scales,6,7,chosen by BIC,Years,0.6163,partly
+free_scales,6,7,chosen by BIC,2025,0.5959,partly
+free_scales,6,7,chosen by BIC,Ages 6 to 11,0.7728,partly
+free_scales,6,7,chosen by BIC,Ages 12 to 17,0.8638,partly
+free_scales,7,8,eight,Years,0.5636,partly
+free_scales,7,8,eight,2025,0.478,partly
+free_scales,7,8,eight,Ages 6 to 11,0.827,partly
+free_scales,7,8,eight,Ages 12 to 17,0.7379,partly
+free_scales,7,7,chosen by BIC,Years,0.5964,partly
+free_scales,7,7,chosen by BIC,2025,0.616,partly
+free_scales,7,7,chosen by BIC,Ages 6 to 11,0.8059,partly
+free_scales,7,7,chosen by BIC,Ages 12 to 17,0.8021,partly
+free_scales,8,8,eight,Years,0.4936,partly
+free_scales,8,8,eight,2025,0.5111,partly
+free_scales,8,8,eight,Ages 6 to 11,0.6566,partly
+free_scales,8,8,eight,Ages 12 to 17,0.7286,partly
+free_scales,8,7,chosen by BIC,Years,0.6328,partly
+free_scales,8,7,chosen by BIC,2025,0.6289,partly
+free_scales,8,7,chosen by BIC,Ages 6 to 11,0.7436,partly
+free_scales,8,7,chosen by BIC,Ages 12 to 17,0.8429,partly
+free_scales,9,8,eight,Years,0.5971,partly
+free_scales,9,8,eight,2025,0.5203,partly
+free_scales,9,8,eight,Ages 6 to 11,0.642,partly
+free_scales,9,8,eight,Ages 12 to 17,0.8597,partly
+free_scales,9,7,chosen by BIC,Years,0.4997,partly
+free_scales,9,7,chosen by BIC,2025,0.6367,partly
+free_scales,9,7,chosen by BIC,Ages 6 to 11,0.6003,partly
+free_scales,9,7,chosen by BIC,Ages 12 to 17,0.8568,partly
+free_scales,10,8,eight,Years,0.5951,partly
+free_scales,10,8,eight,2025,0.676,partly
+free_scales,10,8,eight,Ages 6 to 11,0.7717,partly
+free_scales,10,8,eight,Ages 12 to 17,0.6339,partly
+free_scales,10,7,chosen by BIC,Years,0.765,partly
+free_scales,10,7,chosen by BIC,2025,0.6659,partly
+free_scales,10,7,chosen by BIC,Ages 6 to 11,0.8736,partly
+free_scales,10,7,chosen by BIC,Ages 12 to 17,0.7896,partly
+free_scales,11,8,eight,Years,0.4136,partly
+free_scales,11,8,eight,2025,0.6117,partly
+free_scales,11,8,eight,Ages 6 to 11,0.7697,partly
+free_scales,11,8,eight,Ages 12 to 17,0.7072,partly
+free_scales,11,7,chosen by BIC,Years,0.5374,partly
+free_scales,11,7,chosen by BIC,2025,0.5642,partly
+free_scales,11,7,chosen by BIC,Ages 6 to 11,0.8463,partly
+free_scales,11,7,chosen by BIC,Ages 12 to 17,0.6141,partly
+free_scales,12,8,eight,Years,0.5456,partly
+free_scales,12,8,eight,2025,0.3799,partly
+free_scales,12,8,eight,Ages 6 to 11,0.7523,partly
+free_scales,12,8,eight,Ages 12 to 17,0.8161,partly
+free_scales,12,7,chosen by BIC,Years,0.6249,partly
+free_scales,12,7,chosen by BIC,2025,0.3803,partly
+free_scales,12,7,chosen by BIC,Ages 6 to 11,0.7929,partly
+free_scales,12,7,chosen by BIC,Ages 12 to 17,0.8422,partly
+free_scales,13,8,eight,Years,0.5893,partly
+free_scales,13,8,eight,2025,0.3579,partly
+free_scales,13,8,eight,Ages 6 to 11,0.4609,partly
+free_scales,13,8,eight,Ages 12 to 17,0.7591,partly
+free_scales,13,7,chosen by BIC,Years,0.6146,partly
+free_scales,13,7,chosen by BIC,2025,0.4468,partly
+free_scales,13,7,chosen by BIC,Ages 6 to 11,0.8241,partly
+free_scales,13,7,chosen by BIC,Ages 12 to 17,0.7632,partly
+free_scales,14,8,eight,Years,0.5145,partly
+free_scales,14,8,eight,2025,0.3774,partly
+free_scales,14,8,eight,Ages 6 to 11,0.5523,partly
+free_scales,14,8,eight,Ages 12 to 17,0.5932,partly
+free_scales,14,8,chosen by BIC,Years,0.5145,partly
+free_scales,14,8,chosen by BIC,2025,0.3774,partly
+free_scales,14,8,chosen by BIC,Ages 6 to 11,0.5523,partly
+free_scales,14,8,chosen by BIC,Ages 12 to 17,0.5932,partly
+free_scales,15,8,eight,Years,0.7551,partly
+free_scales,15,8,eight,2025,0.3997,partly
+free_scales,15,8,eight,Ages 6 to 11,0.6817,partly
+free_scales,15,8,eight,Ages 12 to 17,0.8237,partly
+free_scales,15,8,chosen by BIC,Years,0.7551,partly
+free_scales,15,8,chosen by BIC,2025,0.3997,partly
+free_scales,15,8,chosen by BIC,Ages 6 to 11,0.6817,partly
+free_scales,15,8,chosen by BIC,Ages 12 to 17,0.8237,partly
+free_scales,16,8,eight,Years,0.5162,partly
+free_scales,16,8,eight,2025,0.4946,partly
+free_scales,16,8,eight,Ages 6 to 11,0.4161,partly
+free_scales,16,8,eight,Ages 12 to 17,0.7955,partly
+free_scales,16,7,chosen by BIC,Years,0.4929,partly
+free_scales,16,7,chosen by BIC,2025,0.775,partly
+free_scales,16,7,chosen by BIC,Ages 6 to 11,0.7394,partly
+free_scales,16,7,chosen by BIC,Ages 12 to 17,0.6531,partly
+free_scales,17,8,eight,Years,0.6239,partly
+free_scales,17,8,eight,2025,0.5124,partly
+free_scales,17,8,eight,Ages 6 to 11,0.5368,partly
+free_scales,17,8,eight,Ages 12 to 17,0.6114,partly
+free_scales,17,7,chosen by BIC,Years,0.5395,partly
+free_scales,17,7,chosen by BIC,2025,0.5387,partly
+free_scales,17,7,chosen by BIC,Ages 6 to 11,0.5867,partly
+free_scales,17,7,chosen by BIC,Ages 12 to 17,0.5114,partly
+free_scales,18,8,eight,Years,0.5586,partly
+free_scales,18,8,eight,2025,0.5105,partly
+free_scales,18,8,eight,Ages 6 to 11,0.7591,partly
+free_scales,18,8,eight,Ages 12 to 17,0.6229,partly
+free_scales,18,7,chosen by BIC,Years,0.6049,partly
+free_scales,18,7,chosen by BIC,2025,0.4804,partly
+free_scales,18,7,chosen by BIC,Ages 6 to 11,0.4819,partly
+free_scales,18,7,chosen by BIC,Ages 12 to 17,0.8444,partly
+free_scales,19,8,eight,Years,0.5358,partly
+free_scales,19,8,eight,2025,0.5203,partly
+free_scales,19,8,eight,Ages 6 to 11,0.4918,partly
+free_scales,19,8,eight,Ages 12 to 17,0.8291,partly
+free_scales,19,7,chosen by BIC,Years,0.5606,partly
+free_scales,19,7,chosen by BIC,2025,0.6109,partly
+free_scales,19,7,chosen by BIC,Ages 6 to 11,0.54,partly
+free_scales,19,7,chosen by BIC,Ages 12 to 17,0.6534,partly
+free_scales,20,8,eight,Years,0.6241,partly
+free_scales,20,8,eight,2025,0.517,partly
+free_scales,20,8,eight,Ages 6 to 11,0.5042,partly
+free_scales,20,8,eight,Ages 12 to 17,0.5677,partly
+free_scales,20,7,chosen by BIC,Years,0.7033,partly
+free_scales,20,7,chosen by BIC,2025,0.6103,partly
+free_scales,20,7,chosen by BIC,Ages 6 to 11,0.8319,partly
+free_scales,20,7,chosen by BIC,Ages 12 to 17,0.6447,partly
+free_scales,21,8,eight,Years,0.5635,partly
+free_scales,21,8,eight,2025,0.5825,partly
+free_scales,21,8,eight,Ages 6 to 11,0.7279,partly
+free_scales,21,8,eight,Ages 12 to 17,0.4947,partly
+free_scales,21,7,chosen by BIC,Years,0.5721,partly
+free_scales,21,7,chosen by BIC,2025,0.5423,partly
+free_scales,21,7,chosen by BIC,Ages 6 to 11,0.6847,partly
+free_scales,21,7,chosen by BIC,Ages 12 to 17,0.515,partly
+free_scales,22,8,eight,Years,0.5149,partly
+free_scales,22,8,eight,2025,0.5946,partly
+free_scales,22,8,eight,Ages 6 to 11,0.5998,partly
+free_scales,22,8,eight,Ages 12 to 17,0.7074,partly
+free_scales,22,8,chosen by BIC,Years,0.5149,partly
+free_scales,22,8,chosen by BIC,2025,0.5946,partly
+free_scales,22,8,chosen by BIC,Ages 6 to 11,0.5998,partly
+free_scales,22,8,chosen by BIC,Ages 12 to 17,0.7074,partly
+free_scales,23,8,eight,Years,0.6293,partly
+free_scales,23,8,eight,2025,0.674,partly
+free_scales,23,8,eight,Ages 6 to 11,0.5366,partly
+free_scales,23,8,eight,Ages 12 to 17,0.7931,partly
+free_scales,23,8,chosen by BIC,Years,0.6293,partly
+free_scales,23,8,chosen by BIC,2025,0.674,partly
+free_scales,23,8,chosen by BIC,Ages 6 to 11,0.5366,partly
+free_scales,23,8,chosen by BIC,Ages 12 to 17,0.7931,partly
+free_scales,24,8,eight,Years,0.6159,partly
+free_scales,24,8,eight,2025,0.612,partly
+free_scales,24,8,eight,Ages 6 to 11,0.7691,partly
+free_scales,24,8,eight,Ages 12 to 17,0.5403,partly
+free_scales,24,8,chosen by BIC,Years,0.6159,partly
+free_scales,24,8,chosen by BIC,2025,0.612,partly
+free_scales,24,8,chosen by BIC,Ages 6 to 11,0.7691,partly
+free_scales,24,8,chosen by BIC,Ages 12 to 17,0.5403,partly
+free_scales,25,8,eight,Years,0.6142,partly
+free_scales,25,8,eight,2025,0.6988,partly
+free_scales,25,8,eight,Ages 6 to 11,0.4522,partly
+free_scales,25,8,eight,Ages 12 to 17,0.9167,partly
+free_scales,25,7,chosen by BIC,Years,0.5616,partly
+free_scales,25,7,chosen by BIC,2025,0.5518,partly
+free_scales,25,7,chosen by BIC,Ages 6 to 11,0.8441,partly
+free_scales,25,7,chosen by BIC,Ages 12 to 17,0.9089,partly
+free_scales,26,8,eight,Years,0.5561,partly
+free_scales,26,8,eight,2025,0.3917,partly
+free_scales,26,8,eight,Ages 6 to 11,0.4301,partly
+free_scales,26,8,eight,Ages 12 to 17,0.8314,partly
+free_scales,26,8,chosen by BIC,Years,0.5561,partly
+free_scales,26,8,chosen by BIC,2025,0.3917,partly
+free_scales,26,8,chosen by BIC,Ages 6 to 11,0.4301,partly
+free_scales,26,8,chosen by BIC,Ages 12 to 17,0.8314,partly
+free_scales,27,8,eight,Years,0.5088,partly
+free_scales,27,8,eight,2025,0.5354,partly
+free_scales,27,8,eight,Ages 6 to 11,0.6176,partly
+free_scales,27,8,eight,Ages 12 to 17,0.6219,partly
+free_scales,27,7,chosen by BIC,Years,0.5246,partly
+free_scales,27,7,chosen by BIC,2025,0.6449,partly
+free_scales,27,7,chosen by BIC,Ages 6 to 11,0.6987,partly
+free_scales,27,7,chosen by BIC,Ages 12 to 17,0.6901,partly
+free_scales,28,8,eight,Years,0.7174,partly
+free_scales,28,8,eight,2025,0.5293,partly
+free_scales,28,8,eight,Ages 6 to 11,0.8461,partly
+free_scales,28,8,eight,Ages 12 to 17,0.5416,partly
+free_scales,28,8,chosen by BIC,Years,0.7174,partly
+free_scales,28,8,chosen by BIC,2025,0.5293,partly
+free_scales,28,8,chosen by BIC,Ages 6 to 11,0.8461,partly
+free_scales,28,8,chosen by BIC,Ages 12 to 17,0.5416,partly
+free_scales,29,8,eight,Years,0.574,partly
+free_scales,29,8,eight,2025,0.4703,partly
+free_scales,29,8,eight,Ages 6 to 11,0.503,partly
+free_scales,29,8,eight,Ages 12 to 17,0.6791,partly
+free_scales,29,7,chosen by BIC,Years,0.7025,partly
+free_scales,29,7,chosen by BIC,2025,0.5849,partly
+free_scales,29,7,chosen by BIC,Ages 6 to 11,0.8599,partly
+free_scales,29,7,chosen by BIC,Ages 12 to 17,0.874,partly
+free_scales,30,8,eight,Years,0.4455,partly
+free_scales,30,8,eight,2025,0.5861,partly
+free_scales,30,8,eight,Ages 6 to 11,0.7748,partly
+free_scales,30,8,eight,Ages 12 to 17,0.687,partly
+free_scales,30,7,chosen by BIC,Years,0.6274,partly
+free_scales,30,7,chosen by BIC,2025,0.5779,partly
+free_scales,30,7,chosen by BIC,Ages 6 to 11,0.7727,partly
+free_scales,30,7,chosen by BIC,Ages 12 to 17,0.8777,partly
+free_scales,31,8,eight,Years,0.6769,partly
+free_scales,31,8,eight,2025,0.4482,partly
+free_scales,31,8,eight,Ages 6 to 11,0.4293,partly
+free_scales,31,8,eight,Ages 12 to 17,0.6901,partly
+free_scales,31,7,chosen by BIC,Years,0.6637,partly
+free_scales,31,7,chosen by BIC,2025,0.54,partly
+free_scales,31,7,chosen by BIC,Ages 6 to 11,0.7844,partly
+free_scales,31,7,chosen by BIC,Ages 12 to 17,0.9391,partly
+free_scales,32,8,eight,Years,0.5317,partly
+free_scales,32,8,eight,2025,0.5463,partly
+free_scales,32,8,eight,Ages 6 to 11,0.4821,partly
+free_scales,32,8,eight,Ages 12 to 17,0.6981,partly
+free_scales,32,7,chosen by BIC,Years,0.7528,partly
+free_scales,32,7,chosen by BIC,2025,0.5244,partly
+free_scales,32,7,chosen by BIC,Ages 6 to 11,0.8738,partly
+free_scales,32,7,chosen by BIC,Ages 12 to 17,0.8869,partly
+free_scales,33,8,eight,Years,0.5537,partly
+free_scales,33,8,eight,2025,0.5892,partly
+free_scales,33,8,eight,Ages 6 to 11,0.4045,partly
+free_scales,33,8,eight,Ages 12 to 17,0.83,partly
+free_scales,33,7,chosen by BIC,Years,0.6197,partly
+free_scales,33,7,chosen by BIC,2025,0.6554,partly
+free_scales,33,7,chosen by BIC,Ages 6 to 11,0.4718,partly
+free_scales,33,7,chosen by BIC,Ages 12 to 17,0.8269,partly
+free_scales,34,8,eight,Years,0.5478,partly
+free_scales,34,8,eight,2025,0.6893,partly
+free_scales,34,8,eight,Ages 6 to 11,0.2915,partly
+free_scales,34,8,eight,Ages 12 to 17,0.7806,partly
+free_scales,34,8,chosen by BIC,Years,0.5478,partly
+free_scales,34,8,chosen by BIC,2025,0.6893,partly
+free_scales,34,8,chosen by BIC,Ages 6 to 11,0.2915,partly
+free_scales,34,8,chosen by BIC,Ages 12 to 17,0.7806,partly
+free_scales,35,8,eight,Years,0.5347,partly
+free_scales,35,8,eight,2025,0.4246,partly
+free_scales,35,8,eight,Ages 6 to 11,0.772,partly
+free_scales,35,8,eight,Ages 12 to 17,0.6919,partly
+free_scales,35,8,chosen by BIC,Years,0.5347,partly
+free_scales,35,8,chosen by BIC,2025,0.4246,partly
+free_scales,35,8,chosen by BIC,Ages 6 to 11,0.772,partly
+free_scales,35,8,chosen by BIC,Ages 12 to 17,0.6919,partly
+free_scales,36,8,eight,Years,0.4623,partly
+free_scales,36,8,eight,2025,0.5266,partly
+free_scales,36,8,eight,Ages 6 to 11,0.4364,partly
+free_scales,36,8,eight,Ages 12 to 17,0.6989,partly
+free_scales,36,8,chosen by BIC,Years,0.4623,partly
+free_scales,36,8,chosen by BIC,2025,0.5266,partly
+free_scales,36,8,chosen by BIC,Ages 6 to 11,0.4364,partly
+free_scales,36,8,chosen by BIC,Ages 12 to 17,0.6989,partly
+free_scales,37,8,eight,Years,0.6208,partly
+free_scales,37,8,eight,2025,0.548,partly
+free_scales,37,8,eight,Ages 6 to 11,0.3643,partly
+free_scales,37,8,eight,Ages 12 to 17,0.8141,partly
+free_scales,37,8,chosen by BIC,Years,0.6208,partly
+free_scales,37,8,chosen by BIC,2025,0.548,partly
+free_scales,37,8,chosen by BIC,Ages 6 to 11,0.3643,partly
+free_scales,37,8,chosen by BIC,Ages 12 to 17,0.8141,partly
+free_scales,38,8,eight,Years,0.6451,partly
+free_scales,38,8,eight,2025,0.51,partly
+free_scales,38,8,eight,Ages 6 to 11,0.4443,partly
+free_scales,38,8,eight,Ages 12 to 17,0.7898,partly
+free_scales,38,8,chosen by BIC,Years,0.6451,partly
+free_scales,38,8,chosen by BIC,2025,0.51,partly
+free_scales,38,8,chosen by BIC,Ages 6 to 11,0.4443,partly
+free_scales,38,8,chosen by BIC,Ages 12 to 17,0.7898,partly
+free_scales,39,8,eight,Years,0.5536,partly
+free_scales,39,8,eight,2025,0.4669,partly
+free_scales,39,8,eight,Ages 6 to 11,0.6088,partly
+free_scales,39,8,eight,Ages 12 to 17,0.6059,partly
+free_scales,39,7,chosen by BIC,Years,0.7188,partly
+free_scales,39,7,chosen by BIC,2025,0.5451,partly
+free_scales,39,7,chosen by BIC,Ages 6 to 11,0.8653,partly
+free_scales,39,7,chosen by BIC,Ages 12 to 17,0.5255,partly
+free_scales,40,8,eight,Years,0.7262,partly
+free_scales,40,8,eight,2025,0.6358,partly
+free_scales,40,8,eight,Ages 6 to 11,0.6907,partly
+free_scales,40,8,eight,Ages 12 to 17,0.568,partly
+free_scales,40,7,chosen by BIC,Years,0.5746,partly
+free_scales,40,7,chosen by BIC,2025,0.5368,partly
+free_scales,40,7,chosen by BIC,Ages 6 to 11,0.8565,partly
+free_scales,40,7,chosen by BIC,Ages 12 to 17,0.7729,partly
+free_scales,41,8,eight,Years,0.5976,partly
+free_scales,41,8,eight,2025,0.482,partly
+free_scales,41,8,eight,Ages 6 to 11,0.6596,partly
+free_scales,41,8,eight,Ages 12 to 17,0.7555,partly
+free_scales,41,7,chosen by BIC,Years,0.7243,partly
+free_scales,41,7,chosen by BIC,2025,0.6111,partly
+free_scales,41,7,chosen by BIC,Ages 6 to 11,0.5858,partly
+free_scales,41,7,chosen by BIC,Ages 12 to 17,0.8002,partly
+free_scales,42,8,eight,Years,0.6464,partly
+free_scales,42,8,eight,2025,0.5828,partly
+free_scales,42,8,eight,Ages 6 to 11,0.8256,partly
+free_scales,42,8,eight,Ages 12 to 17,0.6601,partly
+free_scales,42,7,chosen by BIC,Years,0.7181,partly
+free_scales,42,7,chosen by BIC,2025,0.6355,partly
+free_scales,42,7,chosen by BIC,Ages 6 to 11,0.8851,partly
+free_scales,42,7,chosen by BIC,Ages 12 to 17,0.8517,partly
+free_scales,43,8,eight,Years,0.4207,partly
+free_scales,43,8,eight,2025,0.4382,partly
+free_scales,43,8,eight,Ages 6 to 11,0.3927,partly
+free_scales,43,8,eight,Ages 12 to 17,0.7296,partly
+free_scales,43,7,chosen by BIC,Years,0.5752,partly
+free_scales,43,7,chosen by BIC,2025,0.4684,partly
+free_scales,43,7,chosen by BIC,Ages 6 to 11,0.6969,partly
+free_scales,43,7,chosen by BIC,Ages 12 to 17,0.9202,partly
+free_scales,44,8,eight,Years,0.5756,partly
+free_scales,44,8,eight,2025,0.4988,partly
+free_scales,44,8,eight,Ages 6 to 11,0.7963,partly
+free_scales,44,8,eight,Ages 12 to 17,0.8199,partly
+free_scales,44,8,chosen by BIC,Years,0.5756,partly
+free_scales,44,8,chosen by BIC,2025,0.4988,partly
+free_scales,44,8,chosen by BIC,Ages 6 to 11,0.7963,partly
+free_scales,44,8,chosen by BIC,Ages 12 to 17,0.8199,partly
+free_scales,45,8,eight,Years,0.4552,partly
+free_scales,45,8,eight,2025,0.4538,partly
+free_scales,45,8,eight,Ages 6 to 11,0.6079,partly
+free_scales,45,8,eight,Ages 12 to 17,0.5578,partly
+free_scales,45,7,chosen by BIC,Years,0.6394,partly
+free_scales,45,7,chosen by BIC,2025,0.6287,partly
+free_scales,45,7,chosen by BIC,Ages 6 to 11,0.7408,partly
+free_scales,45,7,chosen by BIC,Ages 12 to 17,0.8128,partly
+free_scales,46,8,eight,Years,0.5688,partly
+free_scales,46,8,eight,2025,0.533,partly
+free_scales,46,8,eight,Ages 6 to 11,0.6977,partly
+free_scales,46,8,eight,Ages 12 to 17,0.746,partly
+free_scales,46,8,chosen by BIC,Years,0.5688,partly
+free_scales,46,8,chosen by BIC,2025,0.533,partly
+free_scales,46,8,chosen by BIC,Ages 6 to 11,0.6977,partly
+free_scales,46,8,chosen by BIC,Ages 12 to 17,0.746,partly
+free_scales,47,8,eight,Years,0.6361,partly
+free_scales,47,8,eight,2025,0.6541,partly
+free_scales,47,8,eight,Ages 6 to 11,0.4367,partly
+free_scales,47,8,eight,Ages 12 to 17,0.7393,partly
+free_scales,47,8,chosen by BIC,Years,0.6361,partly
+free_scales,47,8,chosen by BIC,2025,0.6541,partly
+free_scales,47,8,chosen by BIC,Ages 6 to 11,0.4367,partly
+free_scales,47,8,chosen by BIC,Ages 12 to 17,0.7393,partly
+free_scales,48,8,eight,Years,0.5231,partly
+free_scales,48,8,eight,2025,0.3971,partly
+free_scales,48,8,eight,Ages 6 to 11,0.6079,partly
+free_scales,48,8,eight,Ages 12 to 17,0.6341,partly
+free_scales,48,7,chosen by BIC,Years,0.5186,partly
+free_scales,48,7,chosen by BIC,2025,0.4434,partly
+free_scales,48,7,chosen by BIC,Ages 6 to 11,0.8076,partly
+free_scales,48,7,chosen by BIC,Ages 12 to 17,0.8892,partly
+free_scales,49,8,eight,Years,0.6009,partly
+free_scales,49,8,eight,2025,0.4347,partly
+free_scales,49,8,eight,Ages 6 to 11,0.5671,partly
+free_scales,49,8,eight,Ages 12 to 17,0.7531,partly
+free_scales,49,8,chosen by BIC,Years,0.6009,partly
+free_scales,49,8,chosen by BIC,2025,0.4347,partly
+free_scales,49,8,chosen by BIC,Ages 6 to 11,0.5671,partly
+free_scales,49,8,chosen by BIC,Ages 12 to 17,0.7531,partly
 hybrid,0,8,eight,Years,0.6336,partly
 hybrid,0,8,eight,2025,0.6969,partly
 hybrid,0,8,eight,Ages 6 to 11,0.5912,partly

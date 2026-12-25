@@ -1,0 +1,22 @@
+scored on,model,n,heldout,minus_three_scales,se_three_scales,minus_four_scales,se_four_scales
+"partly shared, five folds",four_groups,8891,-52335.48,-623.77,47.7,-710.98,54.19
+"partly shared, five folds",six_groups,8891,-51902.13,-190.41,32.09,-277.62,36.14
+"partly shared, five folds",eight_groups,8891,-51757.29,-45.57,31.95,-132.78,33.87
+"partly shared, five folds",linked_groups,8891,-51599.36,112.36,28.65,25.15,27.28
+"partly shared, five folds",three_scales,8891,-51711.71,0.0,0.0,-87.21,21.91
+"partly shared, five folds",four_scales,8891,-51624.5,87.21,21.91,0.0,0.0
+"partly shared, five folds",three_scales_linked,8891,-51579.31,132.4,25.75,45.19,19.23
+2022 to 2024,four_groups,4316,-25522.23,-286.21,31.98,-336.33,33.85
+2022 to 2024,six_groups,4316,-25364.87,-128.86,22.06,-178.98,24.84
+2022 to 2024,eight_groups,4316,-25295.94,-59.93,22.2,-110.05,21.49
+2022 to 2024,linked_groups,4316,-25233.88,2.13,20.47,-47.99,16.22
+2022 to 2024,three_scales,4316,-25236.01,0.0,0.0,-50.12,13.11
+2022 to 2024,four_scales,4316,-25185.89,50.12,13.11,0.0,0.0
+2022 to 2024,three_scales_linked,4316,-25175.11,60.9,17.56,10.78,12.19
+2025,four_groups,1505,-8669.75,-106.31,16.43,-119.1,18.13
+2025,six_groups,1505,-8600.84,-37.39,10.73,-50.18,12.19
+2025,eight_groups,1505,-8586.59,-23.14,10.98,-35.93,12.01
+2025,linked_groups,1505,-8554.61,8.84,9.86,-3.96,7.97
+2025,three_scales,1505,-8563.45,0.0,0.0,-12.79,6.97
+2025,four_scales,1505,-8550.66,12.79,6.97,0.0,0.0
+2025,three_scales_linked,1505,-8545.46,17.99,9.45,5.19,6.12

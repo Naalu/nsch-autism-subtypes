@@ -2,38 +2,26 @@
 
 \begin{table}[h]
 \centering
-\caption{Three procedures in surveys simulated from models with classes, with scales, and with both (last model), all partly shared between age bands and survey eras unless stated. First: four groups held fixed, surveys that pass all four tests. Second: the path taken in the real children, surveys in which the stability rule chooses four groups and the four pass. Middle: the planned procedure; the number of groups the Bayesian information criterion (BIC) chose (number: surveys) and surveys whose chosen groups pass all four tests, by how the generating model was fitted (shared: one model for all children; separate: one per age band and survey era; partly shared: between the two). Last: surveys whose two scores across survey years at eight groups lie at least as far from their model's average as the real scores; a small share means the real scores are untypical of that model.}
+\caption{The real children against surveys simulated from ten generating models (partly shared between age bands and survey eras), in percent of surveys. \emph{Four groups:} surveys that pass all four agreement tests (100 surveys per model); surveys whose four scores lie at least as far from their model's average as the children's, where under 5 means the children's scores are untypical of that model; and refits that pass all four tests when surveys are resampled and refitted (200 per model). \emph{BIC chooses the number:} the number of groups chosen, with the percentage of 50 surveys, and surveys whose chosen groups pass all four tests. \emph{Eight groups:} surveys whose two scores across survey years are at least as far out as the children's (50 surveys; 200 for eight classes and for three scales).}
 \label{tab:planned}
 \small
 \setlength{\tabcolsep}{4pt}
 \resizebox{\textwidth}{!}{\input{generated/table_planned}}
 \\[3pt]
-\begin{minipage}{0.95\linewidth}\footnotesize
-Every survey was sorted by ordinary latent class models, including those simulated from linked classes. The pass mark is an adjusted Rand index of \PassMark. A dash: not run. The other designs are in Supplementary Tables~\ref{S:paths}, \ref{S:k} and \ref{S:eight}.
+\begin{minipage}{0.97\linewidth}\footnotesize
+Every survey was sorted by ordinary latent class models. The pass mark is an adjusted Rand index of \PassMark. BIC, Bayesian information criterion. A 95\% interval for a percentage from 100 surveys is at most 10 points to either side, and from 50 surveys 14 points. Other designs are in Supplementary Tables~\ref{S:scores} to \ref{S:eight}.
 \end{minipage}
 \end{table}
 
 \begin{table}[h]
 \centering
-\caption{Fit of scale, hybrid and class models to the 8,891 children of 2016 to 2024, by the Bayesian information criterion (BIC $= -2\log L + p\log n$, for log-likelihood $\log L$, $p$ parameters and $n$ children; lower is better). Models with one to eight classes and one to four scales, with held-out log-likelihood, are in Supplementary Table~\ref{S:fitall}.}
+\caption{Fit of scale, hybrid and class models to the 8,891 children of 2016 to 2024, by the Bayesian information criterion (BIC $= -2\log L + p\log n$, for log-likelihood $\log L$, $p$ parameters and $n$ children; lower is better).}
 \label{tab:fit}
 \small
 \input{generated/table_fit_best}
 \\[3pt]
-\begin{minipage}{0.9\linewidth}\footnotesize
-Each row is the best fit from the number of random starts shown. Difference: from four scales. Hybrids: the children's positions form two or three normal clusters instead of one. Nine to twelve classes fit worse than eight.\\
-$^{a}$ Boundary solution: one slope at the upper limit of 10.
-\end{minipage}
-\end{table}
-
-\begin{table}[h]
-\centering
-\caption{Four features of the real children and how often surveys from each generating model (partly shared) show them: BIC chooses eight groups; at eight groups, the two scores across survey years lie at least as far from the model's average as the real ones; the children's positions on two scales bunch together at least as much; and eight classes trail three scales in BIC by at least as much. An asterisk marks a feature the model reproduces, meaning that the real value is not in the outer 5\% of the model's surveys.}
-\label{tab:match}
-\small
-\resizebox{\textwidth}{!}{\input{generated/table_match}}
-\\[3pt]
-\begin{minipage}{0.95\linewidth}\footnotesize
-The features were chosen after the results were known, and the 5\% cutoff was set for the scores and applied to the others. For bunching and BIC gaps, both very high and very low counts are misses. BIC, Bayesian information criterion.
+\begin{minipage}{0.92\linewidth}\footnotesize
+Each row is the best fit from the number of random starts shown. Log-likelihoods of scale and hybrid models were integrated over 65,536 quasi-random positions, because the coarser grids used for fitting overstate them (Supplementary Section~S5); differences of a few units between these models are within error. Nine to twelve classes fit worse than eight.\\
+$^{a}$ Boundary solution: one scale is mainly ADHD, whose slope is at the upper limit of 10.
 \end{minipage}
 \end{table}

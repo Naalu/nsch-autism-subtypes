@@ -12,8 +12,11 @@ the way the others are:
     --part designs, rule, planned, bunching, gaps    as in steps 40 and 43
     --part choice    the number of groups BIC chooses in parts of the sample and in resamples
     --part heldout   five-fold held-out log-likelihood per child, partly shared models
+    --part later     the same for one model of all children, fitted to earlier years and scored on later ones
     --part joint     how often all four tests pass together when simulated surveys are resampled and refitted
     --part strata    four groups fitted within race and insurance groups against the groups of all children
+    --part fidelity  simple counts in surveys from the two models
+    --part exact     log-likelihood of the scale and hybrid fits of step 43 with a fine integration, for --model and its random starts --surveys
     --part export    the answer patterns for the check in other software
     --part tables    gather the pieces into reports/tables
 """
@@ -22,15 +25,20 @@ from __future__ import annotations
 
 import dataclasses
 import importlib
+import itertools
 import pickle
 
 import numpy as np
 import pandas as pd
+from scipy.special import logsumexp
+from scipy.stats import norm, qmc
 
 from _common import MAIN_YEARS, REPO, load_analysis, log, make_parser
+from nsch_subtypes import scale_links
 from nsch_subtypes.data import to_flag_matrix
 from nsch_subtypes.latent_trait import LatentTraitResult, fit_latent_density, fit_latent_trait
 from nsch_subtypes.lca_fast import fit_lca_fast
+from nsch_subtypes.mixture_spread import fit_latent_trait_mixture
 from nsch_subtypes.scale_links import ScaleModel
 from nsch_subtypes.validate import adjusted_rand_index
 
@@ -118,6 +126,16 @@ def best_k(X: np.ndarray, seed: int, most: int = 10) -> dict[str, float]:
     return {"k": min(bic, key=bic.get), **{f"bic{k}": v for k, v in bic.items()}}
 
 
+def part_fidelity(X: np.ndarray, flags: list[str], cell, cell_new, seed: int, folder) -> None:
+    """Step 43's simple counts for the two models made here."""
+    real_pairs = (X.T.astype(float) @ X / len(X))[np.triu_indices(len(flags), 1)]
+    rows = []
+    for name in ("free_scales", "four_close"):
+        make = planned.surveys_from(name, "partly", folder, cell, cell_new, len(flags), seed)
+        rows += [{"data": name, "replicate": r, **last.simple_counts(make(r)[0], flags, real_pairs)} for r in range(20)]
+    pd.DataFrame(rows).round(5).to_csv(folder / "fidelity_matched.csv", index=False)
+
+
 def part_choice(X, X_new, table, resamples: int, seed: int, folder) -> None:
     late, young = (table["year"] >= 2022).to_numpy(), (table["age"] <= 11).to_numpy()
     parts = {"All, 2016 to 2024": X, "2016 to 2021": X[~late], "2022 to 2024": X[late], "2025": X_new, "Ages 6 to 11": X[young], "Ages 12 to 17": X[~young]}
@@ -135,6 +153,7 @@ def part_heldout(X: np.ndarray, cell: np.ndarray, flags: list[str], name: str, s
     """The folds of step 40's cross-validation, at the pull it chose, keeping each child's log-likelihood."""
     block = linked.columns("B", flags)
     module, score, _ = planned.tools(name)
+    score = exact_by_child if planned.MODELS[name][0] == "scales" else score
     pull = pickle.loads((folder / f"{name}.pkl").read_bytes())["pull"]
     fold, rng = np.empty(len(X), dtype=int), np.random.default_rng(seed + 40)
     for c in range(4):
@@ -148,6 +167,16 @@ def part_heldout(X: np.ndarray, cell: np.ndarray, flags: list[str], name: str, s
             out[here] = score(X[here], module.fit_toward(X[(fold != f) & (cell == c)], everyone, pull))
         log(f"   {name}, fold {f}: {out[fold == f].sum():.1f}")
     np.save(folder / f"heldout_{name}.npy", out)
+
+
+def part_later(X: np.ndarray, X_new: np.ndarray, table: pd.DataFrame, flags: list[str], name: str, seed: int, folder) -> None:
+    """One model for all children, fitted to earlier years and scored on later ones: 2016 to 2021 on 2022 to 2024, and 2016 to 2024 on 2025."""
+    block, late = linked.columns("B", flags), (table["year"] >= 2022).to_numpy()
+    score = exact_by_child if planned.MODELS[name][0] == "scales" else planned.tools(name)[1]
+    for split, train, test in (("late", X[~late], X[late]), ("new", X, X_new)):
+        value = score(test, planned.fit_everyone(train, name, block, seed))
+        np.save(folder / f"later_{split}_{name}.npy", value)
+        log(f"   {name}, {split}: {value.sum():.1f}")
 
 
 def part_joint(table: pd.DataFrame, name: str, surveys: range, resamples: int, make, seed: int, folder) -> None:
@@ -176,34 +205,83 @@ def part_strata(X: np.ndarray, table: pd.DataFrame, seed: int, folder) -> None:
     pd.DataFrame(rows).round(4).to_csv(folder / "strata.csv", index=False)
 
 
+def exact_log_likelihood(X: np.ndarray, model: ScaleModel, draws: int = 2**16, seed: int = 0) -> float:
+    """The marginal log-likelihood of all children, finely integrated."""
+    return float(exact_by_child(X, model, draws, seed).sum())
+
+
+def exact_by_child(X: np.ndarray, model: ScaleModel, draws: int = 2**16, seed: int = 0) -> np.ndarray:
+    """Each child's marginal log-likelihood by quasi-random integration over positions, instead of the fit's coarse grid."""
+    rows, inverse = np.unique(X, axis=0, return_inverse=True)
+    rows = rows.astype(float)
+    shares = np.ones(1) if model.shares is None else model.shares / model.shares.sum()
+    means = np.zeros((1, model.n_dims)) if model.shares is None else model.means
+    base = norm.ppf(np.clip(qmc.Sobol(model.n_dims, seed=seed).random(draws), 1e-12, 1 - 1e-12))
+    free = [j for j in range(rows.shape[1]) if j not in model.block]
+    first, second = np.triu_indices(len(model.block), 1)
+    cells = np.array(list(itertools.product((0.0, 1.0), repeat=len(model.block)))) if model.block else None
+    total = np.full(len(rows), -np.inf)
+    for share, mean in zip(shares, means, strict=True):
+        for z in np.array_split((base + mean) * model.spread + model.mean, max(1, draws // 4096)):
+            eta = z @ model.slopes.T + model.intercepts
+            value = rows @ eta.T - np.logaddexp(0, eta[:, free]).sum(axis=1)
+            if model.block:
+                own = rows[:, model.block]
+                value += ((own[:, first] * own[:, second]) @ model.links)[:, None]
+                every = eta[:, model.block] @ cells.T + (cells[:, first] * cells[:, second]) @ model.links
+                value -= logsumexp(every, axis=1)
+            total = np.logaddexp(total, logsumexp(value, axis=1) + np.log(share / draws))
+    return total[inverse.ravel()]
+
+
+def part_exact(X: np.ndarray, flags: list[str], name: str, starts: range, folder) -> None:
+    """Refit a model of step 43 from the given random starts and integrate each fit finely, twice, to show the integration error."""
+    rows = []
+    for s in starts:
+        kind, size, *more = name.split("_")
+        if kind == "hybrid":
+            fit = scale_links.from_mixture(fit_latent_trait_mixture(X, fit_latent_trait(X, n_dims=int(size), seed=s), n_components=int(more[0]), seed=s))
+        else:
+            fit = scale_links.fit_scales(X, int(size), block=linked.columns("B", flags) if kind == "linked" else None, seed=s)
+        values = [exact_log_likelihood(X, fit, seed=k) for k in range(2)]
+        rows.append({"model": name, "start": s, "coarse": fit.log_likelihood, "exact": values[0], "again": values[1]})
+        log(f"   {name} {s}: {fit.log_likelihood:.1f} on the fit's grid, {values[0]:.1f} and {values[1]:.1f} integrated finely")
+        pd.DataFrame(rows).round(2).to_csv(folder / f"exact_{name}_from{starts.start:03d}.csv", index=False)
+
+
 def gather(folder, stem: str) -> pd.DataFrame:
     return pd.concat([pd.read_csv(p) for p in sorted(folder.glob(f"{stem}_from*.csv"))], ignore_index=True)
 
 
 def part_tables(folder) -> None:
+    counts = pd.concat([pd.read_csv(folder / "fidelity.csv"), pd.read_csv(folder / "fidelity_matched.csv")])
+    counts.to_csv(TABLES / "planned_fidelity.csv", index=False)
     single = {"matched_settings": "matched_settings", "choice": "bic_choice", "strata": "replication_strata"}
     for source, target in single.items():
         pd.read_csv(folder / f"{source}.csv").to_csv(TABLES / f"{target}.csv", index=False)
     pd.concat([gather(folder, f"joint_{m}") for m in planned.MODELS if list(folder.glob(f"joint_{m}_from*.csv"))]).to_csv(
         TABLES / "joint_refits.csv", index=False
     )
-    base = np.load(folder / "heldout_four_scales.npy")
     rows = []
-    for name in HELD_OUT:
-        own = np.load(folder / f"heldout_{name}.npy")
-        d = own - base
-        rows.append({"model": name, "heldout": own.sum(), "minus_four_scales": d.sum(), "se": d.std(ddof=1) * np.sqrt(len(d))})
-        three = own - np.load(folder / "heldout_three_scales.npy")
-        rows[-1] |= {"minus_three_scales": three.sum(), "se_three": three.std(ddof=1) * np.sqrt(len(d))}
-    pd.DataFrame(rows).round(2).to_csv(TABLES / "heldout_partly.csv", index=False)
+    for split, stem in (("partly shared, five folds", "heldout"), ("2022 to 2024", "later_late"), ("2025", "later_new")):
+        values = {name: np.load(folder / f"{stem}_{name}.npy") for name in HELD_OUT if (folder / f"{stem}_{name}.npy").exists()}
+        for name, own in values.items():
+            row = {"scored on": split, "model": name, "n": len(own), "heldout": own.sum()}
+            for other in ("three_scales", "four_scales"):
+                d = own - values[other]
+                row |= {f"minus_{other}": d.sum(), f"se_{other}": d.std(ddof=1) * np.sqrt(len(d))}
+            rows.append(row)
+    pd.DataFrame(rows).round(2).to_csv(TABLES / "heldout_exact.csv", index=False)
     log(pd.DataFrame(rows).round(1).to_string())
+    exact = pd.concat([pd.read_csv(p) for p in sorted(folder.glob("exact_*_from*.csv"))], ignore_index=True)
+    exact.to_csv(TABLES / "exact_fits.csv", index=False)
 
 
 def main() -> None:
     parser = make_parser(__doc__.splitlines()[0], backend=False)
-    parts = ("make", "designs", "rule", "planned", "bunching", "gaps", "choice", "heldout", "joint", "strata", "export", "tables")
+    parts = ("make", "designs", "rule", "planned", "bunching", "gaps", "choice", "heldout", "later", "joint", "strata", "fidelity", "exact", "export", "tables")
     parser.add_argument("--part", choices=parts, required=True)
-    parser.add_argument("--model", choices=list(planned.MODELS), default=None)
+    parser.add_argument("--model", default=None, help="a generating model of step 40, free_scales or four_close; for --part exact, a name of step 43's fits")
     parser.add_argument("--surveys", type=int, nargs=2, default=(0, 50))
     parser.add_argument("--resamples", type=int, default=100)
     args = parser.parse_args()
@@ -223,8 +301,14 @@ def main() -> None:
         part_choice(X, X_new, table, args.resamples, seed, folder)
     elif args.part == "strata":
         part_strata(X, table, seed, folder)
+    elif args.part == "fidelity":
+        part_fidelity(X, flags, cell, cell_new, seed, folder)
     elif args.part == "heldout":
         part_heldout(X, cell, flags, args.model, seed, folder)
+    elif args.part == "later":
+        part_later(X, X_new, table, flags, args.model, seed, folder)
+    elif args.part == "exact":
+        part_exact(X, flags, args.model, span, folder)
     elif args.part == "export":
         pd.DataFrame(X, columns=flags).to_csv(folder / "answers.csv", index=False)
     else:

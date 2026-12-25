@@ -29,22 +29,27 @@ DESIGNS = ("partly", "shared", "separate")
 TESTS = ["Years", "2025", "Ages 6 to 11", "Ages 12 to 17"]
 MODELS = {
     "four_groups": "Four classes",
+    "four_close": "Four classes, closer together",
     "six_groups": "Six classes",
     "eight_groups": "Eight classes",
     "linked_groups": "Four classes, diagnoses linked",
     "three_scales": "Three scales",
     "four_scales": "Four scales",
     "three_scales_linked": "Three scales, diagnoses linked",
+    "free_scales": "Three scales, uneven spread",
     "hybrid": "Hybrid (scales, second cluster)",
 }
+LAST_OF_KIND = ("linked_groups", "free_scales")
 TAG = {
     "four_groups": "Four",
+    "four_close": "Close",
     "six_groups": "Six",
     "eight_groups": "Eight",
     "linked_groups": "Linked",
     "three_scales": "ThreeS",
     "four_scales": "FourS",
     "three_scales_linked": "LinkedS",
+    "free_scales": "FreeS",
     "hybrid": "Hybrid",
 }
 
@@ -84,6 +89,27 @@ def as_far_out(scores: np.ndarray, real: np.ndarray) -> pd.Series:
     return pd.Series({"far": int((distance >= away @ inverse @ away).sum()), "n": len(scores)})
 
 
+def separate_scores() -> pd.DataFrame:
+    """The four scores of every survey simulated with a separate model per cell (the first round, step 15)."""
+    stems = {
+        "four_groups": "types4_age-year",
+        "six_groups": "types6_age-year",
+        "eight_groups": "types8_age-year",
+        "linked_groups": "linkedB4_age-year_selectk",
+        "three_scales": "scales3_age-year",
+        "four_scales": "scales4_age-year",
+        "hybrid": "mixture4_age-year",
+    }
+    checks = ["held-out years", "2025 forward test", "age 6-11 refit", "age 12-17 refit"]
+    parts = {}
+    for key, stem in stems.items():
+        path = TABLES / f"replication_calibration_{stem}.csv"
+        if path.exists():
+            s = pd.read_csv(path)
+            parts[key] = s[s.replicate >= 0].pivot_table(index="replicate", columns="check", values="ari")[checks].set_axis(TESTS, axis=1)
+    return pd.concat(parts, names=["data"])
+
+
 def load() -> dict:
     tests = pd.read_csv(TABLES / "planned_tests.csv")
     real = tests[(tests.data == "real") & (tests.why == "eight")].set_index("test").ari
@@ -101,7 +127,21 @@ def load() -> dict:
     picked = k[k.data != "real"].set_index(["design", "data", "replicate"]).k.eq(8).rename("chose_eight")
     whole_result = summary.join(picked, how="inner")
     whole_result = (whole_result.low & whole_result.chose_eight).groupby(level=["design", "data"]).agg(["sum", "size"])
+    checks = pd.read_csv(TABLES / "checks_by_k.csv").set_index("K").loc[4]
+    real_four = checks[["held-out years", "2025 forward test", "age 6-11 refit", "age 12-17 refit"]].to_numpy(float)
+    joint = pd.read_csv(TABLES / "joint_refits.csv")
+    joint = 100 * (joint[TESTS] >= PASS).all(axis=1).groupby(joint.data).mean()
+    apart = separate_scores()
     return {
+        "scores": designs[TESTS],
+        "real_four": real_four,
+        "far_four": pd.concat(
+            [
+                designs[TESTS].groupby(level=["design", "data"]).apply(lambda s: as_far_out(s.to_numpy(), real_four)),
+                pd.concat({"separate": apart.groupby(level="data").apply(lambda s: as_far_out(s.to_numpy(), real_four))}, names=["design"]),
+            ]
+        ),
+        "joint": joint,
         "lowest": designs[TESTS].min(axis=1),
         "k_all": k[k.data != "real"],
         "bunching": bunching.drop("real"),
@@ -126,34 +166,94 @@ def count(passed, n) -> str:
 
 
 def table_planned(d: dict) -> str:
-    """Three procedures on the same generating models, and how typical the real scores at eight groups are."""
+    """The main table: how surveys from each generating model fare at four groups, with BIC choosing, and at eight groups."""
     body = []
     for key, name in MODELS.items():
         ks = d["k"][d["k"].data == key].k.value_counts().sort_index()
-        bic = [count(*d["bic_pass"].loc[(design, key), ["sum", "size"]]) if (design, key) in d["bic_pass"].index else "--" for design in DESIGNS]
+        far, eight = d["far_four"].loc[("partly", key)], d["far"].loc[("partly", key)]
+        passed = d["bic_pass"].loc[("partly", key), "sum"]
         body.append(
-            f"{name} & {d['four'][('partly', key)]} of 100 & {count(d['rule'][key], d['rule_n'][key])} & "
-            + ", ".join(f"{k}: {n}" for k, n in ks.items())
-            + " & "
-            + " & ".join(bic)
-            + f" & {count(*d['far'].loc[('partly', key), ['far', 'n']])} \\\\"
+            f"{name} & {d['four'][('partly', key)]} & {int(far.far)} & {d['joint'][key]:.0f} & "
+            + ", ".join(f"{k}: {2 * n}" for k, n in ks.items())
+            + f" & {2 * passed} & {100 * eight.far / eight.n:.0f} \\\\"
         )
-        if key in ("linked_groups", "three_scales_linked"):
+        if key in LAST_OF_KIND:
             body.append("\\addlinespace")
-    body += ["\\addlinespace", "Real children & pass & four, pass & 8 & \\multicolumn{3}{c}{fail} & \\\\"]
+    refits = pd.read_csv(TABLES / "replication_refits.csv")
+    joint = 100 * (refits[TESTS] >= PASS).all(axis=1).mean()
+    body += ["\\addlinespace", f"Real children & passed & -- & {joint:.0f} & eight & failed & -- \\\\"]
     head = [
-        " & Four groups & Stability rule, & \\multicolumn{4}{c}{BIC chooses the number, then tests} & Eight groups: \\\\",
-        "\\cmidrule(lr){4-7}",
-        " & held fixed: & then tests: four & Number & Partly & & & as far out as \\\\",
-        "Generating model & pass & groups that pass & chosen & shared & Shared & Separate & the real scores \\\\",
+        " & \\multicolumn{3}{c}{Four groups} & \\multicolumn{2}{c}{BIC chooses the number} & Eight groups \\\\",
+        "\\cmidrule(lr){2-4}\\cmidrule(lr){5-6}\\cmidrule(lr){7-7}",
+        " & Pass all & As far out as & Pass all four & Number chosen & Those groups & As far out as \\\\",
+        "Generating model & four tests & the real scores & when refitted & (number: \\%) & pass all four & the real scores \\\\",
+    ]
+    return simple_table("lcccccc", head, body)
+
+
+def supp_scores(d: dict) -> str:
+    """The four scores at four groups: median and range by generating model, and how typical the real scores are under each design."""
+    body = []
+    for key, name in MODELS.items():
+        s = d["scores"].loc[("partly", key)]
+        cells = [f"{s[test].median():.2f} ({s[test].min():.2f} to {s[test].max():.2f})" for test in TESTS]
+        far = [f"{int(d['far_four'].loc[(w, key), 'far'])}" if (w, key) in d["far_four"].index else "--" for w in DESIGNS]
+        body.append(f"{name} & " + " & ".join(cells + far) + " \\\\")
+    body += ["\\addlinespace", "Real children & " + " & ".join(f"{x:.2f}" for x in d["real_four"]) + " & & & \\\\"]
+    head = [
+        " & \\multicolumn{4}{c}{ARI, partly shared: median (lowest to highest)} & \\multicolumn{3}{c}{Surveys as far out, of 100} \\\\",
+        "\\cmidrule(lr){2-5}\\cmidrule(lr){6-8}",
+        "Generating model & Years & 2025 & Ages 6--11 & Ages 12--17 & Partly shared & Shared & Separate \\\\",
     ]
     return simple_table("lccccccc", head, body)
 
 
-def supp_fixed(d: dict) -> str:
-    """Four groups held fixed, under the three ways of fitting the generating models."""
-    body = [f"{name} & {d['four'][('partly', key)]} & {d['four'][('shared', key)]} & {d['separate'].get(key, '--')} \\\\" for key, name in MODELS.items()]
-    return simple_table("lccc", ["Generating model & Partly shared & Shared & Separate \\\\"], body)
+def supp_heldout() -> str:
+    """Held-out log-likelihood of every model minus that of three and of four scales, with standard errors from per-child differences."""
+    h = pd.read_csv(TABLES / "heldout_exact.csv").set_index(["scored on", "model"])
+    names = MODELS | {"linked_groups": "Four classes, eight diagnoses linked", "three_scales_linked": "Three scales, eight diagnoses linked"}
+    order = ["four_groups", "six_groups", "eight_groups", "linked_groups", "three_scales", "four_scales", "three_scales_linked"]
+    body = []
+    for split, label in (("partly shared, five folds", "Partly shared"), ("2022 to 2024", "2022 to 2024"), ("2025", "2025")):
+        n = int(h.loc[split].n.iloc[0])
+        body.append(f"\\multicolumn{{4}}{{l}}{{\\emph{{{label} ({n:,d} children)}}}} \\\\")
+        for key in order:
+            row = h.loc[(split, key)]
+            cells = ["0" if key == other else f"{whole(row[f'minus_{other}'])} ({row[f'se_{other}']:.0f})" for other in ("three_scales", "four_scales")]
+            body.append(f"\\quad {names[key]} & $-${abs(row.heldout):,.0f} & " + " & ".join(cells) + " \\\\")
+    return simple_table("lrrr", ["Model & Log-likelihood & Minus three scales (SE) & Minus four scales (SE) \\\\"], body)
+
+
+def supp_class_fits() -> str:
+    """BIC of every latent class and scale model fitted to all children; scales from two up finely integrated."""
+    c = pd.read_csv(TABLES / "model_comparison.csv").set_index(["family", "size"])
+    exact = best_fits().bic
+    body = []
+    for family, sizes, one, many in (("latent class", range(1, 9), "class", "classes"), ("latent trait", range(1, 5), "scale", "scales")):
+        for size in sizes:
+            row = c.loc[(family, size)]
+            bic = exact.get(f"scales_{size}", row.bic) if family == "latent trait" else row.bic
+            body.append(f"{size} {one if size == 1 else many} & {int(row.n_parameters)} & {round(bic):,d} \\\\")
+        if one == "class":
+            body.append("\\addlinespace")
+    return simple_table("lrr", ["Model & Parameters & BIC \\\\"], body)
+
+
+def supp_choice() -> str:
+    c = pd.read_csv(TABLES / "bic_choice.csv")
+    body = []
+    for r in c[c["resample"] < 0].itertuples():
+        bic = pd.Series({k: getattr(r, f"bic{k}") for k in range(1, 11)})
+        second = bic.drop(r.k).idxmin()
+        body.append(f"{r.part} & {r.n:,d} & {r.k} & {second} ({whole(bic[second] - bic[r.k])}) \\\\")
+    k = c[c["resample"] >= 0].k.value_counts().sort_index()
+    body += ["\\addlinespace", f"{int(k.sum())} resamples of all & 8,891 & " + ", ".join(f"{a}: {b}" for a, b in k.items()) + " & \\\\"]
+    return simple_table("lrcc", ["Children & Number & Groups chosen & Second best (BIC behind) \\\\"], body)
+
+
+def supp_strata() -> str:
+    s = pd.read_csv(TABLES / "replication_strata.csv")
+    return simple_table("lrc", ["Children & Number & ARI \\\\"], [f"{r.level} & {r.n:,d} & {r.ari:.2f} \\\\" for r in s.itertuples()])
 
 
 def supp_paths(d: dict) -> str:
@@ -169,7 +269,8 @@ def supp_paths(d: dict) -> str:
         "hybrid": ("ChoseFourPassTwoBells", 100),
     }
     body = [
-        f"{name} & {d['four'][('partly', key)]} & {d['four'][('shared', key)]} & {d['separate'].get(key, '--')} & {count(d['rule'][key], d['rule_n'][key])}"
+        f"{name} & {d['four'][('partly', key)]} & {d['four'].get(('shared', key), '--')} & {d['separate'].get(key, '--')}"
+        f" & {count(d['rule'][key], d['rule_n'][key])}"
         f" & {count(numbers[old[key][0]], old[key][1]) if key in old else '--'} \\\\"
         for key, name in MODELS.items()
     ]
@@ -181,17 +282,16 @@ def supp_paths(d: dict) -> str:
     return simple_table("lccccc", head, body)
 
 
-TYPICAL = 0.05  # a feature is reproduced when the real value is not in either 5% tail of a model's surveys
 MARKS = (0.60, 0.65, 0.70, 0.75, 0.80)
 
 
 def supp_marks(d: dict) -> str:
     """Four groups held fixed: surveys passing all four tests at other pass marks, partly shared and shared models."""
-    lowest = d["lowest"]
-    body = [
-        f"{name} & " + " & ".join(str(int((lowest.loc[(design, key)] >= m).sum())) for design in ("partly", "shared") for m in MARKS) + " \\\\"
-        for key, name in MODELS.items()
-    ]
+
+    def passing(design: str, key: str, mark: float) -> str:
+        return str(int((d["lowest"].loc[(design, key)] >= mark).sum())) if (design, key) in d["four"].index else "--"
+
+    body = [f"{name} & " + " & ".join(passing(w, key, m) for w in ("partly", "shared") for m in MARKS) + " \\\\" for key, name in MODELS.items()]
     real = " & ".join("pass" if 0.7095 > m else "fail" for m in MARKS)
     body += ["\\addlinespace", f"Real children & {real} & {real} \\\\"]
     head = [
@@ -225,37 +325,32 @@ def supp_bunching(d: dict) -> str:
 
 
 FIT_NAMES = {
-    "hybrid_4_2": ("Hybrid: four scales with a second cluster", 89),
-    "hybrid_4_3": ("Hybrid: four scales with two more clusters", 94),
-    "hybrid_2_2": ("Hybrid: two scales with a second cluster", 56),
-    "scales_4": ("Four scales", 84),
-    "scales_3": ("Three scales", 69),
-    "scales_2": ("Two scales", 53),
-    "linked_3": ("Three scales, eight diagnoses linked", 97),
-    "linked_4": ("Four scales, eight diagnoses linked", 112),
+    "hybrid_4_2": ("Hybrid: four scales with a second cluster", 89, True),
+    "scales_4": ("Four scales", 84, True),
+    "scales_3": ("Three scales", 69, False),
+    "scales_2": ("Two scales", 53, False),
+    "linked_3": ("Three scales, eight diagnoses linked", 97, True),
 }
 
 
 def best_fits() -> pd.DataFrame:
-    """The best fit found for every model of Table 2: ten starts for scales and hybrids, twenty for classes."""
-    fits = pd.read_csv(TABLES / "final_fits.csv")
+    """The best fit found for every model of Table 2. Scale models are ranked and reported by the finely integrated likelihood."""
+    fits = pd.read_csv(TABLES / "exact_fits.csv")
     n = 8891
     rows = []
-    for key, (name, k) in FIT_NAMES.items():
-        f = fits[fits.model == key].sort_values("bic")
-        if f.empty:
-            log(f"   no fit of {key} in final_fits.csv: left out of the fit table")
-            continue
-        rows.append((key, name, k, len(f), f.log_likelihood.iloc[0], f.bic.iloc[0], f.bic.iloc[-1] - f.bic.iloc[0], f.largest_slope.iloc[0] > 9.99))
-        assert abs(-2 * f.log_likelihood.iloc[0] + k * np.log(n) - f.bic.iloc[0]) < 0.5, key
+    for key, (name, k, limit) in FIT_NAMES.items():
+        f = fits[fits.model == key]
+        value = f[["exact", "again"]].mean(axis=1).sort_values(ascending=False)
+        bic = -2 * value + k * np.log(n)
+        rows.append((key, name, k, len(f), value.iloc[0], bic.iloc[0], bic.iloc[-1] - bic.iloc[0], limit))
     classes = pd.read_csv(TABLES / "model_comparison.csv").query("family == 'latent class'").set_index("size")
     for size, word in ((8, "Eight"), (7, "Seven"), (6, "Six"), (4, "Four")):
         r = classes.loc[size]
         rows.append((f"classes_{size}", f"{word} classes", int(r.n_parameters), 20, -(r.bic - r.n_parameters * np.log(n)) / 2, r.bic, np.nan, False))
     linked = pd.read_csv(TABLES / "linked_fits.csv")
-    for block, what in (("B", "eight diagnoses linked"), ("A", "four diagnoses linked")):
+    for block, what in (("B", "eight diagnoses linked"),):
         r = linked[linked.block == block].sort_values("bic").iloc[0]
-        word = {4: "Four", 7: "Seven"}[int(r.groups)]
+        word = {4: "Four"}[int(r.groups)]
         rows.append((f"linked_{word}", f"{word} classes, {what}", int(r.parameters), 20, -(r.bic - r.parameters * np.log(n)) / 2, r.bic, np.nan, False))
     out = pd.DataFrame(rows, columns=["key", "name", "parameters", "starts", "log_likelihood", "bic", "spread", "at_limit"]).set_index("key")
     return out.sort_values("bic")
@@ -319,26 +414,6 @@ def supp_gaps(d: dict) -> str:
     ]
     body += ["\\addlinespace", "Real children & " + " & ".join(whole(g.loc["real", c].iloc[0]) for c in ("four", "eight")) + " \\\\"]
     return simple_table("lcc", ["Generating model & Four classes minus three scales & Eight classes minus three scales \\\\"], body)
-
-
-def table_match(d: dict) -> str:
-    """Four features of the real children against surveys from each model; an asterisk marks a feature that the model reproduces."""
-    real_gap = d["gaps"].loc["real", "eight"].iloc[0]
-    body = []
-    for key, name in MODELS.items():
-        k = d["k_all"][(d["k_all"].design == "partly") & (d["k_all"].data == key)].k
-        far = d["far"].loc[("partly", key)]
-        above = {"bunching": (d["bunching"].loc[key] >= d["bunching_real"]), "gap": (d["gaps"].loc[key, "eight"] >= real_gap)}
-        cells = [(int((k == 8).sum()), len(k), (k == 8).mean() >= TYPICAL), (int(far.far), int(far.n), far.far / far.n >= TYPICAL)]
-        cells += [(int(s.sum()), len(s), TYPICAL <= s.mean() <= 1 - TYPICAL) for s in above.values()]
-        body.append(f"{name} & " + " & ".join(f"{x} of {n}{'$^{*}$' if match else ''}" for x, n, match in cells) + " \\\\")
-        if key in ("linked_groups", "three_scales_linked"):
-            body.append("\\addlinespace")
-    head = [
-        " & BIC chooses & Year scores at least & Children bunched at & Eight classes behind three \\\\",
-        "Generating model & eight groups & as far out as the real & least as much & scales by at least as much \\\\",
-    ]
-    return simple_table("lcccc", head, body)
 
 
 def table_stability() -> str:
@@ -497,7 +572,7 @@ def supp_equal() -> str:
 def macros(d: dict) -> list[str]:
     v: dict[str, object] = {"RealYearsEight": f"{d['real']['Years']:.2f}", "RealNewEight": f"{d['real']['2025']:.2f}"}
     for key, tag in TAG.items():
-        v[f"Partly{tag}"], v[f"Once{tag}"], v[f"Apart{tag}"] = d["four"][("partly", key)], d["four"][("shared", key)], d["separate"].get(key, "--")
+        v[f"Partly{tag}"], v[f"Once{tag}"], v[f"Apart{tag}"] = d["four"][("partly", key)], d["four"].get(("shared", key), "--"), d["separate"].get(key, "--")
         v[f"ChoseEight{tag}"] = int((d["k"][d["k"].data == key].k == 8).sum())
         v[f"Rule{tag}"] = d["rule"][key]
         for design, where in zip(DESIGNS, ("", "Once", "Apart"), strict=True):
@@ -510,12 +585,6 @@ def macros(d: dict) -> list[str]:
         for key in ("eight_groups", "three_scales"):
             e = d["eight_counts"].loc[(design, key)]
             v[f"EightPass{tag}{TAG[key]}"], v[f"EightLow{tag}{TAG[key]}"] = int(e.passed), int(e.low)
-    # The whole real result: BIC chooses eight, and both year scores are as low as the real ones.
-    picked = d["k"].set_index(["data", "replicate"]).k.eq(8).rename("chose_eight")
-    e = d["eight"].loc["partly"].join(picked, how="inner")
-    matched = e[e.chose_eight & (e["Years"] <= d["real"]["Years"]) & (e["2025"] <= d["real"]["2025"])].groupby(level="data").size()
-    v["WholeHybrid"], v["WholeLinkedS"] = matched.get("hybrid", 0), matched.get("three_scales_linked", 0)
-    assert matched.drop(["hybrid", "three_scales_linked"], errors="ignore").sum() == 0  # the text says "none from the other six"
     a, b = d["eight_counts"].loc[("partly", "three_scales")], d["eight_counts"].loc[("partly", "eight_groups")]
     for design, tag in (("shared", "Once"), ("separate", "Apart")):
         x, y = d["eight_counts"].loc[(design, "three_scales")], d["eight_counts"].loc[(design, "eight_groups")]
@@ -558,6 +627,10 @@ def macros(d: dict) -> list[str]:
     bic = fit.bic.round().astype(int)
     v["BestGapEightThree"], v["BestGapEightFour"] = f"{bic['classes_8'] - bic['scales_3']:,d}", f"{bic['classes_8'] - bic['scales_4']:,d}"
     v["BestGapFourFour"], v["BestGapLinkedFour"] = f"{bic['classes_4'] - bic['scales_4']:,d}", f"{bic['linked_Four'] - bic['scales_4']:,d}"
+    exact = pd.read_csv(TABLES / "exact_fits.csv")
+    error = (exact.exact - exact.coarse).groupby(exact.model).mean()
+    v["HybridStarts"] = {2: "two", 3: "three", 4: "four", 5: "five", 6: "six"}[int((exact.model == "hybrid_4_2").sum())]
+    v["GridThree"], v["GridFour"] = f"{-error['scales_3']:.0f}", f"{-error['scales_4']:.0f}"
     v["BestGapLinkedThree"], v["BestGapHybrid"] = f"{bic['linked_Four'] - bic['scales_3']:,d}", f"{bic['scales_4'] - bic['hybrid_4_2']:,d}"
     v["BestSpreadFourS"], v["BestSpreadHybrid"] = f"{fit.loc['scales_4', 'spread']:.0f}", f"{fit.loc['hybrid_4_2', 'spread']:.0f}"
     checks = pd.read_csv(TABLES / "checks_by_k.csv").set_index("K").loc[8]
@@ -573,6 +646,34 @@ def macros(d: dict) -> list[str]:
                 s = race.loc[(adjusted, level, group)]
                 v[f"Race{tag}{short}{more}"] = f"{100 * s.share:.0f}"
                 v[f"Race{tag}{short}{more}Low"], v[f"Race{tag}{short}{more}High"] = f"{100 * max(s.low, 0):.0f}", f"{100 * s.high:.0f}"
+    for key, tag in TAG.items():
+        v[f"Joint{tag}"] = f"{d['joint'][key]:.0f}"
+        for design, where in zip(DESIGNS, ("", "Once", "Apart"), strict=True):
+            if (design, key) in d["far_four"].index:
+                v[f"FarFourth{where}{tag}"] = int(d["far_four"].loc[(design, key), "far"])
+        s = d["scores"].loc[("partly", key)]
+        for test, short in zip(TESTS, ("Years", "New", "Young", "Old"), strict=True):
+            v[f"Med{short}{tag}"] = f"{s[test].median():.2f}"
+    plain = ["three_scales", "four_scales", "three_scales_linked"]
+    v["JointScaleLow"], v["JointScaleHigh"] = f"{min(d['joint'][k] for k in plain):.0f}", f"{max(d['joint'][k] for k in plain):.0f}"
+    far_plain = [int(d["far_four"].loc[("partly", k), "far"]) for k in plain]
+    v["FarFourthScaleLow"], v["FarFourthScaleHigh"] = min(far_plain), max(far_plain)
+    lows = d["scores"].loc[("partly", "four_groups")]
+    v["BelowYoungFour"], v["BelowOldFour"] = (int((lows[test] <= x).sum()) for test, x in zip(TESTS[2:], d["real_four"][2:], strict=True))
+    held = pd.read_csv(TABLES / "heldout_exact.csv").set_index(["scored on", "model"])
+    for split, where in (("partly shared, five folds", "Cv"), ("2022 to 2024", "Late"), ("2025", "New")):
+        for key in ("eight_groups", "linked_groups", "three_scales_linked"):
+            for other, vs in (("three_scales", "Three"), ("four_scales", "Four")):
+                x = held.loc[(split, key)]
+                v[f"Held{where}{TAG[key]}{vs}"], v[f"Held{where}{TAG[key]}{vs}SE"] = f"{abs(x[f'minus_{other}']):.0f}", f"{x[f'se_{other}']:.0f}"
+    choice = pd.read_csv(TABLES / "bic_choice.csv")
+    again = choice[choice["resample"] >= 0].k
+    v["ChoiceEight"], v["ChoiceLow"], v["ChoiceHigh"] = int((again == 8).sum()), int(again.min()), int(again.max())
+    settings = pd.read_csv(TABLES / "matched_settings.csv").set_index(["model", "setting"])["median"]
+    v["FreeBunch"], v["CloseBunch"] = f"{d['bunching'].loc['free_scales'].median():.0f}", f"{d['bunching'].loc['four_close'].median():.0f}"
+    v["CloseShare"] = f"{100 * (settings['four_close'] - d['bunching_real']).abs().idxmin():.0f}"
+    strata = pd.read_csv(TABLES / "replication_strata.csv").set_index("level").ari
+    v["StratumWhite"], v["StratumHispanic"], v["StratumBlack"] = (f"{strata[x]:.2f}" for x in ("White, non-Hispanic", "Hispanic", "Black, non-Hispanic"))
     v["FailScales"] = v["BicNScales"] - v["BicPassScales"]
     v["FailLinked"], v["FailEight"] = v["BicNLinked"] - v["BicPassLinked"], v["BicNEight"] - v["BicPassEight"]
     v["FarApartEight"] = f"{100 * d['far'].loc[('separate', 'eight_groups'), 'far'] / d['far'].loc[('separate', 'eight_groups'), 'n']:.0f}"
@@ -630,12 +731,14 @@ def macros(d: dict) -> list[str]:
 
 STYLE = {
     "four_groups": ("#1e3a8a", "s"),
+    "four_close": ("#1e3a8a", "s"),
     "six_groups": ("#1e3a8a", "s"),
     "eight_groups": ("#1e3a8a", "s"),
     "linked_groups": ("#1e3a8a", "s"),
     "three_scales": ("#2f855a", "o"),
     "four_scales": ("#2f855a", "o"),
     "three_scales_linked": ("#2f855a", "o"),
+    "free_scales": ("#2f855a", "o"),
     "hybrid": ("#8a4b08", "D"),
 }
 DEVELOPMENTAL = ["dev_delay", "speech", "learning", "intellectual"]
@@ -644,7 +747,7 @@ MENTAL = ["adhd", "anxiety", "behavior", "depression"]
 
 def figure(d: dict) -> None:
     """The two year tests at eight groups: a small panel per kind of survey, one mark per survey, and the real children in each."""
-    kinds = ("eight_groups", "linked_groups", "three_scales", "hybrid")
+    kinds = ("eight_groups", "linked_groups", "three_scales", "free_scales")
     fig, axes = plt.subplots(2, 2, figsize=(5.8, 6.0), sharex=True, sharey=True, layout="constrained")
     for ax, letter, key in zip(axes.flat, "abcd", kinds, strict=True):
         ink, marker = STYLE[key]
@@ -680,33 +783,40 @@ def wilson(x: int, n: int) -> tuple[float, float]:
     return 100 * (middle - half), 100 * (middle + half)
 
 
-def figure_procedures(d: dict) -> None:
-    """How often each kind of survey passes, under three ways of arriving at the number of groups."""
-    fig, axes = plt.subplots(1, 3, figsize=(7.2, 3.7), sharey=True, layout="constrained")
-    fig.get_layout_engine().set(wspace=0.08)
-    panels = (
-        ("(a) Four groups,\nheld fixed", {k: (d["four"][("partly", k)], 100) for k in MODELS}),
-        ("(b) Stability rule\nchooses four", {k: (d["rule"][k], d["rule_n"][k]) for k in MODELS}),
-        ("(c) BIC chooses\nthe number", {k: tuple(d["bic_pass"].loc[("partly", k), ["sum", "size"]]) for k in MODELS}),
-    )
-    for ax, (title, counts) in zip(axes, panels, strict=True):
-        for row, (key, (x, n)) in enumerate(counts.items()):
-            ink, marker = STYLE[key]
-            low, high = wilson(int(x), int(n))
-            ax.plot([low, high], [row, row], color=ink, linewidth=1.4, zorder=2)
-            ax.plot(100 * x / n, row, marker=marker, color=ink, markerfacecolor="white" if marker == "s" else ink, markersize=6.5, linestyle="none", zorder=3)
-        ax.set_title(title, loc="left", fontsize=10)
-        ax.set(xlim=(-4, 104), xticks=[0, 50, 100])
-        ax.tick_params(labelsize=9.5)
-        ax.grid(axis="x", color="#e2e2e2", linewidth=0.6)
-        ax.set_axisbelow(True)
+def figure_scores(d: dict) -> None:
+    """The four scores at four groups, one mark per survey, by generating model, with the real score as a line; and the refitting check."""
+    fig, axes = plt.subplots(1, 5, figsize=(7.4, 4.6), sharey=True, layout="constrained")
+    fig.get_layout_engine().set(wspace=0.04)
+    titles = ("(a) Across\nyears", "(b) To 2025", "(c) Ages\n6 to 11", "(d) Ages\n12 to 17", "(e) All four,\nrefitted")
+    rng = np.random.default_rng(0)
+    order = list(MODELS)
+    for ax, test, title, real in zip(axes, TESTS, titles, d["real_four"], strict=False):
+        for row, key in enumerate(order):
+            ink, _ = STYLE[key]
+            x = d["scores"].loc[("partly", key), test].to_numpy()
+            ax.plot(x, row + rng.uniform(-0.28, 0.28, len(x)), "o", color=ink, alpha=0.5, markersize=2.4, markeredgewidth=0)
+            ax.plot([np.median(x)] * 2, [row - 0.36, row + 0.36], color="black", linewidth=1.8)
+        ax.axvline(real, color="#c2410c", linewidth=1.4)
+        ax.set(xlim=(0.35, 1), xticks=[0.4, 0.7, 1.0])
+        ax.set_title(title, loc="left", fontsize=9.5)
+    refits = pd.read_csv(TABLES / "replication_refits.csv")
+    for row, key in enumerate(order):
+        ink, marker = STYLE[key]
+        axes[4].plot([0, d["joint"][key]], [row, row], color=ink, linewidth=1.2)
+        axes[4].plot(d["joint"][key], row, marker=marker, color=ink, markerfacecolor="white" if marker == "s" else ink, markersize=6)
+    axes[4].axvline(100 * (refits[TESTS] >= PASS).all(axis=1).mean(), color="#c2410c", linewidth=1.4)
+    axes[4].set(xlim=(0, 104), xticks=[0, 50, 100], xlabel="Refits that\npass (%)")
+    axes[4].set_title(titles[4], loc="left", fontsize=9.5)
+    for ax in axes:
+        ax.tick_params(labelsize=9)
         ax.spines[["top", "right"]].set_visible(False)
-        for edge in (3.5, 6.5):
+        for edge in (4.5, 8.5):
             ax.axhline(edge, color="#8a8a8a", linewidth=0.7)
-    axes[0].set_yticks(range(len(MODELS)), list(MODELS.values()))
+    axes[0].set_yticks(range(len(order)), [MODELS[k] for k in order])
     axes[0].invert_yaxis()
-    fig.supxlabel("Simulated surveys that pass all four tests (%)", fontsize=10)
-    fig.savefig(FIGURES / "procedures.png", dpi=400)
+    axes[1].set_xlabel("Agreement at four groups (ARI)", fontsize=9.5)
+    axes[4].xaxis.label.set_size(9.5)
+    fig.savefig(FIGURES / "four_group_scores.png", dpi=400)
     plt.close(fig)
 
 
@@ -757,10 +867,13 @@ def main() -> None:
         "table_stability": table_stability(),
         "supp_cv": supp_cv(),
         "supp_designs": supp_designs(d),
-        "supp_fixed": supp_fixed(d),
         "supp_paths": supp_paths(d),
-        "table_match": table_match(d),
         "supp_marks": supp_marks(d),
+        "supp_four_scores": supp_scores(d),
+        "supp_heldout": supp_heldout(),
+        "supp_choice": supp_choice(),
+        "supp_class_fits": supp_class_fits(),
+        "supp_strata": supp_strata(),
         "supp_k": supp_k(d),
         "supp_bunching": supp_bunching(d),
         "table_fit_best": table_fit_best(),
@@ -776,7 +889,7 @@ def main() -> None:
     for name, text in files.items():
         (OUT / f"{name}.tex").write_text(text + "\n")
     figure(d)
-    figure_procedures(d)
+    figure_scores(d)
     figure_profiles()
     log(f"wrote {len(files)} files to {OUT}")
 

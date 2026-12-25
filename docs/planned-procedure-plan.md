@@ -144,3 +144,16 @@ Before they are run:
 - **Scale models in other software**: two and three scales in the R package mirt, same quadrature. Reading: log-likelihoods should agree to within 2 units; otherwise find out why before going on.
 
 First result of these: when 20 simulated surveys are each resampled and refitted ten times, all four tests pass together in 98% of refits from four classes and 26% from three scales, against 22% in the real children. After seeing this, the same run was extended to the other generating models (written down before those were run), with no further reading than the place of the real 22% among them.
+
+**Scale models in mirt.** Two scales agree (log-likelihood -52,402.5 in mirt, -52,403.2 here). Three scales: mirt -52,234.0 to -52,235.8 from six starts, here -52,226.1 to -52,233.8 from ten. Our best fit was better only on the coarse grid it was fitted on: integrated finely, it has -52,234.9, and an ordinary fit -52,233.9. So taking the best of ten starts had picked integration error. Every scale and hybrid model in Table 2 is therefore integrated finely (65,536 quasi-random points), and the table reports those values.
+
+The four-scale fits lose about 30 log-likelihood units when integrated finely, because seven points per scale are too few for a slope of 10; four scales still have a lower BIC than three. Held-out scores of scale models are recomputed with the fine integration for the same reason. Two hybrids and four linked scales are dropped from Table 2, which keeps the generating models and two scales.
+
+Results, 2026-12-25:
+
+- **Uneven scales** (width 0.2; bunching median 77, 5 of 50 at or above the real 94): 45 of 100 pass at four groups, above the 25 fixed above, so the headline does not depend on scales being smooth. 96 of 100 are at least as far out as the children at four groups; 16% of refits pass all four; BIC chooses eight in 17 of 50 and the chosen groups pass in 1; 9 of 50 complete the stability path. BIC gap of eight classes over three scales 791 to 962 against the real 563.
+- **Closer classes** (85% of the fitted distance; bunching median 88): 79 of 100 pass at four groups, none is as far out as the children, 30% of refits pass, 37 of 50 complete the stability path, and BIC chooses four in all 50. By the reading above, four classes stay ruled out: the scores at four groups and BIC's choice both miss.
+- **Refitting**: all four tests pass together in 99% of refits from four classes, 70% six, 44% eight, 18% linked, 26% three scales, 24% four, 21% linked scales, 34% hybrid; children 22%.
+- **BIC's choice**: eight in 73 of 100 resamples, seven in 15, nine in 12; four to seven within single eras or age bands.
+- **Held-out fit, partly shared**: against three scales, eight classes -46 (SE 32, not clear), linked classes +112 (29), four scales +87 (22), linked scales +132 (26).
+- **Strata**: White 0.90, Hispanic 0.72, Black 0.56, private 0.87, public 0.85.
