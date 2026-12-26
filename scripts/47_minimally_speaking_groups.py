@@ -206,8 +206,8 @@ def main() -> None:
         return
     if args.part == "export":
         for age in PUBLISHED:
-            for kind in kinds[:2]:
-                for r in range(10):
+            for kind in kinds:
+                for r in range(30):
                     rng = np.random.default_rng([args.seed, r, len(kind), len(age)])
                     name = f"{age}_{kind.replace(' ', '-')}_{r}.csv"
                     pd.DataFrame(draw(age, kind, rng, models[age]), columns=["language", "cognition", "motor", "social"]).to_csv(

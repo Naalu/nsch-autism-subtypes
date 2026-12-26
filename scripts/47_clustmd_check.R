@@ -1,4 +1,4 @@
-# Step 47, second half: ten samples per model and age group sorted with the package the preprint used (clustMD, model EVI).
+# Step 47, second half: 30 samples per model and age group sorted with the package the preprint used (clustMD, model EVI).
 # Usage: Rscript scripts/47_clustmd_check.R FOLDER   (FOLDER from 47_minimally_speaking_groups.py --part export)
 suppressMessages(library(clustMD)); suppressMessages(library(mclust))
 folder <- commandArgs(TRUE)[1]

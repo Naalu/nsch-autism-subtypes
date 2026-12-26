@@ -27,8 +27,8 @@ from make_paper_tables import OUT, TABLES, simple_table  # noqa: E402
 from make_planned_tables import DEVELOPMENTAL, FIGURES, MENTAL, PASS, TESTS, best_fits, load, wilson  # noqa: E402
 from nsch_subtypes.validate import adjusted_rand_index  # noqa: E402
 
-WITH, WITHOUT, REAL, QUIET = "#0b5394", "#1b9e77", "#b84a00", "#5f5f5f"
-INK = {WITH: WITH, WITHOUT: "#147a5b"}  # the shade for text, dark enough to read
+WITH, WITHOUT, REAL, QUIET, BOTH = "#0b5394", "#1b9e77", "#b84a00", "#5f5f5f", "#7b4a9e"
+INK = {WITH: WITH, WITHOUT: "#147a5b", BOTH: BOTH}  # the shade for text, dark enough to read
 ROWS = {
     "four_groups": "Four simple subtypes",
     "eight_groups": "Eight simple subtypes",
@@ -37,6 +37,7 @@ ROWS = {
     "four_scales": "Four dimensions",
     "three_scales_linked": "Three dimensions, extra pairs",
     "free_scales": "Three dimensions, uneven spread",
+    "hybrid": "Subtypes and four dimensions",
 }
 SUBTYPES = ("four_groups", "eight_groups", "linked_groups")
 GROUPS = {  # the names of the tables, and those of the paper
@@ -76,23 +77,23 @@ def save(fig, name: str) -> None:
 
 
 def color(key: str) -> str:
-    return WITH if key in SUBTYPES else WITHOUT
+    return BOTH if key == "hybrid" else WITH if key in SUBTYPES else WITHOUT
 
 
 def marker(key: str) -> str:
-    return "s" if key in SUBTYPES else "o"
+    return "D" if key == "hybrid" else "s" if key in SUBTYPES else "o"
 
 
 def places(keys) -> dict[str, float]:
     """Rows from the top, with a gap and a heading above each kind of model."""
-    return {key: i + (1 if key in SUBTYPES else 2.1) for i, key in enumerate(keys)}
+    return {key: i + (1 if key in SUBTYPES else 3.2 if key == "hybrid" else 2.1) for i, key in enumerate(keys)}
 
 
 def name_rows(ax, at: dict[str, float]) -> None:
     ax.set_yticks(list(at.values()), [ROWS[k] for k in at])
     ax.tick_params(axis="y", length=0)
     first = next(k for k in at if k not in SUBTYPES)
-    for key, text in ((next(iter(at)), "With subtypes"), (first, "Without subtypes")):
+    for key, text in ((next(iter(at)), "With subtypes"), (first, "Without subtypes"), ("hybrid", "Both combined")):
         ax.annotate(
             text,
             (0, at[key] - 0.85),
@@ -208,15 +209,17 @@ def figure_passes(d: dict) -> None:
     """The main result: how often simulated surveys pass each analysis, by the model they come from."""
     counts, at = pass_counts(d), places(ROWS)
     panels = (
-        ("always", "(a) Always four\ngroups", "passed"),
-        ("rule", "(b) Second rule,\nthen tests", "passed"),
-        ("any", "(c) Second rule,\nany number", "passed"),
-        ("planned", "(d) Planned\nanalysis", "did not pass"),
+        ("planned", "(a) Planned\nanalysis", "did not pass"),
+        ("always", "(b) Always four\ngroups", "passed"),
+        ("rule", "(c) Second rule,\nthen tests", "passed"),
+        ("any", "(d) Second rule,\nany number", "passed"),
     )
-    fig, axes = plt.subplots(1, 4, figsize=(7.2, 3.4), sharey=True, layout="constrained")
+    fig, axes = plt.subplots(1, 4, figsize=(7.2, 3.8), sharey=True, layout="constrained")
     fig.get_layout_engine().set(wspace=0.04)
     for ax, (which, title, real) in zip(axes, panels, strict=True):
         for key, y in at.items():
+            if key not in counts[which]:
+                continue
             x, n = counts[which][key]
             low, high = wilson(x, n)
             ax.plot([low, high], [y, y], color=color(key), linewidth=1.5, solid_capstyle="butt")
@@ -242,69 +245,69 @@ def figure_passes(d: dict) -> None:
 
 
 def figure_same_groups() -> dict[str, float]:
-    """Diagnosis rates in the four groups of the real children and of surveys simulated without subtypes."""
+    """Diagnosis rates in the four groups of simulated surveys, as the difference from the real children's four groups."""
     frame = pd.read_csv(TABLES / "group_profiles.csv")
     named = DEVELOPMENTAL + MENTAL
     model = json.loads((REPO / "site" / "static" / "data" / "model.json").read_text())
     labels = {c["flag"]: c["label"] for c in model["conditions"]} | LABELS
+    flags = [c["flag"] for c in model["conditions"]]
+    real = frame[frame.data == "real"].set_index("group")[flags]
     y_of = {flag: i + (0.6 if flag in MENTAL else 0) for i, flag in enumerate(named)}
-    fig, axes = plt.subplots(1, 4, figsize=(6.5, 3.35), sharey=True, layout="constrained")
+    shown = {"three_scales": (-0.30, "white"), "four_scales": (-0.10, WITHOUT), "four_groups": (0.10, WITH), "linked_groups": (0.30, "white")}
+    outside = pd.DataFrame(0, index=named, columns=list(shown))
+    fig, axes = plt.subplots(1, 4, figsize=(6.5, 5.0), sharey=True, layout="constrained")
     fig.get_layout_engine().set(wspace=0.04)
     for g, (ax, title) in enumerate(zip(axes, GROUPS.values(), strict=True)):
-        here = frame[frame.group == g]
-        for name, shift, face in (("three_scales", -0.17, "white"), ("four_scales", 0.17, WITHOUT)):
-            part = here[here.data == name]
+        ax.axvline(0, color=REAL, linewidth=1.4, zorder=1.5)
+        for name, (shift, face) in shown.items():
+            part = 100 * (frame[(frame.data == name) & (frame.group == g)][named] - real.loc[g, named])
             for flag, y in y_of.items():
-                low, middle, high = np.percentile(100 * part[flag], [5, 50, 95])
-                ax.plot([low, high], [y + shift] * 2, color=WITHOUT, linewidth=1.5, solid_capstyle="butt", zorder=2)
-                ax.plot(middle, y + shift, "o", markerfacecolor=face, markeredgecolor=WITHOUT, markersize=2.9, markeredgewidth=0.9, zorder=3)
-        real = here[here.data == "real"].iloc[0]
-        for flag, y in y_of.items():
-            ax.plot([100 * real[flag]] * 2, [y - 0.42, y + 0.42], color=REAL, linewidth=1.6, solid_capstyle="butt", zorder=1.5)
-        ax.set(xlim=(-4, 104), xticks=[0, 50, 100], ylim=(max(y_of.values()) + 0.6, -0.6))
+                low, middle, high = np.percentile(part[flag], [5, 50, 95])
+                missed = low > 0 or high < 0
+                outside.loc[flag, name] += int(missed)
+                ax.plot([low, high], [y + shift] * 2, color=color(name), linewidth=2.2 if missed else 1.0, solid_capstyle="butt", zorder=2)
+                ax.plot(middle, y + shift, marker(name), markerfacecolor=face, markeredgecolor=color(name), markersize=3.2, markeredgewidth=0.9, zorder=3)
+        ax.set(ylim=(max(y_of.values()) + 0.6, -0.6))
         ax.set_title(title, loc="left", fontweight="bold", fontsize=8.5)
         ax.grid(axis="x", color="#e2e2e2", linewidth=0.6)
         ax.set_axisbelow(True)
+    reach = max(max(abs(v) for v in ax.get_xlim()) for ax in axes)
+    for ax in axes:
+        ax.set(xlim=(-reach, reach), xticks=[t for t in (-40, -20, 0, 20, 40) if abs(t) <= reach])
     axes[0].set_yticks(list(y_of.values()), [labels[f] for f in named])
     axes[0].tick_params(axis="y", length=0)
-    line, dot = plt.Line2D, {"color": WITHOUT, "markersize": 3.2, "linewidth": 1.5}
     fig.legend(
         handles=[
-            line([], [], color=REAL, marker="|", markersize=9, markeredgewidth=1.6, linestyle="none", label="Real survey"),
-            line([], [], marker="o", markerfacecolor="white", label="Simulated, three dimensions", **dot),
-            line([], [], marker="o", label="Simulated, four dimensions", **dot),
+            plt.Line2D([], [], color=color(k), marker=marker(k), markerfacecolor=face, markersize=4, linewidth=1.3, label=ROWS[k])
+            for k, (_, face) in shown.items()
         ],
         loc="outside upper center",
-        ncols=3,
+        ncols=2,
         frameon=False,
         fontsize=8.5,
     )
-    fig.supxlabel("Children in the group with the diagnosis (%)", fontsize=9)
+    fig.supxlabel("Children in the group with the diagnosis: simulated minus real (percentage points)", fontsize=9)
     save(fig, "same_groups")
-    flags = [c["flag"] for c in model["conditions"]]
-    real = frame[frame.data == "real"].set_index("group")[flags]
-    outside = pd.Series(0, index=named)
-    for name in ("three_scales", "four_scales"):
-        for g in range(4):
-            part = frame[(frame.data == name) & (frame.group == g)][named]
-            outside += ((real.loc[g, named] < part.quantile(0.05)) | (real.loc[g, named] > part.quantile(0.95))).astype(int)
-    away = {name: (frame[frame.data == name].groupby("group")[flags].median() - real).abs() for name in ("three_scales", "four_scales")}
+    plain = ("three_scales", "four_scales")
+    away = {name: (frame[frame.data == name].groupby("group")[flags].median() - real).abs() for name in shown}
     return {
-        "outside": int(outside.sum()),
-        "adhd_outside": int(outside["adhd"]),
-        "named": max(a[named].drop(columns="speech").to_numpy().max() for a in away.values()),
+        "outside": int(outside[list(plain)].to_numpy().sum()),
+        "adhd_outside": int(outside.loc["adhd", list(plain)].sum()),
+        **{f"outside_{name}": int(outside[name].sum()) for name in shown},
+        **{f"beyond_{name}": int((away[name][named] > 0.10).to_numpy().sum()) for name in shown},
+        "named": max(away[name][named].drop(columns="speech").to_numpy().max() for name in plain),
         "speech": away["four_scales"].loc[3, "speech"],
         "speech_real": real.loc[3, "speech"],
         "speech_made": frame[(frame.data == "four_scales") & (frame.group == 3)].speech.median(),
-        "within": sum(int((a[named] <= 0.10).to_numpy().sum()) for a in away.values()),
-        "rest": max(a.drop(columns=named).to_numpy().max() for a in away.values()),
+        "within": sum(int((away[name][named] <= 0.10).to_numpy().sum()) for name in plain),
+        "rest": max(away[name].drop(columns=named).to_numpy().max() for name in plain),
     }
 
 
 def figure_scores(d: dict) -> None:
     """Scores of simulated surveys on the four tests at four groups, the real survey's, and how unusual the four are together."""
     at = places(ROWS)
-    fig, axes = plt.subplots(1, 5, figsize=(6.5, 3.6), sharey=True, layout="constrained", width_ratios=(1, 1, 1, 1, 0.74))
+    fig, axes = plt.subplots(1, 5, figsize=(6.5, 4.0), sharey=True, layout="constrained", width_ratios=(1, 1, 1, 1, 0.9))
     fig.get_layout_engine().set(wspace=0.03)
     rng = np.random.default_rng(0)
     titles = ("Across years", "New children", "Ages 6 to 11", "Ages 12 to 17")
@@ -315,7 +318,7 @@ def figure_scores(d: dict) -> None:
             ax.plot([x.mean()] * 2, [y - 0.36, y + 0.36], color="black", linewidth=1.8)
         ax.axvline(PASS, color=QUIET, linewidth=0.9, linestyle=(0, (4, 3)), zorder=1)
         ax.axvline(real, color=REAL, linewidth=1.5, zorder=1.5)
-        ax.set(xlim=(0.35, 1.02), xticks=[0.4, 0.7, 1.0], ylim=(max(at.values()) + 0.6, -0.35))
+        ax.set(xlim=(0.35, 1.02), xticks=[0.5, 0.7, 0.9], ylim=(max(at.values()) + 0.6, -0.35))
         ax.set_title(title, loc="left", fontweight="bold", pad=17, fontsize=8.5)
         ax.text(0, 1.03, f"Real: {real:.2f}", transform=ax.transAxes, color=REAL, va="bottom", fontsize=8)
         ax.set_xlabel("Agreement score", fontsize=8)
@@ -325,13 +328,13 @@ def figure_scores(d: dict) -> None:
         axes[4].text(
             0.08,
             y,
-            f"no ({far})" if far >= 5 else f"yes ({far}):\nruled out",
+            f"{far}" if far >= 5 else f"{far}: ruled out",
             va="center",
             fontsize=8.5,
             fontweight="bold" if far < 5 else "normal",
             transform=axes[4].get_yaxis_transform(),
         )
-    axes[4].set_title("Real scores\nunusual for\nthe model?$^{*}$", loc="left", fontsize=8, pad=3)
+    axes[4].set_title("Surveys as far\nout as the real\none, of 100$^{*}$", loc="left", fontsize=8, pad=3)
     axes[4].set_xticks([])
     axes[4].spines[["left", "bottom"]].set_visible(False)
     axes[4].tick_params(length=0)
@@ -401,8 +404,8 @@ def table_tests() -> str:
     refits = pd.read_csv(TABLES / "replication_refits.csv")
     columns = [checks.loc[8].to_numpy(), checks.loc[4].to_numpy(), merged.to_numpy(float)]
     what = (
-        ("Across years", "2016 to 2021", "2022 to 2024", "4,316 of 2022 to 2024"),
-        ("New children", "2016 to 2024", "2025", "1,505 of 2025"),
+        ("Across years", "2016 to 2021", "2022 to 2024", "4,316 surveyed in 2022 to 2024"),
+        ("New children", "2016 to 2024", "2025", "1,505 surveyed in 2025"),
         ("Ages 6 to 11$^{a}$", "All ages", "Ages 6 to 11", "3,917 aged 6 to 11"),
         ("Ages 12 to 17$^{a}$", "All ages", "Ages 12 to 17", "4,974 aged 12 to 17"),
     )
@@ -416,7 +419,7 @@ def table_tests() -> str:
     body += [
         "\\addlinespace",
         "\\multicolumn{4}{l}{Replicated in all four tests?} & " + " & ".join(passed) + " \\\\",
-        "\\multicolumn{4}{l}{Random samples of the children that passed all four$^{c}$} & -- & " + share + " & -- \\\\",
+        "\\multicolumn{4}{l}{Random samples of the same children that passed all four tests$^{c}$} & -- & " + share + " & -- \\\\",
     ]
     head = [
         " & & & & \\multicolumn{3}{c}{Agreement score of the real survey} \\\\",
@@ -441,38 +444,30 @@ def table_models(d: dict) -> str:
         "hybrid": "hybrid_4_2",
     }
 
-    def signed(v: float) -> str:
-        return f"{'+' if v > 0 else '$-$'}{abs(round(v)):,d}"
-
     def verdict(kind: str, key: str) -> str:  # worse or better only beyond two standard errors
         r = held.loc[(kind, key)]
         away = -r.minus_four_scales
-        word = "similar" if abs(away) < 2 * r.se_four_scales else "worse" if away > 0 else "better"
-        return f"{word} ({signed(away)})"
+        return "similar" if abs(away) < 2 * r.se_four_scales else "worse" if away > 0 else "better"
 
     kinds = list(dict.fromkeys(held.index.get_level_values(0)))
     refits = pd.read_csv(TABLES / "replication_refits.csv")
     body = ["\\emph{With subtypes} & & & & & & \\\\"]
-    for key, name in {**ROWS, "hybrid": "Subtypes and four dimensions"}.items():
+    for key, name in ROWS.items():
         if key in ("three_scales", "hybrid"):
             body += ["\\addlinespace", f"\\emph{{{'Without subtypes' if key == 'three_scales' else 'Both combined'}}} & & & & & & \\\\"]
         far = int(d["far_four"].loc[("partly", key)].far)
         cells = [f"\\quad {name}", f"{d['joint'][key]:.0f}\\%", "yes" if far < 5 else "no"]
-        if key == "four_scales":
-            cells += ["reference"] * 4
-        elif key in fit:
-            cells += [signed(bic[fit[key]] - bic["scales_4"])]
-            cells += [verdict(kind, key) if (kind, key) in held.index else "--" for kind in kinds]
-        else:
-            cells += ["--"] * 4
+        cells.append(f"{bic[fit[key]] - min(bic[m] for m in fit.values()):,.0f}" if key in fit else "--")
+        cells += ["reference"] * 3 if key == "four_scales" else [verdict(k, key) if (k, key) in held.index else "--" for k in kinds]
         body.append(" & ".join(cells) + " \\\\")
     body += ["\\addlinespace", f"Real survey & {100 * (refits[TESTS] >= PASS).all(axis=1).mean():.0f}\\% & & & & & \\\\"]
     head = [
-        " & & & \\multicolumn{4}{c}{Compared with four dimensions} \\\\",
-        "\\cmidrule(lr){4-7}",
-        " & Random samples & Ruled out & BIC & \\multicolumn{3}{c}{Prediction of children left out$^{c}$} \\\\",
+        " & \\multicolumn{2}{c}{Does it give scores} & \\multicolumn{4}{c}{How well does it describe the diagnoses?$^{c}$} \\\\",
+        " & \\multicolumn{2}{c}{like the real ones?} & \\multicolumn{4}{c}{} \\\\",
+        "\\cmidrule(lr){2-3}\\cmidrule(lr){4-7}",
+        " & Random samples & Ruled out & BIC above & \\multicolumn{3}{c}{Prediction of other children,$^{d}$ against four dimensions} \\\\",
         "\\cmidrule(lr){5-7}",
-        "Model & that passed$^{a}$ & by scores?$^{b}$ & (+ is worse) & Random fifths & 2022 to 2024 & 2025 \\\\",
+        "Model & that passed$^{a}$ & by scores?$^{b}$ & the best & Random fifths & 2022 to 2024 & 2025 \\\\",
     ]
     return simple_table("lcccccc", head, body)
 
@@ -494,6 +489,12 @@ def main() -> None:
         "SameOutside": f"{away['outside']}",
         "AdhdOutside": f"{away['adhd_outside']}",
         "SpeechMade": f"{100 * away['speech_made']:.0f}",
+        "SameOutsideThree": f"{away['outside_three_scales']}",
+        "SameOutsideFour": f"{away['outside_four_scales']}",
+        "SameOutsideSimple": f"{away['outside_four_groups']}",
+        "SameOutsideLinked": f"{away['outside_linked_groups']}",
+        "SameBeyondSimple": f"{away['beyond_four_groups']}",
+        "SameBeyondLinked": f"{away['beyond_linked_groups']}",
     }
     files = {
         "table_children": table_children(),

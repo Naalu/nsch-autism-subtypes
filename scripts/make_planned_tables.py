@@ -721,6 +721,7 @@ def macros(d: dict) -> list[str]:
     v["GridThree"], v["GridFour"] = f"{-error['scales_3']:.0f}", f"{-error['scales_4']:.0f}"
     v["BestGapLinkedThree"], v["BestGapHybrid"] = f"{bic['linked_Four'] - bic['scales_3']:,d}", f"{bic['scales_4'] - bic['hybrid_4_2']:,d}"
     v["BestGapHybridTop"] = f"{bic['hybrid_4_2'] - bic['linked_3']:,d}"
+    v["BestGapLinkedTop"], v["BestGapEightTop"] = f"{bic['linked_Four'] - bic['linked_3']:,d}", f"{bic['classes_8'] - bic['linked_3']:,d}"
     v["BestSpreadFourS"], v["BestSpreadHybrid"] = f"{fit.loc['scales_4', 'spread']:.0f}", f"{fit.loc['hybrid_4_2', 'spread']:.0f}"
     checks = pd.read_csv(TABLES / "checks_by_k.csv").set_index("K").loc[8]
     v["RealEightYoung"], v["RealEightOld"] = f"{checks['age 6-11 refit']:.2f}", f"{checks['age 12-17 refit']:.2f}"
