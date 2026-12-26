@@ -257,7 +257,7 @@ def bic_percent(d: dict, key: str) -> int:
 
 
 def table_main(d: dict) -> str:
-    """The main table: how often groups come back under three analyses, and how far the real children are like each model."""
+    """The main table: how often groups replicate under three analyses, and how far the real children are like each model."""
     bic = best_fits().bic.round()
     best = min(bic[key] for key in FIT_ROW.values())
     body = ["\\emph{With subtypes} & & & & & \\\\"]
