@@ -173,3 +173,9 @@ Six referees compared the paper with six published ones. All asked for a simpler
 Result. As far out as the children on all four merged tests: four classes 72, closer 21, six 69, eight 34, linked 75, three scales 8, four scales 78, linked scales 5, uneven scales 2, hybrid 43 (of 100). Four scales are typical, so by the reading above the merged test does not separate classes from scales either. This corrects the entry before it, which had tried only two scale models and read the result as turning toward classes. The paper is rewritten around one comparison with five models; the other five move to the supplement.
 
 Two more referees compared this version with the same published papers. Both found the title too general, since the planned procedure would have discriminated, and noted that the abstract left out that eight ordinary classes also fit the scores. The title, abstract and conclusion now carry both. Not done: the planned procedure (BIC, then the tests) with the four diagnoses merged.
+
+### 2026-12-26 (UTC), clarity revision
+
+Three readers were asked only how clear the paper is, twice, with the same instructions. The text, tables and figures were rewritten for their stumbles; no result changed. `--part same` (share of children who keep their group in each test) was added on December 25 for one of them.
+
+Before it is run: two readers asked why surveys built with four linked subtypes pass so seldom. In 20 surveys each from four ordinary and from four linked classes (partly shared), four ordinary groups are fitted and compared with the classes that were built in (adjusted Rand index). Reading: if the median for linked classes is below 0.65, the paper says that the sorting method often does not find such subtypes, because it assumes unrelated diagnoses within a group. If it is at or above, the paper reports the low pass rate without an explanation.
