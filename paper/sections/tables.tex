@@ -72,3 +72,16 @@ $^{*}$ Below the threshold; the groups did not replicate. $^{a}$ Easier to pass,
 $^{a}$ Random samples of each survey, of the same size with repeats allowed, that passed all four tests with four groups. The closer a model is to the \RefitAllPass\% of the real survey, the better it matches. $^{b}$ By the agreement scores (Figure~\ref{fig:scores}). $^{c}$ How well a model predicts the diagnoses of children it was not built from: a random fifth of the 8,891 children, predicted from the rest, or the children of later years, predicted from all earlier years. ``Similar'' means that the difference from four dimensions is less than twice its standard error. The number in parentheses is the loss in log-likelihood, a different scale from BIC; standard errors are in Supplementary Section~S5. For BIC, a difference of more than 10 is usually called very strong evidence. The models behind the first two columns and the random fifths also let the diagnoses vary with age and year. --, not computed: the uneven spread was tuned to imitate the real children, and the combined model was not run on children left out. The combined model puts children in two subtypes that also differ along four dimensions.
 \end{minipage}
 \end{table}
+
+\begin{table}[p]
+\centering
+\caption{How often samples simulated with and without subtypes give the results of published studies. One hundred samples (for Kang et al., pairs of samples) were simulated from each model. If many samples without subtypes give a result, that result is weak evidence for subtypes. Made with code written by an artificial intelligence assistant (see the AI statement).}
+\label{tab:published}
+\small
+\setlength{\tabcolsep}{4pt}
+\input{generated/table_published}
+\\[3pt]
+\begin{minipage}{0.97\linewidth}\footnotesize
+$^{a}$ The check that the study reported, repeated on simulated samples. $^{b}$ A check that we added; two sortings agree if their agreement score is at least \PassMark. Lew and Xian did not test replication; their own data also passed this check (\LewSplitReal). $^{c}$ A preprint. Its samples and those of Kang et al. were simulated from numbers printed in the papers, those of Lew and Xian from the public data. Samples with subtypes have simple subtypes, unrelated measures within each. Details are in Supplementary Section~S8.
+\end{minipage}
+\end{table}

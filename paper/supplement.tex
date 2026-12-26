@@ -19,6 +19,7 @@
 \input{generated/numbers}
 \input{generated/reanalysis_numbers}
 \input{generated/planned_numbers}
+\input{generated/published_numbers}
 \graphicspath{{../reports/figures/results/}{../reports/figures/}}
 \renewcommand{\thetable}{S\arabic{table}}
 \renewcommand{\thefigure}{S\arabic{figure}}
@@ -174,6 +175,7 @@ Dec 25 & The merged-item tests on the other six generating models; a simpler mai
 Dec 25 & The paper reworded in plain terms, with technical detail moved here & All results \\
 Dec 26 & How well four groups recover the classes built into simulated surveys; second and third rewording & Reading committed before the runs \\
 Dec 26 & Fifty more surveys from the seven models in the paper for the stability rule and for the planned procedure, and the tests at any number of groups the rule chose & Asked for by referees who compared the paper with published ones; readings committed before the runs \\
+Dec 26 & Published autism studies whose groups were found again, simulated with and without subtypes & Suggested by the first author after the results above; plan and readings committed before the runs \\
 \end{longtable}
 \end{small}
 
@@ -524,7 +526,32 @@ We took from the same files children aged 6 to 17 with current ADHD or developme
 \end{table}
 
 \FloatBarrier
-\section*{S8. Published class analyses under the same calibration}
+\section*{S8. Published studies under the same calibration}
+
+\subsection*{Autism studies whose groups were found again}
+The plan (\texttt{docs/published-studies-plan.md} in the repository) was committed on December 26, 2026, before any sample was simulated. On that day PubMed was searched for studies with autism or autistic in the title that used latent class or profile analysis or mixture models, and about 100 records were screened on title and abstract by the artificial intelligence assistant. Three studies sorted autistic people and reported that the groups were found again in other people: Kang et al. (2022), Reetzke et al. (2026) and Litman et al. (2025). The last used 239 measures, whose joint distribution cannot be rebuilt from the paper, and its data need permission. No raw data of the other two were used, so nothing here shows whether their groups are real. The authors were not contacted.
+
+\emph{Kang et al. (2022).} Four latent profiles of 514 youth were reported to replicate those of 283 other youth (Lerner et al., 2017). The profiles rest on six ratings, three by a parent and three by a teacher. Without subtypes, each youth had a parent level and a teacher level, both normally distributed. Two settings, the correlation of ratings by the same person and by different people, were chosen so that the gains in log-likelihood from one to five profiles came closest to those in the paper's Table~1; they were \KangWithin{} and \KangBetween. With subtypes, four groups of the published sizes were high or low on the parent's and on the teacher's ratings, which were unrelated within a group. Their distance, chosen in the same way, was \KangApart{} standard deviations within a group. A profile was called high if its mean rating was above that of the sample. Table~\ref{S:kang} compares both models with the paper. All four published gains lay in the middle 90 of 100 samples without subtypes, and three of the four in those of samples with them. In the paper, BIC fell from each number of profiles to the next, up to five; so it did in \KangFallsNone{} of 100 samples without subtypes and \KangFallsSome{} of 100 with four. The published entropy lay between the two models, the certainty of the least certain profile fitted the samples without subtypes, and that of the most certain profile fitted those with them. Other models with subtypes, for example with ratings that are linked within a group, were not tried.
+
+\begin{table}[!htbp]
+\centering
+\caption{Kang et al. (2022): published values and samples of 514 youth simulated from two models, with the middle value of 100 samples and, in parentheses, the range of the middle 90.}
+\label{S:kang}
+\small
+\input{generated/supp_kang}
+\end{table}
+
+\emph{Reetzke et al. (2026, a preprint).} Three groups of 4,682 children and two of 1,135 adolescents rest on four measures: spoken language, nonverbal cognition, motor delays and a social interaction score. Table~1 of the preprint gives the distribution of each measure in each group. With subtypes, each youth was drawn from a published group and the four measures separately from its columns. Without subtypes, the measures had the same totals and shared one normally distributed dimension. Its loadings were chosen so that the correlations matched those that the published groups imply, and the largest difference was \ReetzkeError. The samples were sorted by a mixture model with unrelated measures within a group. The preprint's check trains a classifier on the full-sample groups of one random half and compares its sorting of the other half with the full-sample groups; the classifier sees the same four measures that defined the groups. In our stricter check, models were built separately in the two halves. Table~\ref{S:reetzke} gives both.
+
+\begin{table}[!htbp]
+\centering
+\caption{Reetzke et al. (2026): agreement scores in the preprint and in 100 samples simulated from each of two models, with the middle value and, in parentheses, the range of the middle 90.}
+\label{S:reetzke}
+\small
+\input{generated/supp_reetzke}
+\end{table}
+
+\subsection*{Class analyses of the same survey}
 
 The plan for this part (\texttt{docs/reanalysis-plan.md} in the repository) was committed on December 24, 2026, before any of these analyses were run, and every later change is logged in it with its date and reason. The public files themselves were already in use for the main analysis. It fixed the tolerances for reproducing a paper (sample within 1\%, every group share within 2 percentage points), the simulations, and the wording of the outcome. Three papers were named in it. Their authors were not contacted.
 

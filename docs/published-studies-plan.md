@@ -4,11 +4,11 @@ Written 2026-12-26 (UTC) and committed before any survey below was simulated. Ch
 
 ## Why
 
-Chris Reger asked whether the paper should show that an existing study meets the same problem. The one reanalysis in the paper (Lew and Xian 2019, docs/reanalysis-plan.md) is not about autism, and its authors did not use replication as evidence. This plan asks, for autism studies that did: how often would the same finding appear if there were no subtypes?
+The question was whether an existing study meets the same problem. The one reanalysis in the paper (Lew and Xian 2019, docs/reanalysis-plan.md) is not about autism, and its authors did not use replication as evidence. This plan asks, for autism studies that did: how often would the same finding appear if there were no subtypes?
 
 ## How the studies were chosen
 
-PubMed, 2026-12-26, two searches: (1) autism or autistic in the title, "latent class(es)" and diagnoses, conditions, comorbid or co-occurring in the title or abstract, any year (26 records); (2) autism or autistic in the title and latent class analysis, latent profile analysis or mixture model(ing), with subgroups, subtypes, classes or profiles, from 2020 (93 records). With five more records from a search for latent class and replication, about 100 different records were screened on title and abstract by Claude, not by two people.
+PubMed, 2026-12-26, two searches: (1) autism or autistic in the title, "latent class(es)" and diagnoses, conditions, comorbid or co-occurring in the title or abstract, any year (26 records); (2) autism or autistic in the title and latent class analysis, latent profile analysis or mixture model(ing), with subgroups, subtypes, classes or profiles, from 2020 (93 records). With five more records from a search for latent class and replication, about 100 different records were screened on title and abstract by an artificial intelligence assistant, not by two people.
 
 A study is eligible if it sorted autistic people and reported, as a result, that its groups were found again in other people: a new sample, or held-out halves of the same one. Three are:
 
@@ -45,3 +45,7 @@ For each study: if at most 10 of 100 samples without subtypes give the published
 The wording stays about what the replication can show. It does not say that the authors were wrong or that their groups are not useful; Kang et al. also report that the profiles differ in IQ, age and schooling, which this plan does not test. Authors are not contacted before submission.
 
 ## Log of changes
+
+- 2026-12-26, results. Kang et al.: without subtypes (w 0.55, c 0.20) all four published gains lie in the middle 90 of 100 samples; with four subtypes (d 1.9) three of the four do. The same four combinations appeared in both samples in 75 of 100 pairs without subtypes and 100 with. By the reading fixed above, the replication was weak evidence. By the agreement score 14 and 100 of 100 pairs passed. Not in the plan: the BIC still falls at five profiles, as published, in 100 of 100 samples without subtypes and 0 of 100 with.
+- 2026-12-26, results. Reetzke et al.: one dimension reproduced every implied correlation within 0.01, so no second was added. The stricter check passed without subtypes in 28 of 100 samples of children (limited evidence) and 100 of 100 of adolescents (weak evidence), and in all samples with subtypes. The authors' own check, repeated, reached the published score in 100 and 90 of 100 samples without subtypes.
+- 2026-12-26, change. clustMD took about one minute for each fit of the children, so the 100 samples were sorted by a mixture written for this purpose (`src/nsch_subtypes/mixture.py`), and ten samples of each kind were sorted by clustMD as a check (`scripts/47_clustmd_check.R`).
