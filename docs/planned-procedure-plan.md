@@ -197,3 +197,7 @@ Result. In 63 of the 64 comparisons the median was within 10 points; the excepti
 ### 2026-12-26 (UTC), title and references
 
 The title was shortened, since the journal asks for short ones. It keeps "may", because two earlier readers found an unhedged title too general. Studies that checked parents' reports of diagnoses against records or examinations are now cited in the limitations, with what they do not cover. No new analysis.
+
+### 2026-12-26, journal format
+
+The paper is now formatted for JCPP Advances, whose recent papers ask whether autism is a category or a dimension. The abstract has headings, the lay summary became key points, the AI statement moved under the conclusion, and the text was shortened by about 270 words so that it fits the limit with the abstract. The version for Autism Research is the tag `autism-research-format`. No new analysis and no changed result.

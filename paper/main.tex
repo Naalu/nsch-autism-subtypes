@@ -1,11 +1,13 @@
-% Manuscript for Autism Research (Research Article), prepared from the CS 472/572
+% Manuscript for JCPP Advances (Original article), prepared from the CS 472/572
 % (Unsupervised Learning, Northern Arizona University, Fall 2026) final project.
 % Build: `make paper` from the repository root, or `latexmk -pdf main.tex` here.
 % The supplement is a separate document and is built first, because the paper takes its
 % table and figure numbers from it: `latexmk -pdf supplement.tex`.
 % Figures are read from ../reports/figures/ so the paper always shows the committed results.
-% Order follows the journal's guidelines: title page, lay summary, abstract and
-% keywords, main text, references, tables, figure legends with figures.
+% Order follows the journal's guidelines (read December 26, 2026): title page, structured
+% abstract, keywords and abbreviations, main text, AI statement, key points, references,
+% tables, figures with legends. The first submission may use any reference style; APA style
+% is needed later. The version formatted for Autism Research is the tag autism-research-format.
 
 \documentclass[11pt]{article}
 
@@ -51,6 +53,7 @@
 \input{sections/methods}
 \input{sections/results}
 \input{sections/discussion}
+\input{sections/statements}
 
 \clearpage
 \nolinenumbers
