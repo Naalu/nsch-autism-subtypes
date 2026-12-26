@@ -164,9 +164,9 @@ def figure_profiles() -> None:
     labels = {c["flag"]: c["label"] for c in model["conditions"]} | LABELS
     children = pd.read_csv(TABLES / "children_by_group.csv").groupby("group").children.first()
     names = ("Fewer\nreported\ndiagnoses", "Developmental\nand\nlanguage", "Mental\nhealth and\nbehavior", "Developmental\nand mental\nhealth")
-    heads = [f"All\nchildren\nn = {children['All children']:,d}\n$^{{ }}$"]
-    for shown, name, c in zip(names, GROUPS, model["classes"], strict=True):
-        heads.append(f"{shown}\nn = {children[name]:,d}\n{c['weighted_share']:.0%} of US$^{{*}}$")
+    heads = [f"All\nchildren\nn = {children['All children']:,d}"]
+    for shown, name in zip(names, GROUPS, strict=True):
+        heads.append(f"{shown}\nn = {children[name]:,d}")
     table, _ = load_analysis(MAIN_YEARS)
     columns = [[float(table[f].mean()) for f in flags], *(c["rates"] for c in model["classes"])]
     across = (0, 1.15, 2.15, 3.15, 4.15)
@@ -183,7 +183,7 @@ def figure_profiles() -> None:
             for x, rates in zip(across, columns, strict=True):
                 rate = rates[flags.index(flag)]
                 ax.add_patch(plt.Rectangle((x - 0.5, y - 0.5), 1, 1, facecolor=shade(0.85 * rate), edgecolor="white", linewidth=0.8))
-                ax.text(x, y, "<1" if 0 < rate < 0.005 else f"{100 * rate:.0f}", ha="center", va="center_baseline", color="white" if rate > 0.72 else "black")
+                ax.text(x, y, "<1" if rate < 0.005 else f"{100 * rate:.0f}", ha="center", va="center_baseline", color="white" if rate > 0.72 else "black")
         y += 1.3
     ax.set(xlim=(-0.5, 4.65), ylim=(y - 0.75, -0.65))
     ax.set_yticks([v for v, _ in ticks], [name for _, name in ticks], va="center_baseline")
@@ -324,13 +324,13 @@ def figure_scores(d: dict) -> None:
         axes[4].text(
             0.08,
             y,
-            f"{far} of 100" if far >= 5 else f"{far}: ruled out",
+            f"no ({far})" if far >= 5 else f"yes ({far}):\nruled out",
             va="center",
             fontsize=8.5,
             fontweight="bold" if far < 5 else "normal",
             transform=axes[4].get_yaxis_transform(),
         )
-    axes[4].set_title("All four tests:\nsurveys at\nleast as\nunusual$^{*}$", loc="left", fontsize=8, pad=3)
+    axes[4].set_title("Real scores\nunusual for\nthe model?$^{*}$", loc="left", fontsize=8, pad=3)
     axes[4].set_xticks([])
     axes[4].spines[["left", "bottom"]].set_visible(False)
     axes[4].tick_params(length=0)
@@ -415,22 +415,21 @@ def table_tests() -> str:
     body += [
         "\\addlinespace",
         "\\multicolumn{4}{l}{Replicated in all four tests?} & " + " & ".join(passed) + " \\\\",
-        "\\multicolumn{4}{l}{Random resamples of the children in which they did so} & -- & " + share + " & -- \\\\",
+        "\\multicolumn{4}{l}{Random samples of the children that passed all four$^{c}$} & -- & " + share + " & -- \\\\",
     ]
     head = [
         " & & & & \\multicolumn{3}{c}{Agreement score of the real survey} \\\\",
         "\\cmidrule(lr){5-7}",
-        " & \\multicolumn{2}{c}{Children each model was built from} & & Eight groups & Four groups & Four groups, \\\\",
+        " & \\multicolumn{2}{c}{Children each model was built from} & & Eight groups & Four groups & Four groups, some \\\\",
         "\\cmidrule(lr){2-3}",
-        "Test & First model & Second model & Children sorted by both & (planned) & (second rule) & merged$^{b}$ \\\\",
+        "Test & First model & Second model & Children sorted by both & (planned) & (second rule) & diagnoses merged$^{b}$ \\\\",
     ]
     return simple_table("llllccc", head, body)
 
 
 def table_models(d: dict) -> str:
-    """How well each model describes the real children, as the difference from four dimensions; the best value in a column is bold."""
-    fits, held = best_fits(), pd.read_csv(TABLES / "heldout_exact.csv").set_index(["scored on", "model"])
-    kinds = list(dict.fromkeys(held.index.get_level_values(0)))
+    """How the real survey compares with each model: resamples, scores, BIC and prediction, the last two against four dimensions."""
+    bic, held = best_fits().bic.round(), pd.read_csv(TABLES / "heldout_exact.csv").set_index(["scored on", "model"])
     fit = {
         "four_groups": "classes_4",
         "eight_groups": "classes_8",
@@ -439,34 +438,38 @@ def table_models(d: dict) -> str:
         "four_scales": "scales_4",
         "three_scales_linked": "linked_3",
     }
-    bic = fits.bic.round()
-    numbers = {"BIC": {k: bic[f] - bic["scales_4"] for k, f in fit.items()}}
-    for kind in kinds:
-        numbers[kind] = {k: 0.0 if k == "four_scales" else -held.loc[(kind, k)].minus_four_scales for k in fit}
-    best = {column: min(values, key=values.get) for column, values in numbers.items()}
 
-    def cell(column: str, key: str) -> str:
-        v = numbers[column][key]
-        text = "0" if round(v) == 0 else f"{'+' if v > 0 else '$-$'}{abs(round(v)):,d}"
-        if column == "BIC" or key == "four_scales":
-            error = ""
-        else:
-            error = f" ({held.loc[(column, key)].se_four_scales:.0f})"
-        return (f"\\textbf{{{text.replace('$-$', chr(8722))}}}" if best[column] == key else text).replace(chr(8722), "$\\boldsymbol{-}$") + error
+    def signed(v: float) -> str:
+        return f"{'+' if v > 0 else '$-$'}{abs(round(v)):,d}"
 
+    def verdict(kind: str, key: str) -> str:  # worse or better only beyond two standard errors
+        r = held.loc[(kind, key)]
+        away = -r.minus_four_scales
+        word = "similar" if abs(away) < 2 * r.se_four_scales else "worse" if away > 0 else "better"
+        return f"{word} ({signed(away)})"
+
+    kinds = list(dict.fromkeys(held.index.get_level_values(0)))
+    refits = pd.read_csv(TABLES / "replication_refits.csv")
     body = ["\\emph{With subtypes} & & & & & & \\\\"]
-    for key, name in ((k, ROWS[k]) for k in fit):
+    for key, name in ROWS.items():
         if key == "three_scales":
             body += ["\\addlinespace", "\\emph{Without subtypes} & & & & & & \\\\"]
         far = int(d["far_four"].loc[("partly", key)].far)
-        cells = [f"\\quad {name}", f"{int(fits.parameters[fit[key]])}", "yes" if far < 5 else "no", *(cell(c, key) for c in numbers)]
+        cells = [f"\\quad {name}", f"{d['joint'][key]:.0f}\\%", "yes" if far < 5 else "no"]
+        if key == "four_scales":
+            cells += ["reference"] * 4
+        elif key in fit:
+            cells += [signed(bic[fit[key]] - bic["scales_4"]), *(verdict(kind, key) for kind in kinds)]
+        else:
+            cells += ["--"] * 4
         body.append(" & ".join(cells) + " \\\\")
+    body += ["\\addlinespace", f"Real survey & {100 * (refits[TESTS] >= PASS).all(axis=1).mean():.0f}\\% & & & & & \\\\"]
     head = [
-        " & & Ruled out & \\multicolumn{4}{c}{Difference from four dimensions: + is worse, $-$ is better$^{b}$} \\\\",
+        " & & & \\multicolumn{4}{c}{Compared with four dimensions} \\\\",
         "\\cmidrule(lr){4-7}",
-        " & & by the real & & \\multicolumn{3}{c}{Prediction of children left out (standard error)} \\\\",
+        " & Random samples & Ruled out & BIC & \\multicolumn{3}{c}{Prediction of children left out$^{c}$} \\\\",
         "\\cmidrule(lr){5-7}",
-        "Model & Parameters & scores?$^{a}$ & BIC & Random fifths & 2022 to 2024 & 2025 \\\\",
+        "Model & that passed$^{a}$ & by scores?$^{b}$ & (+ is worse) & Random fifths & 2022 to 2024 & 2025 \\\\",
     ]
     return simple_table("lcccccc", head, body)
 

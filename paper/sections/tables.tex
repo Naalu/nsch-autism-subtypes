@@ -9,7 +9,7 @@
 \begin{tabular}{@{\hspace{1em}}>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.7\textwidth}@{}}
 \toprule
 \termhead{Surveys and children}
-Real survey & The children in our data, from all survey years. \\ \addlinespace[3pt]
+Real survey & The children in our data: 8,891 of 2016 to 2024, and 1,505 of 2025, who were used only to test replication. \\ \addlinespace[3pt]
 Simulated survey & Simulated children drawn from a model, as many as in the real survey. In a simulated survey we know whether there are subtypes, because we built them in or left them out. \\ \addlinespace[3pt]
 Group & Children whom latent class analysis puts together, whether or not there are subtypes. \\ \addlinespace[3pt]
 Subtype & A distinct kind of child with its own typical diagnoses. \\ \addlinespace[6pt]
@@ -26,9 +26,10 @@ Second rule & Used after the real survey did not pass the planned analysis. Keep
 Agreement score & How alike two sortings of the same children are (adjusted Rand index): 1 is identical, near 0 is chance. \\ \addlinespace[3pt]
 Replicate & Groups replicate in a test if their agreement score is at least \PassMark, the threshold. Table~\ref{tab:tests} lists the four tests. \\ \addlinespace[6pt]
 \termhead{Analyses of a survey}
-Planned analysis & BIC chooses the number of groups. The survey passes if the groups replicate in all four tests. \\ \addlinespace[3pt]
-Second rule, then tests & The second rule chooses the number of groups. The survey passes if the number is four and the groups replicate in all four tests. \\ \addlinespace[3pt]
-Always four groups & The survey is sorted into four groups. It passes if they replicate in all four tests. \\ \addlinespace[6pt]
+Pass & A survey passes an analysis if its groups replicate in all four tests. \\ \addlinespace[3pt]
+Always four groups & The survey is sorted into four groups, and the four tests follow. \\ \addlinespace[3pt]
+Second rule, then tests & The second rule chooses the number of groups, and the four tests follow. To pass, the number must also be four. \\ \addlinespace[3pt]
+Planned analysis & BIC chooses the number of groups, and the four tests follow. \\ \addlinespace[6pt]
 \termhead{Comparison with the real survey}
 Ruled out & The scores rule out a model if fewer than 5 of its 100 simulated surveys have agreement scores at least as far from the model's averages as the real survey's. A model that is not ruled out may still be wrong. \\
 \bottomrule
@@ -57,19 +58,19 @@ Children surveyed in 2016 to 2024 with an answer for all 18 diagnoses. Percentag
 \resizebox{\textwidth}{!}{\input{generated/table_tests}}
 \\[3pt]
 \begin{minipage}{0.97\linewidth}\footnotesize
-$^{*}$ Below the threshold; the groups did not replicate. $^{a}$ Easier to pass, because the children of the age band also helped to build the model of all ages. $^{b}$ Four diagnoses that overlap in meaning (developmental delay, speech or language disorder, learning disability and intellectual disability) counted as one. Resamples: random samples of the children, of the same size with repeats allowed; not done for the other two columns.
+$^{*}$ Below the threshold; the groups did not replicate. $^{a}$ Easier to pass, because the children of the age band also helped to build the model of all ages. $^{b}$ Four diagnoses that overlap in meaning (developmental delay, speech or language disorder, learning disability and intellectual disability) counted as one. $^{c}$ Random samples of the same size, with repeats allowed; Table~\ref{tab:models} gives the same percentage for simulated surveys. Not done for the other two columns.
 \end{minipage}
 \end{table}
 
 \begin{table}[p]
 \centering
-\caption{How well each model describes the real children, by three comparisons. Four dimensions is the reference. Bold marks the best model in each column.}
+\caption{How the real survey compares with each model. The model with four dimensions is the reference for the last four columns.}
 \label{tab:models}
 \small
 \setlength{\tabcolsep}{5pt}
 \resizebox{0.95\textwidth}{!}{\input{generated/table_models}}
 \\[3pt]
 \begin{minipage}{0.95\linewidth}\footnotesize
-Parameters: the quantities that the model behind the BIC column estimates. $^{a}$ See Figure~\ref{fig:scores}. $^{b}$ BIC: a difference of more than 10 is usually called very strong evidence. Prediction: how well the model predicts the diagnoses of children it was not built from (log-likelihood, summed over children). This is a different scale from BIC, so each number should be judged by its standard error; a difference of less than about twice the standard error could be chance. Random fifths: each fifth of the 8,891 children, predicted from the other four. 2022 to 2024 (4,316 children) and 2025 (1,505): predicted from all earlier years. Three dimensions with uneven spread was not ruled out by the real scores, but its spread was tuned to imitate the real children, so it cannot be compared here.
+$^{a}$ Random samples of each survey, of the same size with repeats allowed, that passed all four tests with four groups. The closer a model is to the \RefitAllPass\% of the real survey, the better it matches. $^{b}$ By the agreement scores (Figure~\ref{fig:scores}). $^{c}$ How well a model predicts the diagnoses of children it was not built from: a random fifth of the 8,891 children, predicted from the rest, or the children of later years, predicted from all earlier years. ``Similar'' means that the difference from four dimensions is less than twice its standard error. The number in parentheses is the loss in log-likelihood, a different scale from BIC; standard errors are in Supplementary Section~S5. For BIC, a difference of more than 10 is usually called very strong evidence. The models behind the first two columns and the random fifths also let the diagnoses vary with age and year. --, not computed, because the uneven spread was tuned to imitate the real children.
 \end{minipage}
 \end{table}

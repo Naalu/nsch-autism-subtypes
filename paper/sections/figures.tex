@@ -8,14 +8,14 @@
 \begin{figure}[p]
 \centering
 \resizebox{\textwidth}{!}{\input{figures/design}}
-\caption{How the study worked. The simulated surveys come from models that were built from the real survey. Only the part marked as planned was planned; the rest is exploratory. BIC, Bayesian information criterion.}
+\caption{How the study worked. The simulated surveys come from models that were built from the real survey. The planned analysis and the four tests were in the plan, with two further checks reported in the Results; everything else is exploratory. BIC, Bayesian information criterion.}
 \label{fig:design}
 \end{figure}
 
 \begin{figure}[p]
 \centering
 \includegraphics[width=\textwidth]{profiles.pdf}
-\caption{The four groups. Each number is the percentage of children in the group who have the diagnosis, in the sample and without weights; darker is higher. $^{*}$Estimated share of US autistic children aged 6 to 17, which is weighted; the shares add up to 101\% because of rounding. ADHD, attention-deficit/hyperactivity disorder.}
+\caption{The four groups. Each number is the percentage of children in the group who have the diagnosis, in the sample and without weights; darker is higher. The percentages are the model's estimates, and $<$1 means less than half a percent. ADHD, attention-deficit/hyperactivity disorder.}
 \label{fig:profiles}
 \end{figure}
 
@@ -29,13 +29,13 @@
 \begin{figure}[p]
 \centering
 \includegraphics[width=\textwidth]{same_groups.pdf}
-\caption{The four groups in the real survey and in simulated surveys that have no subtypes. Each panel is one group. The real survey is the 8,891 children of 2016 to 2024. Circles are the middle value of 100 simulated surveys, and lines hold the middle 90 of the 100. Simulated groups were matched to the real ones by their diagnoses. The real survey lies outside the lines in \SameOutside{} of the 64 comparisons, most often for ADHD and for speech or language disorder. For the ten other diagnoses, not shown, the middle values differ from the real survey by at most \SameRest{} percentage points.}
+\caption{The four groups in the real survey and in simulated surveys that have no subtypes. Each panel is one group. The real survey is the 8,891 children of 2016 to 2024. Circles are the middle value of 100 simulated surveys, and lines hold the middle 90 of the 100. All surveys were sorted into four groups, which were matched to the real ones by their diagnoses. The real survey lies outside the lines in \SameOutside{} of the 64 comparisons, most often for ADHD and for speech or language disorder. For the ten other diagnoses, not shown, the middle values differ from the real survey by at most \SameRest{} percentage points.}
 \label{fig:same}
 \end{figure}
 
 \begin{figure}[p]
 \centering
 \includegraphics[width=\textwidth]{scores.pdf}
-\caption{Agreement scores on the four tests when every survey is sorted into four groups. Each small mark is one of 100 simulated surveys, and the black bar is their average. The orange line is the real survey, and the dashed line is the threshold, \PassMark. $^{*}$Simulated surveys whose four scores, taken together, are at least as far from the model's averages as those of the real survey. A high number means that the real survey is not unusual for the model, which happens more easily when a model's scores scatter widely. Fewer than 5 rules the model out. Only four simple subtypes is ruled out: in both age tests, every one of its surveys scored higher than the real one. It is not ruled out when four overlapping diagnoses are merged (see Results).}
+\caption{Agreement scores on the four tests when every survey is sorted into four groups. Each small mark is one of 100 simulated surveys, and the black bar is their average. The orange line is the real survey, and the dashed line is the threshold, \PassMark. $^{*}$By the four scores taken together. In parentheses is the number of simulated surveys, of 100, whose scores are at least as far from the model's averages as those of the real survey. Fewer than 5 rules the model out. A high number does not prove a model right, and it is easier to reach when a model's scores scatter widely. Only four simple subtypes is ruled out: in both age tests, every one of its surveys scored higher than the real one. It is not ruled out when four overlapping diagnoses are merged (see Results).}
 \label{fig:scores}
 \end{figure}
