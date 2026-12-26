@@ -314,7 +314,7 @@ def part_built(cell, surveys: range, n_flags: int, seed: int, folder) -> None:
 
 
 def part_profiles(X: np.ndarray, cell, surveys: range, flags: list[str], seed: int, folder) -> None:
-    """Diagnosis rates in four ordinary groups: the real children's, and those of surveys simulated without subtypes, matched to them."""
+    """Diagnosis rates in four ordinary groups: the real children's, and those of simulated surveys, matched to them."""
 
     def tidy(fit, order, name: str, r: int) -> pd.DataFrame:
         frame = pd.DataFrame(fit.condition_rates[order], columns=flags)
@@ -323,7 +323,7 @@ def part_profiles(X: np.ndarray, cell, surveys: range, flags: list[str], seed: i
     real = fit_lca_fast(X, 4, n_starts=20, seed=seed)
     order = [int(np.argmin(((real.condition_rates - rates) ** 2).sum(axis=1))) for rates in site_profiles(flags)]
     target, rows = real.condition_rates[order], [tidy(real, order, "real", -1)]
-    for name in ("three_scales", "four_scales"):
+    for name in ("three_scales", "four_scales", "four_groups", "linked_groups"):
         models = pickle.loads((folder / f"{name}.pkl").read_bytes())["partly"]
         for r in surveys:
             found = fit_lca_fast(planned.draw(models, cell, len(flags), seed + 41_000 + 13 * r), 4, n_starts=20, seed=seed)
