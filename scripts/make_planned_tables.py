@@ -40,7 +40,6 @@ MODELS = {
     "hybrid": "Hybrid (scales, second cluster)",
 }
 LAST_OF_KIND = ("linked_groups", "free_scales")
-SHOWN = ("four_groups", "eight_groups", "linked_groups", "three_scales", "four_scales")  # the models of the main text
 TAG = {
     "four_groups": "Four",
     "four_close": "Close",
@@ -230,30 +229,52 @@ def supp_merged_tests() -> str:
     return simple_table("lccccccc", head, body)
 
 
+PLAIN = {
+    "four_groups": "Four simple subtypes",
+    "eight_groups": "Eight simple subtypes",
+    "linked_groups": "Four subtypes, linked diagnoses",
+    "three_scales": "Three dimensions",
+    "four_scales": "Four dimensions",
+}  # the main text's names
+FIT_ROW = {
+    "four_groups": "classes_4",
+    "eight_groups": "classes_8",
+    "linked_groups": "linked_Four",
+    "three_scales": "scales_3",
+    "four_scales": "scales_4",
+}
+
+
 def table_main(d: dict) -> str:
-    """The main table: five generating models at four groups, with the 18 items and with four of them merged."""
+    """The main table: could groups like ours come from this kind of survey?"""
     merged = pd.read_csv(TABLES / "merged_tests.csv")
     real = merged.loc[merged.data == "real", TESTS].iloc[0].to_numpy(float)
-    refits = pd.read_csv(TABLES / "replication_refits.csv")
-    joint = 100 * (refits[TESTS] >= PASS).all(axis=1).mean()
-    body = []
-    for key in SHOWN:
-        own = merged.loc[merged.data == key, TESTS]
+    bic = best_fits().bic.round()
+    best = min(bic[key] for key in FIT_ROW.values())
+
+    def match(n: int) -> str:
+        return f"{'yes' if n >= 5 else 'no'} ({n})"
+
+    body = ["\\emph{Models with subtypes} & & & & & & \\\\"]
+    for key, name in PLAIN.items():
+        if key == "three_scales":
+            body += ["\\addlinespace", "\\emph{Models without subtypes} & & & & & & \\\\"]
+        own = merged.loc[merged.data == key, TESTS].to_numpy()
+        gap = int(bic[FIT_ROW[key]] - best)
         body.append(
-            f"{MODELS[key]} & {d['four'][('partly', key)]} & {d['joint'][key]:.0f} & {int(d['far_years'].loc[('partly', key), 'far'])} & "
-            f"{int(d['far_four'].loc[('partly', key)].far)} & {int((own >= PASS).all(axis=1).sum())} & {int(as_far_out(own.to_numpy(), real)['far'])} \\\\"
+            f"\\quad {name} & {d['four'][('partly', key)]} of 100 & {match(int(d['far_four'].loc[('partly', key)].far))} & "
+            f"{int((own >= PASS).all(axis=1).sum())} of 100 & {match(int(as_far_out(own, real)['far']))} & "
+            f"{d['bic_pass'].loc[('partly', key), 'sum']} of 50 & {gap:,d} \\\\"
         )
-        if key in LAST_OF_KIND:
-            body.append("\\addlinespace")
-    body += ["\\addlinespace", f"Real children & pass & {joint:.0f} & -- & -- & fail & -- \\\\"]
+    body += ["\\addlinespace", "Real survey & passed & -- & failed & -- & failed & -- \\\\"]
     head = [
-        " & \\multicolumn{4}{c}{All 18 diagnoses} & \\multicolumn{2}{c}{Four diagnoses merged} \\\\",
-        "\\cmidrule(lr){2-5}\\cmidrule(lr){6-7}",
-        " & (1) Pass & (2) Pass when & \\multicolumn{2}{c}{Scores as far out as the children's} & (5) Pass & (6) Scores as far out \\\\",
-        "\\cmidrule(lr){4-5}",
-        "Surveys simulated from & all four & refitted, \\% & (3) new children & (4) all four tests & all four & as the children's \\\\",
+        " & \\multicolumn{4}{c}{Every survey sorted into four groups} & Planned & Distance \\\\",
+        "\\cmidrule(lr){2-5}",
+        " & \\multicolumn{2}{c}{All 18 diagnoses} & \\multicolumn{2}{c}{Overlapping diagnoses merged$^{a}$} & analysis & behind best \\\\",
+        "\\cmidrule(lr){2-3}\\cmidrule(lr){4-5}\\cmidrule(lr){6-6}\\cmidrule(lr){7-7}",
+        " & Pass & Real survey matches? & Pass & Real survey matches? & Pass & BIC$^{b}$ (0 is best) \\\\",
     ]
-    return simple_table("lcccccc", head, body)
+    return simple_table("lcccccr", head, body)
 
 
 def table_planned(d: dict) -> str:
@@ -718,6 +739,7 @@ def macros(d: dict) -> list[str]:
         v[f"Best{tag}"] = f"{round(fit.loc[key, 'bic']):,d}"
     bic = fit.bic.round().astype(int)
     v["BestGapEightThree"], v["BestGapEightFour"] = f"{bic['classes_8'] - bic['scales_3']:,d}", f"{bic['classes_8'] - bic['scales_4']:,d}"
+    v["BestGapThreeFour"] = f"{bic['scales_3'] - bic['scales_4']:,d}"
     v["BestGapFourFour"], v["BestGapLinkedFour"] = f"{bic['classes_4'] - bic['scales_4']:,d}", f"{bic['linked_Four'] - bic['scales_4']:,d}"
     exact = pd.read_csv(TABLES / "exact_fits.csv")
     error = (exact.exact - exact.coarse).groupby(exact.model).mean()
@@ -765,6 +787,10 @@ def macros(d: dict) -> list[str]:
         v[f"MergedPass{tag}"] = int((scores >= PASS).all(axis=1).sum())
     v["MergedPassHigh"] = max(v[f"MergedPass{tag}"] for tag in TAG.values())
     v["MergedRealNew"] = f"{real_merged[1]:.2f}"
+    same = 100 * pd.read_csv(TABLES / "same_group.csv").same_group
+    v["SameLow"], v["SameHigh"] = f"{same.min():.0f}", f"{same.max():.0f}"
+    built = pd.read_csv(TABLES / "built_in.csv").groupby("data").ari.median()
+    v["BuiltSimple"], v["BuiltLinked"] = f"{built['four_groups']:.2f}", f"{built['linked_groups']:.2f}"
     small = pd.read_csv(TABLES / "small_samples.csv").ari
     v["SmallMean"], v["SmallLow"], v["SmallHigh"] = (f"{x:.2f}" for x in (small.mean(), small.quantile(0.025), small.quantile(0.975)))
     v["JointScaleLow"], v["JointScaleHigh"] = f"{min(d['joint'][k] for k in plain):.0f}", f"{max(d['joint'][k] for k in plain):.0f}"
@@ -895,6 +921,41 @@ def wilson(x: int, n: int) -> tuple[float, float]:
     return 100 * (middle - half), 100 * (middle + half)
 
 
+def figure_main(d: dict) -> None:
+    """The main figure: the scores of simulated surveys on the four tests, against the real children."""
+    order = list(PLAIN)
+    fig, axes = plt.subplots(1, 4, figsize=(7.4, 3.2), sharey=True, layout="constrained")
+    fig.get_layout_engine().set(wspace=0.04)
+    rng = np.random.default_rng(0)
+    for ax, test, title, real in zip(axes, TESTS, ("Across years", "2025", "Ages 6 to 11", "Ages 12 to 17"), d["real_four"], strict=True):
+        for row, key in enumerate(order):
+            x = d["scores"].loc[("partly", key), test].to_numpy()
+            ax.plot(x, row + rng.uniform(-0.25, 0.25, len(x)), "o", color=STYLE[key][0], alpha=0.45, markersize=3, markeredgewidth=0)
+            ax.plot([np.median(x)] * 2, [row - 0.34, row + 0.34], color="black", linewidth=2)
+        ax.axvline(PASS, color="#6b6b6b", linewidth=1, linestyle=(0, (4, 3)))
+        ax.axvline(real, color="#c2410c", linewidth=1.6)
+        ax.annotate(f"real {real:.2f}", (real, -0.62), xytext=(3, 0), textcoords="offset points", color="#c2410c", fontsize=9, va="center")
+        ax.set(xlim=(0.35, 1.02), xticks=[0.4, 0.6, 0.8, 1.0])
+        ax.set_title(title, loc="left", fontsize=10)
+        ax.tick_params(labelsize=9)
+        ax.spines[["top", "right"]].set_visible(False)
+        ax.axhline(2.5, color="#8a8a8a", linewidth=0.7)
+    fig.supxlabel("Agreement score", fontsize=9.5)
+    axes[0].set_yticks(
+        range(len(order)),
+        [
+            "Four simple\nsubtypes",
+            "Eight simple\nsubtypes",
+            "Four subtypes,\nlinked diagnoses",
+            "No subtypes,\nthree dimensions",
+            "No subtypes,\nfour dimensions",
+        ],
+    )
+    axes[0].set_ylim(4.6, -0.95)
+    fig.savefig(FIGURES / "passes_and_scores.png", dpi=400)
+    plt.close(fig)
+
+
 def figure_scores(d: dict, order: list, name: str, height: float) -> None:
     """The four scores at four groups, one mark per survey, by generating model, with the real score as a line; and the refitting check."""
     fig, axes = plt.subplots(1, 5, figsize=(7.4, height), sharey=True, layout="constrained")
@@ -948,25 +1009,25 @@ def figure_profiles() -> None:
     names = ("Fewer\nreported\ndiagnoses", "Developmental\nand language", "Mental health\nand behavior", "Both\nkinds")
     groups = [f"{name}\n({c['weighted_share']:.0%})" for name, c in zip(names, model["classes"], strict=True)]
     rest = [f for f in flags if f not in DEVELOPMENTAL + MENTAL]
-    blocks = (("Developmental and\nlanguage", DEVELOPMENTAL), ("Mental health\nand behavior", MENTAL), ("Other", rest))
-    order = [f for _, block in blocks for f in block]
-    data = np.array([[c["rates"][flags.index(f)] for c in model["classes"]] for f in order])
-    fig, ax = plt.subplots(figsize=(7.2, 6.6), layout="constrained")
-    ax.imshow(data, cmap="Greys", vmin=0, vmax=1, aspect="auto")
-    for i, row in enumerate(data):
-        for j, x in enumerate(row):
-            ax.text(j, i, f"{x:.2f}", ha="center", va="center", fontsize=10, color="white" if x > 0.55 else "black")
-    ax.set_yticks(range(len(order)), [labels[f] for f in order], fontsize=10)
+    blocks = (("Developmental and language", DEVELOPMENTAL), ("Mental health and behavior", MENTAL), ("Other conditions", rest))
+    fig, ax = plt.subplots(figsize=(7.2, 7.0), layout="constrained")
+    shade, ticks, y = plt.get_cmap("Greys"), [], 0.0
+    for label, block in blocks:
+        ax.text(-0.56, y, label, ha="right", va="center", fontsize=10, fontweight="bold")
+        for flag in block:
+            y += 1
+            ticks.append((y, labels[flag]))
+            for x, c in enumerate(model["classes"]):
+                rate = c["rates"][flags.index(flag)]
+                ax.add_patch(plt.Rectangle((x - 0.5, y - 0.5), 1, 1, facecolor=shade(rate), edgecolor="white", linewidth=0.5))
+                ax.text(x, y, f"{100 * rate:.0f}", ha="center", va="center", fontsize=10, color="white" if rate > 0.55 else "black")
+        y += 1.25
+    ax.set(xlim=(-0.5, len(groups) - 0.5), ylim=(y - 0.75, -0.6))
+    ax.set_yticks([v for v, _ in ticks], [name for _, name in ticks], fontsize=10)
     ax.set_xticks(range(len(groups)), groups, fontsize=10)
     ax.xaxis.tick_top()
     ax.tick_params(length=0)
     ax.spines[:].set_visible(False)
-    start = 0
-    for label, block in blocks:
-        ax.text(len(groups) - 0.42, start + (len(block) - 1) / 2, label, rotation=270, ha="left", va="center", fontsize=10, multialignment="center")
-        start += len(block)
-        if start < len(order):
-            ax.axhline(start - 0.5, color="black", linewidth=1.2)
     fig.savefig(FIGURES / "profiles.png", dpi=400)
     plt.close(fig)
 
@@ -1004,7 +1065,7 @@ def main() -> None:
     for name, text in files.items():
         (OUT / f"{name}.tex").write_text(text + "\n")
     figure(d)
-    figure_scores(d, list(SHOWN), "four_group_scores", 3.0)
+    figure_main(d)
     figure_scores(d, list(MODELS), "four_group_scores_all", 4.6)
     figure_profiles()
     log(f"wrote {len(files)} files to {OUT}")

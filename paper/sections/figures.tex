@@ -1,21 +1,21 @@
 \begin{figure}[p]
 \centering
 \input{figures/design}
-\caption{The design. Each generating model is fitted to the real children of 2016 to 2024, within age band and survey era but pulled toward one model for all children (partly shared), and simulated. Simulated surveys go through the same procedures as the real children. BIC, Bayesian information criterion; ARI, adjusted Rand index.}
+\caption{How the study worked. We simulated surveys with and without subtypes from models built from the real children, ran the same analysis on all of them, and compared the results. BIC, Bayesian information criterion.}
 \label{fig:design}
 \end{figure}
 
 \begin{figure}[p]
 \centering
 \includegraphics[width=0.85\textwidth]{profiles.png}
-\caption{Condition rates in the four groups of the latent class model, fitted to 8,891 children. Each number is the unweighted model's probability that a child in the group has the condition; darker is higher. In parentheses, each group's survey-weighted share of US children aged 6 to 17 with a parent-reported current autism diagnosis. The upper two blocks hold the diagnoses used to name the groups. ADHD, attention-deficit/hyperactivity disorder.}
+\caption{The four groups. Each number is the percentage of children in the group with the condition, estimated by latent class analysis with four groups from 8,891 children (unweighted); darker is higher. In parentheses, each group's weighted share of US children aged 6 to 17 with a parent-reported current autism diagnosis (rounded). ADHD, attention-deficit/hyperactivity disorder.}
 \label{fig:profiles}
 \end{figure}
 
 \begin{figure}[p]
 \centering
-\includegraphics[width=\textwidth]{four_group_scores.png}
-\caption{Replication of four groups in the real children (orange line) and in surveys simulated from five generating models. (a) to (d): agreement on each test, as an adjusted Rand index (ARI); each dot is one of 100 simulated surveys and the black bar is the median. (a) Models of 2016 to 2021 and of 2022 to 2024, on the later children. (b) The 2016 to 2024 model and a fresh fit, on the 2025 children. (c, d) Refits to one age band and the pooled model. (e) Percentage of refits in which all four tests pass at the mark of 0.65, when children are resampled and every model is refitted. Squares: models with classes. Circles: scales without classes. All ten models are in Supplementary Figure~\ref{S:allscores}.}
+\includegraphics[width=\textwidth]{passes_and_scores.png}
+\caption{Agreement scores on the four tests in simulated surveys with subtypes (blue) and without (green). Each dot is one of 100 simulated surveys, and the black bar is the middle one (median). The orange line is the real survey, and the dashed line is the pass mark, 0.65. At ages 6 to 11 and 12 to 17, all 100 surveys with four simple subtypes scored above the real survey, which is why it does not match that model (Table~\ref{tab:main}).}
 \label{fig:scores}
 \end{figure}
 

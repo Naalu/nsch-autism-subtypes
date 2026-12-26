@@ -2,26 +2,34 @@
 
 \begin{table}[h]
 \centering
-\caption{How often groups pass, and how typical the children's scores are, in 100 surveys simulated from each of five generating models. Four groups were cut from every survey. \emph{Columns 1 and 5:} surveys that pass all four tests; if scales pass often, a pass does not show classes. \emph{Column 2:} percentage of refits that pass all four when surveys are resampled and refitted (20 surveys, ten times each). \emph{Columns 3, 4 and 6:} surveys whose scores lie at least as far from their model's average as the children's; under 5 means that the children do not look like that model, and higher numbers that they could. New children: the tests across years and to 2025.}
+\caption{Terms used in this paper.}
+\label{tab:terms}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.7\textwidth}@{}}
+\toprule
+Term & Meaning \\
+\midrule
+Subtype & A distinct kind of child with its own typical diagnoses. Only in a simulated survey do we know whether there are any, because we built them in. \\[2pt]
+Group & Children whom the sorting method puts together, whether or not there are subtypes. \\[2pt]
+Simple subtypes & Subtypes that fully explain which diagnoses go together. Within one, diagnoses are unrelated. \\[2pt]
+Subtypes with linked diagnoses & Subtypes within which some diagnoses still tend to go together. \\[2pt]
+Dimension & An underlying tendency of which every child has more or less, like height. Models with dimensions have no subtypes. \\[2pt]
+Pass & The groups come back: two sortings of the same children agree with a score of at least \PassMark{} on all four tests (across years, 2025, ages 6 to 11, ages 12 to 17). \\[2pt]
+Match & The real survey's four scores would be ordinary for surveys simulated from a model. The model is not ruled out, which does not mean that it is right. \\[2pt]
+Planned analysis & A statistical criterion (BIC) chooses the number of groups, and the four tests follow. \\[2pt]
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Could results like ours come from children without subtypes? Each row is a model from which we simulated surveys. \emph{Pass:} number of surveys whose groups passed all four tests. \emph{Real survey matches?} In parentheses, how many of the model's 100 surveys lie at least as far from the model's average as the real survey does. Fewer than 5 means that the real survey would be unusual for the model, and we write ``no''. ``Yes'' means only that the model is not ruled out, and a larger number is not stronger support.}
 \label{tab:main}
 \small
 \setlength{\tabcolsep}{4pt}
 \resizebox{\textwidth}{!}{\input{generated/table_main}}
 \\[3pt]
 \begin{minipage}{0.97\linewidth}\footnotesize
-The first three models contain classes and the last two do not. Every survey was sorted by ordinary latent class models. The pass mark is an adjusted Rand index of \PassMark. Merged: developmental delay, speech or language disorder, learning disability and intellectual disability count as one. A 95\% interval for a count of 100 is at most 10 to either side. The other five generating models are in Supplementary Tables~\ref{S:planned} and \ref{S:mergedtests}.
-\end{minipage}
-\end{table}
-
-\begin{table}[h]
-\centering
-\caption{Fit of scale, hybrid and class models to the 8,891 children of 2016 to 2024, by the Bayesian information criterion (BIC $= -2\log L + p\log n$, for log-likelihood $\log L$, $p$ parameters and $n$ children; lower is better).}
-\label{tab:fit}
-\small
-\input{generated/table_fit_best}
-\\[3pt]
-\begin{minipage}{0.92\linewidth}\footnotesize
-Each row is the best fit from the number of random starts shown. Log-likelihoods of scale and hybrid models were integrated over 65,536 quasi-random positions, because the coarser grids used for fitting overstate them (Supplementary Section~S5); differences of a few units between these models are within error. Nine to twelve classes fit worse than eight. The closer classes and the uneven scales are variants of fits listed here (Supplementary Section~S4).\\
-$^{a}$ Boundary solution: one scale is mainly ADHD, whose slope is at the upper limit of 10.
+$^{a}$ Developmental delay, speech or language disorder, learning disability and intellectual disability counted as one diagnosis. The match compares scores, so a real survey that failed can match a model whose surveys also tend to fail. $^{b}$ Difference from the best of the five models on the Bayesian information criterion (BIC). A difference above 10 is usually called very strong evidence for the lower one.
 \end{minipage}
 \end{table}

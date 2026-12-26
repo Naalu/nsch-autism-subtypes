@@ -7,24 +7,24 @@
     box/.default=6.85cm,
     arrow/.style={-{Stealth[length=2.2mm]}, thick},
   ]
-  \node[box=14.4cm] (real) {\textbf{Real children.} 8,891 autistic children aged 6 to 17, 2016 to 2024, with 18 yes-or-no diagnoses; 1,505 children of 2025 held out.};
-  \node[box, below=7mm of real.south west, anchor=north west] (groups) {\textbf{Generating models with classes}\\
-    Four and eight ordinary classes\\
-    Four classes with linked diagnoses\\
-    (Supplement: six classes; four closer together)};
-  \node[box, right=4mm of groups.north east, anchor=north west] (scales) {\textbf{Generating models with scales}\\
-    Three scales; four scales\\
-    (Supplement: scales with linked diagnoses or uneven spread; a hybrid of scales and classes)};
-  \node[box=14.4cm, below=7mm of scales.south west -| groups.west, anchor=north west] (sim) {\textbf{Simulated surveys.} One row per real child, in the child's age band and survey era, plus 1,505 rows for the 2025 test.};
-  \node[box=14.4cm, below=7mm of sim.south west, anchor=north west] (tests) {\textbf{The same steps for every survey and for the real children}\\
-    1. Four groups: do they pass the four agreement tests, and with what scores?\\
-    2. The same with four overlapping diagnoses merged into one\\
-    3. The planned procedure: BIC chooses the number of groups, then the tests};
-  \node[box=14.4cm, below=7mm of tests.south west, anchor=north west] (where) {\textbf{Question.} How often do groups pass when there are no classes, and which surveys do the children resemble?};
+  \node[box=14.4cm] (real) {\textbf{Real survey.} 8,891 autistic children from 2016 to 2024 and 1,505 from 2025, with 18 co-occurring diagnoses reported by parents};
+  \node[box=6.3cm, below=7mm of real.south west, anchor=north west] (groups) {\textbf{Simulated surveys with subtypes}\\
+    Four or eight simple subtypes: within each, diagnoses are unrelated\\
+    Four subtypes with linked diagnoses: within each, some still go together};
+  \node[box=6.3cm, right=4mm of groups.north east, anchor=north west] (scales) {\textbf{Simulated surveys without subtypes}\\
+    Children differ only by degree, as in height, along three or four dimensions: underlying tendencies toward certain diagnoses};
+  \node[box=14.4cm, below=7mm of groups.south west, anchor=north west] (tests) {\textbf{The same analysis for every survey, real or simulated}\\
+    \emph{Planned:} a statistical criterion (BIC) chooses the number of groups (eight in the real survey)\\
+    \emph{Added after the planned analysis failed:} four groups for every survey\\
+    Do the groups come back across years, in 2025, and at younger and older ages?};
+  \node[box=14.4cm, below=7mm of tests.south west, anchor=north west] (where) {\textbf{Three questions}\\
+    1. Do groups based on co-occurring diagnoses come back in other children?\\
+    2. How often would groups come back if there were no subtypes?\\
+    3. Which models, with subtypes or without, match the real survey?};
   \draw[arrow] (real.south -| groups.north) -- (groups.north);
   \draw[arrow] (real.south -| scales.north) -- (scales.north);
-  \draw[arrow] (groups.south) -- (groups.south |- sim.north);
-  \draw[arrow] (scales.south) -- (scales.south |- sim.north);
-  \draw[arrow] (sim.south) -- (sim.south |- tests.north);
+  \draw[arrow] ([xshift=-6mm]real.south east) -- ([xshift=-6mm]tests.north east);
+  \draw[arrow] (groups.south) -- (groups.south |- tests.north);
+  \draw[arrow] (scales.south) -- (scales.south |- tests.north);
   \draw[arrow] (tests.south) -- (tests.south |- where.north);
 \end{tikzpicture}

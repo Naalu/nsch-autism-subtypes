@@ -1,46 +1,61 @@
 \section*{Methods}
 
-\subsection*{Data and sample}
-The National Survey of Children's Health (NSCH) is a yearly US household survey in which a parent or caregiver answers for one child per household \citep{ghandour2018}. We used the public files from 2016 to 2025 (431,222 children). Children aged 6 to 17 were selected if a parent reported that a health care provider had said the child has autism and that the child currently has it: 9,710 children in 2016 to 2024 and 1,660 in 2025 (Supplementary Table~\ref{S:years}).
+\subsection*{Children and diagnoses}
+The National Survey of Children's Health is a yearly US household survey in which a parent or caregiver answers for one child \citep{ghandour2018}. We used the public files from 2016 to 2025. We selected children aged 6 to 17 whose parent reported that a health care provider had diagnosed autism and that the child still has it.
 
-For each of 24 co-occurring conditions the survey asks whether a health care provider (for some developmental and behavior items, a provider or educator) ever said the child has it and, if so, whether the child has it now. One flag per condition was coded 1 if ever and currently, 0 otherwise, and missing if either answer was blank. Five (cerebral palsy, blood disorders, Down syndrome, hearing and vision problems) have no ``currently'' item, and the ``ever'' answer was used. Six were dropped, five because their item entered, left or changed during the period and one because it was rare (Supplementary Table~\ref{S:conditions}). Figure~\ref{fig:profiles} lists the 18 kept. Models were fit to the 8,891 children with all 18 flags (91.6\%); a refit that kept the 819 children with blanks, leaving each blank out of that child's likelihood, gave the same groups (adjusted Rand index 0.98). The 819 are described in Supplementary Table~\ref{S:dropped}. The rest were 77\% boys, mean age 12.0 years (unweighted).
+The survey asks in much the same way about 24 other conditions. For some developmental and behavior conditions, the diagnosis may also have come from an educator. We counted a condition as present if the child had ever been given the diagnosis and still has it. A few conditions, such as cerebral palsy and Down syndrome, are asked about only as ``ever'', and for these we used that answer. We left out six conditions: allergies, diabetes, arthritis, genetic conditions and brain injury, because the question changed over the years, and cystic fibrosis, because it was very rare. The 18 that remain are in Figure~\ref{fig:profiles}.
 
-The parent's rating of the child's autism as mild, moderate or severe (severity) was held out from every model.
+The analysis used the children with an answer for all 18 conditions: 8,891 of 9,710 in 2016 to 2024, and 1,505 of 1,660 in 2025, who were kept aside as a new sample. Of the 8,891, 77\% were boys, and the mean age was 12.0 years. Adding the 819 children with a missing answer gave almost the same groups (Supplementary Section~S3).
 
-\subsection*{Design}
-An analysis plan, presented on October 13, 2026, before any model was fit, named the clustering method, the Bayesian information criterion (BIC) for choosing the number of groups, a second method (hierarchical clustering) that had to find the same groups, four agreement tests with their pass mark, and a test of whether a group label predicts severity better than a count of diagnoses. The plan was not registered; no dated copy from before October 18 survives. On that day the repository's first commit recorded the plan's checks and the code but no model result (results first appear on October 19). Everything else, including four groups, every simulation and every comparison with scale models, was added after results were seen and is exploratory. Supplementary Table~\ref{S:decisions} dates each addition and says which results were known; from December 24, plans with the reading of each result were committed to the repository before the runs, except where that table says otherwise.
+\subsection*{Sorting children into groups}
+We used latent class analysis, a standard method that sorts children by their pattern of diagnoses \citep{lazarsfeld1968,goodman1974}. From a set of children it builds a \emph{model}. The model describes each group by how common every diagnosis is in it. A model can then sort any child, including children it was not built from, by finding the group that the child's diagnoses fit best.
 
-\subsection*{Latent class model}
-The latent class model gives each child a probability of each answer pattern,
-\[
-P(\mathbf{x}_i)=\sum_{k=1}^{K}\pi_k\prod_{j=1}^{18}\theta_{kj}^{x_{ij}}(1-\theta_{kj})^{1-x_{ij}},
-\]
-where $x_{ij}$ is 1 if child $i$ has condition $j$, $K$ is the number of classes, $\pi_k$ are class sizes and $\theta_{kj}$ condition rates. It assumes conditions are independent within a class \citep{lazarsfeld1968,goodman1974}. It was fit by expectation-maximization \citep{dempster1977} in our own NumPy code from 20 random starts, for $K=1$ to 12, and checked against StepMix \citep{morin2025}. The planned criterion for $K$ was BIC, which rewards fit and penalizes extra parameters \citep{nylund2007}. Because its eight groups failed replication, we also report the $K$ chosen by a stability rule adopted afterwards: the largest $K$ at which every group has a mean bootstrap Jaccard similarity (the overlap between a group and its best match in a refit, from 0 to 1) of at least 0.75 over 200 resamples \citep{hennig2007,benhur2002,lange2004}. Models were fit without the survey weights; group shares used them, with design-based standard errors (strata of year by state by sampling stratum).
+The user has to choose the number of groups. A common guide is the Bayesian information criterion (BIC), a measure that rewards a model for fitting the data and penalizes it for complexity \citep{nylund2007}. The number of groups with the lowest BIC is preferred.
 
-\subsection*{Replication tests}
-Two sortings of the same children were compared by the adjusted Rand index (ARI; \citealp{hubert1985}), 1 for identical sortings and near 0 for unrelated ones. The pass mark, fixed in advance, was \PassMark, the lower bound of ``moderate'' agreement in \citet{steinley2004}. Four tests were run. Two are replication in different children: models fit separately on 2016 to 2021 ($n=4{,}575$) and on 2022 to 2024 ($n=4{,}316$), both labeling the later children; and the 2016 to 2024 model against a fresh fit on the 2025 children ($n=1{,}505$). Two reuse children and are consistency checks: separate fits on ages 6 to 11 ($n=3{,}917$) and 12 to 17 ($n=4{,}974$), each compared with the pooled model on the same children. The 95\% confidence intervals (CI) for the ARI come from 500 resamples of children with both sortings held fixed. Because that ignores the uncertainty of the groups themselves, we also resampled the children on both sides of every test and refitted all models (200 resamples), and recorded how often all four tests passed together.
+\subsection*{Four tests of whether the groups come back}
+In each test we built two models from different sets of children and used both to sort the same children. If the groups come back, the two sortings agree.
+
+In two tests the models came from entirely different children:
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item \emph{Across years:} one model from 2016 to 2021 and one from 2022 to 2024, both used to sort the 4,316 children of 2022 to 2024.
+\item \emph{2025:} one model from 2016 to 2024 and one from 2025, both used to sort the 1,505 children of 2025.
+\end{itemize}
+In the other two, a model from children of one age band (\emph{ages 6 to 11} or \emph{ages 12 to 17}) was compared with the model from all ages, and both sorted the children of that band. These two are easier, because the children of the band also helped to build the model of all ages.
+
+We measured agreement with the adjusted Rand index, which is 1 when two sortings are identical and near 0 when they agree no more than by chance \citep{hubert1985}. We call it the \emph{agreement score}. The pass mark was \PassMark, a value usually read as moderate agreement \citep{steinley2004}. Groups \emph{pass} only if they reach the mark on all four tests.
+
+\subsection*{What was planned and what was not}
+We presented a plan in a university course on October 13, 2026, before any model was built. It was not registered. Its earliest dated record is from October 18, the day before the first results appear in our records.
+
+The \emph{planned analysis} was to let BIC choose the number of groups and then run the four tests with the pass mark of \PassMark. The plan also had two further checks: a second sorting method, and whether the groups predict parents' ratings of how severe the child's autism is.
+
+The groups that BIC chose did not pass (see Results). We then turned to a second rule for the number of groups. We drew 200 random samples from the children in the survey, sorted each one, and took the largest number at which every group reappeared with mostly the same members \citep{hennig2007}. This is a separate check from the four tests, which compare different years and ages. But it favors groups that are easy to find again, so passing the tests afterwards is less surprising.
+
+The second rule, all simulations, and all models in which children differ by degree were added after we had seen results and are exploratory. Supplementary Section~S2 dates each addition and says what was already known.
 
 \subsection*{Simulated surveys}
-We say \emph{classes} for what a model contains and \emph{groups} for the sorting of children that a fit returns. Surveys were simulated from \emph{generating models} fitted to the real children. The main text follows five.
+A model can also be used to make up children: it gives the chance of each diagnosis, and a computer draws each diagnosis at random with that chance. We built several models from the real children. From each we drew 100 \emph{simulated surveys}, with as many children as the real survey and the same ages and years. Five models make up the main comparison.
 
-Three have classes. Four and eight \emph{ordinary classes} are the latent class model above, with the numbers that the stability rule and BIC chose. In four \emph{linked classes}, eight common diagnoses can also occur together more often than the class implies (below).
+Three models have subtypes:
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item \emph{Four simple subtypes} and \emph{eight simple subtypes}. A subtype is simple when it fully explains which diagnoses go together. Within it diagnoses are unrelated: a child with anxiety is no more likely than others of the same subtype to have ADHD. Four is the number our second rule gave for the real children, and eight the number BIC gave.
+\item \emph{Four subtypes with linked diagnoses}. Here some diagnoses go together even within a subtype. A child with a speech disorder, for example, may be more likely than others of the same subtype to have a learning disability.
+\end{itemize}
 
-Two are \emph{scale models}, with three or four scales and no classes: the probability of each condition rises smoothly with a child's position on continuous scales, on which children are normally distributed (a latent trait model).
+Two models have no subtypes. Children differ only by degree, along \emph{three dimensions} or \emph{four dimensions}. A dimension is an underlying tendency, a scale like height: a child further along it is more likely to have its diagnoses, and most children are near the middle. In both models, the dimensions correspond roughly to developmental diagnoses, mental health diagnoses and physical conditions. The fourth is mainly ADHD.
 
-Five more models, reported in Supplementary Table~\ref{S:planned} and in the text where they differ, are six classes, four classes moved closer together, three scales with linked diagnoses, three scales with an uneven spread of children, and a hybrid of scales and classes. Two of them were built because the children gather, or \emph{bunch}, at a few places on the scales more than normal scales allow (Supplementary Section~S4).
+Diagnoses change with age and over the years, so we let each model differ somewhat between age bands and between earlier and later years. To decide how much, we built each model from some of the children and kept the amount that best predicted the diagnoses of the rest. Supplementary Section~S4 has five more models and other versions of these five.
 
-Diagnoses change with age and survey year, and a generating model must carry this. Parameters could differ between the four cells of age band (6 to 11, 12 to 17) by survey era (2016 to 2021, 2022 to 2024) but were pulled toward one model for all children (\emph{partly shared} models). In cross-validation this predicted left-out children better than one model for all or a separate model per cell, for every model tried (Supplementary Table~\ref{S:cv}). It was adopted on December 24, after a first round of simulations with separate models; results under both alternatives are given where they differ. Every simulated survey has one row per real child, in that child's cell, and 1,505 rows for the 2025 test, drawn from the 2022 to 2024 models. The simulated 2025 children thus contain no change after 2024, which makes that test easier. Surveys came close to the real children on simple counts (Supplementary Table~\ref{S:fidelity}).
+\subsection*{Comparing the real survey with simulated surveys}
+The real survey had been sorted into four groups, so we sorted every simulated survey into four groups too, whatever had been built into it. We then asked two questions about each model.
 
-\subsection*{Comparing the children with simulated surveys}
-At four groups we ran the four tests on 100 surveys per model and asked how often all four pass, and how typical of each model the children's scores are. For the second question we measured how far a set of scores lies from the model's average (Mahalanobis distance, which allows for scores that vary together) and counted the surveys at least as far out as the children. We read under 5 of 100 as untypical. We did this for the two tests on different children alone and for all four. We also resampled and refitted simulated surveys as we had the children (20 surveys per model, ten times each).
+\emph{How often do its surveys pass?} If surveys without subtypes pass often, a pass says little about subtypes.
 
-Four of the diagnoses overlap in meaning: developmental delay, speech or language disorder, learning disability and intellectual disability. We repeated the comparison with these merged into one item, in the children and in every simulated survey.
+\emph{Does the real survey match the model?} Each simulated survey has four agreement scores, one per test. For each model we took the average of its 100 surveys and measured how far each survey lies from it, on all four scores together and in either direction. We then did the same for the real survey. If 40 of the 100 surveys lie as far from the average as the real one or farther, the real survey is ordinary for that model. If fewer than 5 do, it is unusual, much as with $p<.05$, and we say that it does \emph{not match}. Otherwise it \emph{matches}, which means only that the model is not ruled out.
 
-We then let 50 surveys per model choose their number of groups by BIC, as the children had, and ran the four tests at that number. Because the children's eight groups had failed the two tests across years, we also ran those two at eight groups on every survey, and we followed the stability rule in 50 surveys. All of this was done knowing the children's scores. Supplementary Table~\ref{S:decisions} says which readings were fixed before a run.
+Four diagnoses overlap in meaning: developmental delay, speech or language disorder, learning disability and intellectual disability. A child may receive several of these for the same difficulty. We therefore repeated the whole comparison, for real and simulated surveys, with these four counted as one diagnosis.
 
-\subsection*{Model comparison}
-Scale models were fit by marginal maximum likelihood. Their likelihood is on the same footing as the latent class likelihood, so BIC compares the two families \citep{lubke2005,lubke2006,markon2006}. Because BIC ignores the survey design and depends on a penalty, models were also scored by log-likelihood on children they had not been fitted to: the 2022 to 2024 children after fitting on 2016 to 2021, the 2025 children after fitting on 2016 to 2024, and left-out children in cross-validation of the partly shared models, with standard errors (SE) from per-child differences.
+Finally, we ran the planned analysis, in which BIC chooses the number of groups, on 50 surveys from each model.
 
-Both kinds of model assume that diagnoses are independent, within a class or given a child's position, and overlapping survey items break this. In linked models, any two of eight diagnoses (developmental delay, speech or language disorder, learning disability, intellectual disability, anxiety, depression, ADHD and behavior problems) can occur together more often than the class or position implies, by the same odds ratio in every class and at every position (Supplementary Section~S6).
-
-Two further planned analyses are reported briefly: the second clustering method, and whether the group label predicts severity in 2025 better than the number of conditions does, by log loss, a measure of prediction error (Supplementary Section~S3).
+\subsection*{Which model describes the diagnoses best}
+We compared the models by BIC. Lower is better, and a difference above 10 is usually called very strong evidence for the lower one \citep{raftery1995}. We also built each model from some of the children and compared how well it predicted the diagnoses of the rest \citep{lubke2006,markon2006}.

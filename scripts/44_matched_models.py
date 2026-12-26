@@ -17,6 +17,8 @@ the way the others are:
     --part strata    four groups fitted within race and insurance groups against the groups of all children
     --part merged    the four tests at four groups with the overlapping developmental items merged
     --part small     groups fitted to small random samples, to read the result of --part strata
+    --part same      share of children who keep their group in each of the four tests
+    --part built     how well four ordinary groups recover the classes built into simulated surveys
     --part fidelity  simple counts in surveys from the two models
     --part exact     log-likelihood of the scale and hybrid fits of step 43 with a fine integration, for --model and its random starts --surveys
     --part export    the answer patterns for the check in other software
@@ -32,11 +34,12 @@ import pickle
 
 import numpy as np
 import pandas as pd
+from scipy.optimize import linear_sum_assignment
 from scipy.special import logsumexp
 from scipy.stats import norm, qmc
 
 from _common import MAIN_YEARS, REPO, load_analysis, log, make_parser
-from nsch_subtypes import scale_links
+from nsch_subtypes import linked_lca, scale_links
 from nsch_subtypes.data import to_flag_matrix
 from nsch_subtypes.latent_trait import LatentTraitResult, fit_latent_density, fit_latent_trait
 from nsch_subtypes.lca_fast import fit_lca_fast
@@ -268,6 +271,46 @@ def part_merged(X, X_new, table, flags, names, surveys: range, cell, cell_new, s
         log(f"   {name} done")
 
 
+def part_same(X, X_new, table, seed: int, folder) -> None:
+    """In each of the four tests at four groups, the share of children whose two groups correspond (best one-to-one match)."""
+    late, pooled = (table["year"] >= 2022).to_numpy(), fit_lca_fast(X, 4, n_starts=20, seed=seed)
+
+    def fit(rows: np.ndarray):
+        return fit_lca_fast(rows, 4, n_starts=20, seed=seed)
+
+    pairs = {"Years": (planned.label(X[late], fit(X[~late])), fit(X[late]).labels), "2025": (planned.label(X_new, pooled), fit(X_new).labels)}
+    for low, high in ((6, 11), (12, 17)):
+        band = table["age"].between(low, high).to_numpy()
+        pairs[f"Ages {low} to {high}"] = (planned.label(X[band], pooled), fit(X[band]).labels)
+    rows = []
+    for test, (one, two) in pairs.items():
+        counts = np.zeros((4, 4))
+        np.add.at(counts, (one, two), 1)
+        row, col = linear_sum_assignment(-counts)
+        rows.append({"test": test, "ari": adjusted_rand_index(one, two), "same_group": counts[row, col].sum() / len(one)})
+    pd.DataFrame(rows).round(4).to_csv(folder / "same_group.csv", index=False)
+
+
+def part_built(cell, surveys: range, n_flags: int, seed: int, folder) -> None:
+    """Agreement of four ordinary groups with the four classes that a simulated survey was built from."""
+
+    def with_class(fit, n: int, seed: int) -> np.ndarray:  # simulate_linked draws the class of every child first
+        drawn = linked_lca.simulate_linked(fit, n, seed)
+        labels = np.random.default_rng(seed).choice(fit.n_classes, size=n, p=fit.class_sizes / fit.class_sizes.sum())
+        return np.column_stack([drawn, labels]).astype(np.uint8)
+
+    rows = []
+    for name in ("four_groups", "linked_groups"):
+        models = pickle.loads((folder / f"{name}.pkl").read_bytes())["partly"]
+        for r in surveys:
+            made = importlib.import_module("15_replication_calibration").simulate_each_cell(with_class, models, cell, n_flags + 1, seed + 41_000 + 13 * r)
+            found = fit_lca_fast(made[:, :-1], 4, n_starts=20, seed=seed).labels
+            rows.append({"data": name, "replicate": r, "ari": adjusted_rand_index(made[:, -1].astype(int), found)})
+    frame = pd.DataFrame(rows).round(4)
+    frame.to_csv(folder / "built_in.csv", index=False)
+    log(frame.groupby("data").ari.describe().round(2).to_string())
+
+
 def part_small(X: np.ndarray, table: pd.DataFrame, draws: int, seed: int, folder) -> None:
     """Groups fitted to random samples of White children as small as the sample of Black children, against the groups of all children."""
     everyone, race = fit_lca_fast(X, 4, n_starts=20, seed=seed), last.strata_of(table)["race"]
@@ -293,6 +336,8 @@ def part_tables(folder) -> None:
         "choice": "bic_choice",
         "strata": "replication_strata",
         "small_samples": "small_samples",
+        "same_group": "same_group",
+        "built_in": "built_in",
     }
     for source, target in single.items():
         pd.read_csv(folder / f"{source}.csv").to_csv(TABLES / f"{target}.csv", index=False)
@@ -332,6 +377,8 @@ def main() -> None:
         "strata",
         "merged",
         "small",
+        "same",
+        "built",
         "fidelity",
         "exact",
         "export",
@@ -362,6 +409,10 @@ def main() -> None:
         names = (args.model,) if args.model else ("four_groups", "four_close", "three_scales", "free_scales")
         stem = f"merged_tests_{args.model}" if args.model else "merged_tests"
         part_merged(X, X_new, table, flags, names, span, cell, cell_new, seed, folder, stem)
+    elif args.part == "same":
+        part_same(X, X_new, table, seed, folder)
+    elif args.part == "built":
+        part_built(cell, span, len(flags), seed, folder)
     elif args.part == "small":
         part_small(X, table, args.resamples, seed, folder)
     elif args.part == "fidelity":
