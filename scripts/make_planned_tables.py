@@ -236,6 +236,7 @@ PLAIN = {
     "three_scales": "Three dimensions",
     "four_scales": "Four dimensions",
 }  # the main text's names
+FURTHER = {"three_scales_linked": "Three dimensions, linked diagnoses", "free_scales": "Three dimensions, uneven spread"}
 FIT_ROW = {
     "four_groups": "classes_4",
     "eight_groups": "classes_8",
@@ -270,6 +271,9 @@ def table_main(d: dict) -> str:
             f"\\quad {name} & {d['four'][('partly', key)]}\\% & {rule_percent(d, key)}\\% & {bic_percent(d, key)}\\% & "
             f"{typical} & {f'+{gap:,d}' if gap else '0 (best)'} \\\\"
         )
+    for key, name in FURTHER.items():
+        typical = "not ruled out" if int(d["far_four"].loc[("partly", key)].far) >= 5 else "ruled out"
+        body.append(f"\\quad {name}$^{{d}}$ & {d['four'][('partly', key)]}\\% & {rule_percent(d, key)}\\% & {bic_percent(d, key)}\\% & {typical} & -- \\\\")
     body += ["\\addlinespace", "Real survey & passed & passed & did not pass & & \\\\"]
     head = [
         " & \\multicolumn{3}{c}{How often do its surveys pass?} & \\multicolumn{2}{c}{How does the real survey compare?} \\\\",
@@ -742,6 +746,7 @@ def macros(d: dict) -> list[str]:
         v[f"Best{tag}"] = f"{round(fit.loc[key, 'bic']):,d}"
     bic = fit.bic.round().astype(int)
     v["BestGapEightThree"], v["BestGapEightFour"] = f"{bic['classes_8'] - bic['scales_3']:,d}", f"{bic['classes_8'] - bic['scales_4']:,d}"
+    v["LinkedDimBelow"] = f"{bic['scales_4'] - bic['linked_3']:,d}"
     v["BestGapThreeFour"] = f"{bic['scales_3'] - bic['scales_4']:,d}"
     v["BestGapFourFour"], v["BestGapLinkedFour"] = f"{bic['classes_4'] - bic['scales_4']:,d}", f"{bic['linked_Four'] - bic['scales_4']:,d}"
     exact = pd.read_csv(TABLES / "exact_fits.csv")

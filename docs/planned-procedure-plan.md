@@ -183,3 +183,5 @@ Before it is run: two readers asked why surveys built with four linked subtypes 
 Result. The median agreement between four ordinary groups and the classes built in was 0.64 for four ordinary classes (0.63 to 0.66) and 0.22 for four linked classes (0.19 to 0.27), so by the reading above the paper gives this as the reason. The clarity revision then went through four more rounds of readers. It moved one result out of the limitations into the main table (the second rule followed by the tests: 100, 28, 2, 30 and 32% for the five main models), because readers said that it is closest to what was done. No other result changed.
 
 Also on 2026-12-26 (UTC): the reanalysis of Lew and Xian (2019), until now only in the supplement, gets one paragraph in the Discussion. No new analysis.
+
+Also on 2026-12-26 (UTC): the text was put into a journal register (fewer first-person sentences, methods mostly passive, interpretations hedged), and "came back" became "replicated". The two further models without subtypes moved from a caption into the main table. No new analysis and no changed result.
