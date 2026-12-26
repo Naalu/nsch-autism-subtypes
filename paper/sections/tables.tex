@@ -1,43 +1,75 @@
 \section*{Tables}
 
-\begin{table}[h]
+\newcommand{\termhead}[1]{\multicolumn{2}{@{}l}{\textbf{#1}} \\ \addlinespace[2pt]}
+\begin{table}[p]
 \centering
-\caption{Terms used in this paper.}
+\caption{Terms used in this paper, by topic.}
 \label{tab:terms}
 \small
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.7\textwidth}@{}}
+\begin{tabular}{@{\hspace{1em}}>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.7\textwidth}@{}}
 \toprule
-Term & Meaning \\
-\midrule
-Real survey & The children in our data, from all survey years. \\ \addlinespace[4pt]
-Group & Children whom latent class analysis puts together, whether or not there are subtypes. \\ \addlinespace[4pt]
-Subtype & A distinct kind of child with its own typical diagnoses. We know whether there are subtypes only in simulated surveys, because they are built in. \\ \addlinespace[4pt]
-Simple subtypes & Subtypes within which diagnoses are unrelated. \\ \addlinespace[4pt]
-Subtypes with linked diagnoses & Subtypes within which some diagnoses still go together. \\ \addlinespace[4pt]
-Dimension & A scale, like height, on which every child has a place. Children further along are more likely to have certain diagnoses. Models with dimensions have no subtypes. \\ \addlinespace[4pt]
-Model & A description, built from a set of children, of how likely each diagnosis is. A model with groups can sort children. Any model can be used to simulate them. \\ \addlinespace[4pt]
-Simulated survey & Simulated children drawn from a model, as many as in the real survey. \\ \addlinespace[4pt]
-Agreement score & How alike two sortings of the same children are (adjusted Rand index): 1 is identical, near 0 is chance. \\ \addlinespace[4pt]
-Replicate & Groups replicate in a test if their agreement score is at least \PassMark, the threshold. \\ \addlinespace[4pt]
-Pass & A survey passes an analysis if its groups replicate in all four tests: across years, in new children (2025), at ages 6 to 11 and at ages 12 to 17. In the analysis ``second rule, then tests'', the rule must also have chosen four groups. \\ \addlinespace[4pt]
-Ruled out & The scores rule out a model if fewer than 5 of its 100 simulated surveys have agreement scores as far from the model's averages as the real survey's. A model that is not ruled out may still be wrong. \\ \addlinespace[4pt]
-BIC & Bayesian information criterion, a score for comparing models. Lower is better. \\ \addlinespace[4pt]
-Always four groups & Every survey is sorted into four groups, and the four tests follow. For the real survey this gives the same four groups as the second rule. \\ \addlinespace[4pt]
-Planned analysis & BIC chooses the number of groups, and the four tests follow. \\ \addlinespace[4pt]
-Second rule & Used after the real survey did not pass the planned analysis. Chooses the largest number of groups that are all found again in random samples of the same children. \\
+\termhead{Surveys and children}
+Real survey & The children in our data, from all survey years. \\ \addlinespace[3pt]
+Simulated survey & Simulated children drawn from a model, as many as in the real survey. In a simulated survey we know whether there are subtypes, because we built them in or left them out. \\ \addlinespace[3pt]
+Group & Children whom latent class analysis puts together, whether or not there are subtypes. \\ \addlinespace[3pt]
+Subtype & A distinct kind of child with its own typical diagnoses. \\ \addlinespace[6pt]
+\termhead{Models}
+Model & A description, built from a set of children, of how likely each diagnosis is. A model with groups can sort children. Any model can be used to simulate them. \\ \addlinespace[3pt]
+Simple subtypes & Subtypes within which diagnoses are unrelated. \\ \addlinespace[3pt]
+Subtypes with linked diagnoses & Subtypes within which some diagnoses go together. \\ \addlinespace[3pt]
+Dimension & A scale, like height, on which every child has a place. Children further along are more likely to have certain diagnoses. Models with dimensions have no subtypes. \\ \addlinespace[3pt]
+Extra pairs, uneven spread & Two variants of three dimensions. In the first, some pairs of diagnoses go together more than the dimensions explain. In the second, children are spread unevenly along the dimensions. \\ \addlinespace[6pt]
+\termhead{Choosing the number of groups}
+BIC & Bayesian information criterion, a score for comparing models. Lower is better. \\ \addlinespace[3pt]
+Second rule & Used after the real survey did not pass the planned analysis. Keeps the largest number of groups at which every group is found again, with an average overlap of at least 75\%, in random samples of the same children. \\ \addlinespace[6pt]
+\termhead{Tests of replication}
+Agreement score & How alike two sortings of the same children are (adjusted Rand index): 1 is identical, near 0 is chance. \\ \addlinespace[3pt]
+Replicate & Groups replicate in a test if their agreement score is at least \PassMark, the threshold. Table~\ref{tab:tests} lists the four tests. \\ \addlinespace[6pt]
+\termhead{Analyses of a survey}
+Planned analysis & BIC chooses the number of groups. The survey passes if the groups replicate in all four tests. \\ \addlinespace[3pt]
+Second rule, then tests & The second rule chooses the number of groups. The survey passes if the number is four and the groups replicate in all four tests. \\ \addlinespace[3pt]
+Always four groups & The survey is sorted into four groups. It passes if they replicate in all four tests. \\ \addlinespace[6pt]
+\termhead{Comparison with the real survey}
+Ruled out & The scores rule out a model if fewer than 5 of its 100 simulated surveys have agreement scores at least as far from the model's averages as the real survey's. A model that is not ruled out may still be wrong. \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\begin{table}[h]
+\begin{table}[p]
 \centering
-\caption{How often simulated surveys passed each analysis, and how well each model matches the real children. Percentages are of 100 simulated surveys in the first column and of 50 in the next two. If many surveys without subtypes pass an analysis, passing it says little about subtypes.}
-\label{tab:main}
+\caption{The children, in all and by the four groups of Figure~\ref{fig:profiles}. The first row counts the children in the sample. All other rows are weighted to represent US autistic children aged 6 to 17. The groups were formed from the diagnoses alone.}
+\label{tab:children}
 \small
 \setlength{\tabcolsep}{5pt}
-\resizebox{\textwidth}{!}{\input{generated/table_main}}
+\resizebox{\textwidth}{!}{\input{generated/table_children}}
 \\[3pt]
 \begin{minipage}{0.97\linewidth}\footnotesize
-$^{a}$ Counted as a pass only if the rule chose four groups, as in the real survey, and the four replicated in all four tests. A low percentage can mean that the rule chose another number. $^{b}$ ``Ruled out'' means that surveys simulated from this model almost never score like the real one, whose scores are lower. This depends on counting all 18 diagnoses separately (see Results). A model that is not ruled out may still be wrong, or describe the diagnoses badly. $^{c}$ The higher the number, the worse the model describes the children's diagnoses. A difference of more than 10 is usually called very strong evidence for the model with the lower BIC. It was not computed for the uneven spread.
+Children surveyed in 2016 to 2024 with an answer for all 18 diagnoses. Percentages may not add up to 100 because of rounding. Asian, Black, White and other children are non-Hispanic. The parent's rating is missing for 62 children. Health insurance is in Supplementary Section~S1.
+\end{minipage}
+\end{table}
+
+\begin{table}[p]
+\centering
+\caption{The four tests of replication, and the real survey's agreement scores. In each test, two models are built from two sets of children, both sort the same children, and the score says how well the two sortings agree. Groups replicate in a test if the score is at least \PassMark.}
+\label{tab:tests}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\resizebox{\textwidth}{!}{\input{generated/table_tests}}
+\\[3pt]
+\begin{minipage}{0.97\linewidth}\footnotesize
+$^{*}$ Below the threshold; the groups did not replicate. $^{a}$ Easier to pass, because the children of the age band also helped to build the model of all ages. $^{b}$ Four diagnoses that overlap in meaning (developmental delay, speech or language disorder, learning disability and intellectual disability) counted as one. Resamples: random samples of the children, of the same size with repeats allowed; not done for the other two columns.
+\end{minipage}
+\end{table}
+
+\begin{table}[p]
+\centering
+\caption{How well each model describes the real children, by three comparisons. Four dimensions is the reference. Bold marks the best model in each column.}
+\label{tab:models}
+\small
+\setlength{\tabcolsep}{5pt}
+\resizebox{0.95\textwidth}{!}{\input{generated/table_models}}
+\\[3pt]
+\begin{minipage}{0.95\linewidth}\footnotesize
+Parameters: the quantities that the model behind the BIC column estimates. $^{a}$ See Figure~\ref{fig:scores}. $^{b}$ BIC: a difference of more than 10 is usually called very strong evidence. Prediction: how well the model predicts the diagnoses of children it was not built from (log-likelihood, summed over children). This is a different scale from BIC, so each number should be judged by its standard error; a difference of less than about twice the standard error could be chance. Random fifths: each fifth of the 8,891 children, predicted from the other four. 2022 to 2024 (4,316 children) and 2025 (1,505): predicted from all earlier years. Three dimensions with uneven spread was not ruled out by the real scores, but its spread was tuned to imitate the real children, so it cannot be compared here.
 \end{minipage}
 \end{table}

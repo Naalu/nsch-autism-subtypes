@@ -11,8 +11,6 @@ Usage::
 
 from __future__ import annotations
 
-import json
-
 import matplotlib
 
 matplotlib.use("Agg")
@@ -229,23 +227,6 @@ def supp_merged_tests() -> str:
     return simple_table("lccccccc", head, body)
 
 
-PLAIN = {
-    "four_groups": "Four simple subtypes",
-    "eight_groups": "Eight simple subtypes",
-    "linked_groups": "Four subtypes, linked diagnoses",
-    "three_scales": "Three dimensions",
-    "four_scales": "Four dimensions",
-}  # the main text's names
-FURTHER = {"three_scales_linked": "Three dimensions, linked pairs", "free_scales": "Three dimensions, uneven spread"}
-FIT_ROW = {
-    "four_groups": "classes_4",
-    "eight_groups": "classes_8",
-    "linked_groups": "linked_Four",
-    "three_scales": "scales_3",
-    "four_scales": "scales_4",
-}
-
-
 def rule_percent(d: dict, key: str) -> int:
     """Percent of surveys in which the stability rule chooses four groups and the four pass."""
     return round(100 * d["rule"][key] / d["rule_n"][key])
@@ -255,34 +236,6 @@ def bic_percent(d: dict, key: str) -> int:
     """Percent of surveys in which the groups BIC chooses pass."""
     passed, n = d["bic_pass"].loc[("partly", key), ["sum", "size"]]
     return round(100 * passed / n)
-
-
-def table_main(d: dict) -> str:
-    """The main table: how often groups replicate under three analyses, and how far the real children are like each model."""
-    bic = best_fits().bic.round()
-    base = bic["scales_4"]  # every gap is from four dimensions, the lowest of the five main models
-    body = ["\\emph{With subtypes} & & & & & \\\\"]
-    for key, name in PLAIN.items():
-        if key == "three_scales":
-            body += ["\\addlinespace", "\\emph{Without subtypes} & & & & & \\\\"]
-        typical = "not ruled out" if int(d["far_four"].loc[("partly", key)].far) >= 5 else "ruled out"
-        gap = int(bic[FIT_ROW[key]] - base)
-        body.append(
-            f"\\quad {name} & {d['four'][('partly', key)]}\\% & {rule_percent(d, key)}\\% & {bic_percent(d, key)}\\% & "
-            f"{typical} & {f'+{gap:,d}' if gap else '0'} \\\\"
-        )
-    for key, name in FURTHER.items():
-        gap = f"$-${base - bic['linked_3']:.0f}" if key == "three_scales_linked" else "--"
-        typical = "not ruled out" if int(d["far_four"].loc[("partly", key)].far) >= 5 else "ruled out"
-        body.append(f"\\quad {name} & {d['four'][('partly', key)]}\\% & {rule_percent(d, key)}\\% & {bic_percent(d, key)}\\% & {typical} & {gap} \\\\")
-    body += ["\\addlinespace", "Real survey & passed & passed & did not pass & & \\\\"]
-    head = [
-        " & \\multicolumn{3}{c}{How often do its surveys pass?} & \\multicolumn{2}{c}{How does the real survey compare?} \\\\",
-        "\\cmidrule(lr){2-4}\\cmidrule(lr){5-6}",
-        " & Always four & Second rule, & Planned & By agreement & By diagnoses: BIC minus \\\\",
-        "Model & groups & then tests$^{a}$ & analysis & scores$^{b}$ & four dimensions'$^{c}$ \\\\",
-    ]
-    return simple_table("lccccr", head, body)
 
 
 def table_planned(d: dict) -> str:
@@ -933,41 +886,6 @@ def wilson(x: int, n: int) -> tuple[float, float]:
     return 100 * (middle - half), 100 * (middle + half)
 
 
-def figure_main(d: dict) -> None:
-    """The main figure: the scores of simulated surveys on the four tests, against the real children."""
-    order = list(PLAIN)
-    fig, axes = plt.subplots(1, 4, figsize=(7.4, 3.2), sharey=True, layout="constrained")
-    fig.get_layout_engine().set(wspace=0.04)
-    rng = np.random.default_rng(0)
-    for ax, test, title, real in zip(axes, TESTS, ("Across years", "New children", "Ages 6 to 11", "Ages 12 to 17"), d["real_four"], strict=True):
-        for row, key in enumerate(order):
-            x = d["scores"].loc[("partly", key), test].to_numpy()
-            ax.plot(x, row + rng.uniform(-0.25, 0.25, len(x)), "o", color=STYLE[key][0], alpha=0.45, markersize=3, markeredgewidth=0)
-            ax.plot([x.mean()] * 2, [row - 0.34, row + 0.34], color="black", linewidth=2)
-        ax.axvline(PASS, color="#6b6b6b", linewidth=1, linestyle=(0, (4, 3)))
-        ax.axvline(real, color="#c2410c", linewidth=1.6)
-        ax.annotate(f"real {real:.2f}", (real, -0.62), xytext=(3, 0), textcoords="offset points", color="#c2410c", fontsize=9, va="center")
-        ax.set(xlim=(0.35, 1.02), xticks=[0.4, 0.6, 0.8, 1.0])
-        ax.set_title(title, loc="left", fontsize=10)
-        ax.tick_params(labelsize=9)
-        ax.spines[["top", "right"]].set_visible(False)
-        ax.axhline(2.5, color="#8a8a8a", linewidth=0.7)
-    fig.supxlabel("Agreement score", fontsize=9.5)
-    axes[0].set_yticks(
-        range(len(order)),
-        [
-            "Four simple\nsubtypes",
-            "Eight simple\nsubtypes",
-            "Four subtypes,\nlinked diagnoses",
-            "No subtypes,\nthree dimensions",
-            "No subtypes,\nfour dimensions",
-        ],
-    )
-    axes[0].set_ylim(4.6, -0.95)
-    fig.savefig(FIGURES / "passes_and_scores.png", dpi=400)
-    plt.close(fig)
-
-
 def figure_scores(d: dict, order: list, name: str, height: float) -> None:
     """The four scores at four groups, one mark per survey, by generating model, with the real score as a line; and the refitting check."""
     fig, axes = plt.subplots(1, 5, figsize=(7.4, height), sharey=True, layout="constrained")
@@ -1004,50 +922,9 @@ def figure_scores(d: dict, order: list, name: str, height: float) -> None:
     plt.close(fig)
 
 
-def figure_profiles() -> None:
-    """Condition rates in the four groups: conditions down, groups across, with the diagnoses that name the groups set apart."""
-    model = json.loads((REPO / "site" / "static" / "data" / "model.json").read_text())
-    flags = [c["flag"] for c in model["conditions"]]
-    labels = dict(zip(flags, (c["label"] for c in model["conditions"]), strict=True))
-    labels |= {
-        "speech": "Speech or language disorder",
-        "behavior": "Behavior or conduct problems",
-        "headache": "Headaches or migraine",
-        "blood": "Blood disorder",
-        "deafness": "Hearing problems",
-        "blindness": "Vision problems",
-        "adhd": "ADHD",
-    }
-    names = ("Fewer\nreported\ndiagnoses", "Developmental\nand language", "Mental health\nand behavior", "Developmental\nand mental\nhealth")
-    groups = [f"{name}\n({c['weighted_share']:.0%})" for name, c in zip(names, model["classes"], strict=True)]
-    rest = [f for f in flags if f not in DEVELOPMENTAL + MENTAL]
-    blocks = (("Developmental and language", DEVELOPMENTAL), ("Mental health and behavior", MENTAL), ("Other conditions", rest))
-    fig, ax = plt.subplots(figsize=(7.2, 7.0), layout="constrained")
-    shade, ticks, y = plt.get_cmap("Greys"), [], 0.0
-    for label, block in blocks:
-        ax.text(-0.56, y, label, ha="right", va="center", fontsize=10, fontweight="bold")
-        for flag in block:
-            y += 1
-            ticks.append((y, labels[flag]))
-            for x, c in enumerate(model["classes"]):
-                rate = c["rates"][flags.index(flag)]
-                ax.add_patch(plt.Rectangle((x - 0.5, y - 0.5), 1, 1, facecolor=shade(rate), edgecolor="white", linewidth=0.5))
-                ax.text(x, y, f"{100 * rate:.0f}", ha="center", va="center", fontsize=10, color="white" if rate > 0.55 else "black")
-        y += 1.25
-    ax.set(xlim=(-0.5, len(groups) - 0.5), ylim=(y - 0.75, -0.6))
-    ax.set_yticks([v for v, _ in ticks], [name for _, name in ticks], fontsize=10)
-    ax.set_xticks(range(len(groups)), groups, fontsize=10)
-    ax.xaxis.tick_top()
-    ax.tick_params(length=0)
-    ax.spines[:].set_visible(False)
-    fig.savefig(FIGURES / "profiles.png", dpi=400)
-    plt.close(fig)
-
-
 def main() -> None:
     d = load()
     files = {
-        "table_main": table_main(d),
         "table_planned": table_planned(d),
         "table_stability": table_stability(),
         "supp_cv": supp_cv(),
@@ -1077,9 +954,7 @@ def main() -> None:
     for name, text in files.items():
         (OUT / f"{name}.tex").write_text(text + "\n")
     figure(d)
-    figure_main(d)
     figure_scores(d, list(MODELS), "four_group_scores_all", 4.6)
-    figure_profiles()
     log(f"wrote {len(files)} files to {OUT}")
 
 

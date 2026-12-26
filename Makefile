@@ -71,6 +71,8 @@ figures:
 	$(PY) scripts/make_results_figures.py --results $(FIT_RESULTS)
 	$(PY) scripts/make_paper_figures.py
 	$(PY) scripts/make_paper_tables.py
+	$(PY) scripts/make_planned_tables.py
+	$(PY) scripts/make_main_displays.py
 	$(PY) scripts/make_reanalysis_tables.py
 
 compare:

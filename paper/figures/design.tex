@@ -1,30 +1,33 @@
-% The design as a flow. Drawn with TikZ so the text stays searchable and sharp in print.
+% The study, one row per question. Drawn with TikZ so the text stays searchable and sharp in print.
+\definecolor{with}{HTML}{0B5394}\definecolor{without}{HTML}{147A5B}\definecolor{real}{HTML}{B84A00}
 \begin{tikzpicture}[
-    font=\small,
-    box/.style={draw, rounded corners=2pt, align=left, inner sep=5pt, text width=#1},
-    arrow/.style={-{Stealth[length=2.2mm]}, thick},
-    note/.style={font=\footnotesize\itshape, align=left},
+    font={\footnotesize\hyphenpenalty=10000\exhyphenpenalty=10000},
+    box/.style={draw, rounded corners=2pt, align=flush left, inner sep=5pt, text width=#1, line width=0.6pt, anchor=west},
+    arrow/.style={-{Stealth[length=2mm]}, line width=0.8pt},
+    head/.style={font=\footnotesize\bfseries, anchor=west, inner sep=0pt},
   ]
-  \node[box=14.4cm] (real) {\textbf{Real survey.} 8,891 autistic children from 2016 to 2024 and 1,505 new children from 2025, with 18 co-occurring diagnoses reported by parents};
-  \node[box=6.3cm, below=11mm of real.south west, anchor=north west] (groups) {\textbf{Simulated surveys with subtypes}\\
-    Four or eight subtypes\\
-    Four subtypes with linked diagnoses};
-  \node[box=6.3cm, right=4mm of groups.north east, anchor=north west] (scales) {\textbf{Simulated surveys without subtypes}\\
-    Children differ only by degree,\\ along three or four scales, like height};
-  \node[box=14.4cm, below=7mm of groups.south west, anchor=north west] (tests) {\textbf{Analyses of the real and the simulated surveys}\\
-    \emph{Planned:} a statistical rule (BIC) chooses the number of groups. It chose eight in the real survey.\\
-    \emph{Added later:} a second rule chooses the number. It chose four in the real survey.\\
-    \emph{Always four groups:} every survey is sorted into four groups\\
-    \emph{Tests:} do the groups replicate across years, in new children, and at younger and older ages?};
-  \node[box=14.4cm, below=7mm of tests.south west, anchor=north west] (where) {\textbf{Questions this answers}\\
-    1. Do groups based on co-occurring diagnoses replicate in other children?\\
-    2. How often would groups replicate if there were no subtypes?\\
-    3. Do the real children look more like simulated children with subtypes or without?};
-  \draw[arrow] (real.south -| groups.north) -- (groups.north);
-  \draw[arrow] (real.south -| scales.north) -- (scales.north);
-  \node[note, fill=white, inner sep=2pt] at ($(real.south -| groups.north)!0.45!(scales.north |- groups.north)$) {we build models from the real\\ children to simulate others};
-  \draw[arrow] ([xshift=-6mm]real.south east) -- ([xshift=-6mm]tests.north east);
-  \draw[arrow] (groups.south) -- (groups.south |- tests.north);
-  \draw[arrow] (scales.south) -- (scales.south |- tests.north);
-  \draw[arrow] (tests.south) -- (tests.south |- where.north);
+  \node[head] at (0,1.25) {Children};
+  \node[head] at (5.9,1.25) {What was done};
+  \node[head] at (12.2,1.25) {Where the results are};
+  \draw[line width=0.4pt] (0,0.95) -- (16.9,0.95);
+
+  \node[head] at (0,0.6) {Question 1. Do the groups replicate in other children?};
+  \node[box=4.55cm, draw=real] (r) at (0,-0.75) {\textcolor{real}{\textbf{Real survey}}\\ 8,891 autistic children, 2016 to 2024, and 1,505 new children, 2025, with 18 co-occurring diagnoses};
+  \node[box=5.2cm] (a) at (5.9,-0.75) {Choose the number of groups:\\ \quad\emph{planned:} BIC, which chose eight\\ \quad\emph{added when these failed:}\\ \quad second rule, which chose four\\ Then run the four tests of replication};
+  \node[box=4.35cm] (x) at (12.2,-0.75) {Table~\ref{tab:children}: the children\\ Table~\ref{tab:tests}: scores on the tests\\ Figure~\ref{fig:profiles}: the four groups};
+
+  \node[head] at (0,-2.75) {Question 2. How often would groups replicate if there were no subtypes?};
+  \node[box=4.55cm, draw=with] (s) at (0,-3.72) {\textcolor{with}{\textbf{Simulated, with subtypes}}\\ Four or eight simple subtypes, or four with linked diagnoses};
+  \node[box=4.55cm, draw=without] (n) at (0,-5.42) {\textcolor{without}{\textbf{Simulated, without subtypes}}\\ Children differ only by degree: three or four dimensions, or two variants of three};
+  \node[box=5.2cm] (b) at (5.9,-4.57) {Analyze every simulated survey in three ways, each with the four tests:\\ \quad always four groups\\ \quad second rule, then tests\\ \quad planned analysis};
+  \node[box=4.35cm] (y) at (12.2,-4.57) {Figure~\ref{fig:passes}: how often simulated surveys pass\\ Figure~\ref{fig:same}: the groups found when there are no subtypes};
+
+  \node[head] at (0,-6.8) {Question 3. Do the real children look more like simulated children with subtypes or without?};
+  \node[box=4.55cm] (m) at (0,-7.8) {\textcolor{real}{\textbf{Real survey}} and the models behind the simulated surveys};
+  \node[box=5.2cm] (c) at (5.9,-7.8) {Compare agreement scores, BIC, and prediction of children left out};
+  \node[box=4.35cm] (z) at (12.2,-7.8) {Figure~\ref{fig:scores}: agreement scores\\ Table~\ref{tab:models}: all three comparisons};
+
+  \draw[arrow] (r) -- (a); \draw[arrow] (a) -- (x);
+  \draw[arrow] (s.east) -- (s.east -| b.west); \draw[arrow] (n.east) -- (n.east -| b.west); \draw[arrow] (b) -- (y);
+  \draw[arrow] (m) -- (c); \draw[arrow] (c) -- (z);
 \end{tikzpicture}
