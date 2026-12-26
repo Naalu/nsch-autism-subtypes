@@ -264,7 +264,7 @@ def table_main(d: dict) -> str:
     for key, name in PLAIN.items():
         if key == "three_scales":
             body += ["\\addlinespace", "\\emph{Without subtypes} & & & & & \\\\"]
-        typical = "yes" if int(d["far_four"].loc[("partly", key)].far) >= 5 else "no"
+        typical = "not ruled out" if int(d["far_four"].loc[("partly", key)].far) >= 5 else "ruled out"
         gap = int(bic[FIT_ROW[key]] - best)
         body.append(
             f"\\quad {name} & {d['four'][('partly', key)]}\\% & {rule_percent(d, key)}\\% & {bic_percent(d, key)}\\% & "
@@ -272,10 +272,10 @@ def table_main(d: dict) -> str:
         )
     body += ["\\addlinespace", "Real survey & passed & passed & did not pass & & \\\\"]
     head = [
-        " & \\multicolumn{3}{c}{How often do its surveys pass?} & \\multicolumn{2}{c}{Does the model match the real children?} \\\\",
+        " & \\multicolumn{3}{c}{How often do its surveys pass?} & \\multicolumn{2}{c}{How does the real survey compare?} \\\\",
         "\\cmidrule(lr){2-4}\\cmidrule(lr){5-6}",
-        " & Always four & Second rule, & Planned & Real scores & BIC above the best$^{c}$ \\\\",
-        "Model & groups & then tests$^{a}$ & analysis & typical?$^{b}$ & (lower is better) \\\\",
+        " & Always four & Second rule, & Planned & By agreement & By diagnoses: BIC \\\\",
+        "Model & groups & then tests$^{a}$ & analysis & scores$^{b}$ & gap to best$^{c}$ \\\\",
     ]
     return simple_table("lccccr", head, body)
 
@@ -1013,7 +1013,7 @@ def figure_profiles() -> None:
         "blindness": "Vision problems",
         "adhd": "ADHD",
     }
-    names = ("Fewer\nreported\ndiagnoses", "Developmental\nand language", "Mental health\nand behavior", "Both\nkinds")
+    names = ("Fewer\nreported\ndiagnoses", "Developmental\nand language", "Mental health\nand behavior", "Developmental\nand mental\nhealth")
     groups = [f"{name}\n({c['weighted_share']:.0%})" for name, c in zip(names, model["classes"], strict=True)]
     rest = [f for f in flags if f not in DEVELOPMENTAL + MENTAL]
     blocks = (("Developmental and language", DEVELOPMENTAL), ("Mental health and behavior", MENTAL), ("Other conditions", rest))

@@ -7,25 +7,22 @@
   ]
   \node[box=14.4cm] (real) {\textbf{Real survey.} 8,891 autistic children from 2016 to 2024 and 1,505 new children from 2025, with 18 co-occurring diagnoses reported by parents};
   \node[box=6.3cm, below=11mm of real.south west, anchor=north west] (groups) {\textbf{Simulated surveys with subtypes}\\
-    Four simple subtypes\\
-    Eight simple subtypes\\
+    Four or eight subtypes\\
     Four subtypes with linked diagnoses};
   \node[box=6.3cm, right=4mm of groups.north east, anchor=north west] (scales) {\textbf{Simulated surveys without subtypes}\\
-    Children differ only by degree:\\
-    along three dimensions\\
-    along four dimensions};
-  \node[box=14.4cm, below=7mm of groups.south west, anchor=north west] (tests) {\textbf{The same analyses for every survey, real or simulated}\\
+    Children differ only by degree,\\ along three or four scales, like height};
+  \node[box=14.4cm, below=7mm of groups.south west, anchor=north west] (tests) {\textbf{Analyses of the real and the simulated surveys}\\
     \emph{Planned:} a statistical rule (BIC) chooses the number of groups. It chose eight in the real survey.\\
     \emph{Added later:} a second rule chooses the number. It chose four in the real survey.\\
-    \emph{Simulated surveys also:} always four groups\\
+    \emph{Simulated surveys only:} we also sorted every survey into four groups\\
     \emph{Tests:} do the groups come back across years, in new children, and at younger and older ages?};
-  \node[box=14.4cm, below=7mm of tests.south west, anchor=north west] (where) {\textbf{What we asked}\\
+  \node[box=14.4cm, below=7mm of tests.south west, anchor=north west] (where) {\textbf{Questions this answers}\\
     1. Do groups based on co-occurring diagnoses come back in other children?\\
     2. How often would groups come back if there were no subtypes?\\
     3. Do the real children look more like simulated children with subtypes or without?};
   \draw[arrow] (real.south -| groups.north) -- (groups.north);
   \draw[arrow] (real.south -| scales.north) -- (scales.north);
-  \node[note, fill=white, inner sep=2pt] at ($(real.south -| groups.north)!0.45!(scales.north |- groups.north)$) {we use the real children\\ to create imaginary ones};
+  \node[note, fill=white, inner sep=2pt] at ($(real.south -| groups.north)!0.45!(scales.north |- groups.north)$) {we build models from the real\\ children to simulate others};
   \draw[arrow] ([xshift=-6mm]real.south east) -- ([xshift=-6mm]tests.north east);
   \draw[arrow] (groups.south) -- (groups.south |- tests.north);
   \draw[arrow] (scales.south) -- (scales.south |- tests.north);
