@@ -201,3 +201,9 @@ The title was shortened, since the journal asks for short ones. It keeps "may", 
 ### 2026-12-26, journal format
 
 The paper is now formatted for JCPP Advances, whose recent papers ask whether autism is a category or a dimension. The abstract has headings, the lay summary became key points, the AI statement moved under the conclusion, and the text was shortened by about 270 words so that it fits the limit with the abstract. The version for Autism Research is commit 86b4c90. No new analysis and no changed result.
+
+### 2026-12-26 (UTC), more surveys for two analyses
+
+Six more readers compared the paper with six papers from JCPP Advances. Three asked for more than 50 surveys in the two analyses that choose the number of groups, and one noted that a researcher whose rule chose three or five groups that replicated would have reported them too, so that counting only four understates how often surveys without subtypes would be read as having them.
+
+Before it is run (`scripts/45_more_surveys.py`): surveys 51 to 100 from each generating model (partly shared) go through the second rule and through the planned analysis, with the settings used for the first 50, and the percentages in the paper are then given for all 100, whatever they are. The rule is run to its end here, so on these 50 surveys the four tests are also run at whatever number it chooses. Readings: (1) the paper keeps "rarely passed the planned analysis" only if no model without subtypes passes in more than 10 of 100; (2) if surveys without subtypes pass more often with any number than with four, the paper says so beside the same figure for surveys with subtypes; if not, the Results say that the count of four makes no difference. The other three generating models, reported only in the supplement, are run last and stay at 50 if time runs out.
