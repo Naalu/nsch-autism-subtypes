@@ -7,7 +7,7 @@
 \begin{tabular}{@{\hspace{1em}}>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.7\textwidth}@{}}
 \toprule
 \termhead{Surveys and children}
-Real survey & The children in our data: 8,891 of 2016 to 2024, and 1,505 of 2025, who were used only to test replication. \\ \addlinespace[3pt]
+Real survey & The children in our data: 8,891 surveyed in 2016 to 2024, and 1,505 surveyed in 2025, who were used only to test replication. \\ \addlinespace[3pt]
 Simulated survey & Simulated children drawn from a model, as many as in the real survey. In a simulated survey we know whether there are subtypes, because we built them in or left them out. \\ \addlinespace[3pt]
 Group & Children whom latent class analysis puts together, whether or not there are subtypes. \\ \addlinespace[3pt]
 Subtype & A distinct kind of child with its own typical diagnoses. \\ \addlinespace[6pt]
@@ -15,19 +15,21 @@ Subtype & A distinct kind of child with its own typical diagnoses. \\ \addlinesp
 Model & A description, built from a set of children, of how likely each diagnosis is. A model with groups can sort children. Any model can be used to simulate them. \\ \addlinespace[3pt]
 Simple subtypes & Subtypes within which diagnoses are unrelated. \\ \addlinespace[3pt]
 Subtypes with linked diagnoses & Subtypes within which some diagnoses go together. \\ \addlinespace[3pt]
-Dimension & A scale, like height, on which every child has a place. Children further along are more likely to have certain diagnoses. Models with dimensions have no subtypes. \\ \addlinespace[3pt]
-Extra pairs, uneven spread & Two variants of three dimensions. In the first, some pairs of diagnoses go together more than the dimensions explain. In the second, children are spread unevenly along the dimensions. \\ \addlinespace[6pt]
+Dimension & A scale, like height, on which every child has a place. Children further along are more likely to have certain diagnoses. Models with dimensions alone have no subtypes. \\ \addlinespace[3pt]
+Extra pairs, uneven spread & Two variants of three dimensions. In the first, some pairs of diagnoses go together more than the dimensions explain. In the second, children are bunched along the dimensions, as the real children are. \\ \addlinespace[3pt]
+Both combined & Two subtypes of children who also differ along four dimensions. \\ \addlinespace[6pt]
 \termhead{Choosing the number of groups}
 BIC & Bayesian information criterion, a score for comparing models. Lower is better. \\ \addlinespace[3pt]
-Second rule & Used after the real survey did not pass the planned analysis. Keeps the largest number of groups at which every group is found again, with an average overlap of at least 75\%, in random samples of the same children. \\ \addlinespace[6pt]
+Second rule & Used after the real survey did not pass the planned analysis. Keeps the largest number of groups at which every group is found again, with an average overlap of at least 75\%, in random samples. \\ \addlinespace[3pt]
+Random sample & As many children as in the survey, drawn from the same children with repeats allowed (a bootstrap sample). \\ \addlinespace[6pt]
 \termhead{Tests of replication}
 Agreement score & How alike two sortings of the same children are (adjusted Rand index): 1 is identical, near 0 is chance. \\ \addlinespace[3pt]
 Replicate & Groups replicate in a test if their agreement score is at least \PassMark, the threshold. Table~\ref{tab:tests} lists the four tests. \\ \addlinespace[6pt]
 \termhead{Analyses of a survey}
-Pass & A survey passes an analysis if its groups replicate in all four tests. \\ \addlinespace[3pt]
+Pass & A survey passes if its groups replicate in all four tests. \\ \addlinespace[3pt]
+Planned analysis & BIC chooses the number of groups, and the four tests follow. \\ \addlinespace[3pt]
 Always four groups & The survey is sorted into four groups, and the four tests follow. \\ \addlinespace[3pt]
-Second rule, then tests & The second rule chooses the number of groups, and the four tests follow. To pass, the number must also be four, unless any number is said to count. \\ \addlinespace[3pt]
-Planned analysis & BIC chooses the number of groups, and the four tests follow. \\ \addlinespace[6pt]
+Second rule, then tests & The second rule chooses the number of groups, and the four tests follow. To pass, the number must also be four, unless any number is said to count. \\ \addlinespace[6pt]
 \termhead{Comparison with the real survey}
 Ruled out & The scores rule out a model if fewer than 5 of its 100 simulated surveys have agreement scores at least as far from the model's averages as the real survey's. A model that is not ruled out may still be wrong. \\
 \bottomrule
@@ -43,7 +45,7 @@ Ruled out & The scores rule out a model if fewer than 5 of its 100 simulated sur
 \resizebox{\textwidth}{!}{\input{generated/table_children}}
 \\[3pt]
 \begin{minipage}{0.97\linewidth}\footnotesize
-Children surveyed in 2016 to 2024 with an answer for all 18 diagnoses. Percentages may not add up to 100 because of rounding. Asian, Black, White and other children are non-Hispanic. The parent's rating is missing for 62 children. Health insurance is in Supplementary Section~S1.
+Children surveyed in 2016 to 2024 with an answer for all 18 diagnoses. Adding the 819 with missing answers gave nearly the same groups (Supplementary Section~S3). Percentages may not add up to 100 because of rounding. Asian, Black, White and other children are non-Hispanic. The parent's rating is missing for 62 children. The share of each race and ethnicity in each group is in Supplementary Section~S1.
 \end{minipage}
 \end{table}
 
@@ -62,26 +64,26 @@ $^{*}$ Below the threshold; the groups did not replicate. $^{a}$ Easier to pass,
 
 \begin{table}[p]
 \centering
-\caption{How the real survey compares with each model. The model with four dimensions is the reference for the last four columns. Made with code written by an artificial intelligence assistant (see the AI statement).}
+\caption{How each model compares with the real survey. The first two columns ask whether surveys simulated from the model give agreement scores like the real ones, and the others how well the model describes the children's diagnoses. Made with code written by an artificial intelligence assistant (see the AI statement).}
 \label{tab:models}
 \small
 \setlength{\tabcolsep}{5pt}
 \resizebox{0.95\textwidth}{!}{\input{generated/table_models}}
 \\[3pt]
 \begin{minipage}{0.95\linewidth}\footnotesize
-$^{a}$ Random samples of each survey, of the same size with repeats allowed, that passed all four tests with four groups. The closer a model is to the \RefitAllPass\% of the real survey, the better it matches. $^{b}$ By the agreement scores (Figure~\ref{fig:scores}). $^{c}$ How well a model predicts the diagnoses of children it was not built from: a random fifth of the 8,891 children, predicted from the rest, or the children of later years, predicted from all earlier years. ``Similar'' means that the difference from four dimensions is less than twice its standard error. The number in parentheses is the loss in log-likelihood, a different scale from BIC; standard errors are in Supplementary Section~S5. For BIC, a difference of more than 10 is usually called very strong evidence. The models behind the first two columns and the random fifths also let the diagnoses vary with age and year. --, not computed: the uneven spread was tuned to imitate the real children, and the combined model was not run on children left out. The combined model puts children in two subtypes that also differ along four dimensions.
+$^{a}$ Random samples drawn from each survey that passed all four tests with four groups. The closer to the \RefitAllPass\% of the real survey, the better the match. These percentages are lower than those in Figure~\ref{fig:passes}, which counts whole surveys, because a random sample adds a second round of chance. $^{b}$ Yes: fewer than 5 of 100 surveys lie as far out as the real one (Figure~\ref{fig:scores}). $^{c}$ Lower BIC is better; a difference of more than 10 is usually called very strong evidence. For BIC and for children of later years, the models were built without differences between ages and years, so these columns describe simpler versions of the models that were simulated. $^{d}$ A random fifth of the 8,891 children, predicted from the rest, or children of later years, predicted from all earlier years. Similar: the difference from four dimensions is less than twice its standard error. All differences are in Supplementary Section~S5. --, not computed: the uneven spread was set to imitate the real children, and both combined was not run on children left out.
 \end{minipage}
 \end{table}
 
 \begin{table}[p]
 \centering
-\caption{How often samples simulated with and without subtypes give the results of published studies. One hundred samples (for Kang et al., pairs of samples) were simulated from each model. If many samples without subtypes give a result, that result is weak evidence for subtypes. Made with code written by an artificial intelligence assistant (see the AI statement).}
+\caption{Checks of replication in two other autism studies, and how often they succeed in samples simulated with and without subtypes. If a check often succeeds without subtypes, its success is weak evidence for them. Made with code written by an artificial intelligence assistant (see the AI statement).}
 \label{tab:published}
 \small
-\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{5pt}
 \input{generated/table_published}
 \\[3pt]
 \begin{minipage}{0.97\linewidth}\footnotesize
-$^{a}$ The check that the study reported, repeated on simulated samples. $^{b}$ A check that we added; two sortings agree if their agreement score is at least \PassMark. Lew and Xian did not test replication; their own data also passed this check (\LewSplitReal). $^{c}$ A preprint. Its samples and those of Kang et al. were simulated from numbers printed in the papers, those of Lew and Xian from the public data. Samples with subtypes have simple subtypes, unrelated measures within each. Details are in Supplementary Section~S8.
+The samples have the published sizes and were simulated from numbers printed in the papers: 100 pairs from each model for Kang et al., and 20 samples of children and 30 of adolescents for Reetzke et al., sorted with their software. Without subtypes, youth differ along two related dimensions (Kang et al.) or one (Reetzke et al., a preprint). Simple subtypes have unrelated measures within a subtype; linked subtypes have measures that go together there. In the stricter check, two models were built separately, from the two samples or from random halves of one. The fit of the simulated samples to the published numbers is in Supplementary Section~S8.
 \end{minipage}
 \end{table}

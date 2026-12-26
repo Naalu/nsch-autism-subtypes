@@ -1,7 +1,7 @@
 \begin{figure}[p]
 \centering
 \includegraphics[width=\textwidth]{idea.pdf}
-\caption{Why replication alone does not show subtypes. The data are made up. In the top row, people come in three kinds. In the bottom row, they differ only by degree, as in height. Each sample of 4,000 people was sorted into three groups, and dashed lines show where that sample was divided. In both rows a new sample is divided at nearly the same places. The agreement score compares two ways of sorting the new sample, by its own dividing lines and by those of the first sample; 1 is identical and near 0 is chance. Made with code written by an artificial intelligence assistant (see the AI statement).}
+\caption{Why replication alone does not show subtypes. The data are made up, and real subtypes would overlap more than these. In the top row, people come in three kinds. In the bottom row, they differ only by degree, as in height. Each sample of 4,000 people was sorted into three groups, and dashed lines show where that sample was divided. In both rows a new sample is divided at nearly the same places. The agreement score compares two ways of sorting the new sample, by its own dividing lines and by those of the first sample; 1 is identical and near 0 is chance. Made with code written by an artificial intelligence assistant (see the AI statement).}
 \label{fig:idea}
 \end{figure}
 
@@ -15,27 +15,27 @@
 \begin{figure}[p]
 \centering
 \includegraphics[width=\textwidth]{profiles.pdf}
-\caption{The four groups. Each number is the percentage of children in the group who have the diagnosis, in the sample and without weights; darker is higher. The percentages are the model's estimates, and $<$1 means less than half a percent. ADHD, attention-deficit/hyperactivity disorder. Made with code written by an artificial intelligence assistant (see the AI statement).}
+\caption{The four groups. Each number is the model's estimate of the percentage of the group that has the diagnosis, without survey weights; darker is higher, and $<$1 means less than half a percent. The number of children is that assigned to each group. ADHD, attention-deficit/hyperactivity disorder. Made with code written by an artificial intelligence assistant (see the AI statement).}
 \label{fig:profiles}
 \end{figure}
 
 \begin{figure}[p]
 \centering
 \includegraphics[width=\textwidth]{passes.pdf}
-\caption{How often simulated surveys passed each analysis, by the model they were drawn from. A survey passes if its groups replicate in all four tests. If many surveys without subtypes (green circles) pass an analysis, passing it says little about subtypes. If many surveys with subtypes (blue squares) fail it, failing says little either. Lines are 95\% confidence intervals. In (b), a survey passes only if the rule chooses four groups, as it did in the real survey. Surveys with eight simple subtypes seldom pass there, mostly because the rule correctly chooses more than four. In (c), any number of groups counts. Made with code written by an artificial intelligence assistant (see the AI statement).}
+\caption{How often simulated surveys passed each analysis, by the model they were drawn from. A survey passes if its groups replicate in all four tests, each with an agreement score of at least \PassMark. If many surveys without subtypes (green circles) pass an analysis, passing it says little about subtypes. If many surveys with subtypes (blue squares) also fail it, failing is not good evidence against them. Lines are 95\% confidence intervals. Only (a) was planned. At a stricter threshold of 0.70, which the real survey also met in (b), \AtSeventyLow\% to \AtSeventyHigh\% of surveys without subtypes passed there (Supplementary Table~\ref{S:marks}). In (c), a survey passes only if the rule chooses four groups, as it did in the real survey. Surveys with eight simple subtypes seldom pass there, mostly because the rule correctly chooses more than four. In (d), any number of groups counts; it was run on 50 surveys from each model, the others on 100. Made with code written by an artificial intelligence assistant (see the AI statement).}
 \label{fig:passes}
 \end{figure}
 
 \begin{figure}[p]
 \centering
 \includegraphics[width=\textwidth]{same_groups.pdf}
-\caption{The four groups in the real survey and in simulated surveys that have no subtypes. Each panel is one group. The real survey is the 8,891 children of 2016 to 2024. Circles are the middle value of 100 simulated surveys, and lines hold the middle 90 of the 100. All surveys were sorted into four groups, which were matched to the real ones by their diagnoses. The real survey lies outside the lines in \SameOutside{} of the 64 comparisons, most often for ADHD and for speech or language disorder. For the ten other diagnoses, not shown, the middle values differ from the real survey by at most \SameRest{} percentage points. Made with code written by an artificial intelligence assistant (see the AI statement).}
+\caption{The four groups found in simulated surveys, compared with the four groups of the 8,891 real children. Each panel is one group, and zero (orange) is the real survey. Marks are the median of 100 simulated surveys, and lines hold the middle 90 of the 100. A thick line marks a comparison in which the real survey lies outside the line; about 3 of the 32 for each model would be expected from chance. There were \SameOutsideThree{} for three dimensions, \SameOutsideFour{} for four dimensions, \SameOutsideSimple{} for four simple subtypes and \SameOutsideLinked{} for subtypes with linked diagnoses. All surveys were sorted into four groups, which were matched to the real ones by their diagnoses. Made with code written by an artificial intelligence assistant (see the AI statement).}
 \label{fig:same}
 \end{figure}
 
 \begin{figure}[p]
 \centering
 \includegraphics[width=\textwidth]{scores.pdf}
-\caption{Agreement scores on the four tests when every survey is sorted into four groups. Each small mark is one of 100 simulated surveys, and the black bar is their average. The orange line is the real survey, and the dashed line is the threshold, \PassMark. $^{*}$By the four scores taken together. In parentheses is the number of simulated surveys, of 100, whose scores are at least as far from the model's averages as those of the real survey. Fewer than 5 rules the model out. A high number does not prove a model right, and it is easier to reach when a model's scores scatter widely. Only four simple subtypes is ruled out: in both age tests, every one of its surveys scored higher than the real one. It is not ruled out when four overlapping diagnoses are merged (see Results). Made with code written by an artificial intelligence assistant (see the AI statement).}
+\caption{Agreement scores on the four tests when every survey is sorted into four groups. Each small mark is one of 100 simulated surveys, and the black bar is their average. The orange line is the real survey, and the dashed line is the threshold, \PassMark. $^{*}$The number of simulated surveys, of 100, whose four scores taken together lie at least as far from the model's averages as those of the real survey. Fewer than 5 rules the model out. A model whose scores vary widely is hard to rule out, so a high number does not prove a model right. Only four simple subtypes is ruled out: in both age tests, every one of its surveys scored higher than the real one. It is not ruled out when four overlapping diagnoses are merged (see Results). Made with code written by an artificial intelligence assistant (see the AI statement).}
 \label{fig:scores}
 \end{figure}

@@ -200,7 +200,7 @@ def pass_counts(d: dict) -> dict[str, dict[str, tuple[int, int]]]:
     return {
         "always": {k: (int(d["four"][("partly", k)]), 100) for k in ROWS},
         "rule": {k: (int(d["rule"][k]), int(d["rule_n"][k])) for k in ROWS},
-        "any": {k: (int(d["any"][k]), int(d["any_n"][k])) for k in ROWS},
+        "any": {k: (int(d["any"][k]), int(d["any_n"][k])) for k in ROWS if k in d["any"].index},
         "planned": {k: tuple(int(v) for v in d["bic_pass"].loc[("partly", k), ["sum", "size"]]) for k in ROWS},
     }
 
@@ -209,7 +209,7 @@ def figure_passes(d: dict) -> None:
     """The main result: how often simulated surveys pass each analysis, by the model they come from."""
     counts, at = pass_counts(d), places(ROWS)
     panels = (
-        ("planned", "(a) Planned\nanalysis", "did not pass"),
+        ("planned", "(a) Planned\nanalysis", "failed"),
         ("always", "(b) Always four\ngroups", "passed"),
         ("rule", "(c) Second rule,\nthen tests", "passed"),
         ("any", "(d) Second rule,\nany number", "passed"),
