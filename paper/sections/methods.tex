@@ -5,61 +5,61 @@ The National Survey of Children's Health is a yearly US household survey in whic
 
 The survey asks in much the same way about 24 other conditions. For some developmental and behavior conditions, the diagnosis may also have come from an educator. We counted a condition as present if the child had ever been given the diagnosis and still has it. A few conditions, such as cerebral palsy and Down syndrome, are asked about only as ``ever'', and for these we used that answer. We left out six conditions: allergies, diabetes, arthritis, genetic conditions and brain injury, because the question changed over the years, and cystic fibrosis, because it was very rare. The 18 that remain are in Figure~\ref{fig:profiles}.
 
-The analysis used the children with an answer for all 18 conditions: 8,891 of 9,710 in 2016 to 2024, and 1,505 of 1,660 in 2025, who were kept aside as new children. Of the 8,891, 77\% were boys, and the mean age was 12.0 years. Adding the 819 children with a missing answer gave almost the same groups (Supplementary Section~S3).
+The analysis used the children with an answer for all 18 conditions: 8,891 of 9,710 in 2016 to 2024, and 1,505 of 1,660 in 2025, whom we used only to test whether groups come back. Of the 8,891, 77\% were boys, and the mean age was 12.0 years.
 
 \subsection*{Sorting children into groups}
-We used latent class analysis, a standard method that sorts children by their pattern of diagnoses \citep{lazarsfeld1968,goodman1974}. From a set of children it builds a \emph{model}, which describes each group by how common each diagnosis is in it. The model can then sort any child, including children it was not built from. It gives the probability that the child belongs to each group, and we put the child in the most likely one.
+We used latent class analysis, a standard method that sorts children by their pattern of diagnoses \citep{lazarsfeld1968,goodman1974}. From a set of children it builds a \emph{model}. In general, a model is a description of how likely each diagnosis is for each child. This one does it through groups: it describes each group by how common each diagnosis is in it. The model can then sort any child, including children it was not built from. It gives the probability that the child belongs to each group, and we put the child in the most likely one.
 
-For example, our model with four groups puts a child with developmental delay, a language disorder and a learning disability in the developmental and language group with 96\% certainty. A child whose only diagnoses are ADHD and anxiety is harder to place: 53\% for the mental health and behavior group, and 47\% for the group with fewer reported diagnoses.
+For example, one of our models has four groups (Figure~\ref{fig:profiles}). It puts a child with developmental delay, a language disorder and a learning disability, and no other diagnosis, in a group marked by such diagnoses with 96\% certainty. A child whose only diagnoses are ADHD and anxiety is harder to place: 53\% for a group marked by mental health diagnoses, and 47\% for a group with few diagnoses.
 
 The researcher has to choose the number of groups. A common guide is the Bayesian information criterion (BIC), a score that gets lower as a model fits the data better and higher as it gets more complicated \citep{nylund2007}. The number of groups with the lowest BIC is preferred.
 
+Because access to diagnosis is unequal, we also describe the final groups by race and ethnicity, adjusted for age, sex and survey year.
+
 \subsection*{Four tests of whether the groups come back}
-Would a model built from other children put the same children in the same groups? To find out, each test builds two models from different sets of children, lets both sort one set, and measures how often they agree.
+If we built the model from different children, would it still sort a child in the same way? To find out, each test builds two models from two sets of children, lets both sort one of the sets, and measures how well the two sortings agree.
 \begin{itemize}\setlength{\itemsep}{0pt}
 \item \emph{Across years:} one model from 2016 to 2021 and one from 2022 to 2024, both used to sort the 4,316 children of 2022 to 2024.
 \item \emph{New children (2025):} one model from 2016 to 2024 and one from 2025, both used to sort the 1,505 children of 2025.
 \item \emph{Ages 6 to 11:} one model from children of these ages and one from all ages, both used to sort the children aged 6 to 11.
 \item \emph{Ages 12 to 17:} the same for these ages.
 \end{itemize}
-In the first two tests, no child helped to build both models. The two age tests are easier, because the children of one age band also helped to build the model of all ages.
+In the first two tests, no child helped to build both models. The two age tests are easier to pass, because the children of one age band also helped to build the model of all ages.
 
-We measured agreement with the adjusted Rand index, which is 1 when two sortings are identical and near 0 when they agree no more than by chance \citep{hubert1985}. We call it the \emph{agreement score}. The pass mark, set in our plan, was \PassMark, a value usually read as moderate agreement \citep{steinley2004}. A survey \emph{passes} if its groups reach the mark on all four tests, and we then say that its groups \emph{come back}.
+We measured agreement with the adjusted Rand index, which is 1 when two sortings are identical and near 0 when they agree no more than by chance \citep{hubert1985}. We call it the \emph{agreement score}. The pass mark, set in our plan, was \PassMark, a value usually read as moderate agreement \citep{steinley2004}. Groups \emph{come back} in a test if they reach the mark. A survey \emph{passes} if its groups come back in all four tests.
 
 \subsection*{What was planned and what was not}
-We presented a plan in a university course on October 13, 2026, before any model was built. It was not registered. We can document it only from October 18, five days later and one day before our first results.
+We presented a plan in a university course on October 13, 2026, before any model was built. It was not registered. The oldest dated copy we have is from October 18, one day before our first results.
 
-In the \emph{planned analysis}, BIC chooses the number of groups, and the four tests follow. The plan also named two further checks: another sorting method (hierarchical clustering), and whether the groups predict parents' ratings of how severe the child's autism is.
+In the \emph{planned analysis}, BIC chooses the number of groups, and the four tests follow. The plan also named two further checks: another sorting method (hierarchical clustering, which joins the most similar children step by step), and whether the groups predict parents' ratings of how severe the child's autism is.
 
-The groups that BIC chose did not pass. We then turned to a \emph{second rule} for the number of groups. For two groups, three groups and so on, we sorted 200 random samples of the surveyed children and asked whether every group turned up again with mostly the same children in it. We kept the largest number of groups for which this held, which was four \citep{hennig2007}. This rule favors groups that are easy to find again. Passing the four tests afterwards is therefore less surprising than it would have been in the planned analysis.
+The real survey did not pass the planned analysis. We then turned to a \emph{second rule} for the number of groups. For two groups, three groups and so on, we sorted all the children, then sorted 200 random samples of them, and checked how much each group overlapped with its closest counterpart in the samples. We kept the largest number of groups for which every group had an average overlap of at least 75\%, which was four \citep{hennig2007}. This rule favors groups that are easy to find again. Passing the four tests afterwards is therefore less surprising than it would have been in the planned analysis.
 
 Everything in this paper except the planned analysis and the two further checks was added after we had seen results and is exploratory. Supplementary Section~S2 dates each addition and says what was already known.
 
 \subsection*{Simulated surveys}
-So far a model has meant a set of groups. More generally, a model is a description of how likely each diagnosis is for each child, and it can describe children with subtypes or without. It can also be used to make up children: a computer draws each child's diagnoses at random with the chances that the model gives. We built five models from the real children, and from each we drew 100 \emph{simulated surveys}, with as many children as the real survey and the same ages and years.
+A model need not contain groups. It can also describe children who differ only by degree. And any model can be used to make up children: for each made-up child, a computer decides each diagnosis at random, using the probabilities in the model. We built five models from the real children, and from each we drew 100 \emph{simulated surveys}, with as many children as the real survey and the same ages and years.
 
 Three models have subtypes:
 \begin{itemize}\setlength{\itemsep}{0pt}
 \item \emph{Four simple subtypes} and \emph{eight simple subtypes}. These treat the real survey's own four groups, or its eight, as if they were subtypes. We call them simple because diagnoses are unrelated within a subtype: a child with anxiety is no more likely than others of the same subtype to have ADHD.
-\item \emph{Four subtypes with linked diagnoses}. Here some diagnoses go together even within a subtype. A child with a speech disorder, for example, may be more likely than others of the same subtype to have a learning disability.
+\item \emph{Four subtypes with linked diagnoses}. Here some diagnoses go together even within a subtype. A child with a speech disorder, for example, may be more likely than others of the same subtype to have a learning disability. We built this model afresh, so its subtypes are not the real survey's four groups.
 \end{itemize}
 
-Two models have no subtypes. Children differ only by degree, along \emph{three dimensions} or \emph{four dimensions}. A dimension is a scale, like height: every child has a place on it, most are near the middle, and a child further along is more likely to have the diagnoses that belong to it. (Statisticians call these factor or latent trait models.) We tried one to four dimensions and use the two versions that described the diagnoses best. In both, the dimensions correspond roughly to developmental diagnoses, mental health diagnoses and physical conditions. The fourth is mainly ADHD.
+Two models have no subtypes. Children differ only by degree, along \emph{three dimensions} or \emph{four dimensions}. A dimension is a scale, like height: every child has a place on it, most are near the middle, and a child further along is more likely to have the diagnoses that belong to it. (Statisticians call these factor or latent trait models.) We tried one to four dimensions and kept the two versions with the lowest BIC. In both, the dimensions correspond roughly to developmental diagnoses, mental health diagnoses and physical conditions. The fourth is mainly ADHD.
 
-Diagnoses change with age and over the years, so every model could differ somewhat between age bands and between earlier and later years (Supplementary Section~S4). The supplement also has five more models.
+Diagnoses change with age and over the years, so we let the probabilities in every model differ somewhat between age bands and between earlier and later years. Supplementary Section~S4 repeats the work with five more models: two with subtypes, two without, and a mixture.
 
 \subsection*{How often do simulated surveys pass?}
-We ran three analyses on the simulated surveys. If one of them often passes without subtypes, a pass in it says little about subtypes.
+We ran three analyses on the simulated surveys. If surveys without subtypes often pass an analysis, then passing it says little about subtypes.
 \begin{itemize}\setlength{\itemsep}{0pt}
-\item \emph{Four groups:} sort every survey into four groups and run the four tests.
-\item \emph{Second rule, then tests:} let the second rule choose the number of groups. The survey succeeds if the rule chooses four, as it did for the real survey, and the four groups pass. This is the closest to what we did.
+\item \emph{Always four groups:} sort every survey into four groups and run the four tests.
+\item \emph{Second rule, then tests:} let the second rule choose the number of groups. A survey passes here only if it repeats what happened in the real survey: the rule chooses four, and the four groups come back in all four tests. This is the closest to what we did.
 \item \emph{Planned analysis:} let BIC choose the number of groups, and run the four tests.
 \end{itemize}
 We ran the first on 100 surveys from each model. The other two take far more computing, and we ran them on 50.
 
 \subsection*{Do the real children look like the simulated ones?}
-We compared them in two ways. The first uses the four agreement scores. For each model we averaged each score over the 100 surveys. We then measured how far each simulated survey lies from those averages, above or below, combining its four scores into one distance, and did the same for the real survey. If fewer than 5 of the 100 simulated surveys lie as far out as the real one, we call the real scores \emph{unusual} for the model, much as with $p<.05$. Otherwise they are \emph{typical}. Typical scores do not show that a model is right, only that the scores do not rule it out.
+We compared them in two ways. The first asks whether the real survey's four agreement scores would be out of the ordinary for a survey made from the model. The averages of the model's 100 surveys give a central set of four scores. For each simulated survey, and for the real one, we computed one number: how far its four scores, taken together, lie from that center in either direction. If fewer than 5 of the 100 simulated surveys lie as far out as the real one, we call the real scores \emph{unusual} for the model, much as with $p<.05$. Otherwise they are \emph{typical}. Typical scores do not show that a model is right, only that the scores do not rule it out.
 
-The second way uses the diagnoses themselves. A model can give typical scores and still describe badly which diagnoses children have. BIC can compare models of different kinds, so we used it to compare all five. A difference above 10 is usually called very strong evidence for the lower one \citep{raftery1995}. We also built each model from some of the children and compared how well it predicted the diagnoses of the rest \citep{lubke2006,markon2006}.
-
-Finally, because access to diagnosis is unequal, we describe who is in each group by race and ethnicity, adjusted for age, sex and survey year.
+The second way uses the diagnoses themselves. The real scores can be typical of a model that still describes badly which diagnoses children have. BIC, which we used above to choose the number of groups, can also compare models with subtypes and models without. A difference above 10 is usually called very strong evidence for the lower one \citep{raftery1995}. We also built each model from some of the children and compared how well it predicted the diagnoses of the rest \citep{lubke2006,markon2006}.

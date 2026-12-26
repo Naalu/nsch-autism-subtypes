@@ -15,16 +15,17 @@
     along three dimensions\\
     along four dimensions};
   \node[box=14.4cm, below=7mm of groups.south west, anchor=north west] (tests) {\textbf{The same analyses for every survey, real or simulated}\\
-    \emph{Planned:} a statistical rule (BIC) chooses the number of groups; in the real survey, eight\\
-    \emph{Added after the planned analysis failed:} a second rule; in the real survey, four\\
+    \emph{Planned:} a statistical rule (BIC) chooses the number of groups. It chose eight in the real survey.\\
+    \emph{Added later:} a second rule chooses the number. It chose four in the real survey.\\
+    \emph{Simulated surveys also:} always four groups\\
     \emph{Tests:} do the groups come back across years, in new children, and at younger and older ages?};
-  \node[box=14.4cm, below=7mm of tests.south west, anchor=north west] (where) {\textbf{What we compared}\\
-    1. Do the groups of the real survey come back?\\
-    2. How often do groups come back in simulated surveys without subtypes?\\
+  \node[box=14.4cm, below=7mm of tests.south west, anchor=north west] (where) {\textbf{What we asked}\\
+    1. Do groups based on co-occurring diagnoses come back in other children?\\
+    2. How often would groups come back if there were no subtypes?\\
     3. Do the real children look more like simulated children with subtypes or without?};
   \draw[arrow] (real.south -| groups.north) -- (groups.north);
   \draw[arrow] (real.south -| scales.north) -- (scales.north);
-  \node[note, fill=white, inner sep=2pt] at ($(real.south -| groups.north)!0.45!(scales.north |- groups.north)$) {models built from the real\\ children make up new ones};
+  \node[note, fill=white, inner sep=2pt] at ($(real.south -| groups.north)!0.45!(scales.north |- groups.north)$) {we use the real children\\ to create imaginary ones};
   \draw[arrow] ([xshift=-6mm]real.south east) -- ([xshift=-6mm]tests.north east);
   \draw[arrow] (groups.south) -- (groups.south |- tests.north);
   \draw[arrow] (scales.south) -- (scales.south |- tests.north);

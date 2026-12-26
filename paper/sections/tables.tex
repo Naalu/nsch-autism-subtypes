@@ -9,31 +9,33 @@
 \toprule
 Term & Meaning \\
 \midrule
-Group & Children whom the sorting method puts together, whether or not there are subtypes. \\[2pt]
-Subtype & A distinct kind of child with its own typical diagnoses. We know whether there are subtypes only in simulated surveys, because we built them in. \\[2pt]
-Simple subtypes & Subtypes within which diagnoses are unrelated. \\[2pt]
-Subtypes with linked diagnoses & Subtypes within which some diagnoses still go together. \\[2pt]
-Dimension & A scale, like height, on which every child has a place. Children further along are more likely to have certain diagnoses. Models with dimensions have no subtypes. \\[2pt]
-Model & A description, built from a set of children, of how likely each diagnosis is. It can sort children, and it can be used to make up new ones. \\[2pt]
-Simulated survey & Made-up children drawn from a model, as many as in the real survey. \\[2pt]
-Agreement score & How alike two sortings of the same children are (adjusted Rand index): 1 is identical, near 0 is chance. \\[2pt]
-Pass, come back & The groups of a survey reach an agreement score of at least \PassMark{} on all four tests. \\[2pt]
-BIC & Bayesian information criterion, a score for comparing models. Lower is better. \\[2pt]
-Planned analysis & BIC chooses the number of groups, and the four tests follow. \\[2pt]
-Second rule & Used after the planned analysis failed. Chooses the largest number of groups that all turn up again in random samples of the same children. \\
+Group & Children whom the sorting method puts together, whether or not there are subtypes. \\ \addlinespace[4pt]
+Subtype & A distinct kind of child with its own typical diagnoses. We know whether there are subtypes only in simulated surveys, because we built them in. \\ \addlinespace[4pt]
+Simple subtypes & Subtypes within which diagnoses are unrelated. \\ \addlinespace[4pt]
+Subtypes with linked diagnoses & Subtypes within which some diagnoses still go together. \\ \addlinespace[4pt]
+Dimension & A scale, like height, on which every child has a place. Children further along are more likely to have certain diagnoses. Models with dimensions have no subtypes. \\ \addlinespace[4pt]
+Model & A description, built from a set of children, of how likely each diagnosis is. A model with groups can sort children. Any model can be used to make up new ones. \\ \addlinespace[4pt]
+Simulated survey & Made-up children drawn from a model, as many as in the real survey. \\ \addlinespace[4pt]
+Agreement score & How alike two sortings of the same children are (adjusted Rand index): 1 is identical, near 0 is chance. \\ \addlinespace[4pt]
+Come back & Groups come back in a test if they reach an agreement score of at least \PassMark. \\ \addlinespace[4pt]
+Pass & A survey passes an analysis if its groups come back in all four tests: across years, in new children (2025), at ages 6 to 11 and at ages 12 to 17. \\ \addlinespace[4pt]
+Typical, unusual & The real scores are unusual for a model if fewer than 5 of its 100 simulated surveys have scores as far from the model's average as the real survey's. Otherwise they are typical. \\ \addlinespace[4pt]
+BIC & Bayesian information criterion, a score for comparing models. Lower is better. \\ \addlinespace[4pt]
+Planned analysis & BIC chooses the number of groups, and the four tests follow. \\ \addlinespace[4pt]
+Second rule & Used after the real survey did not pass the planned analysis. Chooses the largest number of groups that all turn up again in random samples of the same children. \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{table}[h]
 \centering
-\caption{How often groups come back in simulated surveys, and how much the real children look like them. The first three columns give the percentage of simulated surveys that passed all four tests: of 100 surveys when every survey was sorted into four groups, and of 50 when a rule chose the number.}
+\caption{How often simulated surveys passed each analysis, and how well each model matches the real children. Percentages are of 100 simulated surveys in the first column and of 50 in the next two. A high percentage without subtypes means that passing says little about subtypes.}
 \label{tab:main}
 \small
 \setlength{\tabcolsep}{5pt}
 \resizebox{\textwidth}{!}{\input{generated/table_main}}
 \\[3pt]
 \begin{minipage}{0.97\linewidth}\footnotesize
-$^{a}$ The survey succeeds if the second rule chooses four groups and the four groups pass. $^{b}$ Whether the real survey's four agreement scores, at four groups, are typical of the model. ``No'' means that fewer than 5 of the model's 100 surveys had scores as far from the model's average scores. ``Yes'' does not mean that the model is right. $^{c}$ How much higher the model's BIC is than the best one. More than 10 is usually called very strong evidence against the model with the higher BIC.
+$^{a}$ Counted as a pass only if the rule chose four groups, as in the real survey, and the four came back in all four tests. A low percentage can mean that the rule chose another number. $^{b}$ ``No'' means that the real survey's agreement scores are unusual for the model: fewer than 5 of its 100 surveys lay as far from the model's average as the real survey did. Here the real scores were too low. ``Yes'' does not mean that the model is right. $^{c}$ Distance from the lowest BIC. More than 10 is usually called very strong evidence against the model with the higher BIC.
 \end{minipage}
 \end{table}

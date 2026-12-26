@@ -268,14 +268,14 @@ def table_main(d: dict) -> str:
         gap = int(bic[FIT_ROW[key]] - best)
         body.append(
             f"\\quad {name} & {d['four'][('partly', key)]}\\% & {rule_percent(d, key)}\\% & {bic_percent(d, key)}\\% & "
-            f"{typical} & {f'+{gap:,d}' if gap else 'best'} \\\\"
+            f"{typical} & {f'+{gap:,d}' if gap else '0 (best)'} \\\\"
         )
-    body += ["\\addlinespace", "Real survey & passed & passed & failed & & \\\\"]
+    body += ["\\addlinespace", "Real survey & passed & passed & did not pass & & \\\\"]
     head = [
-        " & \\multicolumn{3}{c}{How often do surveys pass?} & \\multicolumn{2}{c}{Do the real children look like this?} \\\\",
+        " & \\multicolumn{3}{c}{How often do its surveys pass?} & \\multicolumn{2}{c}{Does the model match the real children?} \\\\",
         "\\cmidrule(lr){2-4}\\cmidrule(lr){5-6}",
-        " & Four & Second rule, & Planned & Real scores & BIC above \\\\",
-        "Model & groups & then tests$^{a}$ & analysis & typical?$^{b}$ & the best$^{c}$ \\\\",
+        " & Always four & Second rule, & Planned & Real scores & BIC above the best$^{c}$ \\\\",
+        "Model & groups & then tests$^{a}$ & analysis & typical?$^{b}$ & (lower is better) \\\\",
     ]
     return simple_table("lccccr", head, body)
 
@@ -939,6 +939,7 @@ def figure_main(d: dict) -> None:
             x = d["scores"].loc[("partly", key), test].to_numpy()
             ax.plot(x, row + rng.uniform(-0.25, 0.25, len(x)), "o", color=STYLE[key][0], alpha=0.45, markersize=3, markeredgewidth=0)
             ax.plot([x.mean()] * 2, [row - 0.34, row + 0.34], color="black", linewidth=2)
+        ax.axvline(PASS, color="#6b6b6b", linewidth=1, linestyle=(0, (4, 3)))
         ax.axvline(real, color="#c2410c", linewidth=1.6)
         ax.annotate(f"real {real:.2f}", (real, -0.62), xytext=(3, 0), textcoords="offset points", color="#c2410c", fontsize=9, va="center")
         ax.set(xlim=(0.35, 1.02), xticks=[0.4, 0.6, 0.8, 1.0])
