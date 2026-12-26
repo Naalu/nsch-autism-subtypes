@@ -200,4 +200,4 @@ The title was shortened, since the journal asks for short ones. It keeps "may", 
 
 ### 2026-12-26, journal format
 
-The paper is now formatted for JCPP Advances, whose recent papers ask whether autism is a category or a dimension. The abstract has headings, the lay summary became key points, the AI statement moved under the conclusion, and the text was shortened by about 270 words so that it fits the limit with the abstract. The version for Autism Research is the tag `autism-research-format`. No new analysis and no changed result.
+The paper is now formatted for JCPP Advances, whose recent papers ask whether autism is a category or a dimension. The abstract has headings, the lay summary became key points, the AI statement moved under the conclusion, and the text was shortened by about 270 words so that it fits the limit with the abstract. The version for Autism Research is commit 86b4c90. No new analysis and no changed result.
