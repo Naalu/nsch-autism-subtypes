@@ -85,7 +85,7 @@ def main() -> None:
         "Check & result & subtypes & Linked & Simple \\\\",
         "\\midrule",
         "\\multicolumn{5}{l}{\\textbf{Kang et al. (2023):} four groups by parents' and teachers' ratings; 283 and 514 youth} \\\\",
-        f"\\quad The study's own: same four groups in both samples & yes & {counted(p.both.sum())} \\\\",
+        f"\\quad The study's own: four groups in both samples & yes & {counted(p.both.sum())} \\\\",
         f"\\quad Stricter, added by us: agreement of at least {PASS} & not known & {counted(p.passed.sum())} \\\\",
         "\\addlinespace",
     ]
