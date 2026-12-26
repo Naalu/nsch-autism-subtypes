@@ -1,4 +1,4 @@
-% Supporting information for "Replicated groups of co-occurring diagnoses in autistic children do not distinguish subtypes from differences of degree".
+% Supporting information for "Passing replication tests does not show that groups of co-occurring diagnoses in autistic children are subtypes".
 % Build: `latexmk -pdf supplement.tex` here. Every value comes from a table in ../reports/tables/
 % or from the site data files built from the same results.
 
@@ -27,7 +27,7 @@
 \begin{center}
 {\large\bfseries Supporting information\par}
 \smallskip
-Replicated groups of co-occurring diagnoses in autistic children do not distinguish subtypes from differences of degree\\
+Passing replication tests does not show that groups of co-occurring diagnoses in autistic children are subtypes\\
 Chris Reger and Haley Berger
 \end{center}
 
@@ -168,6 +168,7 @@ Dec 25 & Pass counts at other marks; the distance of the children's four scores 
 Dec 25 & Two more generating models (uneven scales, closer classes); refitting simulated surveys from four classes and three scales; BIC's choice in resamples; left-out children per child; groups fitted within race and insurance; check in mirt & Readings committed before the runs \\
 Dec 25 & Refitting surveys from the other models; fine integration of the scale fits; distances on the two tests with new children alone; how well scores tell models apart & After the first results of the row above \\
 Dec 25 & The four tests with overlapping items merged; small random samples of White children & Readings written in the plan before the runs, but committed only afterwards \\
+Dec 25 & The merged-item tests on the other six generating models; a simpler main text & Asked for by referees who compared the paper with published ones; reading committed before the runs \\
 \end{longtable}
 \end{small}
 
@@ -224,7 +225,7 @@ Eight groups: ages 6--11, ages 12--17 & \RealEightYoung, \RealEightOld & \\
 
 \begin{table}[!htbp]
 \centering
-\caption{The four tests at four groups when developmental delay, speech or language disorder, learning disability and intellectual disability are merged into one item: ARI in the children, and median (lowest to highest) in 100 surveys from each of four generating models. The last columns give the surveys whose scores lie at least as far from their model's average as the children's, on the two tests with new children and on all four; under 5 is read as untypical. The generating models were fitted to all 18 items and their surveys merged afterwards.}
+\caption{The four tests at four groups when developmental delay, speech or language disorder, learning disability and intellectual disability are merged into one item: ARI in the children, and median (lowest to highest) in 100 surveys from each generating model. The last columns give the surveys whose scores lie at least as far from their model's average as the children's, on the two tests with new children and on all four; under 5 is read as untypical. The generating models were fitted to all 18 items and their surveys merged afterwards.}
 \label{S:mergedtests}
 \small
 \setlength{\tabcolsep}{5pt}
@@ -272,6 +273,26 @@ Eight groups: ages 6--11, ages 12--17 & \RealEightYoung, \RealEightOld & \\
 \end{table}
 
 \begin{landscape}
+\begin{table}[!htbp]
+\centering
+\caption{All ten generating models: the real children against surveys simulated from ten generating models (partly shared between age bands and survey eras), in percent of surveys. \emph{Four groups:} surveys that pass all four agreement tests (100 surveys per model); surveys whose scores lie at least as far from their model's average as the children's, on the two tests with new children and on all four, where under 5 means that the children's scores are untypical of that model; and refits that pass all four tests when surveys are resampled and refitted (20 surveys, ten times each; in parentheses, the middle half of the surveys). \emph{BIC chooses the number:} the number of groups chosen, with the percentage of 50 surveys, and surveys whose chosen groups pass all four tests. \emph{Eight groups:} surveys whose two scores across survey years are at least as far out as the children's (50 surveys; 200 for eight classes and for three scales).}
+\label{S:planned}
+\small
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{\input{generated/table_planned}}
+\\[3pt]
+\begin{minipage}{0.97\linewidth}\footnotesize
+Every survey was sorted by ordinary latent class models. New children: the tests across years and to 2025. The pass mark is an adjusted Rand index of \PassMark. BIC, Bayesian information criterion. A 95\% interval for a percentage from 100 surveys is at most 10 points to either side, and from 50 surveys 14 points. Other designs are in Tables~\ref{S:scores} to \ref{S:eight}.
+\end{minipage}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{four_group_scores_all.png}
+\caption{Replication of four groups in the real children (orange line) and in surveys simulated from all ten generating models, as in Figure 3 of the paper.}
+\label{S:allscores}
+\end{figure}
+
 \begin{table}[!htbp]
 \centering
 \caption{Scores on the four tests at four groups in 100 surveys from each generating model, and the number of surveys, of 100, whose four scores lie at least as far from the model's average as the children's (Mahalanobis distance), by how the generating model was fitted. Under 5 means that the children's scores are untypical of the model. A dash: not run.}
@@ -334,6 +355,13 @@ Eight groups: ages 6--11, ages 12--17 & \RealEightYoung, \RealEightOld & \\
 \setlength{\tabcolsep}{4pt}
 \resizebox{\linewidth}{!}{\input{generated/supp_designs}}
 \end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{planned_tests.png}
+\caption{The two tests across survey years at eight groups, the number BIC chose for the real children, in surveys from (a) eight ordinary classes, (b) four classes with linked diagnoses, (c) three scales and (d) three scales with uneven spread (all partly shared). Eight groups were imposed on every survey, whatever BIC chose there. Each mark is one simulated survey; the star is the real children. Across: agreement between models fitted to 2016 to 2021 and to 2022 to 2024, on the later children. Up: agreement between the 2016 to 2024 model and a fresh fit, on the 2025 children. Both are adjusted Rand indices (ARI). Surveys in the shaded area reach the pass mark, 0.65, on both tests. Other models are in Table~\ref{S:eight}.}
+\label{S:eightfig}
+\end{figure}
 \end{landscape}
 
 \begin{table}[!htbp]

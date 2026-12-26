@@ -40,6 +40,7 @@ MODELS = {
     "hybrid": "Hybrid (scales, second cluster)",
 }
 LAST_OF_KIND = ("linked_groups", "free_scales")
+SHOWN = ("four_groups", "eight_groups", "linked_groups", "three_scales", "four_scales")  # the models of the main text
 TAG = {
     "four_groups": "Four",
     "four_close": "Close",
@@ -213,11 +214,13 @@ def supp_merged_tests() -> str:
     m = pd.read_csv(TABLES / "merged_tests.csv")
     real = m[m.data == "real"].iloc[0]
     body = []
-    for key in ("four_groups", "four_close", "three_scales", "free_scales"):
+    for key in MODELS:
         g = m[m.data == key]
         cells = [f"{g[test].median():.2f} ({g[test].min():.2f} to {g[test].max():.2f})" for test in TESTS]
         far = [int(as_far_out(g[tests].to_numpy(), real[tests].to_numpy(float))["far"]) for tests in (TESTS[:2], TESTS)]
         body.append(f"{MODELS[key]} & " + " & ".join(cells) + f" & {int((g[TESTS] >= PASS).all(axis=1).sum())} & {far[0]} & {far[1]} \\\\")
+        if key in LAST_OF_KIND:
+            body.append("\\addlinespace")
     body += ["\\addlinespace", "Real children & " + " & ".join(f"{real[test]:.2f}" for test in TESTS) + " & fail & -- & -- \\\\"]
     head = [
         " & & & & & Pass & \\multicolumn{2}{c}{As far out as the children} \\\\",
@@ -227,8 +230,34 @@ def supp_merged_tests() -> str:
     return simple_table("lccccccc", head, body)
 
 
+def table_main(d: dict) -> str:
+    """The main table: five generating models at four groups, with the 18 items and with four of them merged."""
+    merged = pd.read_csv(TABLES / "merged_tests.csv")
+    real = merged.loc[merged.data == "real", TESTS].iloc[0].to_numpy(float)
+    refits = pd.read_csv(TABLES / "replication_refits.csv")
+    joint = 100 * (refits[TESTS] >= PASS).all(axis=1).mean()
+    body = []
+    for key in SHOWN:
+        own = merged.loc[merged.data == key, TESTS]
+        body.append(
+            f"{MODELS[key]} & {d['four'][('partly', key)]} & {d['joint'][key]:.0f} & {int(d['far_years'].loc[('partly', key), 'far'])} & "
+            f"{int(d['far_four'].loc[('partly', key)].far)} & {int((own >= PASS).all(axis=1).sum())} & {int(as_far_out(own.to_numpy(), real)['far'])} \\\\"
+        )
+        if key in LAST_OF_KIND:
+            body.append("\\addlinespace")
+    body += ["\\addlinespace", f"Real children & pass & {joint:.0f} & -- & -- & fail & -- \\\\"]
+    head = [
+        " & \\multicolumn{4}{c}{All 18 diagnoses} & \\multicolumn{2}{c}{Four diagnoses merged} \\\\",
+        "\\cmidrule(lr){2-5}\\cmidrule(lr){6-7}",
+        " & (1) Pass & (2) Pass when & \\multicolumn{2}{c}{Scores as far out as the children's} & (5) Pass & (6) Scores as far out \\\\",
+        "\\cmidrule(lr){4-5}",
+        "Surveys simulated from & all four & refitted, \\% & (3) new children & (4) all four tests & all four & as the children's \\\\",
+    ]
+    return simple_table("lcccccc", head, body)
+
+
 def table_planned(d: dict) -> str:
-    """The main table: how surveys from each generating model fare at four groups, with BIC choosing, and at eight groups."""
+    """All ten models: how surveys from each generating model fare at four groups, with BIC choosing, and at eight groups."""
     body = []
     for key, name in MODELS.items():
         ks = d["k"][d["k"].data == key].k.value_counts().sort_index()
@@ -728,13 +757,13 @@ def macros(d: dict) -> list[str]:
     v["PartlyScaleLow"], v["PartlyScaleHigh"] = min(d["four"][("partly", k)] for k in plain), max(d["four"][("partly", k)] for k in plain)
     merged = pd.read_csv(TABLES / "merged_tests.csv")
     real_merged = merged.loc[merged.data == "real", TESTS].iloc[0].to_numpy(float)
-    for tag, key in (("Four", "four_groups"), ("Close", "four_close"), ("ThreeS", "three_scales"), ("FreeS", "free_scales")):
+    for key, tag in TAG.items():
         scores = merged.loc[merged.data == key, TESTS]
         if len(scores) != 100 or scores.isna().any().any():
             raise ValueError(f"merged_tests.csv is incomplete for {key}")
         v[f"MergedFar{tag}"] = int(as_far_out(scores.to_numpy(), real_merged)["far"])
         v[f"MergedPass{tag}"] = int((scores >= PASS).all(axis=1).sum())
-    v["MergedPassHigh"] = max(v[f"MergedPass{tag}"] for tag in ("Four", "Close", "ThreeS", "FreeS"))
+    v["MergedPassHigh"] = max(v[f"MergedPass{tag}"] for tag in TAG.values())
     v["MergedRealNew"] = f"{real_merged[1]:.2f}"
     small = pd.read_csv(TABLES / "small_samples.csv").ari
     v["SmallMean"], v["SmallLow"], v["SmallHigh"] = (f"{x:.2f}" for x in (small.mean(), small.quantile(0.025), small.quantile(0.975)))
@@ -866,13 +895,12 @@ def wilson(x: int, n: int) -> tuple[float, float]:
     return 100 * (middle - half), 100 * (middle + half)
 
 
-def figure_scores(d: dict) -> None:
+def figure_scores(d: dict, order: list, name: str, height: float) -> None:
     """The four scores at four groups, one mark per survey, by generating model, with the real score as a line; and the refitting check."""
-    fig, axes = plt.subplots(1, 5, figsize=(7.4, 4.6), sharey=True, layout="constrained")
+    fig, axes = plt.subplots(1, 5, figsize=(7.4, height), sharey=True, layout="constrained")
     fig.get_layout_engine().set(wspace=0.04)
     titles = ("(a) Across\nyears", "(b) To 2025", "(c) Ages\n6 to 11", "(d) Ages\n12 to 17", "(e) All four,\nrefitted")
     rng = np.random.default_rng(0)
-    order = list(MODELS)
     for ax, test, title, real in zip(axes, TESTS, titles, d["real_four"], strict=False):
         for row, key in enumerate(order):
             ink, _ = STYLE[key]
@@ -893,13 +921,13 @@ def figure_scores(d: dict) -> None:
     for ax in axes:
         ax.tick_params(labelsize=9)
         ax.spines[["top", "right"]].set_visible(False)
-        for edge in (4.5, 8.5):
+        for edge in [i + 0.5 for i, key in enumerate(order[:-1]) if key in LAST_OF_KIND]:
             ax.axhline(edge, color="#8a8a8a", linewidth=0.7)
     axes[0].set_yticks(range(len(order)), [MODELS[k] for k in order])
     axes[0].invert_yaxis()
     axes[1].set_xlabel("Agreement at four groups (ARI)", fontsize=9.5)
     axes[4].xaxis.label.set_size(9.5)
-    fig.savefig(FIGURES / "four_group_scores.png", dpi=400)
+    fig.savefig(FIGURES / f"{name}.png", dpi=400)
     plt.close(fig)
 
 
@@ -946,6 +974,7 @@ def figure_profiles() -> None:
 def main() -> None:
     d = load()
     files = {
+        "table_main": table_main(d),
         "table_planned": table_planned(d),
         "table_stability": table_stability(),
         "supp_cv": supp_cv(),
@@ -975,7 +1004,8 @@ def main() -> None:
     for name, text in files.items():
         (OUT / f"{name}.tex").write_text(text + "\n")
     figure(d)
-    figure_scores(d)
+    figure_scores(d, list(SHOWN), "four_group_scores", 3.0)
+    figure_scores(d, list(MODELS), "four_group_scores_all", 4.6)
     figure_profiles()
     log(f"wrote {len(files)} files to {OUT}")
 

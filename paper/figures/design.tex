@@ -9,19 +9,18 @@
   ]
   \node[box=14.4cm] (real) {\textbf{Real children.} 8,891 autistic children aged 6 to 17, 2016 to 2024, with 18 yes-or-no diagnoses; 1,505 children of 2025 held out.};
   \node[box, below=7mm of real.south west, anchor=north west] (groups) {\textbf{Generating models with classes}\\
-    Four, six and eight ordinary classes\\
-    Four classes, closer together\\
-    Four classes with linked diagnoses};
+    Four and eight ordinary classes\\
+    Four classes with linked diagnoses\\
+    (Supplement: six classes; four closer together)};
   \node[box, right=4mm of groups.north east, anchor=north west] (scales) {\textbf{Generating models with scales}\\
-    Three or four scales; three with linked diagnoses\\
-    Three scales with uneven spread\\
-    Hybrid (both): four scales with a second cluster};
+    Three scales; four scales\\
+    (Supplement: scales with linked diagnoses or uneven spread; a hybrid of scales and classes)};
   \node[box=14.4cm, below=7mm of scales.south west -| groups.west, anchor=north west] (sim) {\textbf{Simulated surveys.} One row per real child, in the child's age band and survey era, plus 1,505 rows for the 2025 test.};
   \node[box=14.4cm, below=7mm of sim.south west, anchor=north west] (tests) {\textbf{The same steps for every survey and for the real children}\\
-    1. Four groups: the four agreement tests, their scores, and refitting to resampled children\\
-    2. BIC or the stability rule chooses the number of groups; the four tests follow\\
-    3. Eight groups: the two tests across survey years};
-  \node[box=14.4cm, below=7mm of tests.south west, anchor=north west] (where) {\textbf{Question.} Do the children's groups replicate better than groups in surveys without classes, and which surveys do their scores resemble?};
+    1. Four groups: do they pass the four agreement tests, and with what scores?\\
+    2. The same with four overlapping diagnoses merged into one\\
+    3. The planned procedure: BIC chooses the number of groups, then the tests};
+  \node[box=14.4cm, below=7mm of tests.south west, anchor=north west] (where) {\textbf{Question.} How often do groups pass when there are no classes, and which surveys do the children resemble?};
   \draw[arrow] (real.south -| groups.north) -- (groups.north);
   \draw[arrow] (real.south -| scales.north) -- (scales.north);
   \draw[arrow] (groups.south) -- (groups.south |- sim.north);

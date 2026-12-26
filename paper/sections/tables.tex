@@ -2,14 +2,14 @@
 
 \begin{table}[h]
 \centering
-\caption{The real children against surveys simulated from ten generating models (partly shared between age bands and survey eras), in percent of surveys. \emph{Four groups:} surveys that pass all four agreement tests (100 surveys per model); surveys whose scores lie at least as far from their model's average as the children's, on the two tests with new children and on all four, where under 5 means that the children's scores are untypical of that model; and refits that pass all four tests when surveys are resampled and refitted (20 surveys, ten times each; in parentheses, the middle half of the surveys). \emph{BIC chooses the number:} the number of groups chosen, with the percentage of 50 surveys, and surveys whose chosen groups pass all four tests. \emph{Eight groups:} surveys whose two scores across survey years are at least as far out as the children's (50 surveys; 200 for eight classes and for three scales).}
-\label{tab:planned}
+\caption{How often groups pass, and how typical the children's scores are, in 100 surveys simulated from each of five generating models. Four groups were cut from every survey. \emph{Columns 1 and 5:} surveys that pass all four tests; if scales pass often, a pass does not show classes. \emph{Column 2:} percentage of refits that pass all four when surveys are resampled and refitted (20 surveys, ten times each). \emph{Columns 3, 4 and 6:} surveys whose scores lie at least as far from their model's average as the children's; under 5 means that the children do not look like that model, and higher numbers that they could. New children: the tests across years and to 2025.}
+\label{tab:main}
 \small
 \setlength{\tabcolsep}{4pt}
-\resizebox{\textwidth}{!}{\input{generated/table_planned}}
+\resizebox{\textwidth}{!}{\input{generated/table_main}}
 \\[3pt]
 \begin{minipage}{0.97\linewidth}\footnotesize
-Every survey was sorted by ordinary latent class models. New children: the tests across years and to 2025. The pass mark is an adjusted Rand index of \PassMark. BIC, Bayesian information criterion. A 95\% interval for a percentage from 100 surveys is at most 10 points to either side, and from 50 surveys 14 points. Other designs are in Supplementary Tables~\ref{S:scores} to \ref{S:eight}.
+The first three models contain classes and the last two do not. Every survey was sorted by ordinary latent class models. The pass mark is an adjusted Rand index of \PassMark. Merged: developmental delay, speech or language disorder, learning disability and intellectual disability count as one. A 95\% interval for a count of 100 is at most 10 to either side. The other five generating models are in Supplementary Tables~\ref{S:planned} and \ref{S:mergedtests}.
 \end{minipage}
 \end{table}
 
@@ -21,7 +21,7 @@ Every survey was sorted by ordinary latent class models. New children: the tests
 \input{generated/table_fit_best}
 \\[3pt]
 \begin{minipage}{0.92\linewidth}\footnotesize
-Each row is the best fit from the number of random starts shown. Log-likelihoods of scale and hybrid models were integrated over 65,536 quasi-random positions, because the coarser grids used for fitting overstate them (Supplementary Section~S5); differences of a few units between these models are within error. Nine to twelve classes fit worse than eight.\\
+Each row is the best fit from the number of random starts shown. Log-likelihoods of scale and hybrid models were integrated over 65,536 quasi-random positions, because the coarser grids used for fitting overstate them (Supplementary Section~S5); differences of a few units between these models are within error. Nine to twelve classes fit worse than eight. The closer classes and the uneven scales are variants of fits listed here (Supplementary Section~S4).\\
 $^{a}$ Boundary solution: one scale is mainly ADHD, whose slope is at the upper limit of 10.
 \end{minipage}
 \end{table}

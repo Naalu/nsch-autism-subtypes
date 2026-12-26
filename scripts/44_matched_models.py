@@ -292,7 +292,6 @@ def part_tables(folder) -> None:
         "matched_settings": "matched_settings",
         "choice": "bic_choice",
         "strata": "replication_strata",
-        "merged_tests": "merged_tests",
         "small_samples": "small_samples",
     }
     for source, target in single.items():
@@ -300,6 +299,8 @@ def part_tables(folder) -> None:
     pd.concat([gather(folder, f"joint_{m}") for m in planned.MODELS if list(folder.glob(f"joint_{m}_from*.csv"))]).to_csv(
         TABLES / "joint_refits.csv", index=False
     )
+    merged = pd.concat([pd.read_csv(p) for p in sorted(folder.glob("merged_tests*.csv"))])  # one file per run, each with the real children
+    merged.drop_duplicates(["data", "replicate"]).to_csv(TABLES / "merged_tests.csv", index=False)
     rows = []
     for split, stem in (("partly shared, five folds", "heldout"), ("2022 to 2024", "later_late"), ("2025", "later_new")):
         values = {name: np.load(folder / f"{stem}_{name}.npy") for name in HELD_OUT if (folder / f"{stem}_{name}.npy").exists()}
