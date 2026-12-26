@@ -19,6 +19,7 @@ the way the others are:
     --part small     groups fitted to small random samples, to read the result of --part strata
     --part same      share of children who keep their group in each of the four tests
     --part built     how well four ordinary groups recover the classes built into simulated surveys
+    --part profiles  diagnosis rates in the four groups found in surveys simulated without subtypes, beside those of the real children
     --part fidelity  simple counts in surveys from the two models
     --part exact     log-likelihood of the scale and hybrid fits of step 43 with a fine integration, for --model and its random starts --surveys
     --part export    the answer patterns for the check in other software
@@ -30,6 +31,7 @@ from __future__ import annotations
 import dataclasses
 import importlib
 import itertools
+import json
 import pickle
 
 import numpy as np
@@ -311,6 +313,33 @@ def part_built(cell, surveys: range, n_flags: int, seed: int, folder) -> None:
     log(frame.groupby("data").ari.describe().round(2).to_string())
 
 
+def part_profiles(X: np.ndarray, cell, surveys: range, flags: list[str], seed: int, folder) -> None:
+    """Diagnosis rates in four ordinary groups: the real children's, and those of surveys simulated without subtypes, matched to them."""
+
+    def tidy(fit, order, name: str, r: int) -> pd.DataFrame:
+        frame = pd.DataFrame(fit.condition_rates[order], columns=flags)
+        return frame.assign(data=name, replicate=r, group=range(4), size=(fit.class_sizes / fit.class_sizes.sum())[order])
+
+    real = fit_lca_fast(X, 4, n_starts=20, seed=seed)
+    order = [int(np.argmin(((real.condition_rates - rates) ** 2).sum(axis=1))) for rates in site_profiles(flags)]
+    target, rows = real.condition_rates[order], [tidy(real, order, "real", -1)]
+    for name in ("three_scales", "four_scales"):
+        models = pickle.loads((folder / f"{name}.pkl").read_bytes())["partly"]
+        for r in surveys:
+            found = fit_lca_fast(planned.draw(models, cell, len(flags), seed + 41_000 + 13 * r), 4, n_starts=20, seed=seed)
+            cost = ((target[:, None, :] - found.condition_rates[None, :, :]) ** 2).sum(axis=2)
+            rows.append(tidy(found, linear_sum_assignment(cost)[1], name, r))
+        log(f"   {name}: {len(surveys)} surveys")
+    pd.concat(rows, ignore_index=True).round(4).to_csv(folder / "group_profiles.csv", index=False)
+
+
+def site_profiles(flags: list[str]) -> np.ndarray:
+    """The four groups' rates in the order of the paper's figure."""
+    model = json.loads((REPO / "site" / "static" / "data" / "model.json").read_text())
+    where = [c["flag"] for c in model["conditions"]]
+    return np.array([[c["rates"][where.index(f)] for f in flags] for c in model["classes"]])
+
+
 def part_small(X: np.ndarray, table: pd.DataFrame, draws: int, seed: int, folder) -> None:
     """Groups fitted to random samples of White children as small as the sample of Black children, against the groups of all children."""
     everyone, race = fit_lca_fast(X, 4, n_starts=20, seed=seed), last.strata_of(table)["race"]
@@ -333,6 +362,7 @@ def part_tables(folder) -> None:
     counts.to_csv(TABLES / "planned_fidelity.csv", index=False)
     single = {
         "matched_settings": "matched_settings",
+        "group_profiles": "group_profiles",
         "choice": "bic_choice",
         "strata": "replication_strata",
         "small_samples": "small_samples",
@@ -379,6 +409,7 @@ def main() -> None:
         "small",
         "same",
         "built",
+        "profiles",
         "fidelity",
         "exact",
         "export",
@@ -413,6 +444,8 @@ def main() -> None:
         part_same(X, X_new, table, seed, folder)
     elif args.part == "built":
         part_built(cell, span, len(flags), seed, folder)
+    elif args.part == "profiles":
+        part_profiles(X, cell, span, flags, seed, folder)
     elif args.part == "small":
         part_small(X, table, args.resamples, seed, folder)
     elif args.part == "fidelity":

@@ -185,3 +185,9 @@ Result. The median agreement between four ordinary groups and the classes built 
 Also on 2026-12-26 (UTC): the reanalysis of Lew and Xian (2019), until now only in the supplement, gets one paragraph in the Discussion. No new analysis.
 
 Also on 2026-12-26 (UTC): the text was put into a journal register (fewer first-person sentences, methods mostly passive, interpretations hedged), and "came back" became "replicated". The two further models without subtypes moved from a caption into the main table. No new analysis and no changed result.
+
+### 2026-12-26 (UTC), figures and tables
+
+The figures and tables were redrawn, and four were added: an illustration with made-up data, the pass rates as a chart, a table of the children, and a table of the four tests with the real survey's scores. All but one use results already saved.
+
+Before it is run: the paper says that surveys without subtypes give four groups that replicate, but not whether these are the same four groups. In the 100 surveys each from three and from four scales (partly shared) that the four tests used, four ordinary groups are fitted and matched to the real four by their diagnosis rates. Reading: if in every group the median rate of each of the eight developmental and mental health diagnoses is within 10 percentage points of the real one, under both models, the paper says that surveys without subtypes give the same four groups. If not, it names the exceptions. The models were built from the real children, so some likeness is expected; the point is that no subtypes were built in.
