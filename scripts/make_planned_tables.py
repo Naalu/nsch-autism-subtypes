@@ -118,11 +118,21 @@ def load() -> dict:
     by = summary.groupby(level=["design", "data"])
     designs = pd.read_csv(TABLES / "planned_designs.csv").pivot_table(index=["design", "data", "replicate"], columns="test", values="ari")
     k = pd.read_csv(TABLES / "planned_k.csv")
-    rule = pd.read_csv(TABLES / "planned_rule.csv").groupby("data").four.agg(["sum", "size"])
-    gaps = k[k.design == "partly"].merge(pd.read_csv(TABLES / "planned_gaps.csv"), on=["data", "replicate"]).set_index(["data", "replicate"])
+    more = pd.read_csv(TABLES / "more_surveys.csv")  # step 45: surveys 51 to 100 of the partly shared models
+    later = more[more.replicate >= 50]
+    late_chosen = later.set_index(["data", "replicate"])[[f"bic {t}" for t in TESTS]].set_axis(TESTS, axis=1)
+    chosen = pd.concat([chosen, pd.concat({"partly": late_chosen}, names=["design"])]).sort_index()
+    first_k = k[k.design == "partly"]
+    k = pd.concat([k, later[["data", "replicate"]].assign(k=later.bic_k, design="partly")])
+    four_pass = (later[[f"four {t}" for t in TESTS]] >= PASS).all(axis=1)
+    rule = pd.concat([pd.read_csv(TABLES / "planned_rule.csv")[["data", "four"]], later[["data"]].assign(four=(later.rule_k == 4) & four_pass)])
+    rule = rule.groupby("data").four.agg(["sum", "size"])
+    any_pass = (more[[f"rule {t}" for t in TESTS]] >= PASS).all(axis=1).groupby(more.data).agg(["sum", "size"])
+    gaps = first_k.merge(pd.read_csv(TABLES / "planned_gaps.csv"), on=["data", "replicate"]).set_index(["data", "replicate"])
     gaps = pd.DataFrame({"four": gaps.bic4 - gaps.scales3, "eight": gaps.bic8 - gaps.scales3})
     bunching = pd.read_csv(TABLES / "planned_bunching.csv").set_index(["data", "replicate"]).score
-    picked = k[k.data != "real"].set_index(["design", "data", "replicate"]).k.eq(8).rename("chose_eight")
+    first_fifty = pd.concat([k[k.design != "partly"], first_k]).query("data != 'real'")
+    picked = first_fifty.set_index(["design", "data", "replicate"]).k.eq(8).rename("chose_eight")
     whole_result = summary.join(picked, how="inner")
     whole_result = (whole_result.low & whole_result.chose_eight).groupby(level=["design", "data"]).agg(["sum", "size"])
     checks = pd.read_csv(TABLES / "checks_by_k.csv").set_index("K").loc[4]
@@ -157,6 +167,9 @@ def load() -> dict:
         "k": k[(k.data != "real") & (k.design == "partly")],
         "rule": rule["sum"],
         "rule_n": rule["size"],
+        "any": any_pass["sum"],
+        "any_n": any_pass["size"],
+        "chosen": chosen,
         "gaps": gaps,
         "four": (designs >= PASS).all(axis=1).groupby(level=["design", "data"]).sum(),
         "separate": separate_counts(),
@@ -244,12 +257,11 @@ def table_planned(d: dict) -> str:
     for key, name in MODELS.items():
         ks = d["k"][d["k"].data == key].k.value_counts().sort_index()
         far, eight = d["far_four"].loc[("partly", key)], d["far"].loc[("partly", key)]
-        passed = d["bic_pass"].loc[("partly", key), "sum"]
         body.append(
             f"{name} & {d['four'][('partly', key)]} & {int(d['far_years'].loc[('partly', key), 'far'])} & {int(far.far)} & "
             f"{d['joint'][key]:.0f} ({middle(d['joint_by_survey'][key])}) & "
-            + ", ".join(f"{k}: {2 * n}" for k, n in ks.items())
-            + f" & {2 * passed} & {100 * eight.far / eight.n:.0f} \\\\"
+            + ", ".join(f"{k}: {100 * n / ks.sum():.0f}" for k, n in ks.items())
+            + f" & {bic_percent(d, key)} & {100 * eight.far / eight.n:.0f} \\\\"
         )
         if key in LAST_OF_KIND:
             body.append("\\addlinespace")
@@ -345,15 +357,16 @@ def supp_paths(d: dict) -> str:
     body = [
         f"{name} & {d['four'][('partly', key)]} & {d['four'].get(('shared', key), '--')} & {d['separate'].get(key, '--')}"
         f" & {count(d['rule'][key], d['rule_n'][key])}"
+        f" & {count(d['any'][key], d['any_n'][key]) if key in d['any'].index else '--'}"
         f" & {count(numbers[old[key][0]], old[key][1]) if key in old else '--'} \\\\"
         for key, name in MODELS.items()
     ]
     head = [
-        " & \\multicolumn{3}{c}{Four groups held fixed, of 100} & \\multicolumn{2}{c}{Rule chooses four, four pass} \\\\",
-        "\\cmidrule(lr){2-4}\\cmidrule(lr){5-6}",
-        "Generating model & Partly shared & Shared & Separate & Partly shared & Separate \\\\",
+        " & \\multicolumn{3}{c}{Four groups held fixed, of 100} & \\multicolumn{3}{c}{Chosen by the rule, and pass} \\\\",
+        "\\cmidrule(lr){2-4}\\cmidrule(lr){5-7}",
+        "Generating model & Partly shared & Shared & Separate & Four, partly shared & Any number, partly shared & Four, separate \\\\",
     ]
-    return simple_table("lccccc", head, body)
+    return simple_table("lcccccc", head, body)
 
 
 MARKS = (0.60, 0.65, 0.70, 0.75, 0.80)
@@ -707,6 +720,7 @@ def macros(d: dict) -> list[str]:
     v["HybridStarts"] = {2: "two", 3: "three", 4: "four", 5: "five", 6: "six"}[int((exact.model == "hybrid_4_2").sum())]
     v["GridThree"], v["GridFour"] = f"{-error['scales_3']:.0f}", f"{-error['scales_4']:.0f}"
     v["BestGapLinkedThree"], v["BestGapHybrid"] = f"{bic['linked_Four'] - bic['scales_3']:,d}", f"{bic['scales_4'] - bic['hybrid_4_2']:,d}"
+    v["BestGapHybridTop"] = f"{bic['hybrid_4_2'] - bic['linked_3']:,d}"
     v["BestSpreadFourS"], v["BestSpreadHybrid"] = f"{fit.loc['scales_4', 'spread']:.0f}", f"{fit.loc['hybrid_4_2', 'spread']:.0f}"
     checks = pd.read_csv(TABLES / "checks_by_k.csv").set_index("K").loc[8]
     v["RealEightYoung"], v["RealEightOld"] = f"{checks['age 6-11 refit']:.2f}", f"{checks['age 12-17 refit']:.2f}"
@@ -731,8 +745,7 @@ def macros(d: dict) -> list[str]:
             v[f"Med{short}{tag}"] = f"{s[test].median():.2f}"
         v[f"FarYears{tag}"] = int(d["far_years"].loc[("partly", key), "far"])
         joined = d["k"].set_index(["data", "replicate"]).k.loc[key].eq(8).to_frame("eight")
-        tested = pd.read_csv(TABLES / "planned_tests.csv").query("data == @key and design == 'partly' and why == 'chosen by BIC'")
-        tested = (tested.pivot_table(index="replicate", columns="test", values="ari")[TESTS] >= PASS).all(axis=1)
+        tested = (d["chosen"].loc[("partly", key), TESTS] >= PASS).all(axis=1)
         v[f"EightFail{tag}"] = int((joined.eight & ~tested.reindex(joined.index, fill_value=False)).sum())
     plain = ["three_scales", "four_scales", "three_scales_linked", "free_scales"]
     far_years = [int(d["far_years"].loc[("partly", k), "far"]) for k in plain]
@@ -753,6 +766,10 @@ def macros(d: dict) -> list[str]:
     for key, tag in TAG.items():
         v[f"RulePct{tag}"], v[f"BicPct{tag}"] = rule_percent(d, key), bic_percent(d, key)
         v[f"BicFailPct{tag}"] = 100 - bic_percent(d, key)
+        v[f"AnyPct{tag}"] = round(100 * d["any"][key] / d["any_n"][key]) if key in d["any"].index else "--"
+        v[f"AtSeventy{tag}"] = int((d["lowest"].loc[("partly", key)] >= 0.70).sum())
+    for name, low, high in (("AnyPct", "AnyPctLow", "AnyPctHigh"), ("AtSeventy", "AtSeventyLow", "AtSeventyHigh"), ("BicPct", "BicPctLow", "BicPctHigh")):
+        v[low], v[high] = min(v[f"{name}{TAG[k]}"] for k in plain), max(v[f"{name}{TAG[k]}"] for k in plain)
     v["RulePctLow"], v["RulePctHigh"] = min(rule_percent(d, k) for k in plain), max(rule_percent(d, k) for k in plain)
     built = pd.read_csv(TABLES / "built_in.csv").groupby("data").ari.median()
     v["BuiltSimple"], v["BuiltLinked"] = f"{built['four_groups']:.2f}", f"{built['linked_groups']:.2f}"

@@ -1,6 +1,6 @@
 # Table of contents entry (JCPP Advances)
 
-At most 80 words or 3 sentences, with one figure that fits 50 x 60 mm. The figure is still to be made: a small version of the pass-rate chart (Figure 4), panels a and c.
+At most 80 words or 3 sentences, with one figure that fits 50 x 60 mm. The figure is still to be made: a small version of the pass-rate chart (Figure 4), panels a and d.
 
 **Replication may not show that groups of autistic children are subtypes: a survey and simulation study**
 

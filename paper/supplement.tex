@@ -173,6 +173,7 @@ Dec 25 & The four tests with overlapping items merged; small random samples of W
 Dec 25 & The merged-item tests on the other six generating models; a simpler main text & Asked for by referees who compared the paper with published ones; reading committed before the runs \\
 Dec 25 & The paper reworded in plain terms, with technical detail moved here & All results \\
 Dec 26 & How well four groups recover the classes built into simulated surveys; second and third rewording & Reading committed before the runs \\
+Dec 26 & Fifty more surveys from the seven models in the paper for the stability rule and for the planned procedure, and the tests at any number of groups the rule chose & Asked for by referees who compared the paper with published ones; readings committed before the runs \\
 \end{longtable}
 \end{small}
 
@@ -253,9 +254,9 @@ Eight groups: ages 6--11, ages 12--17 & \RealEightYoung, \RealEightOld & \\
 \FloatBarrier
 \section*{S4. Generating models and simulated surveys}
 
-\emph{The ten generating models.} Five contain classes: four, six and eight ordinary classes; four ordinary classes moved closer together; and four linked classes, in which any two of eight diagnoses can occur together more often than the class implies (Section~S6). Four are scale models: three scales, four scales, three scales with the same links, and three scales with an uneven spread of children. The tenth is a hybrid, four scales on which the children form a large and a small normal cluster (a factor mixture model). The paper reports four, eight and linked classes and three and four scales. Table~\ref{S:planned} and Figure~\ref{S:allscores} give all ten.
+\emph{The ten generating models.} Five contain classes: four, six and eight ordinary classes; four ordinary classes moved closer together; and four linked classes, in which any two of eight diagnoses can occur together more often than the class implies (Section~S6). Four are scale models: three scales, four scales, three scales with the same links, and three scales with an uneven spread of children. The tenth is a hybrid, four scales on which the children form a large and a small normal cluster (a factor mixture model). The paper reports three with classes (four, eight and linked) and the four scale models; its Table~4 also gives the fit of the hybrid. Table~\ref{S:planned} and Figure~\ref{S:allscores} give all ten.
 
-\emph{Steps.} At four groups we ran the four tests on 100 surveys per model. Because resampling lowers agreement in itself, we also resampled and refitted 20 surveys per model, ten times each. We then let 50 surveys per model choose their number of groups by BIC from 1 to 12 groups, and separately by the stability rule, and ran the four tests at that number. Finally we ran the two tests across years at eight groups (50 surveys per model, 200 from eight classes and from three scales). The reading of these last runs that was fixed in advance, how much more often both scores were as low as the children's in surveys from three scales than from eight classes, gave a ratio of \LowRatio{} (95\% interval \LowRatioLow{} to \LowRatioHigh). That favors scales, but weakly, and the interval included 1 under both other designs (Table~\ref{S:eight}). The path that led to our four groups, the stability rule followed by the four tests, was completed by all 50 surveys from four ordinary classes, \RuleThreeS{} from three scales and \RuleFourS{} from four, which taken alone favors four classes (Table~\ref{S:paths}).
+\emph{Steps.} At four groups we ran the four tests on 100 surveys per model. Because resampling lowers agreement in itself, we also resampled and refitted 20 surveys per model, ten times each. We then let the surveys choose their number of groups by BIC from 1 to 12 groups, and separately by the stability rule, and ran the four tests at that number. This was done for 50 surveys per model and, on December 26, for 50 more from each of the seven models in the paper; the three other models stay at 50. In the first 50, the stability rule was followed only as far as needed to know whether it chose four; in the other 50 it was run to its end, so the tests could also be run at any other number it chose (Table~\ref{S:paths}). Finally we ran the two tests across years at eight groups (50 surveys per model, 200 from eight classes and from three scales). The reading of these last runs that was fixed in advance, how much more often both scores were as low as the children's in surveys from three scales than from eight classes, gave a ratio of \LowRatio{} (95\% interval \LowRatioLow{} to \LowRatioHigh). That favors scales, but weakly, and the interval included 1 under both other designs (Table~\ref{S:eight}). The path that led to our four groups, the stability rule followed by the four tests, was completed by \RulePctFour\% of surveys from four ordinary classes, \RulePctThreeS\% from three scales and \RulePctFourS\% from four, which taken alone favors four classes (Table~\ref{S:paths}).
 
 \emph{Finding the classes that were built in.} In 20 surveys each we compared four ordinary groups with the classes that every simulated child was drawn from. For four ordinary classes the median ARI was \BuiltSimple{} (0.63 to 0.66); it is not higher because many children lie between classes. For four linked classes it was \BuiltLinked{} (0.19 to 0.27). Ordinary models assume unrelated diagnoses within a class, so they put linked diagnoses into groups of their own.
 
@@ -289,7 +290,7 @@ Eight groups: ages 6--11, ages 12--17 & \RealEightYoung, \RealEightOld & \\
 \begin{landscape}
 \begin{table}[!htbp]
 \centering
-\caption{All ten generating models: the real children against surveys simulated from ten generating models (partly shared between age bands and survey eras), in percent of surveys. \emph{Four groups:} surveys that pass all four agreement tests (100 surveys per model); surveys whose scores lie at least as far from their model's average as the children's, on the two tests with new children and on all four, where under 5 means that the children's scores are untypical of that model; and refits that pass all four tests when surveys are resampled and refitted (20 surveys, ten times each; in parentheses, the middle half of the surveys). \emph{BIC chooses the number:} the number of groups chosen, with the percentage of 50 surveys, and surveys whose chosen groups pass all four tests. \emph{Eight groups:} surveys whose two scores across survey years are at least as far out as the children's (50 surveys; 200 for eight classes and for three scales).}
+\caption{All ten generating models: the real children against surveys simulated from ten generating models (partly shared between age bands and survey eras), in percent of surveys. \emph{Four groups:} surveys that pass all four agreement tests (100 surveys per model); surveys whose scores lie at least as far from their model's average as the children's, on the two tests with new children and on all four, where under 5 means that the children's scores are untypical of that model; and refits that pass all four tests when surveys are resampled and refitted (20 surveys, ten times each; in parentheses, the middle half of the surveys). \emph{BIC chooses the number:} the number of groups chosen, with the percentage of surveys, and surveys whose chosen groups pass all four tests (100 surveys for the models in the paper, 50 for the closer classes, six classes and the hybrid). \emph{Eight groups:} surveys whose two scores across survey years are at least as far out as the children's (50 surveys; 200 for eight classes and for three scales).}
 \label{S:planned}
 \small
 \setlength{\tabcolsep}{4pt}
@@ -328,7 +329,7 @@ Every survey was sorted by ordinary latent class models. New children: the tests
 
 \begin{table}[!htbp]
 \centering
-\caption{Four groups held fixed (surveys, of 100, that pass all four tests), and the path that led to four (surveys in which the stability rule chooses four groups and the four pass), by how the generating model was fitted. A dash: not run.}
+\caption{Four groups held fixed (surveys, of 100, that pass all four tests), and the path that led to four (surveys in which the stability rule chooses four groups and the four pass), by how the generating model was fitted. Any number: surveys in which the rule chooses any number of groups and those groups pass (surveys 51 to 100 of the partly shared models). A dash: not run.}
 \label{S:paths}
 \small
 \setlength{\tabcolsep}{5pt}
@@ -346,7 +347,7 @@ Every survey was sorted by ordinary latent class models. New children: the tests
 
 \begin{table}[!htbp]
 \centering
-\caption{The number of groups BIC chose in 50 surveys per model (number: surveys), by how the generating model was fitted. In the real children BIC chose eight, with 20 random starts per fit and with the 10 used for the surveys.}
+\caption{The number of groups BIC chose (number: surveys), by how the generating model was fitted: 50 surveys per model, and 100 for the partly shared models in the paper. In the real children BIC chose eight, with 20 random starts per fit and with the 10 used for the surveys.}
 \label{S:k}
 \small
 \input{generated/supp_k}

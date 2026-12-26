@@ -199,6 +199,7 @@ def pass_counts(d: dict) -> dict[str, dict[str, tuple[int, int]]]:
     return {
         "always": {k: (int(d["four"][("partly", k)]), 100) for k in ROWS},
         "rule": {k: (int(d["rule"][k]), int(d["rule_n"][k])) for k in ROWS},
+        "any": {k: (int(d["any"][k]), int(d["any_n"][k])) for k in ROWS},
         "planned": {k: tuple(int(v) for v in d["bic_pass"].loc[("partly", k), ["sum", "size"]]) for k in ROWS},
     }
 
@@ -209,11 +210,11 @@ def figure_passes(d: dict) -> None:
     panels = (
         ("always", "(a) Always four\ngroups", "passed"),
         ("rule", "(b) Second rule,\nthen tests", "passed"),
-        ("planned", "(c) Planned\nanalysis", "did not pass"),
+        ("any", "(c) Second rule,\nany number", "passed"),
+        ("planned", "(d) Planned\nanalysis", "did not pass"),
     )
-    sizes = {"always": 100, "rule": 50, "planned": 50}
-    fig, axes = plt.subplots(1, 3, figsize=(6.5, 3.4), sharey=True, layout="constrained")
-    fig.get_layout_engine().set(wspace=0.05)
+    fig, axes = plt.subplots(1, 4, figsize=(7.2, 3.4), sharey=True, layout="constrained")
+    fig.get_layout_engine().set(wspace=0.04)
     for ax, (which, title, real) in zip(axes, panels, strict=True):
         for key, y in at.items():
             x, n = counts[which][key]
@@ -232,7 +233,7 @@ def figure_passes(d: dict) -> None:
             )
         ax.set(xlim=(-6, 106), xticks=[0, 50, 100], ylim=(max(at.values()) + 0.6, -0.35))
         ax.set_title(title, loc="left", fontweight="bold", pad=17)
-        ax.set_xlabel(f"% of {sizes[which]} simulated\nsurveys that passed", fontsize=8.5)
+        ax.set_xlabel(f"% of {counts[which]['three_scales'][1]} simulated\nsurveys that passed", fontsize=8.5)
         ax.text(0, 1.03, f"Real survey: {real}", transform=ax.transAxes, color=REAL, va="bottom", fontsize=8.5)
         ax.grid(axis="x", color="#e2e2e2", linewidth=0.6)
         ax.set_axisbelow(True)
@@ -437,6 +438,7 @@ def table_models(d: dict) -> str:
         "three_scales": "scales_3",
         "four_scales": "scales_4",
         "three_scales_linked": "linked_3",
+        "hybrid": "hybrid_4_2",
     }
 
     def signed(v: float) -> str:
@@ -451,15 +453,16 @@ def table_models(d: dict) -> str:
     kinds = list(dict.fromkeys(held.index.get_level_values(0)))
     refits = pd.read_csv(TABLES / "replication_refits.csv")
     body = ["\\emph{With subtypes} & & & & & & \\\\"]
-    for key, name in ROWS.items():
-        if key == "three_scales":
-            body += ["\\addlinespace", "\\emph{Without subtypes} & & & & & & \\\\"]
+    for key, name in {**ROWS, "hybrid": "Subtypes and four dimensions"}.items():
+        if key in ("three_scales", "hybrid"):
+            body += ["\\addlinespace", f"\\emph{{{'Without subtypes' if key == 'three_scales' else 'Both combined'}}} & & & & & & \\\\"]
         far = int(d["far_four"].loc[("partly", key)].far)
         cells = [f"\\quad {name}", f"{d['joint'][key]:.0f}\\%", "yes" if far < 5 else "no"]
         if key == "four_scales":
             cells += ["reference"] * 4
         elif key in fit:
-            cells += [signed(bic[fit[key]] - bic["scales_4"]), *(verdict(kind, key) for kind in kinds)]
+            cells += [signed(bic[fit[key]] - bic["scales_4"])]
+            cells += [verdict(kind, key) if (kind, key) in held.index else "--" for kind in kinds]
         else:
             cells += ["--"] * 4
         body.append(" & ".join(cells) + " \\\\")
