@@ -23,6 +23,7 @@ from nsch_subtypes.mixture import fit_mixture
 from nsch_subtypes.validate import adjusted_rand_index
 
 TABLES = REPO / "reports" / "tables"
+LINK = 0.3  # correlation within a group in "with linked subtypes": an assumption, see the plan's log
 LEVELS = (3, 3, 5)  # spoken language, nonverbal cognition, motor delays; a higher level is a lower skill
 PUBLISHED = {
     "children": {
@@ -125,9 +126,11 @@ def draw(age: str, kind: str, rng, model: dict | None = None) -> np.ndarray:
     """One sample: the three ordered measures and the social score."""
     size, tables = columns(age)
     n = int(size.sum())
-    if kind == "with subtypes":
+    if kind in ("with subtypes", "with linked subtypes"):
         group = rng.choice(len(size), n, p=size / n)
         u = rng.random((n, 4))
+        if kind == "with linked subtypes":  # the measures also share a factor within a group
+            u = norm.cdf(np.sqrt(LINK) * rng.normal(size=(n, 1)) + np.sqrt(1 - LINK) * rng.normal(size=(n, 4)))
         return np.stack([(u[:, [j]] > np.cumsum(t, axis=1)[group][:, :-1]).sum(axis=1) for j, t in enumerate(tables)], axis=1)
     load = model[1 if kind == "one dimension" else 2]["loadings"]
     y = rng.normal(size=(n, load.shape[1])) @ load.T + rng.normal(size=(n, 4)) * np.sqrt(1 - (load**2).sum(axis=1))
@@ -194,7 +197,7 @@ def main() -> None:
     parser.add_argument("--folder", type=Path)
     args = parser.parse_args()
     models = {age: degree_model(age) for age in PUBLISHED}
-    kinds = ["with subtypes", "one dimension"]  # one dimension matches every correlation within 0.05, so the plan adds no second
+    kinds = ["with subtypes", "one dimension", "with linked subtypes"]  # one dimension matches every correlation within 0.05, so the plan adds no second
     if args.part == "settings":
         for age, m in models.items():
             log(f"{age}: correlations implied by the published groups\n{np.round(m['target'], 2)}")
@@ -203,7 +206,7 @@ def main() -> None:
         return
     if args.part == "export":
         for age in PUBLISHED:
-            for kind in kinds:
+            for kind in kinds[:2]:
                 for r in range(10):
                     rng = np.random.default_rng([args.seed, r, len(kind), len(age)])
                     name = f"{age}_{kind.replace(' ', '-')}_{r}.csv"

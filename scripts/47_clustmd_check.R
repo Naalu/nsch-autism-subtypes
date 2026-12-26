@@ -17,14 +17,27 @@ sort_by <- function(train, cl, test, G) {  # classifier with unrelated measures 
     s })
   max.col(score)
 }
-rows <- list()
-for (path in sort(list.files(folder, "csv$", full.names = TRUE))) {
-  name <- strsplit(sub(".csv", "", basename(path)), "_")[[1]]; G <- if (name[1] == "children") 3 else 2
-  d <- read.csv(path); set.seed(as.integer(name[3]) + 1); all <- fit(d, G)
+one_sample <- function(d, G) {
+  all <- fit(d, G)
   theirs <- mean(replicate(10, { o <- sample(nrow(d)); a <- o[1:(nrow(d) %/% 2)]; b <- setdiff(o, a); adjustedRandIndex(sort_by(d[a, ], all[a], d[b, ], G), all[b]) }))
   o <- sample(nrow(d)); a <- o[1:(nrow(d) %/% 2)]; b <- setdiff(o, a)
   halves <- adjustedRandIndex(sort_by(d[a, ], fit(d[a, ], G), d[b, ], G), fit(d[b, ], G))
-  rows[[path]] <- data.frame(age = name[1], model = gsub("-", " ", name[2]), sample = as.integer(name[3]), their_check = theirs, separate_halves = halves, smallest = min(table(all)) / nrow(d))
-  cat(name, round(theirs, 2), round(halves, 2), "\n")
-  write.csv(do.call(rbind, rows), file.path(folder, "clustmd_out.txt"), row.names = FALSE)
+  c(theirs, halves, min(table(all)) / nrow(d))
+}
+out <- file.path(folder, "clustmd_out.txt")
+rows <- if (file.exists(out)) { old <- read.csv(out); if (!"failed" %in% names(old)) old$failed <- 0; list(old) } else list()
+done <- if (length(rows)) paste(rows[[1]]$age, gsub(" ", "-", rows[[1]]$model), rows[[1]]$sample, sep = "_") else character()
+for (path in sort(list.files(folder, "csv$", full.names = TRUE))) {
+  id <- sub(".csv", "", basename(path)); if (id %in% done) next
+  name <- strsplit(id, "_")[[1]]; G <- if (name[1] == "children") 3 else 2
+  d <- read.csv(path); seed <- as.integer(name[3]) + 1; failed <- 0
+  repeat {  # clustMD sometimes stops with an error on a half; then other halves are drawn, and the failures are counted
+    set.seed(seed + 100 * failed); r <- tryCatch(one_sample(d, G), error = function(e) NULL)
+    if (!is.null(r) || failed == 5) break
+    failed <- failed + 1
+  }
+  if (is.null(r)) r <- rep(NA, 3)
+  rows[[path]] <- data.frame(age = name[1], model = gsub("-", " ", name[2]), sample = as.integer(name[3]), their_check = r[1], separate_halves = r[2], smallest = r[3], failed = failed)
+  cat(name, round(r, 2), failed, "\n")
+  write.csv(do.call(rbind, rows), out, row.names = FALSE)
 }

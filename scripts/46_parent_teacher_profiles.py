@@ -43,7 +43,14 @@ def subtypes(n: int, d: float, _, rng) -> np.ndarray:
     return d * np.stack([PARENT_HIGH[group]] * 3 + [TEACHER_HIGH[group]] * 3, axis=1) + rng.normal(size=(n, 6))
 
 
-MODELS = {"without subtypes": no_subtypes, "with subtypes": subtypes}
+def linked_subtypes(n: int, d: float, r: float, rng) -> np.ndarray:
+    """The same four groups, but ratings by the same person also correlate r within a group."""
+    group = rng.choice(4, n, p=SHARES / SHARES.sum())
+    own = np.sqrt(r) * np.repeat(rng.normal(size=(n, 2)), 3, axis=1) + np.sqrt(1 - r) * rng.normal(size=(n, 6))
+    return d * np.stack([PARENT_HIGH[group]] * 3 + [TEACHER_HIGH[group]] * 3, axis=1) + own
+
+
+MODELS = {"without subtypes": no_subtypes, "with subtypes": subtypes, "with linked subtypes": linked_subtypes}
 
 
 def gains(job) -> np.ndarray:
@@ -87,6 +94,7 @@ def main() -> None:
             grids = {
                 "without subtypes": [(w, c) for w, c in product(np.round(np.arange(0.30, 0.91, 0.05), 2), np.round(np.arange(0, 0.61, 0.05), 2)) if c < w],
                 "with subtypes": [(d, 0.0) for d in np.round(np.arange(1.0, 3.01, 0.1), 2)],
+                "with linked subtypes": list(product(np.round(np.arange(1.0, 1.81, 0.1), 2), np.round(np.arange(0.1, 0.61, 0.1), 2))),
             }
             rows = []
             for kind, grid in grids.items():
