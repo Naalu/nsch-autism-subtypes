@@ -1,0 +1,41 @@
+by,adjusted_for,level,group,share,low,high,n,n_model
+race,age_group+sex+year,"Asian, non-Hispanic",Fewer reported diagnoses,0.328,0.2125,0.4435,369,8891
+race,age_group+sex+year,"Asian, non-Hispanic",Developmental and language,0.5803,0.4463,0.7142,369,8891
+race,age_group+sex+year,"Asian, non-Hispanic",Mental health and behavior,0.0341,0.0075,0.0606,369,8891
+race,age_group+sex+year,"Asian, non-Hispanic",Both kinds,0.0577,0.027,0.0884,369,8891
+race,age_group+sex+year,"Black, non-Hispanic",Fewer reported diagnoses,0.2606,0.2054,0.3158,612,8891
+race,age_group+sex+year,"Black, non-Hispanic",Developmental and language,0.497,0.4342,0.5598,612,8891
+race,age_group+sex+year,"Black, non-Hispanic",Mental health and behavior,0.0736,0.0425,0.1046,612,8891
+race,age_group+sex+year,"Black, non-Hispanic",Both kinds,0.1688,0.1217,0.216,612,8891
+race,age_group+sex+year,Hispanic,Fewer reported diagnoses,0.3889,0.3228,0.455,1162,8891
+race,age_group+sex+year,Hispanic,Developmental and language,0.3432,0.2833,0.4032,1162,8891
+race,age_group+sex+year,Hispanic,Mental health and behavior,0.1327,0.0968,0.1686,1162,8891
+race,age_group+sex+year,Hispanic,Both kinds,0.1352,0.0993,0.1711,1162,8891
+race,age_group+sex+year,"Other or more than one race, non-Hispanic",Fewer reported diagnoses,0.2705,0.2209,0.3202,731,8891
+race,age_group+sex+year,"Other or more than one race, non-Hispanic",Developmental and language,0.3342,0.2782,0.3903,731,8891
+race,age_group+sex+year,"Other or more than one race, non-Hispanic",Mental health and behavior,0.2191,0.163,0.2751,731,8891
+race,age_group+sex+year,"Other or more than one race, non-Hispanic",Both kinds,0.1762,0.1318,0.2205,731,8891
+race,age_group+sex+year,"White, non-Hispanic",Fewer reported diagnoses,0.339,0.3158,0.3622,6017,8891
+race,age_group+sex+year,"White, non-Hispanic",Developmental and language,0.2656,0.2453,0.286,6017,8891
+race,age_group+sex+year,"White, non-Hispanic",Mental health and behavior,0.2252,0.2063,0.244,6017,8891
+race,age_group+sex+year,"White, non-Hispanic",Both kinds,0.1702,0.1539,0.1865,6017,8891
+race,age_group+sex+year+insurance+income,"Asian, non-Hispanic",Fewer reported diagnoses,0.3058,0.1979,0.4137,362,8797
+race,age_group+sex+year+insurance+income,"Asian, non-Hispanic",Developmental and language,0.5984,0.4703,0.7265,362,8797
+race,age_group+sex+year+insurance+income,"Asian, non-Hispanic",Mental health and behavior,0.0344,0.0079,0.0608,362,8797
+race,age_group+sex+year+insurance+income,"Asian, non-Hispanic",Both kinds,0.0614,0.0256,0.0972,362,8797
+race,age_group+sex+year+insurance+income,"Black, non-Hispanic",Fewer reported diagnoses,0.275,0.2182,0.3318,601,8797
+race,age_group+sex+year+insurance+income,"Black, non-Hispanic",Developmental and language,0.4891,0.426,0.5522,601,8797
+race,age_group+sex+year+insurance+income,"Black, non-Hispanic",Mental health and behavior,0.077,0.0441,0.1099,601,8797
+race,age_group+sex+year+insurance+income,"Black, non-Hispanic",Both kinds,0.1589,0.1116,0.2062,601,8797
+race,age_group+sex+year+insurance+income,Hispanic,Fewer reported diagnoses,0.4038,0.3388,0.4687,1146,8797
+race,age_group+sex+year+insurance+income,Hispanic,Developmental and language,0.3328,0.2752,0.3903,1146,8797
+race,age_group+sex+year+insurance+income,Hispanic,Mental health and behavior,0.1345,0.0983,0.1708,1146,8797
+race,age_group+sex+year+insurance+income,Hispanic,Both kinds,0.1289,0.0947,0.1631,1146,8797
+race,age_group+sex+year+insurance+income,"Other or more than one race, non-Hispanic",Fewer reported diagnoses,0.273,0.2239,0.3222,730,8797
+race,age_group+sex+year+insurance+income,"Other or more than one race, non-Hispanic",Developmental and language,0.3342,0.2771,0.3912,730,8797
+race,age_group+sex+year+insurance+income,"Other or more than one race, non-Hispanic",Mental health and behavior,0.2163,0.1613,0.2713,730,8797
+race,age_group+sex+year+insurance+income,"Other or more than one race, non-Hispanic",Both kinds,0.1765,0.1329,0.2201,730,8797
+race,age_group+sex+year+insurance+income,"White, non-Hispanic",Fewer reported diagnoses,0.3284,0.3034,0.3533,5958,8797
+race,age_group+sex+year+insurance+income,"White, non-Hispanic",Developmental and language,0.2722,0.2505,0.294,5958,8797
+race,age_group+sex+year+insurance+income,"White, non-Hispanic",Mental health and behavior,0.2203,0.2007,0.2399,5958,8797
+race,age_group+sex+year+insurance+income,"White, non-Hispanic",Both kinds,0.1791,0.1611,0.1972,5958,8797

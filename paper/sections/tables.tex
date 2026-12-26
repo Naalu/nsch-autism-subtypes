@@ -1,39 +1,74 @@
-\section*{Tables}
-
-\begin{table}[h]
+\newcommand{\termhead}[1]{\multicolumn{2}{@{}l}{\textbf{#1}} \\ \addlinespace[2pt]}
+\begin{table}[p]
 \centering
-\caption{Replication in surveys simulated from every generating model, each fitted within age band and survey era (100 surveys each). All four: surveys passing every test at the pre-set mark (ARI \PassMark), with a 95\% Wilson interval. Each test: surveys passing that test. Last column: surveys passing all four at \StrictMark, just above the real children's lowest score, a mark the real children's own lowest test falls just short of. The real children pass all four tests, scoring \RealYears, \RealForward, \RealYounger{} and \RealOlder; bunching for every model is in Figure~\ref{fig:bunching}.}
-\label{tab:kinds}
+\caption{Terms used in this paper, by topic. Drafted with an artificial intelligence assistant (see the AI statement).}
+\label{tab:terms}
 \small
-\setlength{\tabcolsep}{4pt}
-\resizebox{\textwidth}{!}{\input{generated/table_kinds}}
+\begin{tabular}{@{\hspace{1em}}>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.7\textwidth}@{}}
+\toprule
+\termhead{Surveys and children}
+Real survey & The children in our data: 8,891 of 2016 to 2024, and 1,505 of 2025, who were used only to test replication. \\ \addlinespace[3pt]
+Simulated survey & Simulated children drawn from a model, as many as in the real survey. In a simulated survey we know whether there are subtypes, because we built them in or left them out. \\ \addlinespace[3pt]
+Group & Children whom latent class analysis puts together, whether or not there are subtypes. \\ \addlinespace[3pt]
+Subtype & A distinct kind of child with its own typical diagnoses. \\ \addlinespace[6pt]
+\termhead{Models}
+Model & A description, built from a set of children, of how likely each diagnosis is. A model with groups can sort children. Any model can be used to simulate them. \\ \addlinespace[3pt]
+Simple subtypes & Subtypes within which diagnoses are unrelated. \\ \addlinespace[3pt]
+Subtypes with linked diagnoses & Subtypes within which some diagnoses go together. \\ \addlinespace[3pt]
+Dimension & A scale, like height, on which every child has a place. Children further along are more likely to have certain diagnoses. Models with dimensions have no subtypes. \\ \addlinespace[3pt]
+Extra pairs, uneven spread & Two variants of three dimensions. In the first, some pairs of diagnoses go together more than the dimensions explain. In the second, children are spread unevenly along the dimensions. \\ \addlinespace[6pt]
+\termhead{Choosing the number of groups}
+BIC & Bayesian information criterion, a score for comparing models. Lower is better. \\ \addlinespace[3pt]
+Second rule & Used after the real survey did not pass the planned analysis. Keeps the largest number of groups at which every group is found again, with an average overlap of at least 75\%, in random samples of the same children. \\ \addlinespace[6pt]
+\termhead{Tests of replication}
+Agreement score & How alike two sortings of the same children are (adjusted Rand index): 1 is identical, near 0 is chance. \\ \addlinespace[3pt]
+Replicate & Groups replicate in a test if their agreement score is at least \PassMark, the threshold. Table~\ref{tab:tests} lists the four tests. \\ \addlinespace[6pt]
+\termhead{Analyses of a survey}
+Pass & A survey passes an analysis if its groups replicate in all four tests. \\ \addlinespace[3pt]
+Always four groups & The survey is sorted into four groups, and the four tests follow. \\ \addlinespace[3pt]
+Second rule, then tests & The second rule chooses the number of groups, and the four tests follow. To pass, the number must also be four, unless any number is said to count. \\ \addlinespace[3pt]
+Planned analysis & BIC chooses the number of groups, and the four tests follow. \\ \addlinespace[6pt]
+\termhead{Comparison with the real survey}
+Ruled out & The scores rule out a model if fewer than 5 of its 100 simulated surveys have agreement scores at least as far from the model's averages as the real survey's. A model that is not ruled out may still be wrong. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[p]
+\centering
+\caption{The children, in all and by the four groups of Figure~\ref{fig:profiles}. The first row counts the children in the sample. All other rows are weighted to represent US autistic children aged 6 to 17. The groups were formed from the diagnoses alone. Made with code written by an artificial intelligence assistant (see the AI statement).}
+\label{tab:children}
+\small
+\setlength{\tabcolsep}{5pt}
+\resizebox{\textwidth}{!}{\input{generated/table_children}}
+\\[3pt]
+\begin{minipage}{0.97\linewidth}\footnotesize
+Children surveyed in 2016 to 2024 with an answer for all 18 diagnoses. Percentages may not add up to 100 because of rounding. Asian, Black, White and other children are non-Hispanic. The parent's rating is missing for 62 children. Health insurance is in Supplementary Section~S1.
+\end{minipage}
+\end{table}
+
+\begin{table}[p]
+\centering
+\caption{The four tests of replication, and the real survey's agreement scores. In each test, two models are built from two sets of children, both sort the same children, and the score says how well the two sortings agree. Groups replicate in a test if the score is at least \PassMark. Made with code written by an artificial intelligence assistant (see the AI statement).}
+\label{tab:tests}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\resizebox{\textwidth}{!}{\input{generated/table_tests}}
+\\[3pt]
+\begin{minipage}{0.97\linewidth}\footnotesize
+$^{*}$ Below the threshold; the groups did not replicate. $^{a}$ Easier to pass, because the children of the age band also helped to build the model of all ages. $^{b}$ Four diagnoses that overlap in meaning (developmental delay, speech or language disorder, learning disability and intellectual disability) counted as one. $^{c}$ Random samples of the same size, with repeats allowed; Table~\ref{tab:models} gives the same percentage for simulated surveys. Not done for the other two columns.
+\end{minipage}
+\end{table}
+
+\begin{table}[p]
+\centering
+\caption{How the real survey compares with each model. The model with four dimensions is the reference for the last four columns. Made with code written by an artificial intelligence assistant (see the AI statement).}
+\label{tab:models}
+\small
+\setlength{\tabcolsep}{5pt}
+\resizebox{0.95\textwidth}{!}{\input{generated/table_models}}
 \\[3pt]
 \begin{minipage}{0.95\linewidth}\footnotesize
-$^{a}$ Every group's condition rates moved 10\% of the way toward the overall rates; chosen because its two-scale bunching matches the real children's. $^{b}$ The real children's own spread on four scales, blurred. $^{c}$ The two bells of the two-bell model moved apart around their weighted center to 1.4 times their fitted distance; chosen from the sweep in Supplementary Table S10 because it matches on both bunching measures. ARI, adjusted Rand index.
+$^{a}$ Random samples of each survey, of the same size with repeats allowed, that passed all four tests with four groups. The closer a model is to the \RefitAllPass\% of the real survey, the better it matches. $^{b}$ By the agreement scores (Figure~\ref{fig:scores}). $^{c}$ How well a model predicts the diagnoses of children it was not built from: a random fifth of the 8,891 children, predicted from the rest, or the children of later years, predicted from all earlier years. ``Similar'' means that the difference from four dimensions is less than twice its standard error. The number in parentheses is the loss in log-likelihood, a different scale from BIC; standard errors are in Supplementary Section~S5. For BIC, a difference of more than 10 is usually called very strong evidence. The models behind the first two columns and the random fifths also let the diagnoses vary with age and year. --, not computed: the uneven spread was tuned to imitate the real children, and the combined model was not run on children left out. The combined model puts children in two subtypes that also differ along four dimensions.
 \end{minipage}
 \end{table}
-
-\begin{table}[h]
-\centering
-\caption{The whole pipeline and the fit score under known truth. Left: in 100 surveys from each generating model, the number of groups the stability rule chose (largest $K$ at which every group has mean bootstrap Jaccard of at least 0.75), and how many surveys ended as the real children did, choosing four groups and passing all four replication tests. Right: in 50 surveys from each model, the BIC of four groups and of eight groups minus that of four scales with one bell (positive favors scales), as a range across surveys.}
-\label{tab:calibration}
-\small
-\setlength{\tabcolsep}{4pt}
-\input{generated/table_calibration}
-\\[3pt]
-\begin{minipage}{0.95\linewidth}\footnotesize
-$^{a}$ As in Table~\ref{tab:kinds}. $^{b}$ The real children's own spread on four scales, blurred. Left: generating models fitted within age band and survey era, as in Table~\ref{tab:kinds}, in a rerun whose scale-model surveys differ slightly from Table~\ref{tab:kinds}'s (Supplementary note). Right: generating models fitted once to all children, each survey and the real children fitted with the same settings; Figure~\ref{fig:fitcal} shows every survey. Not run: choosing $K$ for eight groups, and BIC for three scales and the blurred copy. BIC, Bayesian information criterion.
-\end{minipage}
-\end{table}
-\begin{table}[h]
-\centering
-\caption{Fit of scale, mixture and group models to the 8,891 children of 2016 to 2024, by the Bayesian information criterion (BIC $= -2\log L + p\log n$; lower is better). Differences above 10 are usually read as very strong evidence. Four scales have a higher log-likelihood than eight groups with fewer parameters, so their advantage is not only the penalty for size.}
-\label{tab:fit}
-\small
-\input{generated/table_fit}
-\\[3pt]
-\begin{minipage}{0.8\linewidth}\footnotesize
-Difference: from four scales with one bell. The four-scale fits are boundary solutions (one scale is ADHD alone with a very steep slope); a second four-scale fit reached 104,909. Groups beyond eight (nine to twelve) fit worse than eight.
-\end{minipage}
-\end{table}
-

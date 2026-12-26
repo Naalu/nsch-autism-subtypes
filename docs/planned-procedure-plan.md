@@ -1,0 +1,213 @@
+# Plan: calibrate the planned procedure, and compare the models on equal terms
+
+Written December 24, 2026, before any run below. Every earlier result of the paper was known, so the readings are fixed in advance but are not blind. Later changes go at the end with a date and a reason.
+
+## Why
+
+The planned criterion (BIC) chose eight groups, and eight groups failed both tests across survey years (ARI 0.47 and 0.48). The paper never asked how often that happens when eight classes exist, because every simulated survey was sorted into four groups. It also gave linked diagnoses to the class models and not to the scale models, and its generating models are fitted separately in four cells of 1,885 to 2,690 children, which can turn sampling noise into differences between ages and years.
+
+## 1. Are the classes and scales the same across ages and years?
+
+The four cells are age 6 to 11 or 12 to 17 by 2016 to 2021 or 2022 to 2024. Models: ordinary classes with four, six and eight groups; four linked groups (block B); three and four scales with a normal spread.
+
+- *Shared*: one model for all children.
+- *Shared items*: item parameters shared; group sizes, or the mean and spread of each scale, free in each cell.
+- *Partly shared*: each cell's parameters are pulled toward the model of all children. For classes, each class of the all-children model adds `a` pseudo-children to every cell, with that model's rates and block patterns, and group sizes get `a` pseudo-children per group in the all-children proportions. For scales, a penalty of `lam`/2 times the squared distance of every slope and intercept from the all-children fit. `a` in 10, 30, 100, 300, 1000; `lam` in 0.3, 1, 3, 10, 30.
+- *Separate*: one model per cell, started from the all-children model so that labels stay aligned.
+
+Each is scored by log-likelihood in five-fold cross-validation (folds within cells, the same for every model), which also picks `a` and `lam`.
+
+## 2. The planned procedure
+
+Surveys come from the partly shared models at the chosen `a` or `lam`: 200 each from eight groups and three scales, 50 each from four groups, six groups, linked groups and the smooth bell. Year tests at eight groups on all of them, with 10 starts; the real children go through the same code. On the first 50 of each: K from 1 to 12 by BIC (10 starts), then the four tests at that K and at the generating K. Linked surveys are tested with linked groups at four.
+
+Reading: for each generating model, the share of surveys in which both year scores at eight groups are at or below the real ones. The ratio of that share under three scales to that under eight groups, with a 95% interval (log ratio, 0.5 added to each count). If the interval excludes 1, the failure counts against that eight-class model, and the paper says so and does not extend it to types in general. If it includes 1, the paper says that the failure does not separate them.
+
+## 3. Are the linked groups a stable fit?
+
+Real children, four linked groups: 100 random starts, all run to convergence. Agreement (ARI) of the best solution with every other solution within 10 BIC units, or with the best ten distinct ones if there are fewer. Mean bootstrap Jaccard of each group over 50 resamples, each refitted from 20 starts of which the best five run to convergence, and which groups return in the four tests. The same for 30 surveys from linked groups and 30 from three scales (partly shared), with 20 starts and 20 resamples each if 100 take too long, in which case the real children are also run with those settings.
+
+Reading: if surveys from linked groups are as unstable as the real children (their range covers the real value), the low replication says nothing either way and leaves the abstract. If they are stable and the real children are not, it counts against the linked model.
+
+## 4. Scales with linked diagnoses
+
+Three and four scales with the same 28 link terms among the same eight diagnoses. BIC, held-out log-likelihood on 2022 to 2024 and on 2025, and the cross-validation of part 1.
+
+Reading: if linked scales lead linked groups by more than two standard errors on both held-out sets, the paper no longer calls the question evenly open.
+
+## 5. Three ways to fit the generating models
+
+The four tests at four groups on 100 surveys from each of four, six, eight and linked groups, three scales and the smooth bell, with generating models that are shared, partly shared and separate (separate: the paper's runs). Ratio of pass counts, class model over scale model, with intervals, by design. The groups 10% closer were tuned to match bunching, so their ratios are given apart.
+
+Reading: if the lower end of the interval for four groups as fitted over every scale model is above 3 under any design, the title and main claim are narrowed.
+
+## 6. Children without autism
+
+Children aged 6 to 17 with current ADHD or developmental delay and all 18 flags, 2016 to 2024: those with current autism against those never told they have autism. Matched one to one without replacement, exactly on age in years, sex, survey era and number of the 18 conditions (seed 0). Four ordinary groups are fitted to each side. The model of the autistic children labels the other children and is compared with their own fit by ARI, at the paper's mark of 0.65, and the reverse. The yardstick is the same comparison between two random halves of the matched autistic children. Also reported: K by BIC on each side.
+
+Reading: at 0.65 or above in both directions, the paper says that the same groups appear in children without autism. Below it in both, that they differ. Otherwise mixed.
+
+## 7. Also
+
+Age by group. The simulated-survey check of Table S5 on the surveys used. Tables and text follow.
+
+The work ends when these parts are reported, whatever they show.
+
+## Log
+
+### 2026-12-24, during the runs
+
+- Part 1 result: for all eight models the partly shared fit predicts left-out children best, better than separate and shared parameters (gains over shared of 552 to 648 log-likelihood units for the models finished so far). The chosen pull is 100 pseudo-children for classes and 10 or 3 for scales.
+- Part 3, changed for computing time after the real children were run with 100 starts, and with 20 starts and 20 resamples, and before any simulated survey was run: 10 starts, 10 resamples and 10 starts per refit (best three run to convergence), for the real children and for 30 surveys from each model.
+
+### 2026-12-24 (evening, America/Denver), after parts 1, 2, 4, 5 and most of 3
+
+- Result of part 2: with K chosen by BIC, all four tests passed in 50 of 50 surveys from four groups, 50 of 50 from six and 30 of 50 from eight, against 4 of 50 from three scales, 1 of 50 from the smooth bell and 8 of 50 from linked groups. Both year scores at eight groups were as low as the real ones in 0 of 200 surveys from eight groups and 14 of 200 from three scales (ratio 29, 95% interval 1.7 to 483). By the rule above, the failure counts against that eight-class model.
+- Added: the year tests at eight groups on 50 surveys each from eight groups and three scales under shared and under separate generating models, to see whether this result depends on the design.
+- Result of the added check: year tests at eight groups under the other two designs. Shared: both passed in 36 of 50 surveys from eight groups and 0 of 50 from three scales; both as low as the real scores in 0 and 4. Separate: passed in 0 and 2 of 50; as low in 0 and 3. So eight classes that are allowed to differ freely between ages and years fail the year tests too, and the reading of part 2 holds for classes that are the same or change moderately. Separate parameters predicted left-out children worse than partly shared ones (part 1).
+- Result of part 3: the least stable linked group had mean Jaccard 0.53 in the real children, 0.81 to 0.87 in 30 surveys from linked groups, and 0.33 to 0.78 in 30 from three scales. By the rule above this counts against the linked model.
+- Result of part 4: three linked scales lead the linked groups by 58 (SE 16) on 2022 to 2024 and 11 (SE 8) on 2025; four linked scales by 50 (18) and 16 (9). The rule asked for more than two standard errors on both sets, so it is not met.
+
+### 2026-12-24 (night, America/Denver), after the listed runs and a reading by five fresh referees
+
+The plan said the work ends with the listed runs. These are added because the referees found gaps in how the runs were read, not because of what a result showed.
+
+- Corrected: part 2 fixed a reading for how low the scores at eight groups are and none for the choice of eight itself. The real result has both parts, so both are reported for every generating model: how often BIC chooses eight, how often it does so and the groups then fail, and how low the scores are.
+- Corrected: one table counted the real children among the 50 surveys from eight groups.
+- Added: the planned procedure (50 surveys) and the four tests at four groups (100 surveys) for two more generating models that fit the real children as well as four scales: the hybrid (four scales whose spread is two normal clusters; the spread fitted once, item parameters partly shared with the pull chosen for four scales) and three scales with eight linked diagnoses.
+- Added to part 6: the agreement between random halves of the matched children without autism, and between the groups fitted to each side and the paper's four groups on the same children.
+
+### 2026-12-25 (UTC), results of the added runs
+
+- Four tests at four groups, passes of 100 (partly shared, shared, separate): hybrid 58, 73, 63; three linked scales 55, 83, not run.
+- Planned procedure, of 50 surveys. Hybrid: BIC chose seven groups in 28, eight in 21 and nine in 1; no survey passed all four tests, and eight groups were chosen and then failed in 21. Three linked scales: six in 1, seven in 44, eight in 5; none passed; eight chosen and failed in 5.
+- Eight chosen and then failed, for the models run before: four classes 0, six 0, eight 19, linked classes 2, three scales 3, four scales 8.
+- Both year scores at eight groups as low as the real ones: hybrid 5 of 50, three linked scales 2 of 50. Both parts of the real result in one survey: hybrid 4 of 50, three linked scales 1 of 50, no survey from the other six models.
+- Reading: by the rule fixed in part 2 the scores count against the eight-class model. The choice of eight does not favor plain scales. The hybrid comes closest, was added after the first results, and is reported as exploratory.
+- Part 6, by its rule: agreement of 0.50 and 0.35 is below 0.65 both ways, so the groups differ. Random halves without autism agreed at 0.68 to 0.94. The paper's four groups agreed with those refitted to the matched autistic children at 0.42, so the comparison describes the refitted groups, and the paper reports it as sensitivity to which children are included.
+- After a recheck by two of the referees (minor revision from both), the hybrid was cut back in the abstract and Discussion: 4 of 50 against 1 of 50 from linked scales is within simulation error, and the hybrid also misses the real children's bunching and eight-class BIC gap. No model reproduces the real children in full.
+
+### 2026-12-24 (late evening, America/Denver), after five more fresh readers and before the runs below
+
+All five recommended major revision; none called the main finding unsupported. Three points need runs.
+
+- **The path actually taken.** The children's four groups came from the stability rule followed by the four tests. That path was calibrated only with separate models. It is now run on 50 partly shared surveys from each of the eight generating models, on the surveys whose four groups pass the four tests (known from part 5), so the count is of surveys where the rule gives four and the four pass. Reading: the counts are reported beside the two other procedures in Table 1 and in the abstract, whichever way they fall. If four ordinary classes give this result more than three times as often as every scale model, with the lower end of the interval above 1, the paper says that the path taken is some evidence for four classes over scales. If any other class model gives it as rarely as the scale models, the paper says that too.
+- **Does the value of a BIC-chosen pass depend on the design?** The planned procedure on 50 shared and 50 separate surveys from four, six, eight and linked classes and from three and four scales. Reading: the claim that a pass would have been stronger evidence is kept only for designs in which eight ordinary classes pass at least three times as often as both scale models, and the abstract and Conclusion name that limit.
+- **BIC gaps under the main design.** Three scales (no slope at the bound) fitted to 20 partly shared surveys from each model, against the four-group and eight-group fits already made on them. Reading: as before, whether the real gaps lie inside each model's range.
+
+Without new runs: the real result at eight groups is no longer counted as eight chosen and both scores at or below the real ones, which is a small region that any model rarely hits. Instead, for each model: how often the groups BIC chose fail; and, for the two year scores at eight groups, the share of surveys at least as far from the model's average as the real children (Mahalanobis distance, as in Supplementary Table S17), read as unusual below 5%.
+
+### 2026-12-25 (UTC), results of the three added runs
+
+- The path taken (the rule gives four and the four pass), of 50 partly shared surveys: four classes 50, six 0, eight 14, linked classes 1, three scales 15, four scales 16, three linked scales 14, hybrid 19. Four classes against the highest scale model: ratio 3.1. By the rule fixed above, the path is some evidence for four ordinary classes over scales; six and linked classes give it more rarely than scales do, so it is no evidence for classes in general. BIC chose four in all 50 surveys from four classes under every design, and eight in the real children.
+- Planned procedure, passes of 50 (partly shared, shared, separate): four classes 50, 50, 50; six 50, 50, 26; eight 30, 36, 3; linked 8, 14, 6; three scales 4, 9, 4; four scales 1, 5, 0. Eight classes pass at least three times as often as both scale models under partly shared and shared models and not under separate ones, so the paper limits the claim to classes that change little between ages and years.
+- BIC gaps on partly shared surveys, minus three scales. Real: +1,335 (four classes) and +563 (eight). No ordinary class model reached either. Every scale model covered the first and lay above the second (lowest +640). Linked classes covered both (+1,064 to +1,374; +381 to +583).
+- Real year scores at eight groups, share of surveys at least as far out: three scales 63%, four scales 64%, linked scales 44%, hybrid 76%, linked classes 34%, four classes 12%, six 0%, eight 0% (separate models 6%). The earlier reading, that the real failure was typical of no model, came from requiring eight chosen and scores at or below the real ones, and is withdrawn.
+
+### 2026-12-25 (UTC), before one more small run
+
+A reader noted that the failure of the planned second method was never calibrated. Average linkage on Jaccard distances and k-means (scikit-learn, 200 starts), each at four clusters, are compared with the four latent class groups on the first 20 partly shared surveys from four classes, eight classes, three scales and the hybrid, and on the real children. Reading: if either method also stays below 0.65 in surveys that contain four ordinary classes, its failure is not evidence about the children, and the paper says so and takes it out of the abstract and Discussion.
+
+Result: average linkage scored between -0.02 and 0.01 against the four groups in all 80 surveys, with 93 to 96% of children in one cluster, also when four ordinary classes were present. k-means scored 0.53 to 0.71 in surveys from four classes (1 of 20 at 0.65 or above), 0.47 to 0.66 in the others and 0.58 in the real children with these settings. By the rule above, neither failure is evidence about the children; both left the abstract and Discussion.
+
+### 2026-12-25 (UTC), the last checks, before they are run
+
+Asked for by the same five readings, on models and surveys that already exist.
+
+- **Best fits (Table 2).** Ten random starts for every scale and hybrid model, the best reported. Reading: the table takes the best fit of each model, whatever it does to the differences; if the order of scales and ordinary classes changes, the paper says so.
+- **Bunching under the main design.** The two-scale score on 50 partly shared surveys from each of the eight models. Reading: a model matches when at least one survey in ten scores above the real children and one in ten below, the rule used before.
+- **Realism.** The simple counts of Supplementary Table S34 for all eight models, 20 surveys each.
+- **Refitting.** The four replication scores with children resampled and every model refitted, 200 times. Resampling lowers agreement, so the interval is a cautious one. Reading: where its lower end falls below 0.65, the paper says that the pass was not secure.
+- **Race, ethnicity and insurance.** Shares of the four groups by race and ethnicity from a survey-weighted multinomial regression adjusted for age, sex and year, and again with insurance and income; and the fit of two to eight classes and two and three scales within White, Hispanic and Black children and within public and private insurance. Reading: descriptive; if ordinary classes fit better than scales in any stratum, the paper says so.
+- **Other pass marks.** Pass counts at marks from 0.60 to 0.80, from the scores already saved (seen before this entry was written: at 0.75, four classes pass 88 times in 100 and scales 9 to 20).
+
+### 2026-12-25 (UTC), the last checks, results
+
+- **Bunching.** Real children 94. Surveys at or above it, of 50: four classes 50, six 18, eight 42, linked classes 8, three scales 0, four scales 0, linked scales 0, hybrid 1. By the rule fixed above, six, eight and linked classes match and no scale model or hybrid does. This counts against scales, and the paper says so in the abstract, Results and Discussion. Table 3 of the paper, which sets four features side by side with a 5% cutoff, was added after these results were seen.
+- **Realism.** All eight models come close on the simple counts; misses are marked in the supplement.
+- **Refitting.** 95% intervals: Years 0.42 to 0.84, 2025 0.53 to 0.85, ages 6 to 11 0.56 to 0.89, ages 12 to 17 0.59 to 0.89. All four lower ends are below 0.65, so the paper says that the pass was not secure.
+- **Race, ethnicity and insurance.** Scales had a lower BIC than every number of ordinary classes in each of the five strata.
+- **Best fits.** Ten starts for each scale and hybrid model; `reports/tables/final_fits.csv` has every start. Table 2 takes the best. The order of scales and ordinary classes did not change.
+
+### 2026-12-25 (UTC), checks after a new reading by five referees
+
+Five new readings of the revised paper recommended major revision. They accepted the claim about four groups and asked where the real scores lie at four groups, for a scale model that bunches as the children do, and for more simulated surveys. What was already seen before this entry: the real scores against the saved surveys at four groups (partly shared: no survey from four classes is as far out as the real children; 67 to 95% of surveys from scales and the hybrid are, and 84% from linked classes; with separate models 3 of 100 from four classes).
+
+Before they are run:
+
+- **Two matched generating models, partly shared.** *Uneven scales*: three scales whose spread in each cell is the children's own free-shape spread, smoothed, with the smoothing width that brings the median bunching score of ten surveys closest to the real 94 (widths 0.2 to 0.9). *Closer classes*: four classes whose rates are pulled toward the overall rates until the bunching score matches in the same way (0.95 to 0.60 of the fitted distance). Each goes through the four tests at four groups (100 surveys), the stability rule (50), BIC and the tests at eight groups (50). Reading: they join the main tables as they come. If uneven scales pass the four tests in fewer than 25 of 100 surveys, the paper says that the headline pass rate depends on scales being smooth. If closer classes give the real scores at four groups, choose eight by BIC in at least 5 of 50 surveys and give the real scores at eight groups, the paper says that four classes are not ruled out.
+- **BIC gaps** on 50 surveys per model instead of 20.
+- **What BIC chooses** in the real children by survey era, age band and in 2025, and in 100 resamples. Descriptive.
+- **Held-out fit with partly shared models, per child**: differences between models with standard errors. Reading: a lead counts as clear at two standard errors.
+- **Joint pass when models are refitted**: ten resamples of each of 20 surveys from four classes and from three scales, next to the real 22%. Reading: the real rate is read against these two.
+- **The four tests within strata**: agreement of four groups fitted to White, Hispanic, Black, publicly and privately insured children alone with the groups fitted to everyone. Descriptive.
+- **Scale models in other software**: two and three scales in the R package mirt, same quadrature. Reading: log-likelihoods should agree to within 2 units; otherwise find out why before going on.
+
+First result of these: when 20 simulated surveys are each resampled and refitted ten times, all four tests pass together in 98% of refits from four classes and 26% from three scales, against 22% in the real children. After seeing this, the same run was extended to the other generating models (written down before those were run), with no further reading than the place of the real 22% among them.
+
+**Scale models in mirt.** Two scales agree (log-likelihood -52,402.5 in mirt, -52,403.2 here). Three scales: mirt -52,234.0 to -52,235.8 from six starts, here -52,226.1 to -52,233.8 from ten. Our best fit was better only on the coarse grid it was fitted on: integrated finely, it has -52,234.9, and an ordinary fit -52,233.9. So taking the best of ten starts had picked integration error. Every scale and hybrid model in Table 2 is therefore integrated finely (65,536 quasi-random points), and the table reports those values.
+
+The four-scale fits lose about 30 log-likelihood units when integrated finely, because seven points per scale are too few for a slope of 10; four scales still have a lower BIC than three. Held-out scores of scale models are recomputed with the fine integration for the same reason. Two hybrids and four linked scales are dropped from Table 2, which keeps the generating models and two scales.
+
+Results, 2026-12-25:
+
+- **Uneven scales** (width 0.2; bunching median 77, 5 of 50 at or above the real 94): 45 of 100 pass at four groups, above the 25 fixed above, so the headline does not depend on scales being smooth. 96 of 100 are at least as far out as the children at four groups; 16% of refits pass all four; BIC chooses eight in 17 of 50 and the chosen groups pass in 1; 9 of 50 complete the stability path. BIC gap of eight classes over three scales 791 to 962 against the real 563.
+- **Closer classes** (85% of the fitted distance; bunching median 88): 79 of 100 pass at four groups, none is as far out as the children, 30% of refits pass, 37 of 50 complete the stability path, and BIC chooses four in all 50. By the reading above, four classes stay ruled out: the scores at four groups and BIC's choice both miss.
+- **Refitting**: all four tests pass together in 99% of refits from four classes, 70% six, 44% eight, 18% linked, 26% three scales, 24% four, 21% linked scales, 34% hybrid; children 22%.
+- **BIC's choice**: eight in 73 of 100 resamples, seven in 15, nine in 12; four to seven within single eras or age bands.
+- **Held-out fit, partly shared**: against three scales, eight classes -46 (SE 32, not clear), linked classes +112 (29), four scales +87 (22), linked scales +132 (26).
+- **Strata**: White 0.90, Hispanic 0.72, Black 0.56, private 0.87, public 0.85.
+
+### 2026-12-25 (UTC), after a further reading by five referees
+
+All five again recommended major revision and again called nothing fatal. From scores already saved: on the two tests with different children alone, only four well-separated classes are untypical (1 of 100); closer classes (61), six (50) and eight (45) are as typical as scales (75 to 84). The rejection of closer and six classes at four groups rests on the two age-band tests. Surveys from linked or eight classes are often typical of scales and the reverse. The paper's claim is narrowed to this: replication rules out four well-separated classes and cannot tell scales from the other models.
+
+Before they are run: the four tests with the four overlapping developmental items merged (real children, and 100 surveys from four classes, closer classes, three scales and uneven scales), read as the main comparison is; and four groups fitted to 100 random samples of White children as small as the sample of Black children, read as the agreement that sample size alone would give.
+
+Results (the entry above was written before the runs and committed after them). Small samples: the groups of 612 White children agree with those of all children at 0.65 on average (95% of samples 0.41 to 0.84), so the 0.56 in Black children is within what sample size gives. Merged items: the children score 0.77, 0.42, 0.86 and 0.92, so four groups fail the 2025 test. Of 100 surveys, those as far out as the children on all four tests are 72 from four classes, 21 from closer classes, 8 from three scales and 2 from uneven scales. Read as the main comparison is, this turns the main result around: with these four diagnoses merged, the children look like four classes and not like uneven scales. The statement that replication rules out four well-separated classes holds only for the 18 separate items, and the paper says so in the abstract, Results, Discussion and Conclusion.
+
+### 2026-12-25, after a comparison with published papers
+
+Six referees compared the paper with six published ones. All asked for a simpler paper, and four asked that the merged-item test be run on every generating model, since the main comparison turns around there. Before that run: the four tests at four groups with the four overlapping developmental items merged, on 100 surveys from each of the six models not yet tried (six, eight and linked classes, four scales, linked scales, hybrid). Read as before: a model under 5 of 100 surveys as far out as the children on all four tests is untypical. If linked classes or any scale model is typical, the merged test does not separate classes from scales either; if only models with classes are typical, it favors classes and the paper says so in the title's terms.
+
+Result. As far out as the children on all four merged tests: four classes 72, closer 21, six 69, eight 34, linked 75, three scales 8, four scales 78, linked scales 5, uneven scales 2, hybrid 43 (of 100). Four scales are typical, so by the reading above the merged test does not separate classes from scales either. This corrects the entry before it, which had tried only two scale models and read the result as turning toward classes. The paper is rewritten around one comparison with five models; the other five move to the supplement.
+
+Two more referees compared this version with the same published papers. Both found the title too general, since the planned procedure would have discriminated, and noted that the abstract left out that eight ordinary classes also fit the scores. The title, abstract and conclusion now carry both. Not done: the planned procedure (BIC, then the tests) with the four diagnoses merged.
+
+### 2026-12-26 (UTC), clarity revision
+
+Three readers were asked only how clear the paper is, twice, with the same instructions. The text, tables and figures were rewritten for their stumbles; no result changed. `--part same` (share of children who keep their group in each test) was added on December 25 for one of them.
+
+Before it is run: two readers asked why surveys built with four linked subtypes pass so seldom. In 20 surveys each from four ordinary and from four linked classes (partly shared), four ordinary groups are fitted and compared with the classes that were built in (adjusted Rand index). Reading: if the median for linked classes is below 0.65, the paper says that the sorting method often does not find such subtypes, because it assumes unrelated diagnoses within a group. If it is at or above, the paper reports the low pass rate without an explanation.
+
+Result. The median agreement between four ordinary groups and the classes built in was 0.64 for four ordinary classes (0.63 to 0.66) and 0.22 for four linked classes (0.19 to 0.27), so by the reading above the paper gives this as the reason. The clarity revision then went through four more rounds of readers. It moved one result out of the limitations into the main table (the second rule followed by the tests: 100, 28, 2, 30 and 32% for the five main models), because readers said that it is closest to what was done. No other result changed.
+
+Also on 2026-12-26 (UTC): the reanalysis of Lew and Xian (2019), until now only in the supplement, gets one paragraph in the Discussion. No new analysis.
+
+Also on 2026-12-26 (UTC): the text was put into a journal register (fewer first-person sentences, methods mostly passive, interpretations hedged), and "came back" became "replicated". The two further models without subtypes moved from a caption into the main table. No new analysis and no changed result.
+
+### 2026-12-26 (UTC), figures and tables
+
+The figures and tables were redrawn, and four were added: an illustration with made-up data, the pass rates as a chart, a table of the children, and a table of the four tests with the real survey's scores. All but one use results already saved.
+
+Before it is run: the paper says that surveys without subtypes give four groups that replicate, but not whether these are the same four groups. In the 100 surveys each from three and from four scales (partly shared) that the four tests used, four ordinary groups are fitted and matched to the real four by their diagnosis rates. Reading: if in every group the median rate of each of the eight developmental and mental health diagnoses is within 10 percentage points of the real one, under both models, the paper says that surveys without subtypes give the same four groups. If not, it names the exceptions. The models were built from the real children, so some likeness is expected; the point is that no subtypes were built in.
+
+Result. In 63 of the 64 comparisons the median was within 10 points; the exception, by the reading above, is speech or language disorder in the group with both kinds of diagnoses under four scales (69% against 58%). A reader of the figures then asked how often the real rates lie outside the middle 90 of the 100 surveys: in 18 of the 64 (7 of them ADHD), where about 6 would be expected if the models were right. The paper reports both and says that the groups are alike, not the same. The main table of the last entry is now a chart of the pass rates and a table of the fits. That table also shows, and the text now says, that linked classes predict children left out at random better than three scales do.
+
+### 2026-12-26 (UTC), title and references
+
+The title was shortened, since the journal asks for short ones. It keeps "may", because two earlier readers found an unhedged title too general. Studies that checked parents' reports of diagnoses against records or examinations are now cited in the limitations, with what they do not cover. No new analysis.
+
+### 2026-12-26, journal format
+
+The paper is now formatted for JCPP Advances, whose recent papers ask whether autism is a category or a dimension. The abstract has headings, the lay summary became key points, the AI statement moved under the conclusion, and the text was shortened by about 270 words so that it fits the limit with the abstract. The version for Autism Research is commit 86b4c90. No new analysis and no changed result.
+
+### 2026-12-26 (UTC), more surveys for two analyses
+
+Six more readers compared the paper with six papers from JCPP Advances. Three asked for more than 50 surveys in the two analyses that choose the number of groups, and one noted that a researcher whose rule chose three or five groups that replicated would have reported them too, so that counting only four understates how often surveys without subtypes would be read as having them.
+
+Before it is run (`scripts/45_more_surveys.py`): surveys 51 to 100 from each generating model (partly shared) go through the second rule and through the planned analysis, with the settings used for the first 50, and the percentages in the paper are then given for all 100, whatever they are. The rule is run to its end here, so on these 50 surveys the four tests are also run at whatever number it chooses. Readings: (1) the paper keeps "rarely passed the planned analysis" only if no model without subtypes passes in more than 10 of 100; (2) if surveys without subtypes pass more often with any number than with four, the paper says so beside the same figure for surveys with subtypes; if not, the Results say that the count of four makes no difference. The other three generating models, reported only in the supplement, are run last and stay at 50 if time runs out.
+
+Result. Of 100 surveys, the second rule chose four groups and they passed in 23, 39, 33 and 14 without subtypes (three, four, linked and uneven scales) and in 100, 24 and 3 with subtypes (four, eight and linked classes). The planned analysis was passed by 8, 6, 4 and 3 without subtypes, so by reading 1 "rarely passed" stays, and by 100, 61 and 19 with them. With any number of groups (surveys 51 to 100), 48, 70, 74 and 28% passed without subtypes and 100, 62 and 46% with them, so by reading 2 the paper says so, in the abstract, the Results, the Discussion and Figure 4. The other three models stay at 50.
+
+Also changed after the same readers, without new analysis: the clinical key point, which no result supported, is replaced; the abstract gives the share of random samples that passed and the pass rates of surveys with subtypes; the combined model (hybrid) is in Table 4; and "the model that best described the diagnoses had no subtypes" is corrected to "the models that best described the diagnoses all included differences of degree", because the hybrid is only 6 BIC units behind the best model, within the error of its fits.

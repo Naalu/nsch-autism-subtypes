@@ -41,8 +41,8 @@ from nsch_subtypes.matched_kinds import BELL_SWEEP, CHECKS, PASS_MARK, STRICT_MA
 TABLES = REPO / "reports" / "tables"
 OUT = REPO / "reports" / "figures" / "results"
 CHECK_TITLES = {
-    "held-out years": "Groups from 2016-21 against groups from 2022-24",
-    "2025 forward test": "Frozen groups against a fresh fit on 2025",
+    "held-out years": "Years: 2016-21 groups against 2022-24 groups",
+    "2025 forward test": "2025: earlier groups against a 2025 fit",
     "age 6-11 refit": "Ages 6-11 refit against all children",
     "age 12-17 refit": "Ages 12-17 refit against all children",
 }
@@ -65,14 +65,14 @@ STYLE = {
 }
 SHORT = {
     "four_groups": "Four groups as fitted",
-    "sep_0_9": "Four groups, 10% closer (tuned)",
+    "sep_0_9": "Four groups, 10% closer (matched)",
     "eight_groups": "Eight groups",
     "six_groups": "Six groups",
-    "three_scales": "No groups: three scales",
-    "gap_1_4": "No groups: two bells, 40% apart (tuned)",
-    "two_bells": "No groups: two bells",
-    "smooth_bell": "No groups: smooth bell",
-    "blurred_copy": "No groups: blurred copy",
+    "three_scales": "Scales: three scales",
+    "two_bells": "Hybrid: two bells",
+    "smooth_bell": "Scales: smooth bell",
+    "blurred_copy": "Scales: blurred copy",
+    "gap_1_4": "Hybrid: two bells, 40% further apart (matched)",
 }
 SHOWN = list(SHORT)  # the kinds drawn in the by-kind figures, in this order
 
@@ -171,8 +171,8 @@ FIT_ROWS = [  # generating model of step 26, label, marker style key (for shape 
     ("groups", "Four groups as fitted", "four_groups"),
     ("tuned", "Four groups, 10% closer", "sep_0_9"),
     ("eight", "Eight groups as fitted", "eight_groups"),
-    ("twobells", "No groups: two bells", "two_bells"),
-    ("bell", "No groups: smooth bell", "smooth_bell"),
+    ("twobells", "Hybrid: two bells", "two_bells"),
+    ("bell", "Scales: smooth bell", "smooth_bell"),
 ]
 
 
@@ -296,7 +296,9 @@ def separation(real: dict, rows: list[Summary], bells: list[Summary]) -> None:
         xs = [s.bunching2["median"] for s in bell_path]
         ys = [100 * s.passing / s.surveys for s in bell_path]
         ax.plot(xs, ys, color=SCALES_INK, linewidth=1.2, linestyle="--", zorder=2)
-        ax.scatter(xs[1:], ys[1:], s=30, marker="P", facecolors="white", edgecolors=SCALES_INK, linewidths=1.1, zorder=3)
+        ax.scatter(xs[1:], ys[1:], s=9, marker="o", color=SCALES_INK, zorder=3)  # sweep settings; the matched one is drawn larger
+        tuned = [i for i, s in enumerate(bell_path) if s.kind.gap == 1.4]
+        ax.scatter([xs[i] for i in tuned], [ys[i] for i in tuned], s=46, marker="P", facecolors="white", edgecolors=SCALES_INK, linewidths=1.1, zorder=4)
         for s, x, y in zip(bell_path[1:], xs[1:], ys[1:], strict=True):
             if s.kind.gap in (1.4, 2.0):  # label the tuned setting and the far end; the dashed line carries the rest
                 ax.annotate(f"two bells \u00d7{s.kind.gap:g}", (x, y), xytext=(6, 5), textcoords="offset points", fontsize=7.5, color=SCALES_INK)
@@ -304,23 +306,21 @@ def separation(real: dict, rows: list[Summary], bells: list[Summary]) -> None:
         if s.kind.separation is not None or s.bunching2 is None or not s.surveys or s.kind.key == "gap_1_4":
             continue
         xm, y = place(ax, s)
-        name = SHORT[s.kind.key].replace("No groups: ", "")
+        name = SHORT[s.kind.key].replace("Scales: ", "").replace("Hybrid: ", "")
         name = name[0].upper() + name[1:]
         if s.kind.key == "eight_groups":  # label goes right of the real children's line, with a leader
             ax.annotate(
                 name,
                 (xm, y),
-                xytext=(32, -14),
+                xytext=(34, -42),
                 textcoords="offset points",
                 fontsize=8,
                 color=color(s),
                 arrowprops={"arrowstyle": "-", "color": color(s), "linewidth": 0.6},
             )
         else:
-            offset = (4, 12) if s.kind.key == "two_bells" else (7, -10)  # two bells sits at the start of its dashed path
-            ax.annotate(
-                name, (xm, y), xytext=offset, textcoords="offset points", fontsize=8, color=color(s), ha="center" if s.kind.key == "two_bells" else "left"
-            )
+            offset, side = {"two_bells": ((4, 12), "center"), "six_groups": ((-7, -10), "right")}.get(s.kind.key, ((7, -10), "left"))
+            ax.annotate(name, (xm, y), xytext=offset, textcoords="offset points", fontsize=8, color=color(s), ha=side)
     ax.axvline(real["bunching2"], color=INK, linewidth=2, zorder=0)
     ax.text(real["bunching2"] + 3, 2, f"Real children {real['bunching2']:.0f}", fontsize=8.5, color=INK, va="bottom")
     ax.set_xlim(0, 215)
@@ -379,9 +379,21 @@ def missed_care_within() -> None:
             capsize=0,
             label=name,
         )
+        for xi, n in zip(x, rows["n"], strict=True):
+            ax.text(
+                bands.index(rows.index[list(x).index(xi)]),
+                -2.2 - 2.1 * g,
+                f"n = {int(n):,}",
+                ha="center",
+                va="center",
+                fontsize=7.5,
+                color=GROUP_COLORS[g] if g else "#5d6270",
+            )
     ax.set_xticks(range(len(bands)), [f"{b} diagnoses" for b in bands], fontsize=8.5)
     ax.set_ylabel("Went without needed care (%, weighted)")
-    ax.set_ylim(0, 36)
+    ax.set_ylim(-10, 36)
+    ax.set_yticks(range(0, 36, 5))
+    ax.axhline(0, color="#b8bcc6", linewidth=0.8)
     ax.legend(fontsize=8, frameon=False, loc="upper left")
     ax.spines[["top", "right"]].set_visible(False)
     fig.tight_layout()

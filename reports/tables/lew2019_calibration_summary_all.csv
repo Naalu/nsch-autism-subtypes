@@ -1,0 +1,6 @@
+quantity,real children,surveys with classes: low,surveys with classes: high,surveys from scales: low,surveys from scales: high,surveys,real value falls
+lowest-BIC number of classes,6.0,5.0,5.0,5.0,6.0,50,as in surveys from scales
+"BIC drop, 3 to 4 classes",296.993,219.329,393.946,172.195,345.636,50,not distinguished (inside both ranges)
+"BIC drop, 4 to 5 classes",164.225,135.764,295.574,102.575,211.161,50,not distinguished (inside both ranges)
+split-half replication,0.979,0.93,0.998,0.606,0.986,50,not distinguished (inside both ranges)
+"BIC, classes minus scales",134.228,-257.92,-76.057,298.878,439.877,50,not distinguished (outside both ranges)

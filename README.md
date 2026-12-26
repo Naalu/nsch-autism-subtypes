@@ -43,7 +43,7 @@ src/nsch_subtypes/            the package
   describe.py                 survey-weighted national shares with confidence intervals
   synthetic.py, plots.py      made-up data for tests; shared figure styling
 scripts/
-  01_select.py ... 27_four_scale_refits.py   one pipeline step each (tables below)
+  01_select.py ... 29_dropped_children.py   one pipeline step each (tables below)
   sweep_k.sh                  runs steps 4 to 17 at several K
   make_results_figures.py     draws reports/figures/results/ and writes reports/tables/
   make_paper_figures.py, make_paper_tables.py      the papers' figures, tables and numbers (paper/generated/)
@@ -122,7 +122,7 @@ The survey can also be read through the [nsch](https://github.com/NAU-ASD3/nsch-
 | 16 Outcomes | `16_outcomes.py` | Step 7's test on three held-out outcomes (severity, missed care, emergency visits), scored on 2025 too; whether the links with group changed in the pandemic years; the groups refit without 2020 and 2021 | |
 | 17 Mixture | `17_factor_mixture.py` | Factor mixture models: 1 to 4 groups placed on the two scales, with shared or separate spreads; held-out years; the same models on simulated data with no groups and with nothing but groups | |
 
-Steps 18 to 27 were added after the first full run. Each is run directly (`uv run python scripts/21_mixture_spread.py --help` shows the options) and writes to `results/` or `results_k4/`.
+Steps 18 to 29 were added after the first full run. Each is run directly (`uv run python scripts/21_mixture_spread.py --help` shows the options) and writes to `results/` or `results_k4/`.
 
 | Step | Script | What it does |
 |---|---|---|
@@ -136,10 +136,28 @@ Steps 18 to 27 were added after the first full run. Each is run directly (`uv ru
 | 25 | `25_tuned_fit.py` | The fit of the four groups after pulling them toward each other |
 | 26 | `26_fit_calibration.py` | The BIC comparison rerun on simulated surveys with groups and without, to see what it prefers when the answer is known |
 | 27 | `27_four_scale_refits.py` | The four-scale model refit from other starts, on a finer grid and with a looser slope limit, to see how far its BIC moves |
+| 28 | `28_cell_fit_gaps.py` | Four and eight groups against three and four scales, fitted within each age band and survey era, to see whether pooling ages drives the fit comparison |
+| 29 | `29_dropped_children.py` | The children dropped for a blank answer against those kept, on age, sex, era, severity rating and the answers they did give |
+
+### Published class analyses under the same calibration (steps 30 to 36)
+
+These steps put latent class analyses that others have published from this survey through the paper's calibration. What is run, the tolerances for reproducing a paper and the wording of the outcome were fixed in [`docs/reanalysis-plan.md`](docs/reanalysis-plan.md) before any of the papers' data were opened; every later change is logged there with its date. Each step is run directly and needs the survey file for its year (`uv run python scripts/01_select.py --years 2016 --download`).
+
+| Step | Script | What it does |
+|---|---|---|
+| 30 | `30_reproduce_he2026.py` | Reproduction test for He et al. 2026 (2023 file, nine diagnoses, four classes) |
+| 31 | `31_diagnose_he2026.py` | Three logged checks on why step 30 missed: counts, fit statistics, random starts |
+| 32 | `32_reproduce_lew2019.py` | Reproduction test for Lew and Xian 2019 (2016 file, nine adversity items, four classes) |
+| 33 | `33_reproduce_krishnan2025.py` | Reproduction test for Krishnan and Orsmond 2025; needs 2021 and 2022 files copied before one item was removed from the public files |
+| 34 | `34_lew2019_scales.py` | Class and scale models on Lew and Xian's children, with every model's BIC |
+| 35 | `35_lew2019_calibration.py` | 100 simulated surveys from the classes and 100 from scales: the paper's BIC table, split-half replication and the fit gap on each |
+| 36 | `36_lew2019_label_vs_count.py` | Class label against a count of adversities, by cross-validated log loss |
+
+`scripts/make_reanalysis_tables.py` turns their tables into the paper's numbers and tables.
 
 `make sweep` (or `scripts/sweep_k.sh 4 5`) runs steps 4 to 12, 15 and 16 at each K into `results_k{K}/`, then steps 13, 14 and 17 and `scripts/make_results_figures.py`. Step 17 alone is `make mixture`. `make site-data` writes the website's data files from the results.
 
-Steps 1 to 3 are a complete project on their own. Steps 4, 5, 8, 9 and 10 are independent checks of the groups from step 3; step 6 measures stability under resampling, which step 13 uses to choose K; 11 and 12 ask whether the modeling choices and the description by groups hold up; 13 asks how much structure carries over to new children; 14 and 15 measure what the checks score when the answer is known; 16 asks what the groups predict; 18 to 27 extend the simulated comparisons of 14, 15 and 17 and add intervals and descriptions. Step 7 turns the result into national numbers. Survey weights are used only to describe the groups (steps 7, 8, 16 and 24, and the weighted-fit check in 11), never to fit the main model.
+Steps 1 to 3 are a complete project on their own. Steps 4, 5, 8, 9 and 10 are independent checks of the groups from step 3; step 6 measures stability under resampling, which step 13 uses to choose K; 11 and 12 ask whether the modeling choices and the description by groups hold up; 13 asks how much structure carries over to new children; 14 and 15 measure what the checks score when the answer is known; 16 asks what the groups predict; 18 to 29 extend the simulated comparisons of 14, 15 and 17 and add intervals and descriptions. Step 7 turns the result into national numbers. Survey weights are used only to describe the groups (steps 7, 8, 16 and 24, and the weighted-fit check in 11), never to fit the main model.
 
 The pass lines and the count test were set in the project proposal on October 13, 2026, before any model was fit. The rule for choosing K was set later; `docs/validation-checklist.md` records that and every other decision made after seeing results.
 

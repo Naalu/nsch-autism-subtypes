@@ -1,0 +1,8 @@
+by,level,n,ari
+race,"White, non-Hispanic",6017,0.8965
+race,"Black, non-Hispanic",612,0.5567
+race,"Other or more than one race, non-Hispanic",731,0.7771
+race,Hispanic,1162,0.7213
+insurance,Private only,4453,0.8656
+insurance,Public only,2809,0.8464
+insurance,Public and private,1272,0.7055

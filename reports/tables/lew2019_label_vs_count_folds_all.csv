@@ -1,0 +1,11 @@
+covariates only,count,class label,both,outcome,fold
+0.347618,0.343192,0.344846,0.343048,any anxiety or depression,1
+0.337988,0.334825,0.334953,0.334542,any anxiety or depression,2
+0.347779,0.343747,0.344857,0.343781,any anxiety or depression,3
+0.343706,0.337258,0.339333,0.336717,any anxiety or depression,4
+0.345743,0.336044,0.338456,0.335816,any anxiety or depression,5
+0.146974,0.144157,0.145703,0.144561,both anxiety and depression,1
+0.14373,0.137716,0.1394,0.137506,both anxiety and depression,2
+0.149706,0.144047,0.146193,0.144039,both anxiety and depression,3
+0.153259,0.151058,0.151305,0.150524,both anxiety and depression,4
+0.147256,0.144235,0.143697,0.143926,both anxiety and depression,5

@@ -1,0 +1,5 @@
+class,share,published share,difference (points),model share,weighted share,adhd,autism,dev_delay_or_intellectual,tourette,speech,learning,behavior,depression,anxiety
+low mental health concerns,0.7881,0.758,3.01,0.7651,0.8183,0.024,0.004,0.007,0.002,0.043,0.016,0.015,0.011,0.072
+developmental delay or intellectual disability with mixed problems,0.0806,0.08,0.06,0.0838,0.0781,0.515,0.391,0.865,0.012,0.613,0.702,0.515,0.179,0.437
+ADHD with behavioral problems,0.0716,0.08,-0.84,0.0859,0.0615,0.851,0.082,0.008,0.015,0.092,0.243,0.484,0.091,0.367
+emotional problems,0.0597,0.082,-2.23,0.0651,0.042,0.374,0.062,0.025,0.01,0.053,0.119,0.229,0.826,1.0

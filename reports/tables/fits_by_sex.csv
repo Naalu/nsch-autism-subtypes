@@ -1,0 +1,17 @@
+sex,children,family,size,bic,at_bound
+male,6825,latent class,3,81376.7,
+male,6825,latent class,4,80518.2,
+male,6825,latent class,5,80164.0,
+male,6825,latent class,6,80062.3,
+male,6825,latent class,7,80003.7,
+male,6825,latent class,8,80036.0,
+male,6825,latent trait,2,79613.1,False
+male,6825,latent trait,3,79499.3,False
+female,2066,latent class,3,26268.2,
+female,2066,latent class,4,26017.6,
+female,2066,latent class,5,26026.6,
+female,2066,latent class,6,26072.8,
+female,2066,latent class,7,26135.0,
+female,2066,latent class,8,26221.9,
+female,2066,latent trait,2,25642.9,False
+female,2066,latent trait,3,25670.6,True

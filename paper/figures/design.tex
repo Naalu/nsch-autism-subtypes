@@ -1,30 +1,33 @@
-% The design as a flow: fit generating models to the real children, simulate matched surveys,
-% run the identical pipeline, and see where the real children fall. Drawn with TikZ so the
-% text stays searchable and sharp in print.
+% The study, one row per question. Drawn with TikZ so the text stays searchable and sharp in print.
+\definecolor{with}{HTML}{0B5394}\definecolor{without}{HTML}{147A5B}\definecolor{real}{HTML}{B84A00}
 \begin{tikzpicture}[
-    font=\small,
-    box/.style={draw, rounded corners=2pt, align=left, inner sep=5pt, text width=#1},
-    box/.default=6.85cm,
-    arrow/.style={-{Stealth[length=2.2mm]}, thick},
+    font={\footnotesize\hyphenpenalty=10000\exhyphenpenalty=10000},
+    box/.style={draw, rounded corners=2pt, align=flush left, inner sep=5pt, text width=#1, line width=0.6pt, anchor=west},
+    arrow/.style={-{Stealth[length=2mm]}, line width=0.8pt},
+    head/.style={font=\footnotesize\bfseries, anchor=west, inner sep=0pt},
   ]
-  \node[box=14.4cm] (real) {\textbf{Real children.} 8,891 autistic children aged 6 to 17, 2016 to 2024, with 18 yes-or-no diagnoses; 1,505 children of 2025 held out.};
-  \node[box, below=7mm of real.south west, anchor=north west] (groups) {\textbf{Generating models with groups}\\
-    Four groups as fitted\\
-    Four groups pulled closer, keeping a share $s$\\ of their distance, $s=0.6$ to $0.95$\\
-    Six groups; eight groups};
-  \node[box, right=4mm of groups.north east, anchor=north west] (scales) {\textbf{Generating models without groups}\\
-    Four scales, one normal spread (smooth bell)\\
-    Three scales, one normal spread\\
-    Four scales, spread of two normals (two bells)\\
-    Two bells moved apart, $g=1.1$ to $2$\\
-    Four scales, the children's own spread, blurred};
-  \node[box=14.4cm, below=7mm of real.south west |- scales.south, anchor=north west] (sim) {\textbf{Fit and simulate.} Each model is fitted to the 2016 to 2024 children within each of four cells (age 6 to 11 or 12 to 17, by 2016 to 2021 or 2022 to 2024). 100 surveys per model, one row per real child in that child's cell, plus 1,505 rows for the 2025 test.};
-  \node[box=14.4cm, below=7mm of sim] (pipe) {\textbf{Same pipeline on every survey.} Sort into four groups; four agreement tests (pass mark 0.65, fixed in advance); bunching score on two and on four scales (50 surveys per model). Second round: choose $K$ by the stability rule, then test; BIC of four scales, four groups and eight groups (50 surveys per model, from models fitted once to all children).};
-  \node[box=14.4cm, below=7mm of pipe] (where) {\textbf{Where do the real children fall?} Surveys passing all four tests; surveys scoring at or above the real bunching score. A model matches a bunching measure when at least one survey in ten scores on each side of the real children. Where the real BIC gaps fall among the simulated ones.};
-  \draw[arrow] (real.south -| groups.north) -- (groups.north);
-  \draw[arrow] (real.south -| scales.north) -- (scales.north);
-  \draw[arrow] (groups.south) -- (groups.south |- sim.north);
-  \draw[arrow] (scales.south) -- (scales.south |- sim.north);
-  \draw[arrow] (sim) -- (pipe);
-  \draw[arrow] (pipe) -- (where);
+  \node[head] at (0,1.25) {Children};
+  \node[head] at (5.9,1.25) {What was done};
+  \node[head] at (12.2,1.25) {Where the results are};
+  \draw[line width=0.4pt] (0,0.95) -- (16.9,0.95);
+
+  \node[head] at (0,0.6) {Question 1. Do the groups replicate in other children?};
+  \node[box=4.55cm, draw=real] (r) at (0,-0.75) {\textcolor{real}{\textbf{Real survey}}\\ 8,891 autistic children, 2016 to 2024, and 1,505 new children, 2025, with 18 co-occurring diagnoses};
+  \node[box=5.2cm] (a) at (5.9,-0.75) {\emph{Planned:} BIC chose eight groups; they replicated in two of the four tests\\[2pt] \emph{Added afterwards:} a second rule chose four groups; they replicated in all four};
+  \node[box=4.35cm] (x) at (12.2,-0.75) {Table~\ref{tab:children}: the children\\ Table~\ref{tab:tests}: scores on the tests\\ Figure~\ref{fig:profiles}: the four groups};
+
+  \node[head] at (0,-2.75) {Question 2. How often would groups replicate if there were no subtypes?};
+  \node[box=4.55cm, draw=with] (s) at (0,-3.72) {\textcolor{with}{\textbf{Simulated, with subtypes}}\\ Four or eight simple subtypes, or four with linked diagnoses};
+  \node[box=4.55cm, draw=without] (n) at (0,-5.42) {\textcolor{without}{\textbf{Simulated, without subtypes}}\\ Children differ only by degree: three or four dimensions, or two variants of three};
+  \node[box=5.2cm] (b) at (5.9,-4.57) {Analyze every simulated survey in three ways, each with the four tests:\\ \quad always four groups\\ \quad second rule, then tests\\ \quad planned analysis};
+  \node[box=4.35cm] (y) at (12.2,-4.57) {Figure~\ref{fig:passes}: how often simulated surveys pass\\ Figure~\ref{fig:same}: the groups found when there are no subtypes};
+
+  \node[head] at (0,-6.8) {Question 3. Do the real children look more like simulated children with subtypes or without?};
+  \node[box=4.55cm] (m) at (0,-7.8) {\textcolor{real}{\textbf{Real survey}} and the models behind the simulated surveys};
+  \node[box=5.2cm] (c) at (5.9,-7.8) {Compare agreement scores, BIC, and prediction of children left out};
+  \node[box=4.35cm] (z) at (12.2,-7.8) {Figure~\ref{fig:scores}: agreement scores\\ Table~\ref{tab:models}: all comparisons};
+
+  \draw[arrow] (r) -- (a); \draw[arrow] (a) -- (x);
+  \draw[arrow] (s.east) -- (s.east -| b.west); \draw[arrow] (n.east) -- (n.east -| b.west); \draw[arrow] (b) -- (y);
+  \draw[arrow] (m) -- (c); \draw[arrow] (c) -- (z);
 \end{tikzpicture}
