@@ -251,8 +251,8 @@ def part_exact(X: np.ndarray, flags: list[str], name: str, starts: range, folder
         pd.DataFrame(rows).round(2).to_csv(folder / f"exact_{name}_from{starts.start:03d}.csv", index=False)
 
 
-def part_merged(X, X_new, table, flags, names, surveys: range, cell, cell_new, seed: int, folder) -> None:
-    """The four tests at four groups with the four overlapping developmental items merged into one."""
+def part_merged(X, X_new, table, flags, names, surveys: range, cell, cell_new, seed: int, folder, stem: str) -> None:
+    """The four tests at four groups with the four overlapping developmental items merged into one (one file per run)."""
     block = linked.columns("A", flags)
 
     def merge(data: np.ndarray) -> np.ndarray:
@@ -264,7 +264,7 @@ def part_merged(X, X_new, table, flags, names, surveys: range, cell, cell_new, s
         make = planned.surveys_from(name, "partly", folder, cell, cell_new, len(flags), seed)
         for r in surveys:
             rows.append({"data": name, "replicate": r, **planned.tests(*(merge(z) for z in make(r)), table, 4, seed, 20)})
-        pd.DataFrame(rows).round(4).to_csv(folder / "merged_tests.csv", index=False)
+        pd.DataFrame(rows).round(4).to_csv(folder / f"{stem}.csv", index=False)
         log(f"   {name} done")
 
 
@@ -358,7 +358,9 @@ def main() -> None:
     elif args.part == "strata":
         part_strata(X, table, seed, folder)
     elif args.part == "merged":
-        part_merged(X, X_new, table, flags, ("four_groups", "four_close", "three_scales", "free_scales"), span, cell, cell_new, seed, folder)
+        names = (args.model,) if args.model else ("four_groups", "four_close", "three_scales", "free_scales")
+        stem = f"merged_tests_{args.model}" if args.model else "merged_tests"
+        part_merged(X, X_new, table, flags, names, span, cell, cell_new, seed, folder, stem)
     elif args.part == "small":
         part_small(X, table, args.resamples, seed, folder)
     elif args.part == "fidelity":
