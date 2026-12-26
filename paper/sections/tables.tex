@@ -9,27 +9,31 @@
 \toprule
 Term & Meaning \\
 \midrule
-Subtype & A distinct kind of child with its own typical diagnoses. Only in a simulated survey do we know whether there are any, because we built them in. \\[2pt]
 Group & Children whom the sorting method puts together, whether or not there are subtypes. \\[2pt]
-Simple subtypes & Subtypes that fully explain which diagnoses go together. Within one, diagnoses are unrelated. \\[2pt]
-Subtypes with linked diagnoses & Subtypes within which some diagnoses still tend to go together. \\[2pt]
-Dimension & An underlying tendency of which every child has more or less, like height. Models with dimensions have no subtypes. \\[2pt]
-Pass & The groups come back: two sortings of the same children agree with a score of at least \PassMark{} on all four tests (across years, 2025, ages 6 to 11, ages 12 to 17). \\[2pt]
-Match & The real survey's four scores would be ordinary for surveys simulated from a model. The model is not ruled out, which does not mean that it is right. \\[2pt]
-Planned analysis & A statistical criterion (BIC) chooses the number of groups, and the four tests follow. \\[2pt]
+Subtype & A distinct kind of child with its own typical diagnoses. We know whether there are subtypes only in simulated surveys, because we built them in. \\[2pt]
+Simple subtypes & Subtypes within which diagnoses are unrelated. \\[2pt]
+Subtypes with linked diagnoses & Subtypes within which some diagnoses still go together. \\[2pt]
+Dimension & A scale, like height, on which every child has a place. Children further along are more likely to have certain diagnoses. Models with dimensions have no subtypes. \\[2pt]
+Model & A description, built from a set of children, of how likely each diagnosis is. It can sort children, and it can be used to make up new ones. \\[2pt]
+Simulated survey & Made-up children drawn from a model, as many as in the real survey. \\[2pt]
+Agreement score & How alike two sortings of the same children are (adjusted Rand index): 1 is identical, near 0 is chance. \\[2pt]
+Pass, come back & The groups of a survey reach an agreement score of at least \PassMark{} on all four tests. \\[2pt]
+BIC & Bayesian information criterion, a score for comparing models. Lower is better. \\[2pt]
+Planned analysis & BIC chooses the number of groups, and the four tests follow. \\[2pt]
+Second rule & Used after the planned analysis failed. Chooses the largest number of groups that all turn up again in random samples of the same children. \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{table}[h]
 \centering
-\caption{Could results like ours come from children without subtypes? Each row is a model from which we simulated surveys. \emph{Pass:} number of surveys whose groups passed all four tests. \emph{Real survey matches?} In parentheses, how many of the model's 100 surveys lie at least as far from the model's average as the real survey does. Fewer than 5 means that the real survey would be unusual for the model, and we write ``no''. ``Yes'' means only that the model is not ruled out, and a larger number is not stronger support.}
+\caption{How often groups come back in simulated surveys, and how much the real children look like them. The first three columns give the percentage of simulated surveys that passed all four tests: of 100 surveys when every survey was sorted into four groups, and of 50 when a rule chose the number.}
 \label{tab:main}
 \small
-\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{5pt}
 \resizebox{\textwidth}{!}{\input{generated/table_main}}
 \\[3pt]
 \begin{minipage}{0.97\linewidth}\footnotesize
-$^{a}$ Developmental delay, speech or language disorder, learning disability and intellectual disability counted as one diagnosis. The match compares scores, so a real survey that failed can match a model whose surveys also tend to fail. $^{b}$ Difference from the best of the five models on the Bayesian information criterion (BIC). A difference above 10 is usually called very strong evidence for the lower one.
+$^{a}$ The survey succeeds if the second rule chooses four groups and the four groups pass. $^{b}$ Whether the real survey's four agreement scores, at four groups, are typical of the model. ``No'' means that fewer than 5 of the model's 100 surveys had scores as far from the model's average scores. ``Yes'' does not mean that the model is right. $^{c}$ How much higher the model's BIC is than the best one. More than 10 is usually called very strong evidence against the model with the higher BIC.
 \end{minipage}
 \end{table}

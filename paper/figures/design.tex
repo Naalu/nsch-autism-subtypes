@@ -1,28 +1,30 @@
-% The design as a flow: fit generating models to the real children, simulate surveys,
-% run the two procedures, and see where the real children fall. Drawn with TikZ so the
-% text stays searchable and sharp in print.
+% The design as a flow. Drawn with TikZ so the text stays searchable and sharp in print.
 \begin{tikzpicture}[
     font=\small,
     box/.style={draw, rounded corners=2pt, align=left, inner sep=5pt, text width=#1},
-    box/.default=6.85cm,
     arrow/.style={-{Stealth[length=2.2mm]}, thick},
+    note/.style={font=\footnotesize\itshape, align=left},
   ]
-  \node[box=14.4cm] (real) {\textbf{Real survey.} 8,891 autistic children from 2016 to 2024 and 1,505 from 2025, with 18 co-occurring diagnoses reported by parents};
-  \node[box=6.3cm, below=7mm of real.south west, anchor=north west] (groups) {\textbf{Simulated surveys with subtypes}\\
-    Four or eight simple subtypes: within each, diagnoses are unrelated\\
-    Four subtypes with linked diagnoses: within each, some still go together};
+  \node[box=14.4cm] (real) {\textbf{Real survey.} 8,891 autistic children from 2016 to 2024 and 1,505 new children from 2025, with 18 co-occurring diagnoses reported by parents};
+  \node[box=6.3cm, below=11mm of real.south west, anchor=north west] (groups) {\textbf{Simulated surveys with subtypes}\\
+    Four simple subtypes\\
+    Eight simple subtypes\\
+    Four subtypes with linked diagnoses};
   \node[box=6.3cm, right=4mm of groups.north east, anchor=north west] (scales) {\textbf{Simulated surveys without subtypes}\\
-    Children differ only by degree, as in height, along three or four dimensions: underlying tendencies toward certain diagnoses};
-  \node[box=14.4cm, below=7mm of groups.south west, anchor=north west] (tests) {\textbf{The same analysis for every survey, real or simulated}\\
-    \emph{Planned:} a statistical criterion (BIC) chooses the number of groups (eight in the real survey)\\
-    \emph{Added after the planned analysis failed:} four groups for every survey\\
-    Do the groups come back across years, in 2025, and at younger and older ages?};
-  \node[box=14.4cm, below=7mm of tests.south west, anchor=north west] (where) {\textbf{Three questions}\\
-    1. Do groups based on co-occurring diagnoses come back in other children?\\
-    2. How often would groups come back if there were no subtypes?\\
-    3. Which models, with subtypes or without, match the real survey?};
+    Children differ only by degree:\\
+    along three dimensions\\
+    along four dimensions};
+  \node[box=14.4cm, below=7mm of groups.south west, anchor=north west] (tests) {\textbf{The same analyses for every survey, real or simulated}\\
+    \emph{Planned:} a statistical rule (BIC) chooses the number of groups; in the real survey, eight\\
+    \emph{Added after the planned analysis failed:} a second rule; in the real survey, four\\
+    \emph{Tests:} do the groups come back across years, in new children, and at younger and older ages?};
+  \node[box=14.4cm, below=7mm of tests.south west, anchor=north west] (where) {\textbf{What we compared}\\
+    1. Do the groups of the real survey come back?\\
+    2. How often do groups come back in simulated surveys without subtypes?\\
+    3. Do the real children look more like simulated children with subtypes or without?};
   \draw[arrow] (real.south -| groups.north) -- (groups.north);
   \draw[arrow] (real.south -| scales.north) -- (scales.north);
+  \node[note, fill=white, inner sep=2pt] at ($(real.south -| groups.north)!0.45!(scales.north |- groups.north)$) {models built from the real\\ children make up new ones};
   \draw[arrow] ([xshift=-6mm]real.south east) -- ([xshift=-6mm]tests.north east);
   \draw[arrow] (groups.south) -- (groups.south |- tests.north);
   \draw[arrow] (scales.south) -- (scales.south |- tests.north);

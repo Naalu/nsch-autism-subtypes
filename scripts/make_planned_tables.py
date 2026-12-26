@@ -245,36 +245,39 @@ FIT_ROW = {
 }
 
 
+def rule_percent(d: dict, key: str) -> int:
+    """Percent of surveys in which the stability rule chooses four groups and the four pass."""
+    return round(100 * d["rule"][key] / d["rule_n"][key])
+
+
+def bic_percent(d: dict, key: str) -> int:
+    """Percent of surveys in which the groups BIC chooses pass."""
+    passed, n = d["bic_pass"].loc[("partly", key), ["sum", "size"]]
+    return round(100 * passed / n)
+
+
 def table_main(d: dict) -> str:
-    """The main table: could groups like ours come from this kind of survey?"""
-    merged = pd.read_csv(TABLES / "merged_tests.csv")
-    real = merged.loc[merged.data == "real", TESTS].iloc[0].to_numpy(float)
+    """The main table: how often groups come back under three analyses, and how far the real children are like each model."""
     bic = best_fits().bic.round()
     best = min(bic[key] for key in FIT_ROW.values())
-
-    def match(n: int) -> str:
-        return f"{'yes' if n >= 5 else 'no'} ({n})"
-
-    body = ["\\emph{Models with subtypes} & & & & & & \\\\"]
+    body = ["\\emph{With subtypes} & & & & & \\\\"]
     for key, name in PLAIN.items():
         if key == "three_scales":
-            body += ["\\addlinespace", "\\emph{Models without subtypes} & & & & & & \\\\"]
-        own = merged.loc[merged.data == key, TESTS].to_numpy()
+            body += ["\\addlinespace", "\\emph{Without subtypes} & & & & & \\\\"]
+        typical = "yes" if int(d["far_four"].loc[("partly", key)].far) >= 5 else "no"
         gap = int(bic[FIT_ROW[key]] - best)
         body.append(
-            f"\\quad {name} & {d['four'][('partly', key)]} of 100 & {match(int(d['far_four'].loc[('partly', key)].far))} & "
-            f"{int((own >= PASS).all(axis=1).sum())} of 100 & {match(int(as_far_out(own, real)['far']))} & "
-            f"{d['bic_pass'].loc[('partly', key), 'sum']} of 50 & {gap:,d} \\\\"
+            f"\\quad {name} & {d['four'][('partly', key)]}\\% & {rule_percent(d, key)}\\% & {bic_percent(d, key)}\\% & "
+            f"{typical} & {f'+{gap:,d}' if gap else 'best'} \\\\"
         )
-    body += ["\\addlinespace", "Real survey & passed & -- & failed & -- & failed & -- \\\\"]
+    body += ["\\addlinespace", "Real survey & passed & passed & failed & & \\\\"]
     head = [
-        " & \\multicolumn{4}{c}{Every survey sorted into four groups} & Planned & Distance \\\\",
-        "\\cmidrule(lr){2-5}",
-        " & \\multicolumn{2}{c}{All 18 diagnoses} & \\multicolumn{2}{c}{Overlapping diagnoses merged$^{a}$} & analysis & behind best \\\\",
-        "\\cmidrule(lr){2-3}\\cmidrule(lr){4-5}\\cmidrule(lr){6-6}\\cmidrule(lr){7-7}",
-        " & Pass & Real survey matches? & Pass & Real survey matches? & Pass & BIC$^{b}$ (0 is best) \\\\",
+        " & \\multicolumn{3}{c}{How often do surveys pass?} & \\multicolumn{2}{c}{Do the real children look like this?} \\\\",
+        "\\cmidrule(lr){2-4}\\cmidrule(lr){5-6}",
+        " & Four & Second rule, & Planned & Real scores & BIC above \\\\",
+        "Model & groups & then tests$^{a}$ & analysis & typical?$^{b}$ & the best$^{c}$ \\\\",
     ]
-    return simple_table("lcccccr", head, body)
+    return simple_table("lccccr", head, body)
 
 
 def table_planned(d: dict) -> str:
@@ -789,6 +792,10 @@ def macros(d: dict) -> list[str]:
     v["MergedRealNew"] = f"{real_merged[1]:.2f}"
     same = 100 * pd.read_csv(TABLES / "same_group.csv").same_group
     v["SameLow"], v["SameHigh"] = f"{same.min():.0f}", f"{same.max():.0f}"
+    for key, tag in TAG.items():
+        v[f"RulePct{tag}"], v[f"BicPct{tag}"] = rule_percent(d, key), bic_percent(d, key)
+        v[f"BicFailPct{tag}"] = 100 - bic_percent(d, key)
+    v["RulePctLow"], v["RulePctHigh"] = min(rule_percent(d, k) for k in plain), max(rule_percent(d, k) for k in plain)
     built = pd.read_csv(TABLES / "built_in.csv").groupby("data").ari.median()
     v["BuiltSimple"], v["BuiltLinked"] = f"{built['four_groups']:.2f}", f"{built['linked_groups']:.2f}"
     small = pd.read_csv(TABLES / "small_samples.csv").ari
@@ -927,12 +934,11 @@ def figure_main(d: dict) -> None:
     fig, axes = plt.subplots(1, 4, figsize=(7.4, 3.2), sharey=True, layout="constrained")
     fig.get_layout_engine().set(wspace=0.04)
     rng = np.random.default_rng(0)
-    for ax, test, title, real in zip(axes, TESTS, ("Across years", "2025", "Ages 6 to 11", "Ages 12 to 17"), d["real_four"], strict=True):
+    for ax, test, title, real in zip(axes, TESTS, ("Across years", "New children", "Ages 6 to 11", "Ages 12 to 17"), d["real_four"], strict=True):
         for row, key in enumerate(order):
             x = d["scores"].loc[("partly", key), test].to_numpy()
             ax.plot(x, row + rng.uniform(-0.25, 0.25, len(x)), "o", color=STYLE[key][0], alpha=0.45, markersize=3, markeredgewidth=0)
-            ax.plot([np.median(x)] * 2, [row - 0.34, row + 0.34], color="black", linewidth=2)
-        ax.axvline(PASS, color="#6b6b6b", linewidth=1, linestyle=(0, (4, 3)))
+            ax.plot([x.mean()] * 2, [row - 0.34, row + 0.34], color="black", linewidth=2)
         ax.axvline(real, color="#c2410c", linewidth=1.6)
         ax.annotate(f"real {real:.2f}", (real, -0.62), xytext=(3, 0), textcoords="offset points", color="#c2410c", fontsize=9, va="center")
         ax.set(xlim=(0.35, 1.02), xticks=[0.4, 0.6, 0.8, 1.0])
