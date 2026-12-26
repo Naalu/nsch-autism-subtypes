@@ -78,7 +78,7 @@ def main() -> None:
     rows = [
         "\\begin{tabular}{p{0.44\\linewidth}cccc}",
         "\\toprule",
-        " & & \\multicolumn{3}{c}{Simulated samples with this result} \\\\",
+        " & & \\multicolumn{3}{c}{Result in simulated samples} \\\\",
         "\\cmidrule(lr){3-5}",
         " & Published & Without & \\multicolumn{2}{c}{With subtypes} \\\\",
         "\\cmidrule(lr){4-5}",
@@ -87,7 +87,6 @@ def main() -> None:
         "\\multicolumn{5}{l}{\\textbf{Kang et al. (2023):} four groups by parents' and teachers' ratings; 283 and 514 youth} \\\\",
         f"\\quad The study's own: same four groups in both samples & yes & {counted(p.both.sum())} \\\\",
         f"\\quad Stricter, added by us: agreement of at least {PASS} & not known & {counted(p.passed.sum())} \\\\",
-        f"\\quad BIC lower for five groups than for four & yes & {counted(p['bic falls to five'].sum())} \\\\",
         "\\addlinespace",
     ]
     for age, groups in (("children", "three groups by skills; 4,682 children"), ("adolescents", "two groups by skills; 1,135 adolescents")):

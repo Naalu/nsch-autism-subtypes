@@ -37,7 +37,7 @@ ROWS = {
     "four_scales": "Four dimensions",
     "three_scales_linked": "Three dimensions, extra pairs",
     "free_scales": "Three dimensions, uneven spread",
-    "hybrid": "Subtypes and four dimensions",
+    "hybrid": "Subtypes plus dimensions",
 }
 SUBTYPES = ("four_groups", "eight_groups", "linked_groups")
 GROUPS = {  # the names of the tables, and those of the paper
@@ -93,7 +93,7 @@ def name_rows(ax, at: dict[str, float]) -> None:
     ax.set_yticks(list(at.values()), [ROWS[k] for k in at])
     ax.tick_params(axis="y", length=0)
     first = next(k for k in at if k not in SUBTYPES)
-    for key, text in ((next(iter(at)), "With subtypes"), (first, "Without subtypes"), ("hybrid", "Both combined")):
+    for key, text in ((next(iter(at)), "With subtypes"), (first, "Without subtypes"), ("hybrid", "Both")):
         ax.annotate(
             text,
             (0, at[key] - 0.85),
@@ -211,7 +211,7 @@ def figure_passes(d: dict) -> None:
     panels = (
         ("planned", "(a) Planned\nanalysis", "failed"),
         ("always", "(b) Always four\ngroups", "passed"),
-        ("rule", "(c) Second rule,\nthen tests", "passed"),
+        ("rule", "(c) Second rule,\nmust choose four", "passed"),
         ("any", "(d) Second rule,\nany number", "passed"),
     )
     fig, axes = plt.subplots(1, 4, figsize=(7.2, 3.8), sharey=True, layout="constrained")
@@ -454,7 +454,7 @@ def table_models(d: dict) -> str:
     body = ["\\emph{With subtypes} & & & & & & \\\\"]
     for key, name in ROWS.items():
         if key in ("three_scales", "hybrid"):
-            body += ["\\addlinespace", f"\\emph{{{'Without subtypes' if key == 'three_scales' else 'Both combined'}}} & & & & & & \\\\"]
+            body += ["\\addlinespace", f"\\emph{{{'Without subtypes' if key == 'three_scales' else 'Both'}}} & & & & & & \\\\"]
         far = int(d["far_four"].loc[("partly", key)].far)
         cells = [f"\\quad {name}", f"{d['joint'][key]:.0f}\\%", "yes" if far < 5 else "no"]
         cells.append(f"{bic[fit[key]] - min(bic[m] for m in fit.values()):,.0f}" if key in fit else "--")

@@ -20,7 +20,7 @@ Agreement was measured with the adjusted Rand index, called the \emph{agreement 
 \subsection*{What was planned and what was not}
 A plan was presented in a university course on October 13, 2026, before any model was built. It was not preregistered; the oldest dated copy is from October 18, one day before the first results.
 
-In the \emph{planned analysis}, BIC chooses the number of groups, and the four tests follow. The plan also named two further checks: (1) another sorting method, hierarchical clustering, which joins the most similar children step by step; and (2) whether the groups predict parents' ratings of how severe the child's autism is.
+In the \emph{planned analysis}, BIC chooses the number of groups, and the four tests follow. The plan also named two further checks: (1) another sorting method, hierarchical clustering; and (2) whether the groups predict parents' ratings of how severe the child's autism is.
 
 All other analyses in this paper were added after results had been seen and are exploratory. Supplementary Section~S2 dates each addition and states what was already known.
 
@@ -38,27 +38,27 @@ Three models have subtypes:
 
 Four models have no subtypes: children differ only by degree, along dimensions. A dimension is a scale, like height. Every child has a place on it, most are near the middle, and a child further along is more likely to have the diagnoses that belong to it. Two of these models have \emph{three dimensions} and \emph{four dimensions} (factor or latent trait models in statistics). Models with one to four dimensions were tried, and the two with the lowest BIC were kept. Three dimensions correspond roughly to developmental diagnoses, mental health diagnoses and physical conditions; the model with four adds one that is mainly ADHD. The other two models are variants of three dimensions. In one, some pairs of diagnoses go together more than the dimensions explain (\emph{extra pairs}); in the other, children are bunched along the dimensions, in a pattern set to imitate the real children (\emph{uneven spread}).
 
-The eighth model, \emph{both combined}, puts children in two subtypes that also differ along four dimensions.
+The eighth model, \emph{subtypes plus dimensions}, puts each child in one of two subtypes, and children within each subtype also differ by degree along four dimensions.
 
 \subsection*{How often simulated surveys pass}
 The simulated surveys were analyzed in four ways.
 \begin{itemize}\setlength{\itemsep}{0pt}
 \item \emph{Planned analysis:} BIC chose the number of groups, and the four tests were run.
 \item \emph{Always four groups:} every survey was sorted into four groups, and the four tests were run.
-\item \emph{Second rule, then tests:} the second rule chose the number of groups. A survey passed here only if it repeated what happened in the real survey: the rule chose four, and the four groups replicated in all four tests.
+\item \emph{Second rule, must choose four:} the second rule chose the number of groups. A survey passed here only if it repeated what happened in the real survey: the rule chose four, and the four groups replicated in all four tests.
 \item \emph{Second rule, any number:} the same, but any number of groups that replicated counted, because we might also have reported three or five.
 \end{itemize}
 Each was run on 100 surveys from each model, the last on 50.
 
 \subsection*{Comparison of the real survey with each model}
-\emph{Agreement scores.} We asked whether the real survey's four scores, for four groups, would be unusual if a model were true. For each model we averaged the scores of its 100 surveys and measured how far each survey, simulated or real, lay from these averages, taking the four scores together (Mahalanobis distance). If fewer than 5 of the 100 lay at least as far away as the real survey, the scores \emph{rule out} the model, much as with $p<.05$. A model that is not ruled out may still be wrong.
+\emph{Agreement scores.} Sorted into four groups, the real survey has four agreement scores, one from each test. We asked whether these would be unusual if a model were true. For each model we averaged each score over its 100 surveys. We then measured how far the real survey, and each simulated one, lay from these averages, using the four scores together (Mahalanobis distance). If fewer than 5 of the 100 lay as far out as the real survey, the scores \emph{rule out} the model, much as with $p<.05$. We also drew random samples from simulated surveys, as from the real one, and counted how many passed. A model that is not ruled out may still be wrong.
 
 \emph{Description of the diagnoses.} BIC can also compare models with subtypes and models without; a difference above 10 is usually called very strong evidence for the model with the lower BIC \citep{raftery1995}.
 
 \emph{Prediction.} Models were built from some of the children and compared on how well they predicted the diagnoses of the rest \citep{lubke2006,markon2006}.
 
 \subsection*{Other studies}
-Of about 100 autism studies found in PubMed that had used latent class or similar methods (the review above covered more methods), three reported a check that found their groups again: \citet{litman2025} and \citet{kang2022} in a second sample, and \citet{reetzke2026}, a preprint, in random halves of the same sample. The last two printed enough numbers for us to simulate their samples, without subtypes, with simple subtypes and with subtypes whose measures are linked. We repeated each study's own check and added a stricter one: two models were built separately, from two samples or two halves, and had to agree with a score of at least \PassMark. The plan, written before these simulations, and the models are in Supplementary Section~S8.
+Of about 100 autism studies found in PubMed that had used latent class or similar methods (the review above covered more methods), three reported a check that found their groups again: \citet{litman2025} and \citet{kang2022} in a second sample, and \citet{reetzke2026}, a preprint, in random halves of the same sample. The last two printed enough numbers for us to simulate their samples, without subtypes, with simple subtypes and with subtypes whose measures are linked. \citet{kang2022} checked whether the same four combinations of high and low ratings appeared in both samples; \citet{reetzke2026} checked how well a classifier trained on one half reproduced the groups in the other. We repeated these checks, with the published number of groups, and added a stricter one: two models, built separately from the two samples or halves, had to agree with a score of at least \PassMark. The plan, written before these simulations, and the models are in Supplementary Section~S8.
 
 \subsection*{Characteristics of children in each group}
 Survey weights, which make the sample represent the country, were used to estimate how many US autistic children are in each group, but not for the sorting. Because access to diagnosis is unequal, the four groups were also compared by race and ethnicity, adjusted for age, sex and survey year. Boys and girls were sorted together; Supplementary Sections~S1 and S5 give results by sex.
