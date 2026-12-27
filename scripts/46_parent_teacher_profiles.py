@@ -6,6 +6,7 @@ the two papers.
 
 ``--part choose``  picks the settings of the model without subtypes from both fit tables.
 ``--part pairs``   simulates 100 pairs of samples (218 and 514 youth) from each model.
+``--part checks``  counts the published pattern by sample size, by method and by how the settings were chosen.
 """
 
 from __future__ import annotations
@@ -96,7 +97,8 @@ def subtypes(n: int, r: float, _, rng) -> np.ndarray:
     return rate(z, WITHIN[group, :, 0], WITHIN[group, :, 1])
 
 
-MODELS = {"without subtypes": no_subtypes, "with subtypes": subtypes, "with linked subtypes": subtypes}
+SEPARATE = "without subtypes, separate settings"  # each sample with the settings that fit its own table best
+MODELS = {"without subtypes": no_subtypes, "with subtypes": subtypes, "with linked subtypes": subtypes, SEPARATE: no_subtypes}
 FIXED = {"with subtypes": (0.0, 0.0), "with linked subtypes": (LINK, 0.0)}
 
 
@@ -123,12 +125,29 @@ def published_pattern(d: np.ndarray, apart: float = 0.5) -> bool:
     return int((d > apart).sum()) == 1 and int((d < -apart).sum()) == 1
 
 
+def degree_settings() -> dict[str, dict[str, tuple[float, float]]]:
+    """(w, c) for each sample: chosen from both fit tables, or from each sample's own."""
+    table = pd.read_csv(TABLES / "published_kang_settings.csv")
+    both, own = table.loc[table.distance.idxmin()], {}
+    for which, target in GAINS.items():
+        off = ((table[[f"{which} gain{k}" for k in range(2, 6)]].to_numpy() / target - 1) ** 2).sum(axis=1)
+        own[which] = table.loc[off.argmin()]
+    return {"without subtypes": {w: (both.w, both.c) for w in SIZE}, SEPARATE: {w: (own[w].w, own[w].c) for w in SIZE}}
+
+
+def has_pattern(job) -> bool:
+    kind, a, b, n, equal, r, seed = job
+    x = MODELS[kind](n, a, b, np.random.default_rng([seed, r, n, int(equal), len(kind)]))
+    m = fit_mixture(x, 4, equal_var=equal, n_starts=50, seed=seed + r, min_var=MIN_VAR)
+    return published_pattern(differences(m.mean, x))
+
+
 def pair(job) -> dict:
-    kind, a, b, r, seed = job
+    kind, settings, r, seed = job
     rng, row = np.random.default_rng([seed, r, len(kind)]), {"model": kind, "pair": r}
     samples, models = {}, {}
     for which, n in SIZE.items():
-        x = samples[which] = MODELS[kind](n, a, b, rng)
+        x = samples[which] = MODELS[kind](n, *settings[which], rng)
         fits = [sort(x, which, k, 50, seed + r) for k in range(1, 6)]
         m = models[which] = fits[3]
         d = np.sort(differences(m.mean, x))
@@ -143,7 +162,7 @@ def pair(job) -> dict:
 
 def main() -> None:
     parser = make_parser(__doc__.splitlines()[0], backend=False)
-    parser.add_argument("--part", choices=["choose", "pairs"], required=True)
+    parser.add_argument("--part", choices=["choose", "pairs", "checks"], required=True)
     parser.add_argument("--workers", type=int, default=2)
     args = parser.parse_args()
     chosen_path = TABLES / "published_kang_settings.csv"
@@ -160,10 +179,26 @@ def main() -> None:
             table.to_csv(chosen_path, index=False)
             log(table.head(8).to_string())
             return
-        best = pd.read_csv(chosen_path).iloc[0]
-        settings = {"without subtypes": (best.w, best.c)} | FIXED
-        table = pd.DataFrame(pool.map(pair, [(kind, *settings[kind], r, args.seed) for kind in MODELS for r in range(100)], chunksize=5))
-    table.round(4).to_csv(TABLES / "published_kang_pairs.csv", index=False)
+        settings = degree_settings() | {kind: dict.fromkeys(SIZE, s) for kind, s in FIXED.items()}
+        log(settings)
+        if args.part == "checks":
+            cases = {}
+            for name, kind, (a, b) in (
+                ("both tables", "without subtypes", settings["without subtypes"]["first"]),
+                ("first table", "without subtypes", settings[SEPARATE]["first"]),
+                ("second table", "without subtypes", settings[SEPARATE]["second"]),
+                ("printed profiles", "with subtypes", FIXED["with subtypes"]),
+                ("printed profiles", "with linked subtypes", FIXED["with linked subtypes"]),
+            ):
+                for n, equal in product(SIZE.values(), (False, True)):
+                    cases[name, kind, n, "equal" if equal else "free"] = [(kind, a, b, n, equal, r, args.seed) for r in range(100)]
+            rows = [(*case, sum(pool.map(has_pattern, jobs, chunksize=5))) for case, jobs in cases.items()]
+            table = pd.DataFrame(rows, columns=["settings", "model", "n", "variances", "pattern"])
+            table.to_csv(TABLES / "published_kang_checks.csv", index=False)
+            log(table.to_string())
+            return
+        table = pd.DataFrame(pool.map(pair, [(kind, settings[kind], r, args.seed) for kind in MODELS for r in range(100)], chunksize=5))
+    table.round(6).to_csv(TABLES / "published_kang_pairs.csv", index=False)
     for kind, g in table.groupby("model"):
         log(kind)
         for apart in (0.4, 0.5, 0.75):

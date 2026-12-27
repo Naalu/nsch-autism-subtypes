@@ -1,8 +1,9 @@
-"""Tables and numbers for the two other autism studies (steps 46 and 47): docs/published-studies-plan.md."""
+"""Tables and numbers for the other studies (steps 46 and 47): docs/published-studies-plan.md."""
 
 from __future__ import annotations
 
 import importlib
+import re
 
 import pandas as pd
 
@@ -26,9 +27,19 @@ def spread(x: pd.Series, digits: int = 0) -> str:
 
 def main() -> None:
     pairs = pd.read_csv(kang.TABLES / "published_kang_pairs.csv")
-    pairs["both"] = pairs["first four"] & pairs["second four"]
+    for which in kang.SIZE:
+        pairs[which] = [kang.published_pattern(d) for d in pairs[[f"{which} d{i}" for i in range(1, 5)]].to_numpy()]
+    pairs["both"] = pairs["first"] & pairs["second"]
     pairs["passed"] = pairs.ari >= PASS
-    settings = pd.read_csv(kang.TABLES / "published_kang_settings.csv").groupby("model").first()
+
+    def both_at(model: str, apart: float) -> int:
+        """Pairs in which both samples show the pattern at another cut-off."""
+        g = pairs[pairs.model == model]
+        found = [[kang.published_pattern(d, apart) for d in g[[f"{w} d{i}" for i in range(1, 5)]].to_numpy()] for w in kang.SIZE]
+        return sum(a and b for a, b in zip(*found, strict=True))
+
+    checks = pd.read_csv(kang.TABLES / "published_kang_checks.csv")
+    settings = kang.degree_settings()
 
     def scored(name: str, sizes: dict[str, int]) -> pd.DataFrame:
         t = pd.read_csv(reetzke.TABLES / name).replace({"one dimension": NONE})
@@ -44,26 +55,33 @@ def main() -> None:
         scored("published_reetzke_samples.csv", dict.fromkeys(SIZES, 100)).groupby(["age", "model"]),
     )
     p = pairs.groupby("model")
-    if not (p.size() == 100).all() or p.ngroups != 3:
+    if not (p.size() == 100).all() or p.ngroups != 4:
         raise SystemExit("every model needs 100 pairs")
-    own = [100 * p.both.mean()[NONE], *(100 * r.reached.mean()[age, NONE] for age in reetzke.PUBLISHED)]
-    strict = [100 * p.passed.mean()[NONE], *(100 * r.passed.mean()[age, NONE] for age in reetzke.PUBLISHED)]
+    none = checks[checks.model == NONE].groupby("variances").pattern
+    lew = dict(re.findall(r"newcommand\{\\(\w+)\}\{([^}]*)\}", (GENERATED / "reanalysis_numbers.tex").read_text()))
     numbers = {
-        "OtherOwnLow": f"{min(own):.0f}",
-        "OtherOwnHigh": f"{max(own):.0f}",
-        "OtherStrictLow": f"{min(strict):.0f}",
-        "OtherStrictHigh": f"{max(strict):.0f}",
-        "KangWithin": f"{settings.a[NONE]:.2f}",
-        "KangBetween": f"{settings.b[NONE]:.2f}",
-        "KangApart": f"{settings.a[SIMPLE]:.1f}",
-        "KangLinkedApart": f"{settings.a[LINKED]:.1f}",
-        "KangLinkedWithin": f"{settings.b[LINKED]:.1f}",
+        "KangWithin": f"{settings[NONE]['first'][0]:.2f}",
+        "KangBetween": f"{settings[NONE]['first'][1]:.2f}",
+        "KangOwnFirst": "{:.2f} and {:.2f}".format(*settings[kang.SEPARATE]["first"]),
+        "KangOwnSecond": "{:.2f} and {:.2f}".format(*settings[kang.SEPARATE]["second"]),
+        "KangLink": f"{kang.LINK:.1f}",
+        "KangBothLoose": both_at(NONE, 0.4),
+        "KangBothStrict": both_at(NONE, 0.75),
+        "KangBothLooseSimple": both_at(SIMPLE, 0.4),
+        "KangBothStrictSimple": both_at(SIMPLE, 0.75),
+        "KangFreeLow": none.min()["free"],
+        "KangFreeHigh": none.max()["free"],
+        "KangEqualLow": none.min()["equal"],
+        "KangEqualHigh": none.max()["equal"],
         "ReetzkeError": f"{max(reetzke.degree_model(a)[1]['largest error'] for a in reetzke.PUBLISHED):.2f}",
         "ReetzkeLink": f"{reetzke.LINK:.1f}",
         "PackageFailed": int((pd.read_csv(reetzke.TABLES / "published_reetzke_clustmd.csv").failed > 0).sum()),
     }
-    for tag, m in (("None", NONE), ("Linked", LINKED), ("Simple", SIMPLE)):
-        numbers |= {f"KangBoth{tag}": p.both.sum()[m], f"KangAri{tag}": p.passed.sum()[m], f"KangFalls{tag}": p["bic falls to five"].sum()[m]}
+    for tag, m in (("None", NONE), ("Linked", LINKED), ("Simple", SIMPLE), ("Own", kang.SEPARATE)):
+        numbers |= {f"KangFirst{tag}": p["first"].sum()[m], f"KangSecond{tag}": p["second"].sum()[m]}
+        numbers |= {f"KangBoth{tag}": p.both.sum()[m], f"KangAri{tag}": p.passed.sum()[m]}
+        if m not in MODELS:
+            continue
         for name, age in (("Child", "children"), ("Teen", "adolescents")):
             numbers[f"Reetzke{name}{tag}"] = f"{r['their check'].mean()[age, m]:.2f}"
             numbers[f"Reetzke{name}Halves{tag}"] = r.passed.sum()[age, m]
@@ -84,9 +102,11 @@ def main() -> None:
         "\\cmidrule(lr){4-5}",
         "Check & result & subtypes & Linked & Simple \\\\",
         "\\midrule",
-        "\\multicolumn{5}{l}{\\textbf{Kang et al. (2023):} four groups by parents' and teachers' ratings; 283 and 514 youth} \\\\",
-        f"\\quad The study's own: four groups in both samples & yes & {counted(p.both.sum())} \\\\",
-        f"\\quad Stricter, added by us: agreement of at least {PASS} & not known & {counted(p.passed.sum())} \\\\",
+        "\\multicolumn{5}{l}{\\textbf{Lerner et al. (2017) and Kang et al. (2023):} four groups by parents' and teachers' ratings} \\\\",
+        f"\\quad Pattern$^{{a}}$ found by Lerner et al., 218 youth & yes & {counted(p['first'].sum())} \\\\",
+        f"\\quad The same pattern found by Kang et al., 514 youth & yes & {counted(p['second'].sum())} \\\\",
+        f"\\quad Pattern found in both samples & yes & {counted(p.both.sum())} \\\\",
+        f"\\quad Stricter check: agreement of at least {PASS} & not known & {counted(p.passed.sum())} \\\\",
         "\\addlinespace",
     ]
     for age, groups in (("children", "three groups by skills; 4,682 children"), ("adolescents", "two groups by skills; 1,135 adolescents")):
@@ -95,24 +115,32 @@ def main() -> None:
             f"\\quad The study's own: classifier agreement, average & {reetzke.PUBLISHED[age]['check']:.2f} & "
             + " & ".join(f"{r['their check'].mean()[age, m]:.2f}" for m in MODELS)
             + " \\\\",
-            f"\\quad Stricter, added by us: agreement of at least {PASS} & not known & {counted(r.passed.sum(), age)} \\\\",
+            f"\\quad Stricter check: agreement of at least {PASS} & not known & {counted(r.passed.sum(), age)} \\\\",
             "\\addlinespace",
         ]
-    write("table_published.tex", [*rows[:-1], "\\bottomrule", "\\end{tabular}"])
+    rows += [
+        "\\multicolumn{5}{l}{\\textbf{Lew and Xian (2019):} four groups by childhood adversities; " + f"{lew['LewChildren']} US children$^{{b}}$}} \\\\",
+        f"\\quad Stricter check: agreement of at least {PASS} & {lew['LewSplitReal']} & "
+        f"{lew['LewSplitPassScales']} of 100 & -- & {lew['LewSplitPassGroups']} of 100 \\\\",
+    ]
+    write("table_published.tex", [*rows, "\\bottomrule", "\\end{tabular}"])
 
-    of = {m: p.get_group(m) for m in MODELS}
-
-    def line(label: str, published: str, column: str, digits: int = 0) -> str:
-        return f"{label} & {published} & " + " & ".join(spread(of[m][column], digits) for m in MODELS) + " \\\\"
-
-    fit = ["\\begin{tabular}{lcccc}", "\\toprule", " & Published & Without subtypes & Linked subtypes & Simple subtypes \\\\", "\\midrule"]
-    fit += [line(f"Gain in log-likelihood, {k} profiles over one", f"{kang.GAIN[k - 2]:.0f}", f"gain{k}") for k in range(2, 6)]
-    fit += ["BIC falls at each step, up to five & yes & " + " & ".join(f"{p['bic falls to five'].sum()[m]} of 100" for m in MODELS) + " \\\\"]
-    fit += [line("Entropy, four profiles", "0.77", "entropy", 2)]
-    fit += [line("Mean certainty, least certain profile", "0.82", "lowest certainty", 2)]
-    fit += [line("Mean certainty, most certain profile", "0.92", "highest certainty", 2)]
-    fit += [line("Agreement score between the two samples' models", "--", "ari", 2), "\\bottomrule", "\\end{tabular}"]
-    write("supp_kang.tex", fit)
+    shown = (NONE, kang.SEPARATE, LINKED, SIMPLE)
+    fit = ["\\begin{tabular}{llccccc}", "\\toprule", " & & & \\multicolumn{2}{c}{Without subtypes} & \\multicolumn{2}{c}{With subtypes} \\\\"]
+    fit += ["\\cmidrule(lr){4-5}\\cmidrule(lr){6-7}", "Sample & Quantity & Published & Joint settings & Separate settings & Linked & Simple \\\\", "\\midrule"]
+    for which, name in (("first", "Lerner et al."), ("second", "Kang et al.")):
+        for k in range(2, 6):
+            cells = [spread(p.get_group(m)[f"{which} gain{k}"]) for m in shown]
+            fit.append(f"{name if k == 2 else ''} & Gain, {k} groups over one & {kang.GAINS[which][k - 2]:.0f} & " + " & ".join(cells) + " \\\\")
+        best = 4 if which == "first" else 5
+        fit.append(
+            f" & BIC lowest at {best}, of 1 to 5 & yes & " + " & ".join(f"{(p.get_group(m)[f'{which} bic'] == best).sum()} of 100" for m in shown) + " \\\\"
+        )
+        fit.append(" & Pattern found & yes & " + " & ".join(f"{p[which].sum()[m]} of 100" for m in shown) + " \\\\")
+        fit.append("\\addlinespace")
+    fit.append("Both & Pattern found in both & yes & " + " & ".join(f"{p.both.sum()[m]} of 100" for m in shown) + " \\\\")
+    fit.append(" & Stricter check passed & -- & " + " & ".join(f"{p.passed.sum()[m]} of 100" for m in shown) + " \\\\")
+    write("supp_kang.tex", [*fit, "\\bottomrule", "\\end{tabular}"])
 
     out = ["\\begin{tabular}{llcccc}", "\\toprule"]
     out += ["Youth & Agreement score & Published & Without subtypes & Linked subtypes & Simple subtypes \\\\", "\\midrule"]
