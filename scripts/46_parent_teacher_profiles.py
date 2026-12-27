@@ -1,10 +1,11 @@
-"""Step 46. Kang et al. (2022): how often four parent-teacher profiles replicate without subtypes.
+"""Step 46. Lerner et al. (2017) and Kang et al. (2023): how often their parent-teacher profiles replicate without subtypes.
 
-The plan is docs/published-studies-plan.md. Nothing here reads the survey: all
-samples are simulated from numbers printed in the paper.
+The plan is docs/published-studies-plan.md, with the correction of 2026-12-27.
+Nothing here reads the survey: all samples are simulated from numbers printed in
+the two papers.
 
-``--part choose``  picks each model's settings from the published fit table.
-``--part pairs``   simulates 100 pairs of samples (283 and 514 youth) from each model.
+``--part choose``  picks the settings of the model without subtypes from both fit tables.
+``--part pairs``   simulates 100 pairs of samples (218 and 514 youth) from each model.
 """
 
 from __future__ import annotations
@@ -14,72 +15,130 @@ from itertools import product
 
 import numpy as np
 import pandas as pd
+from scipy.optimize import minimize
+from scipy.stats import norm
 
 from _common import REPO, log, make_parser
-from nsch_subtypes.mixture import fit_mixture
+from nsch_subtypes.mixture import Mixture, fit_mixture
 from nsch_subtypes.validate import adjusted_rand_index
 
 TABLES = REPO / "reports" / "tables"
-N_FIRST, N_SECOND = 283, 514
-PARAMETERS = np.array([12, 19, 26, 33, 40])
-AIC = np.array([16094.94, 15664.95, 15512.43, 15396.12, 15342.45])  # Table 1 of the paper, one to five profiles
-LOGLIK = (2 * PARAMETERS - AIC) / 2
-GAIN = LOGLIK[1:] - LOGLIK[0]
-SHARES = np.array([0.265, 0.181, 0.342, 0.212])  # Figure 1 of the paper
-PARENT_HIGH, TEACHER_HIGH = np.array([0, 1, 0, 1]), np.array([1, 0, 0, 1])
-ENTROPY = np.array([0.804, 0.766, 0.77, 0.752])
+# Lerner et al.: Table 2 (log-likelihood, one to five profiles), Table 1 (ratings) and Tables 3 and 4 (profiles).
+# Ratings are the parent's social, language and repetitive symptoms, then the teacher's.
+LERNER = np.array([-3471.02, -3301.81, -3220.88, -3141.10, -3112.11])
+MEAN = np.array([5.92, 5.10, 5.21, 6.75, 5.14, 4.71])
+SD = np.array([3.32, 3.54, 3.12, 3.71, 3.82, 3.46])
+SHARE = np.array([96, 64, 37, 21]) / 218
+PROFILE_MEAN = np.array(
+    [
+        [6.56, 5.89, 5.85, 8.13, 6.42, 5.80],
+        [5.97, 4.30, 5.38, 3.25, 1.55, 1.36],
+        [2.00, 1.16, 2.46, 6.32, 4.00, 4.97],
+        [10.19, 11.48, 8.33, 11.52, 11.62, 9.14],
+    ]
+)
+PROFILE_SD = np.array(
+    [
+        [2.61, 2.76, 2.83, 2.80, 2.91, 2.90],
+        [2.78, 2.37, 2.89, 2.06, 1.08, 1.26],
+        [1.47, 0.83, 1.26, 3.65, 2.77, 2.95],
+        [2.18, 0.87, 3.04, 0.93, 0.81, 2.35],
+    ]
+)
+# Kang et al.: Table 1 (AIC, one to five profiles).
+KANG = (2 * np.array([12, 19, 26, 33, 40]) - np.array([16094.94, 15664.95, 15512.43, 15396.12, 15342.45])) / 2
+GAINS = {"first": LERNER[1:] - LERNER[0], "second": KANG[1:] - KANG[0]}
+SIZE = {"first": 218, "second": 514}
+PARAMETERS = {"first": 12 + 13 * np.arange(5), "second": 12 + 7 * np.arange(5)}
+TOP, LINK, MIN_VAR = 12, 0.3, 0.25
+
+
+def moments(mu: float, sigma: float) -> tuple[float, float]:
+    """Mean and SD of a normal variable after rounding to whole numbers and cutting off at 0 and 12."""
+    steps = norm.cdf((np.arange(TOP) + 0.5 - mu) / sigma)
+    p = np.diff(np.concatenate([[0], steps, [1]]))
+    values = np.arange(TOP + 1)
+    m = p @ values
+    return m, np.sqrt(p @ (values - m) ** 2)
+
+
+def before_cutting(mean: float, sd: float) -> tuple[float, float]:
+    """The normal variable whose rounded and cut-off version comes closest to a printed mean and SD."""
+
+    def off(v):
+        m, s = moments(v[0], np.exp(v[1]))
+        return (m - mean) ** 2 + (s - sd) ** 2
+
+    v = minimize(off, [mean, np.log(sd)], method="Nelder-Mead", options={"xatol": 1e-6, "fatol": 1e-10, "maxiter": 4000}).x
+    return v[0], np.exp(v[1])
+
+
+ALL = np.array([before_cutting(m, s) for m, s in zip(MEAN, SD, strict=True)])
+WITHIN = np.array([[before_cutting(m, s) for m, s in zip(ms, ss, strict=True)] for ms, ss in zip(PROFILE_MEAN, PROFILE_SD, strict=True)])
+
+
+def rate(z: np.ndarray, mu: np.ndarray, sigma: np.ndarray) -> np.ndarray:
+    return np.clip(np.rint(mu + sigma * z), 0, TOP)
 
 
 def no_subtypes(n: int, w: float, c: float, rng) -> np.ndarray:
-    """Six ratings: w is the correlation within an informant, c between informants."""
+    """Six ratings: w is the correlation within a rater, c between raters, both before cutting off."""
     parent = rng.normal(size=n)
     teacher = (c / w) * parent + np.sqrt(1 - (c / w) ** 2) * rng.normal(size=n)
-    return np.sqrt(w) * np.stack([parent] * 3 + [teacher] * 3, axis=1) + np.sqrt(1 - w) * rng.normal(size=(n, 6))
+    z = np.sqrt(w) * np.stack([parent] * 3 + [teacher] * 3, axis=1) + np.sqrt(1 - w) * rng.normal(size=(n, 6))
+    return rate(z, ALL[:, 0], ALL[:, 1])
 
 
-def subtypes(n: int, d: float, _, rng) -> np.ndarray:
-    """Four groups with the published shares, d apart on each rating, unrelated within a group."""
-    group = rng.choice(4, n, p=SHARES / SHARES.sum())
-    return d * np.stack([PARENT_HIGH[group]] * 3 + [TEACHER_HIGH[group]] * 3, axis=1) + rng.normal(size=(n, 6))
+def subtypes(n: int, r: float, _, rng) -> np.ndarray:
+    """The four printed profiles; ratings by the same person correlate r within a profile."""
+    group = rng.choice(4, n, p=SHARE)
+    z = np.sqrt(r) * np.repeat(rng.normal(size=(n, 2)), 3, axis=1) + np.sqrt(1 - r) * rng.normal(size=(n, 6))
+    return rate(z, WITHIN[group, :, 0], WITHIN[group, :, 1])
 
 
-def linked_subtypes(n: int, d: float, r: float, rng) -> np.ndarray:
-    """The same four groups, but ratings by the same person also correlate r within a group."""
-    group = rng.choice(4, n, p=SHARES / SHARES.sum())
-    own = np.sqrt(r) * np.repeat(rng.normal(size=(n, 2)), 3, axis=1) + np.sqrt(1 - r) * rng.normal(size=(n, 6))
-    return d * np.stack([PARENT_HIGH[group]] * 3 + [TEACHER_HIGH[group]] * 3, axis=1) + own
+MODELS = {"without subtypes": no_subtypes, "with subtypes": subtypes, "with linked subtypes": subtypes}
+FIXED = {"with subtypes": (0.0, 0.0), "with linked subtypes": (LINK, 0.0)}
 
 
-MODELS = {"without subtypes": no_subtypes, "with subtypes": subtypes, "with linked subtypes": linked_subtypes}
+def sort(x: np.ndarray, which: str, k: int, starts: int, seed: int) -> Mixture:
+    """Variances free in the first study and equal in the second, as their numbers of parameters show."""
+    return fit_mixture(x, k, equal_var=which == "second", n_starts=starts if k > 1 else 1, seed=seed, min_var=MIN_VAR)
 
 
 def gains(job) -> np.ndarray:
-    kind, a, b, seed, starts = job
-    x = MODELS[kind](N_SECOND, a, b, np.random.default_rng(seed))
-    ll = [fit_mixture(x, k, n_starts=starts if k > 1 else 1, seed=seed).loglik for k in range(1, 6)]
+    w, c, which, seed = job
+    x = no_subtypes(SIZE[which], w, c, np.random.default_rng([seed, len(which)]))
+    ll = [sort(x, which, k, 10, seed).loglik for k in range(1, 6)]
     return np.array(ll[1:]) - ll[0]
 
 
-def four_combinations(x: np.ndarray, model) -> bool:
-    """Whether the four profiles are the four combinations of parent high or low and teacher high or low."""
-    high = np.stack([model.mean[:, :3].mean(axis=1) > x[:, :3].mean(), model.mean[:, 3:].mean(axis=1) > x[:, 3:].mean()], axis=1)
-    return len({tuple(row) for row in high}) == 4
+def differences(mean: np.ndarray, x: np.ndarray) -> np.ndarray:
+    """For each profile, the parent's level minus the teacher's, both in standard deviations of the sample."""
+    parent, teacher = x[:, :3].mean(axis=1), x[:, 3:].mean(axis=1)
+    return (mean[:, :3].mean(axis=1) - parent.mean()) / parent.std() - (mean[:, 3:].mean(axis=1) - teacher.mean()) / teacher.std()
+
+
+def published_pattern(d: np.ndarray, apart: float = 0.5) -> bool:
+    """Two profiles on which the raters agree and two on which they disagree in opposite directions."""
+    return int((d > apart).sum()) == 1 and int((d < -apart).sum()) == 1
 
 
 def pair(job) -> dict:
     kind, a, b, r, seed = job
-    rng = np.random.default_rng([seed, r, len(kind)])
-    first, second = MODELS[kind](N_FIRST, a, b, rng), MODELS[kind](N_SECOND, a, b, rng)
-    model_1, model_2 = fit_mixture(first, 4, seed=seed + r), fit_mixture(second, 4, seed=seed + r)
-    top = model_2.posterior.max(axis=1)
-    by_profile = [top[model_2.labels == k].mean() for k in range(4)]
-    row = {"model": kind, "pair": r, "first four": four_combinations(first, model_1), "second four": four_combinations(second, model_2)}
-    row |= {"ari": adjusted_rand_index(model_1.assign(second), model_2.labels), "entropy": model_2.entropy}
-    row |= {"lowest certainty": min(by_profile), "highest certainty": max(by_profile)}
-    lls = [model_2.loglik if k == 4 else fit_mixture(second, k, n_starts=50 if k > 1 else 1, seed=seed + r).loglik for k in range(1, 6)]
-    row |= {f"gain{k}": lls[k - 1] - lls[0] for k in range(2, 6)}
-    bic = PARAMETERS * np.log(N_SECOND) - 2 * np.array(lls)
-    return row | {"bic falls to five": bool((np.diff(bic) < 0).all())}
+    rng, row = np.random.default_rng([seed, r, len(kind)]), {"model": kind, "pair": r}
+    samples, models = {}, {}
+    for which, n in SIZE.items():
+        x = samples[which] = MODELS[kind](n, a, b, rng)
+        fits = [sort(x, which, k, 50, seed + r) for k in range(1, 6)]
+        m = models[which] = fits[3]
+        d = np.sort(differences(m.mean, x))
+        row |= {f"{which} d{i + 1}": v for i, v in enumerate(d)}
+        lls = np.array([f.loglik for f in fits])
+        row |= {f"{which} gain{k}": lls[k - 1] - lls[0] for k in range(2, 6)}
+        bic = PARAMETERS[which] * np.log(n) - 2 * lls
+        row |= {f"{which} bic": int(bic.argmin()) + 1, f"{which} entropy": m.entropy, f"{which} certainty": m.posterior.max(axis=1).mean()}
+    row["ari"] = adjusted_rand_index(models["first"].assign(samples["second"]), models["second"].labels)
+    return row
 
 
 def main() -> None:
@@ -87,34 +146,35 @@ def main() -> None:
     parser.add_argument("--part", choices=["choose", "pairs"], required=True)
     parser.add_argument("--workers", type=int, default=2)
     args = parser.parse_args()
-    log(f"published gains over one profile: {np.round(GAIN, 1)}")
     chosen_path = TABLES / "published_kang_settings.csv"
+    target = np.concatenate(list(GAINS.values()))
+    log(f"published gains over one profile: {np.round(target, 1)}")
     with ProcessPoolExecutor(args.workers) as pool:
         if args.part == "choose":
-            grids = {
-                "without subtypes": [(w, c) for w, c in product(np.round(np.arange(0.30, 0.91, 0.05), 2), np.round(np.arange(0, 0.61, 0.05), 2)) if c < w],
-                "with subtypes": [(d, 0.0) for d in np.round(np.arange(1.0, 3.01, 0.1), 2)],
-                "with linked subtypes": list(product(np.round(np.arange(1.0, 1.81, 0.1), 2), np.round(np.arange(0.1, 0.61, 0.1), 2))),
-            }
-            rows = []
-            for kind, grid in grids.items():
-                jobs = [(kind, a, b, args.seed + s, 10) for a, b in grid for s in range(20)]
-                found = np.array(list(pool.map(gains, jobs, chunksize=20))).reshape(len(grid), 20, 4).mean(axis=1)
-                for (a, b), mean in zip(grid, found, strict=True):
-                    rows.append({"model": kind, "a": a, "b": b, "distance": ((mean - GAIN) ** 2).sum(), **{f"gain{k}": mean[k - 2] for k in range(2, 6)}})
-            table = pd.DataFrame(rows).sort_values(["model", "distance"]).round(3)
+            grid = [(w, c) for w, c in product(np.round(np.arange(0.30, 0.91, 0.05), 2), np.round(np.arange(0, 0.61, 0.05), 2)) if c < w]
+            jobs = [(w, c, which, args.seed + s) for w, c in grid for which in SIZE for s in range(20)]
+            found = np.array(list(pool.map(gains, jobs, chunksize=20))).reshape(len(grid), 2, 20, 4).mean(axis=2).reshape(len(grid), 8)
+            names = [f"{which} gain{k}" for which in SIZE for k in range(2, 6)]
+            table = pd.DataFrame(grid, columns=["w", "c"]).assign(distance=((found / target - 1) ** 2).sum(axis=1))
+            table = pd.concat([table, pd.DataFrame(found, columns=names)], axis=1).sort_values("distance").round(3)
             table.to_csv(chosen_path, index=False)
-            log(table.groupby("model").head(4).to_string())
+            log(table.head(8).to_string())
             return
-        settings = pd.read_csv(chosen_path).groupby("model").first()
-        jobs = [(kind, settings.a[kind], settings.b[kind], r, args.seed) for kind in MODELS for r in range(100)]
-        table = pd.DataFrame(pool.map(pair, jobs, chunksize=5))
+        best = pd.read_csv(chosen_path).iloc[0]
+        settings = {"without subtypes": (best.w, best.c)} | FIXED
+        table = pd.DataFrame(pool.map(pair, [(kind, *settings[kind], r, args.seed) for kind in MODELS for r in range(100)], chunksize=5))
     table.round(4).to_csv(TABLES / "published_kang_pairs.csv", index=False)
-    log(table.groupby("model").mean(numeric_only=True).round(3).T.to_string())
-    log(table.assign(passed=table.ari >= 0.65, both=table["first four"] & table["second four"]).groupby("model")[["passed", "both"]].sum().to_string())
     for kind, g in table.groupby("model"):
-        low, high = g[[f"gain{k}" for k in range(2, 6)]].quantile([0.05, 0.95]).to_numpy()
-        log(f"{kind}: middle 90 of the gains {np.round(low, 0)} to {np.round(high, 0)}; published inside: {((GAIN >= low) & (GAIN <= high)).tolist()}")
+        log(kind)
+        for apart in (0.4, 0.5, 0.75):
+            hit = {w: [published_pattern(d, apart) for d in g[[f"{w} d{i}" for i in range(1, 5)]].to_numpy()] for w in SIZE}
+            log(f"  pattern at {apart}: first {sum(hit['first'])}, second {sum(hit['second'])}, both {int(np.logical_and(hit['first'], hit['second']).sum())}")
+        log(f"  stricter check {(g.ari >= 0.65).sum()}, median {g.ari.median():.2f}")
+        log(f"  lowest BIC, first: {g['first bic'].value_counts().sort_index().to_dict()}, second: {g['second bic'].value_counts().sort_index().to_dict()}")
+        for which in SIZE:
+            low, high = g[[f"{which} gain{k}" for k in range(2, 6)]].quantile([0.05, 0.95]).to_numpy()
+            inside = ((GAINS[which] >= low) & (GAINS[which] <= high)).tolist()
+            log(f"  {which}: gains {np.round(low)} to {np.round(high)}, published {np.round(GAINS[which])}, inside {inside}")
 
 
 if __name__ == "__main__":

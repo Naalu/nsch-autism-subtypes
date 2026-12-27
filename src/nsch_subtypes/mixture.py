@@ -77,14 +77,19 @@ def fit_mixture(
     seed: int = 0,
     tol: float = 1e-5,
     max_iter: int = 2000,
+    min_var: float | None = None,
 ) -> Mixture:
-    """The best of ``n_starts`` fits, each started from randomly chosen rows as group centers."""
+    """The best of ``n_starts`` fits, each started from randomly chosen rows as group centers.
+
+    ``min_var`` is the smallest variance allowed, by default a thousandth of the smallest pooled one.
+    """
     x = np.ascontiguousarray(scores, dtype=float)
     n, p = x.shape
     z = np.zeros((n, 0), np.int32) if levels is None else np.ascontiguousarray(levels, dtype=np.int32)
     offset = np.concatenate([[0], np.cumsum(n_levels)])[:-1].astype(np.int32) if n_levels else np.zeros(1, np.int32)
     total = int(sum(n_levels))
     pooled, rng, best = x.var(axis=0), np.random.default_rng(seed), None
+    floor = float(pooled.min()) * 1e-3 if min_var is None else min_var
     base = np.concatenate([np.bincount(z[:, j], minlength=size) / n for j, size in enumerate(n_levels)]) if total else np.zeros(0)
     for _ in range(n_starts):
         rows = rng.choice(n, n_groups, replace=False)
@@ -97,7 +102,7 @@ def fit_mixture(
         d, i = ctypes.c_double, ctypes.c_int
         ll = _library().mixture_em(
             _pointer(x, d), _pointer(z, i), n, p, z.shape[1], _pointer(offset, i), total, n_groups, int(equal_var),
-            d(float(pooled.min()) * 1e-3), d(tol), max_iter, *(_pointer(a, d) for a in (share, mean, var, prob, post)),
+            d(floor), d(tol), max_iter, *(_pointer(a, d) for a in (share, mean, var, prob, post)),
         )  # fmt: skip
         if best is None or ll > best.loglik:
             best = Mixture(share, mean, var, prob, tuple(n_levels), ll, post)
