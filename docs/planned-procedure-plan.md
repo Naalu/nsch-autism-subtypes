@@ -317,3 +317,12 @@ Results of this entry (2026-12-28 UTC; `reports/tables/pairs_and_spread*.csv`, `
 - *3.* Linked subtypes built from the groups of Kang et al. give the published levels in 98 of 100 samples and simple ones in 16, against 69 to 97 without subtypes. So the levels do not tell the models apart, and the rows on levels leave the main table.
 - *4.* Children with ADHD, four groups, of 100: extra pairs 94, uneven spread 74, linked subtypes 94; merged 3, 8 and 4. None of the six models matches these children on both the BIC gap (630) and bunching (68).
 - *5.* 70% of the children have the merged diagnosis, equally in the two groups that the rule chose there, which differ by mental health diagnoses. With intellectual disability kept apart four groups miss one test (0.60 across years); with developmental delay left out they pass all four. The linked subtypes, 100 starts: best solutions 0.16, 0.26, 0.21, 0.29; closest pair of near-best solutions 0.16, 0.81, 0.90, 0.67. So switching between solutions explains much of the instability that the paper had held against them, except across years, and the paper now says so.
+
+### 2026-12-28, evening: a separate check of Figure 4, written before its results
+
+`verify/check.py` repeats the main simulation with code that shares nothing with the project's: it draws from the saved models (`verify/models`), sorts the children with its own latent class code, and scores the four tests. Two runs, always four groups:
+
+1. **The paper's 1,200 surveys.** Expected: the same children (a unit test shows that both codes draw identical answers), and the same verdicts except where two solutions nearly tie. Reading: more than 5 differing verdicts of 100 in any model, or any difference for the real children, means a fault in one of the codes, to be found before the paper goes out.
+2. **1,200 new surveys** from the same models with other random numbers. Expected: rates within sampling error of the paper's. Reading: the two rates of a model are compared with a two-sided test for two proportions at 0.05; with twelve models, none or one below 0.05 is what chance gives. The paper's numbers are not replaced by the new ones, whatever they show; a clear difference would be reported.
+
+Seen before this was written: the first five surveys per model of each run, from testing the notebook (no verdict differed in run 1; run 2 gave 0 to 5 of 5).

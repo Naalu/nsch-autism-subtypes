@@ -68,7 +68,16 @@ tests/                        unit tests on synthetic data; an end-to-end smoke 
 
 Needs Python 3.11 or later and [uv](https://docs.astral.sh/uv/). Nothing has to be downloaded or rerun to check the work: the analysis table (`data/processed/analysis.parquet`), every table of results (`reports/tables/`) and every figure (`reports/figures/`) are committed.
 
-### Check it in about fifteen minutes
+### Check the paper's main result in about a minute
+
+```bash
+pip install numpy pandas pyarrow
+python verify/check.py         # or: make verify
+```
+
+This draws simulated surveys from the saved models, sorts them with code that shares nothing with the rest of this repository, and compares every score with the paper's. It also runs [in the browser](https://colab.research.google.com/github/Naalu/nsch-autism-subtypes/blob/main/verify/verify.ipynb) with nothing to install. [`verify/README.md`](verify/README.md) has the longer versions: all 1,200 surveys, new random surveys, and a full rerun that starts from the saved models.
+
+### Check the rest in about fifteen minutes
 
 ```bash
 git clone https://github.com/Naalu/nsch-autism-subtypes

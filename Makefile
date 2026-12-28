@@ -14,10 +14,12 @@ KS      ?= 4 5 6 7 8
 K       ?= 4
 JOBS    ?= 2
 
-.PHONY: help all download fit sweep choose calibrate outcomes mixture figures site-data compare overview paper class-paper test smoke lint clean
+.PHONY: help all download fit sweep choose calibrate outcomes mixture figures site-data compare overview paper class-paper verify verify-full test smoke lint clean
 
 help:
 	@echo "make test       unit tests on synthetic data (under a minute)"
+	@echo "make verify     check the paper's main simulation with separate code (about a minute; verify/README.md)"
+	@echo "make verify-full  repeat all analyses of Figure 4 from the saved models (hours; JOBS=$(JOBS) at a time)"
 	@echo "make smoke      run every pipeline step once at tiny settings (about 5 minutes)"
 	@echo "make fit        step 3: latent class models K=1..8 into results/"
 	@echo "make sweep      steps 4 to 17 at K in KS ($(KS)) and the figures (hours; mostly bootstrap)"
@@ -87,6 +89,12 @@ paper:
 
 class-paper:
 	cd paper/class && latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
+
+verify:
+	$(PY) verify/check.py
+
+verify-full:
+	$(PY) scripts/53_saved_models.py --part rerun --results results_check --jobs $(JOBS)
 
 test:
 	$(PY) -m pytest -q -m "not slow"
