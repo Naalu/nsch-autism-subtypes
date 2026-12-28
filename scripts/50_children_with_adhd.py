@@ -9,6 +9,8 @@ aged 6 to 17 with current ADHD who were never told that they have autism, 2016 t
 ``--part fit --model NAME``  the model that surveys are drawn from
 ``--part four --model NAME`` the four tests with four groups on 100 surveys
 ``--part all --model NAME``  all four analyses on the first 25 surveys
+``--variant merged``         the four overlapping diagnoses counted as one from the start
+``--variant third``          children and surveys thinned to the size of the paper's sample
 ``--part collect``           reports/tables/adhd_{real,profiles,four,all}.csv
 """
 
@@ -26,6 +28,8 @@ from nsch_subtypes.lca_fast import fit_lca_fast
 
 planned = importlib.import_module("40_planned_procedure")
 more = importlib.import_module("45_more_surveys")
+merge = importlib.import_module("49_merged_from_the_start").merge
+DEVELOPMENTAL = importlib.import_module("39_linked_groups").DEVELOPMENTAL
 TABLES = RAW_DIR.parents[1] / "reports" / "tables"
 NAMES = ("three_scales", "four_scales", "four_groups")
 
@@ -55,16 +59,19 @@ def main() -> None:
     parser = make_parser(__doc__.splitlines()[0], backend=False)
     parser.add_argument("--part", choices=("data", "real", "fit", "four", "all", "collect"), required=True)
     parser.add_argument("--model", choices=NAMES)
+    parser.add_argument("--variant", choices=("merged", "third"))
     parser.add_argument("--surveys", type=int, nargs=2, help="first survey and one past the last (default 0 100 for four, 0 25 for all)")
     args = parser.parse_args()
-    folder, seed = args.results / "adhd", args.seed
+    home, seed = args.results / "adhd", args.seed
+    folder = home / args.variant if args.variant else home
     folder.mkdir(parents=True, exist_ok=True)
     if args.part == "collect":
-        for stem in ("four", "all"):
+        for stem in ("four", "merged/four", "third/four", "all"):
             joined = pd.concat({m: pd.read_csv(folder / f"{stem}_{m}.csv") for m in NAMES}, names=["data"]).reset_index(level=0)
+            stem = "_".join(reversed(stem.split("/")))
             joined.to_csv(TABLES / f"adhd_{stem}.csv", index=False)
-        for stem in ("real", "profiles", "sample"):
-            pd.read_csv(folder / f"{stem}.csv").to_csv(TABLES / f"adhd_{stem}.csv", index=False)
+        for stem in ("real", "merged/real", "third/real", "profiles", "sample"):
+            pd.read_csv(folder / f"{stem}.csv").to_csv(TABLES / f"adhd_{'_'.join(reversed(stem.split('/')))}.csv", index=False)
         return
     if args.part == "data":
         table, counts = children([*MAIN_YEARS, 2025], kept_flags())
@@ -72,10 +79,19 @@ def main() -> None:
         counts.to_csv(folder / "sample.csv", index=False)
         log(counts.to_string())
         return
-    everyone = pd.read_parquet(folder / "sample.parquet")
+    everyone = pd.read_parquet(home / "sample.parquet")
     flags = [c for c in everyone.columns if c not in ("year", "age")]
     table, new = (everyone[m].reset_index(drop=True) for m in (everyone.year < 2025, everyone.year == 2025))
     X, X_new = to_flag_matrix(table, flags), to_flag_matrix(new, flags)
+    if args.variant == "merged":
+        columns = [flags.index(f) for f in DEVELOPMENTAL]
+        X, X_new = merge(X, columns), merge(X_new, columns)
+        flags = [f for f in flags if f not in DEVELOPMENTAL] + ["any of four"]
+    if args.variant == "third" and args.part != "fit":  # the models are those of the whole sample
+        rng = np.random.default_rng(seed + 50)
+        few, few_new = (np.sort(rng.choice(len(t), n, replace=False)) for t, n in ((table, 8891), (new, 1505)))
+        table, new, X, X_new = table.iloc[few].reset_index(drop=True), new.iloc[few_new].reset_index(drop=True), X[few], X_new[few_new]
+    models = home if args.variant == "third" else folder
     cell, cell_new = planned.cells_of(table), planned.cells_of(new)
     if args.part == "fit":
         planned.part_cells(X, cell, args.model, [], seed, folder)
@@ -89,7 +105,7 @@ def main() -> None:
         frame.round(4).to_csv(folder / "profiles.csv", index=False)
         log(frame.T.round(2).to_string())
     else:
-        make = planned.surveys_from(args.model, "partly", folder, cell, cell_new, len(flags), seed)
+        make = planned.surveys_from(args.model, "partly", models, cell, cell_new, len(flags), seed)
         path = folder / f"{args.part}_{args.model}.csv"
         rows = pd.read_csv(path).to_dict("records") if path.exists() else []
         done = {int(row["replicate"]) for row in rows}

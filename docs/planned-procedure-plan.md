@@ -267,3 +267,12 @@ The first author asked whether the claim reaches further than subtypes of autism
 - *Sample.* Children aged 6 to 17 with current ADHD who were never told that they have autism, all flags answered, 2016 to 2024, and 2025 as new children. No child is in both this sample and the paper's. ADHD is left out, so 17 diagnoses remain.
 - *Analyses.* The real children through the four analyses of step 45, then surveys from three and four dimensions (without subtypes) and from four simple subtypes, fitted anew to these children: 100 surveys each for four groups, 25 each for all analyses (time only).
 - *Readings.* If at least 20 of 100 surveys pass with four groups from both models without subtypes, the paper may say that the problem is not specific to autism, whether or not the real children pass. If fewer than 10 pass from both, it says that the result did not carry over to ADHD. Otherwise it gives the numbers and no general statement. The diagnosis profiles of the four groups are described beside the published ones, whatever they look like. One further population does not show that the problem is general, and the paper will not say so.
+
+First results (2026-12-28), and two checks written before they are run. *Merged from the start, always four groups:* without subtypes 13, 14, 5, 3 and 3 of 100 surveys pass (three and four dimensions, extra pairs, the two uneven spreads); with subtypes 99 (four simple), 8 (six simple), 7 and 5 (linked); combined 3. By the reading above this is the middle case: the rate depends on how diagnoses are counted, and the abstract gives both ranges. *Children with ADHD* (27,340, and 4,033 in 2025): four groups pass all four tests (0.69, 0.79, 0.93, 0.93), and so do 92 and 96 of 100 surveys from three and four dimensions and 86 from four simple subtypes. By the reading above the problem is not specific to autism.
+
+Two objections are plain: the ADHD items also hold the four overlapping diagnoses, and the sample is three times as large. So, for the same three models and 100 surveys each, four groups (`--variant`):
+
+- `merged`: the four diagnoses merged from the start, models fitted anew to 14 items.
+- `third`: the real children and the surveys thinned at random to the paper's 8,891 children and 1,505 new ones, so that size alone changes.
+
+The reading for ADHD (at least 20 from both models without subtypes) is applied to each. If `merged` fails it, the paper says that in both populations the overlapping diagnoses carry much of the replication, and does not call the ADHD result independent of that.
