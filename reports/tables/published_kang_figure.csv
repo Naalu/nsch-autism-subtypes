@@ -1,0 +1,6 @@
+model,skewness,levels of the second study,levels of the first study,parent sd,teacher sd
+without subtypes,0.0,98,0,2.69,2.96
+without subtypes,0.5,91,0,2.7,2.94
+without subtypes,1.0,65,0,2.69,2.93
+with subtypes,0.0,0,91,2.53,2.99
+with linked subtypes,0.0,10,45,2.74,3.18

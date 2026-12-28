@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import importlib
+from itertools import permutations
 
+import numpy as np
 import pandas as pd
 
 kang = importlib.import_module("46_parent_teacher_profiles")
@@ -22,6 +24,18 @@ def write(name: str, lines: list[str]) -> None:
 def spread(x: pd.Series, digits: int = 0) -> str:
     low, high = x.quantile([0.05, 0.95])
     return f"{x.median():.{digits}f} ({low:.{digits}f} to {high:.{digits}f})"
+
+
+def levels(means: np.ndarray) -> np.ndarray:
+    """Average of each group's three ratings by parents and of its three by teachers."""
+    return means.reshape(4, 2, 3).mean(axis=2)
+
+
+def pattern_order(gap: np.ndarray, level: np.ndarray) -> list[int]:
+    """The groups in the order of Lerner et al.: raters agree, parents higher, teachers higher, raters agree on high ratings."""
+    parents, teachers = int(gap.argmax()), int(gap.argmin())
+    alike = sorted({0, 1, 2, 3} - {parents, teachers}, key=lambda i: level[i].mean())
+    return [alike[0], parents, teachers, alike[1]]
 
 
 def main() -> None:
@@ -108,6 +122,28 @@ def main() -> None:
             short = {NONE: "None", LINKED: "Linked", SIMPLE: "Simple"}[kind]
             numbers |= {f"{name}{short}Low": v[0], f"{name}{short}High": v[-1]}
             cells[name, kind] = f"{v[0]}" if v[0] == v[-1] else f"{v[0]} to {v[-1]}"
+    figure = pd.read_csv(kang.TABLES / "published_kang_figure.csv")
+    sd = figure[["parent sd", "teacher sd"]].mean().to_numpy()
+    second, first = kang.KANG_LEVELS / sd, kang.LEVELS / sd
+    matched = min(permutations(range(4)), key=lambda order: np.abs(second[list(order)] - first).max())
+    numbers["KangFigFar"] = f"{np.abs(second[list(matched)] - first).max():.2f}"
+    for kind, short in ((NONE, "None"), (LINKED, "Linked"), (SIMPLE, "Simple")):
+        v = sorted(int(x) for x in figure.loc[figure.model == kind, "levels of the second study"])
+        numbers |= {f"KangOwnLevels{short}Low": v[0], f"KangOwnLevels{short}High": v[-1]}
+        cells["KangOwnLevels", kind] = f"{v[0]}" if v[0] == v[-1] else f"{v[0]} to {v[-1]}"
+    gap = second[:, 0] - second[:, 1]
+    names = {0: "Low or moderate from both", 1: "Higher from parents", 2: "Higher from teachers", 3: "High from both"}
+    printed, read = levels(kang.PROFILE_MEAN), levels(kang.KANG_MEAN)
+    lines = ["\\begin{tabular}{lcccccc}", "\\toprule", " & \\multicolumn{3}{c}{Lerner et al. (218 youth)} & \\multicolumn{3}{c}{Kang et al. (514 youth)} \\\\"]
+    lines += ["\\cmidrule(lr){2-4}\\cmidrule(lr){5-7}", "Ratings & Parents & Teachers & Share & Parents & Teachers & Share \\\\", "\\midrule"]
+    partner = pattern_order(gap, read)
+    for i, name in names.items():
+        j = partner[i]
+        lines.append(
+            f"{name} & {printed[i, 0]:.1f} & {printed[i, 1]:.1f} & {100 * kang.SHARE[i]:.1f}\\% & "
+            f"{read[j, 0]:.1f} & {read[j, 1]:.1f} & {100 * kang.KANG_SHARE[j]:.1f}\\% \\\\"
+        )
+    write("supp_kang_levels.tex", [*lines, "\\bottomrule", "\\end{tabular}"])
     write("published_numbers.tex", [f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in numbers.items()])
 
     def counted(series: pd.Series, *key) -> str:
@@ -129,9 +165,10 @@ def main() -> None:
             for label, known, name in (
                 ("Pattern$^{a}$, in samples like Lerner et al. (218 youth)", "yes", "KangFirst"),
                 ("Pattern, and BIC chose four groups", "yes", "KangChosen"),
-                ("Pattern and the same levels of ratings$^{b}$", "yes", "KangFirstClose"),
+                ("Pattern and the levels of Lerner et al.$^{b}$", "yes", "KangFirstClose"),
                 ("Pattern, in samples like Kang et al. (514 youth)", "yes$^{c}$", "KangSecond"),
-                ("Pattern and the same levels of ratings$^{b}$", "not known$^{c}$", "KangSecondClose"),
+                ("Pattern and the levels of Lerner et al.$^{b}$", "no$^{c}$", "KangSecondClose"),
+                ("The levels reported by Kang et al.$^{b}$", "yes$^{c}$", "KangOwnLevels"),
             )
         ),
         f"\\quad Stricter check: agreement of at least {PASS} & not known & " + " & ".join(str(p.passed.sum()[m]) for m in MODELS) + " \\\\",

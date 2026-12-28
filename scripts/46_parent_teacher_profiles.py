@@ -7,6 +7,7 @@ the two papers.
 ``--part choose``  picks the settings of the model without subtypes from both fit tables.
 ``--part pairs``   simulates 100 pairs of samples (218 and 514 youth) from each model.
 ``--part checks``  counts the published pattern by sample size, by method and by how the settings were chosen.
+``--part figure``  asks which samples give the averages in Figure 1 of Kang et al.
 ``--part tougher``  repeats the counts with skewed ratings and with a rule that also asks for the printed levels.
 """
 
@@ -190,12 +191,44 @@ def placed(w: float, c: float, skew: float) -> np.ndarray:
     return place
 
 
-def close_match(mean: np.ndarray, x: np.ndarray, apart: float = 0.5) -> bool:
+def close_match(mean: np.ndarray, x: np.ndarray, apart: float = 0.5, target: np.ndarray = LEVELS) -> bool:
     """Whether the four profiles can be paired with the printed ones so that every level is within ``apart`` SDs."""
     rater = [x[:, :3].mean(axis=1), x[:, 3:].mean(axis=1)]
     found = np.stack([(mean[:, 3 * i : 3 * i + 3].mean(axis=1) - r.mean()) / r.std() for i, r in enumerate(rater)], axis=1)
-    printed = LEVELS / np.array([r.std() for r in rater])
+    printed = target / np.array([r.std() for r in rater])
     return any((np.abs(found[list(order)] - printed) <= apart).all() for order in permutations(range(4)))
+
+
+# Kang et al., Figure 1: profile means read off the marks of the figure, and the printed shares.
+KANG_MEAN = np.array(
+    [[4.65, 4.26, 4.18, 8.85, 7.50, 6.35], [7.77, 7.21, 7.30, 4.97, 2.54, 3.72], [4.69, 2.93, 3.99, 4.69, 2.26, 3.72], [8.44, 9.54, 7.57, 9.00, 9.66, 6.42]]
+)
+KANG_SHARE = np.array([0.265, 0.181, 0.342, 0.212])
+
+
+def around(mean: np.ndarray, overall: np.ndarray) -> np.ndarray:
+    """Parent and teacher level of each profile, in points above the average of all youth."""
+    return np.stack([mean[:, c].mean(axis=1) - overall[c].mean() for c in (slice(0, 3), slice(3, 6))], axis=1)
+
+
+KANG_LEVELS = around(KANG_MEAN, KANG_SHARE @ KANG_MEAN)
+
+
+def figure_match(job) -> dict:
+    """One sample like the second study's: are its four profiles at the levels of either study?"""
+    kind, skew, settings, place, r, seed = job
+    rng = np.random.default_rng([seed, r, int(10 * skew), len(kind), 77])
+    x = skewed(SIZE["second"], *settings, skew, place, rng) if kind == NONE else subtypes(SIZE["second"], settings[0], 0.0, rng)
+    mean = sort(x, "second", 4, 50, seed + r).mean
+    sd = [x[:, :3].mean(axis=1).std(), x[:, 3:].mean(axis=1).std()]
+    return {
+        "model": kind,
+        "skewness": skew,
+        "levels of the second study": close_match(mean, x, target=KANG_LEVELS),
+        "levels of the first study": close_match(mean, x),
+        "parent sd": sd[0],
+        "teacher sd": sd[1],
+    }
 
 
 def tougher(job) -> dict:
@@ -218,13 +251,28 @@ def tougher(job) -> dict:
 
 def main() -> None:
     parser = make_parser(__doc__.splitlines()[0], backend=False)
-    parser.add_argument("--part", choices=["choose", "pairs", "checks", "tougher"], required=True)
+    parser.add_argument("--part", choices=["choose", "pairs", "checks", "tougher", "figure"], required=True)
     parser.add_argument("--workers", type=int, default=2)
     args = parser.parse_args()
     chosen_path = TABLES / "published_kang_settings.csv"
     target = np.concatenate(list(GAINS.values()))
     log(f"published gains over one profile: {np.round(target, 1)}")
     with ProcessPoolExecutor(args.workers) as pool:
+        if args.part == "figure":
+            own = degree_settings()[SEPARATE]["second"]
+            cells = [(NONE, skew, own, placed(*own, skew)) for skew in (0.0, 0.5, 1.0)] + [(kind, 0.0, FIXED[kind], None) for kind in FIXED]
+            jobs = [(*cell, r, args.seed) for cell in cells for r in range(100)]
+            table = pd.DataFrame(list(pool.map(figure_match, jobs, chunksize=5)))
+            out = table.groupby(["model", "skewness"], sort=False).agg(
+                {"levels of the second study": "sum", "levels of the first study": "sum", "parent sd": "mean", "teacher sd": "mean"}
+            )
+            out.round(2).reset_index().to_csv(TABLES / "published_kang_figure.csv", index=False)
+            log(out.to_string())
+            sd = out[["parent sd", "teacher sd"]].mean().to_numpy()
+            both, first = KANG_LEVELS / sd, LEVELS / sd
+            off = min(np.abs(both[list(order)] - first).max() for order in permutations(range(4)))
+            log(f"second study, parent minus teacher: {np.round(both[:, 0] - both[:, 1], 2)}; largest distance from the first study's levels {off:.2f} SD")
+            return
         if args.part == "tougher":
             own, jobs = degree_settings()[SEPARATE], []
             for which in SIZE:
