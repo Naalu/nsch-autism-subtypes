@@ -204,7 +204,8 @@ def report(found: pd.DataFrame, analysis: str, new_seeds: bool) -> list[str]:
     lines = [
         "",
         title,
-        f"{'model':38s}{'passed here':>14s}{'same, paper' if not new_seeds else 'paper, of 100':>16s}{'typical difference':>21s}{'largest':>9s}{'over 0.01':>11s}{'verdicts that differ':>22s}",
+        f"{'model':38s}{'passed here':>14s}{'same, paper' if not new_seeds else 'paper, of 100':>16s}{'typical difference':>21s}"
+        f"{'largest':>9s}{'over 0.01':>11s}{'verdicts that differ':>22s}",
     ]
     names = {p.stem: json.loads(p.read_text())["name"] for p in (HERE / "models").glob("*.json")}
     order = ["real", *json.loads((HERE / "models" / "order.txt").read_text())]
@@ -218,7 +219,8 @@ def report(found: pd.DataFrame, analysis: str, new_seeds: bool) -> list[str]:
             continue
         same = paper.loc[own.index]
         theirs, difference = (same >= PASS).all(axis=1), (own - same).abs().to_numpy()
-        cells = f"{f'{ok.sum()} of {len(ok)}':>14s}{f'{theirs.sum()} of {len(ok)}':>16s}{np.median(difference):>21.3f}{difference.max():>9.3f}{(difference > 0.01).sum():>11d}"
+        cells = f"{f'{ok.sum()} of {len(ok)}':>14s}{f'{theirs.sum()} of {len(ok)}':>16s}{np.median(difference):>21.3f}"
+        cells += f"{difference.max():>9.3f}{(difference > 0.01).sum():>11d}"
         lines.append(f"{names.get(name, 'Real children'):38s}{cells}{(ok != theirs).sum():>22d}")
     real = found[found.model == "real"]
     if len(real):
