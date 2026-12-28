@@ -305,3 +305,7 @@ Five readers who had not seen the paper (an assistant in the role of referees) a
 From saved surveys, no new run: the course of the real survey with any number of groups for every model.
 
 Addition of 2026-12-28 (UTC), after the 100 checks of the three-dimension model (4 of 100 surveys reach the real BIC gap, 45 of 100 the real bunching) and the first 60 surveys of the two models had been seen: prediction of left-out children for that model and for three dimensions with an uneven spread alone, the two models of that size that show a dash in Table 4. The folds, cells, pull and later-year splits are those of step 44, and the spread is freed and smoothed (at the width already chosen) from the training children only. It is compared with subtypes with linked diagnoses child by child. Reading: whichever predicts better by more than two standard errors is said to predict better; otherwise they are called similar. Also decided for `--part make`: a width of 0.1 was added to the seven tried before, and was the one chosen for three dimensions (the median bunching in ten surveys was 97 at 0.1 and 87 at 0.2; the children's is 94).
+
+Change for time only (2026-12-28 UTC, before any of these surveys was run): the closer counts of part 2 stop at 100 surveys, the number used for the two new models, and not at 200.
+
+Also for time only (2026-12-28 UTC, before it was run): the comparisons for children with ADHD are made in all children and not again with the diagnoses merged.

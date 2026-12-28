@@ -186,7 +186,7 @@ def main() -> None:
             ("pairschecks", LONGER, "longer_checks"),
         ):
             parts = {m: pd.concat([pd.read_csv(p) for p in sorted(folder.glob(f"{stem}_{m}_from*.csv"))]) for m in names}
-            joined = pd.concat(parts, names=["data"]).reset_index(level=0).drop_duplicates(["data", "replicate"])
+            joined = pd.concat(parts, names=["data"]).reset_index(level=0).drop_duplicates(["data", "replicate"]).query("replicate < 100")
             joined.sort_values(["data", "replicate"]).to_csv(TABLES / f"{target}.csv", index=False)
             log(joined.groupby("data").size().to_string())
         predicted = pd.concat([pd.read_csv(p) for p in sorted(folder.glob("pairspredict_*.csv"))])

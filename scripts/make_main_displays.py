@@ -248,7 +248,7 @@ def figure_passes(d: dict) -> None:
     panels = (
         ("planned", "(a) Planned\nanalysis", "failed"),
         ("always", "(b) Always four\ngroups", "passed"),
-        ("rule", "(c) Second rule,\nmust choose four", "passed"),
+        ("rule", "(c) Stability rule,\nmust choose four", "passed"),
         ("path", "(d) Failed (a), then\npassed (c)", "did so"),
     )
     fig, axes = plt.subplots(1, 4, figsize=(7.2, 4.3), sharey=True, layout="constrained")
@@ -380,10 +380,10 @@ def figure_checks(d: dict) -> None:
     """Four comparisons of the real survey with surveys from every model."""
     found, at = checks(d), places(ROWS)
     panels = (
-        ("four", "(a) Scores,\nfour groups", "Distance from the\nmodel's average"),
-        ("eight", "(b) Scores,\neight groups", "Distance from the\nmodel's average"),
-        ("gap", "(c) Eight groups or\nthree dimensions", "BIC, groups\nminus dimensions"),
-        ("bunching", "(d) Bunching", "Bunching\nscore"),
+        ("four", "A. Scores,\nfour groups", "Distance from the\nmodel's average"),
+        ("eight", "B. Scores,\neight groups", "Distance from the\nmodel's average"),
+        ("gap", "C. Eight groups or\nthree dimensions", "BIC, groups\nminus dimensions"),
+        ("bunching", "D. Bunching", "Bunching\nscore"),
     )
     rng = np.random.default_rng(0)
     fig, axes = plt.subplots(1, 4, figsize=(7.2, 4.4), sharey=True, layout="constrained")
@@ -501,7 +501,7 @@ def table_tests() -> str:
         "\\cmidrule(lr){5-7}",
         " & \\multicolumn{2}{c}{Children each model was built from} & & Eight groups & Four groups & Four groups, some \\\\",
         "\\cmidrule(lr){2-3}",
-        "Test & First model & Second model & Children sorted by both & (planned) & (second rule) & diagnoses merged$^{b}$ \\\\",
+        "Test & First model & Second model & Children sorted by both & (planned) & (stability rule) & diagnoses merged$^{b}$ \\\\",
     ]
     return simple_table("llllccc", head, body)
 
@@ -521,7 +521,7 @@ def table_models(d: dict) -> str:
     value = {key: round(bic[name]) for key, name in fit.items()}
     second = json.loads((TABLES / "two_more_models.json").read_text())["linked"]
     value["linked_second"] = round(bic["linked_Four"] + 2 * (second["best"] - second["second"]))
-    letters, found = dict(zip(("four", "eight", "gap", "bunching"), "abcd", strict=True)), checks(d)
+    letters, found = dict(zip(("four", "eight", "gap", "bunching"), "ABCD", strict=True)), checks(d)
 
     def verdict(kind: str, key: str) -> str:  # worse or better only beyond two standard errors
         r = held.loc[(kind, key)]
@@ -542,7 +542,7 @@ def table_models(d: dict) -> str:
         cells += ["reference"] * 3 if key == "four_scales" else [verdict(k, key) if (k, key) in held.index else "--" for k in kinds]
         body.append(" & ".join(cells) + " \\\\")
     head = [
-        " & Checks failed & BIC above & \\multicolumn{3}{c}{Prediction of other children,$^{c}$ against four dimensions} \\\\",
+        " & Comparisons failed & BIC above & \\multicolumn{3}{c}{Prediction of other children,$^{c}$ against four dimensions} \\\\",
         "\\cmidrule(lr){4-6}",
         "Model & (Figure~\\ref{fig:checks})$^{a}$ & the best$^{b}$ & Random fifths & 2022 to 2024 & 2025 \\\\",
     ]
@@ -570,8 +570,9 @@ def numbers_of_checks(d: dict) -> dict[str, object]:
         for kind, keys in kinds.items():
             values = [share[k] for k in keys if k in share]
             v[f"{tag}{kind}Low"], v[f"{tag}{kind}High"] = min(values), max(values)
-        for name, key in {**SHORT, "EightSimple": "eight_groups"}.items():
+        for name, key in {n: SHORT[n] for n in ("Second", "FreeFour", "Mixed", "BothThree", "BothFour")}.items():
             v[f"{tag}{name}"] = share.get(key, "??")
+        v[f"{tag}EightSimple"] = share["eight_groups"]
     for which, tag in (("four", "CheckFour"), ("eight", "CheckEight"), ("gap", "CheckGap"), ("bunching", "CheckBunch")):
         for name, key in SHORT.items():
             v[f"{tag}{name}"], v[f"{tag}{name}Of"], _ = tail(*found[which][key])
@@ -583,6 +584,18 @@ def numbers_of_checks(d: dict) -> dict[str, object]:
     seventy += [int((two.loc[k, [f"four {t}" for t in TESTS]] >= 0.70).all(axis=1).sum()) for k in plain if k in MORE]
     v["SeventyNoneLow"], v["SeventyNoneHigh"] = min(seventy), max(seventy)
     v["SeventyBothThree"] = int((two.loc["free_linked3", [f"four {t}" for t in TESTS]] >= 0.70).all(axis=1).sum())
+    refits = pd.read_csv(TABLES / "linked_refits.csv").set_index("test")
+    for test, name in zip(TESTS, ("Years", "New", "Young", "Old"), strict=True):
+        v[f"Refit{name}"], v[f"RefitClose{name}"] = (f"{refits.loc[test, c]:.2f}" for c in ("best", "closest"))
+    other = [int(d["four"][("shared", k)]) for k in bell if ("shared", k) in d["four"]]
+    other += [int(d["separate"][k]) for k in bell if k in d["separate"]]
+    v["DesignLow"], v["DesignHigh"] = min(other), max(other)
+    bic = best_fits().bic
+    v["LinkedBehindThree"] = f"{bic['linked_Four'] - bic['scales_3']:.0f}"
+    widths = pd.read_csv(TABLES / "pairs_and_spread_settings.csv")
+    for key, name in (("free_linked3", "Three"), ("free_linked4", "Four")):
+        w = widths[widths.model == key]
+        v[f"BothWidth{name}"] = f"{w.loc[(w['median'] - w.real).abs().idxmin(), 'setting']:g}"
     v["GapReal"] = f"{d['gaps'].loc['real', 'eight'].iloc[0]:.0f}"
     more = json.loads((TABLES / "two_more_models.json").read_text())
     points = more["points_for_90"]
@@ -598,8 +611,8 @@ def supp_two_more(d: dict) -> str:
     lines = {
         "planned": "Planned analysis",
         "always": "Always four groups",
-        "rule": "Second rule",
-        "any": "Second rule, any number",
+        "rule": "Stability rule",
+        "any": "Stability rule, any number",
         "path": "Course of the real survey",
         "anypath": "The same, any number",
     }
@@ -607,10 +620,10 @@ def supp_two_more(d: dict) -> str:
     body += [f"\\quad {name} & " + " & ".join("{} of {}".format(*counts[which][k]) for k in MORE) + " \\\\" for which, name in lines.items()]
     body += ["\\addlinespace", "\\emph{Surveys as extreme as the real children} & & & & \\\\"]
     names = {
-        "four": "(a) Scores, four groups",
-        "eight": "(b) Scores, eight groups",
-        "gap": "(c) BIC, eight groups minus three dimensions",
-        "bunching": "(d) Bunching",
+        "four": "A. Scores, four groups",
+        "eight": "B. Scores, eight groups",
+        "gap": "C. BIC, eight groups minus three dimensions",
+        "bunching": "D. Bunching",
     }
     for which, name in names.items():
         cells = []
@@ -626,8 +639,27 @@ def supp_two_more(d: dict) -> str:
     return simple_table("lcccc", head, body)
 
 
+def supp_both_predict() -> str:
+    """Left-out children: the two models with an uneven spread that were scored, against the models of step 44."""
+    table = pd.read_csv(TABLES / "pairs_and_spread_prediction.csv").set_index(["against", "scored on", "model"])
+    names = {"linked_groups": "Subtypes with linked diagnoses", **{k: ROWS[k] for k in ("three_scales", "three_scales_linked", "four_scales")}}
+    scored = ("partly shared, five folds", "2022 to 2024", "2025")
+
+    def cell(against: str, where: str, model: str) -> str:
+        r = table.loc[(against, where, model)]
+        return f"{r.difference:+.0f} ({r.se:.0f})".replace("-", "$-$").replace("+", "${+}$")
+
+    body = [" & ".join([name, *(cell(key, w, m) for m in ("free_linked3", "free_scales") for w in scored)]) + " \\\\" for key, name in names.items()]
+    head = [
+        " & \\multicolumn{3}{c}{Three dimensions, both additions} & \\multicolumn{3}{c}{Three dimensions, uneven spread} \\\\",
+        "\\cmidrule(lr){2-4}\\cmidrule(lr){5-7}",
+        "Compared with & Five folds & 2022--24 & 2025 & Five folds & 2022--24 & 2025 \\\\",
+    ]
+    return simple_table("lcccccc", head, body)
+
+
 def supp_course(d: dict) -> str:
-    """How often surveys from every model failed the planned analysis, passed under the second rule, and did both."""
+    """How often surveys from every model failed the planned analysis, passed under the stability rule, and did both."""
     counts = pass_counts(d)
     names = {}
     for key, name in ROWS.items():
@@ -643,7 +675,7 @@ def supp_course(d: dict) -> str:
         body.append(f"{name} & {n - planned} of {n} & {rule} of {m} & {path} of {k} & {f'{loose} of {few}' if few else '--'} \\\\")
     head = [
         " & Failed planned & Passed & & Both, with any \\\\",
-        "Generating model & analysis & second rule & Both & number of groups \\\\",
+        "Generating model & analysis & stability rule & Both & number of groups \\\\",
     ]
     return simple_table("lcccc", head, body)
 
@@ -679,6 +711,7 @@ def main() -> None:
         "table_models": table_models(d),
         "supp_two_more": supp_two_more(d),
         "supp_course": supp_course(d),
+        "supp_both_predict": supp_both_predict(),
         "display_numbers": "\n".join(
             ["% Generated by scripts/make_main_displays.py. Do not edit by hand.", *(f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in macros.items())]
         ),

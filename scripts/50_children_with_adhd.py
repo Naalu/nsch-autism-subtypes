@@ -78,7 +78,7 @@ def main() -> None:
             joined = pd.concat({m: pd.read_csv(folder / f"{stem}_{m}.csv") for m in names}, names=["data"]).reset_index(level=0)
             stem = "all" if stem == "third/all" else "_".join(reversed(stem.split("/")))
             joined.to_csv(TABLES / f"adhd_{stem}.csv", index=False)
-        for stem in ("checks", "merged/checks", "real", "merged/real", "third/real", "profiles", "sample"):
+        for stem in ("checks", "real", "merged/real", "third/real", "profiles", "sample"):
             pd.read_csv(folder / f"{stem}.csv").to_csv(TABLES / f"adhd_{'_'.join(reversed(stem.split('/')))}.csv", index=False)
         return
     if args.part == "data":

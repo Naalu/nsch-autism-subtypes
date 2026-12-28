@@ -49,7 +49,7 @@ def main() -> None:
     four, full = (pd.read_csv(TABLES / f"merged_start_{stem}.csv") for stem in ("four", "all"))
     real = full[full.data == "real"].iloc[0]
     v, body, made = {}, [], {}
-    for kind, names in (("With subtypes", WITH), ("Without subtypes", WITHOUT), ("Both", BOTH)):
+    for kind, names in (("With subtypes", WITH), ("Without subtypes", WITHOUT), ("Subtypes and dimensions", BOTH)):
         body += ["\\addlinespace"] * bool(body) + [f"\\emph{{{kind}}} & & & & \\\\"]
         for key, name in names.items():
             of_four, c = four[four.data == key], counts(full[full.data == key])
@@ -59,7 +59,7 @@ def main() -> None:
             body.append(f"\\quad {name} & {made[key]['four']} & " + " & ".join(f"{c[k]} of {c['n']}" for k in ("planned", "any", "two")) + " \\\\")
     k = int(real.rule_k)
     body += ["\\addlinespace", f"Real children & fail & fail ({int(real.bic_k)} groups) & pass ({k} groups) & {'yes' if k == 2 else 'no'} \\\\"]
-    head = [" & Always & Planned & Second rule, & Two groups by \\\\", "Generating model & four groups & analysis & any number & the second rule \\\\"]
+    head = [" & Always & Planned & Stability rule, & Two groups by \\\\", "Generating model & four groups & analysis & any number & the stability rule \\\\"]
     files = {"supp_merged_start": simple_table("lcccc", head, body)}
     for tag, names in (("None", WITHOUT), ("With", WITH), ("Linked", {m: WITH[m] for m in ("linked_groups", "linked_second")})):
         for what, short in (("four", "Four"), ("any", "Any"), ("two", "Two"), ("course", "Course"), ("planned", "Planned")):
@@ -70,31 +70,79 @@ def main() -> None:
     v |= {"StartRealTwoLow": f"{min(real[f'rule {t}'] for t in TESTS):.2f}", "StartRealTwoHigh": f"{max(real[f'rule {t}'] for t in TESTS):.2f}"}
     v |= {"StartRealSixNew": f"{real['bic 2025']:.2f}", "StartRealBic": int(real.bic_k)}
 
-    variants = {"": "All 27,340 children, 17 diagnoses", "_third": "8,891 of them at random", "_merged": "All, four diagnoses merged"}
-    rows, sample = [], pd.read_csv(TABLES / "adhd_sample.csv")
+    sample = pd.read_csv(TABLES / "adhd_sample.csv")
     old = sample[sample.year < 2025]
     v |= {"AdhdChildren": f"{old['all answered'].sum():,}", "AdhdNew": f"{sample[sample.year == 2025]['all answered'].sum():,}"}
     if v["AdhdChildren"] != "27,340":
         raise ValueError("the caption gives another number of children")
-    for tag, name in variants.items():
+    models = {**WITH, **WITHOUT}
+    found = {}
+    for tag, short in (("", "All"), ("_third", "Third"), ("_merged", "Merged")):
         own, made_four = pd.read_csv(TABLES / f"adhd_real{tag}.csv").iloc[0], pd.read_csv(TABLES / f"adhd_four{tag}.csv")
-        n = {m: int(passed(made_four[made_four.data == m]).sum()) for m in ("three_scales", "four_scales", "four_groups")}
-        rows.append(f"{name} & {scores(own, 'four')} & " + " & ".join(map(str, n.values())) + " \\\\")
-        short = {"": "All", "_third": "Third", "_merged": "Merged"}[tag]
+        n = {m: int(passed(t).sum()) for m, t in made_four.groupby("data") if len(t) == 100}
+        found[short] = (own, n)
+        for kind, names in (("None", WITHOUT), ("With", WITH)):
+            values = [n[m] for m in names if m in n]
+            v |= {f"Adhd{short}{kind}Low": min(values), f"Adhd{short}{kind}High": max(values)}
         v |= {f"Adhd{short}Three": n["three_scales"], f"Adhd{short}Four": n["four_scales"], f"Adhd{short}Simple": n["four_groups"]}
         v |= {f"Adhd{short}Low": f"{min(own[f'four {t}'] for t in TESTS):.2f}", f"Adhd{short}High": f"{max(own[f'four {t}'] for t in TESTS):.2f}"}
+    for kind in ("NoneLow", "NoneHigh", "WithLow", "WithHigh"):
+        v[f"Adhd{kind}"] = v[f"AdhdAll{kind}"]
+    v |= {"AdhdBicK": {5: "five", 6: "six"}[int(found["All"][0].bic_k)], "AdhdRuleK": {4: "four", 5: "five"}[int(found["All"][0].rule_k)]}
+    checks = pd.read_csv(TABLES / "adhd_checks.csv")
+    rows = []
+    for kind, names in (("With subtypes", WITH), ("Without subtypes", WITHOUT)):
+        rows += ["\\addlinespace"] * bool(rows) + [f"\\emph{{{kind}}} & & & & & \\\\"]
+        for m in names:
+            if m not in found["All"][1]:
+                continue
+            cells = [str(found[short][1].get(m, "--")) for short in ("All", "Third", "Merged")]
+            t = checks.query("data == @m")
+            cells += [f"{t[c].min():,.0f} to {t[c].max():,.0f}".replace("-", "$-$") for c in ("gap", "bunching")]
+            rows.append(f"\\quad {models[m]} & " + " & ".join(cells) + " \\\\")
+    rows += ["\\addlinespace", "\\emph{Real children} & & & & & \\\\"]
+    for test, label in zip(TESTS, ("Score across years", "Score in 2025", "Score at ages 6 to 11", "Score at ages 12 to 17"), strict=True):
+        shown = [f"{found[short][0][f'four {test}']:.2f}" for short in ("All", "Third", "Merged")]
+        rows.append(f"\\quad {label} & " + " & ".join(shown) + " & & \\\\")
+    real_checks = checks.query("data == 'real'").iloc[0]
+    rows.append(f"\\quad BIC gap and bunching & & & & {real_checks.gap:,.0f} & {real_checks.bunching:.0f} \\\\".replace("-", "$-$"))
     head = [
-        " & \\multicolumn{4}{c}{Agreement score, real children} & \\multicolumn{3}{c}{Surveys passing, of 100} \\\\",
-        "\\cmidrule(lr){2-5}\\cmidrule(lr){6-8}",
-        " & & & & & \\multicolumn{2}{c}{Without subtypes} & With \\\\",
-        "\\cmidrule(lr){6-7}",
-        "Children & Years & 2025 & 6--11 & 12--17 & 3 dimensions & 4 dimensions & 4 simple \\\\",
+        " & \\multicolumn{3}{c}{Surveys passing with four groups, of 100} & \\multicolumn{2}{c}{All children, 20 surveys} \\\\",
+        "\\cmidrule(lr){2-4}\\cmidrule(lr){5-6}",
+        " & All 27,340 & 8,891 of them & All, four & BIC, eight groups & \\\\",
+        "Generating model & children & at random & diagnoses merged & minus three dimensions & Bunching \\\\",
     ]
-    files["supp_adhd"] = simple_table("lccccccc", head, rows)
+    files["supp_adhd"] = simple_table("lccccc", head, rows)
     thirds = pd.read_csv(TABLES / "adhd_all.csv")
     for m, short in (("three_scales", "Three"), ("four_scales", "Four"), ("four_groups", "Simple")):
         c = counts(thirds[thirds.data == m])
         v |= {f"AdhdPlanned{short}": c["planned"], f"AdhdAny{short}": c["any"], "AdhdFullN": c["n"]}
+    two = pd.read_csv(TABLES / "merged_two_groups.csv").set_index("row")
+    v["MergedShare"] = f"{100 * two.everyone['any of four']:.0f}"
+    names = {
+        "any of four": "Any of the four merged diagnoses",
+        "anxiety": "Anxiety",
+        "adhd": "ADHD",
+        "behavior": "Behavior or conduct problems",
+        "depression": "Depression",
+    }
+    names |= {
+        "asthma": "Asthma",
+        "headache": "Headaches or migraine",
+        "share": "Share of the children",
+        "mean number of diagnoses": "Diagnoses out of 15, mean",
+    }
+    body = []
+    for key, name in names.items():
+        cells = [f"{x:.1f}" if key.startswith("mean") else f"{100 * x:.0f}" for x in two.loc[key, ["larger", "smaller", "everyone"]]]
+        body.append(name + ("" if key.startswith("mean") else ", \\%") + " & " + " & ".join(cells) + " \\\\")
+    files["supp_merged_two"] = simple_table("lccc", [" & Larger group & Smaller group & All children \\\\"], body)
+    ways = pd.read_csv(TABLES / "merged_variants.csv").query("groups == 4")
+    body = [
+        f"{name.capitalize()} & {scores(row)} & {'yes' if min(row[t] for t in TESTS) >= PASS else 'no'} \\\\"
+        for name, row in zip(ways.way, ways.to_dict("records"), strict=True)
+    ]
+    files["supp_merged_ways"] = simple_table("lccccc", ["Diagnoses & Years & 2025 & 6--11 & 12--17 & Passed \\\\"], body)
     profile = pd.read_csv(TABLES / "adhd_profiles.csv")
     v |= {f"AdhdShare{w}": f"{100 * s:.0f}" for w, s in zip(("One", "Two", "Three", "Last"), profile.share, strict=True)}
     lines = [f"\\newcommand{{\\{k}}}{{{x}}}" for k, x in v.items()]
