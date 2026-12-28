@@ -9,6 +9,8 @@ aged 6 to 17 with current ADHD who were never told that they have autism, 2016 t
 ``--part fit --model NAME``  the model that surveys are drawn from
 ``--part four --model NAME`` the four tests with four groups on 100 surveys
 ``--part all --model NAME``  all four analyses on the first 25 surveys (used with ``--variant third``)
+``--part uneven``            three dimensions with an uneven spread that bunches as these children do (step 49)
+``--part checks``            the BIC gap (eight classes or, merged, six, against three dimensions) and bunching: the children and 20 surveys of each model
 ``--variant merged``         the four overlapping diagnoses counted as one from the start
 ``--variant third``          children and surveys thinned to the size of the paper's sample
 ``--part collect``           reports/tables/adhd_{real,profiles,four,all}.csv
@@ -24,14 +26,19 @@ import pandas as pd
 from _common import MAIN_YEARS, RAW_DIR, kept_flags, log, make_parser
 from nsch_subtypes.config import load_config
 from nsch_subtypes.data import AGE_MAX, AGE_MIN, NO, encode_flag, read_year, to_flag_matrix
+from nsch_subtypes.latent_trait import fit_latent_trait
 from nsch_subtypes.lca_fast import fit_lca_fast
 
 planned = importlib.import_module("40_planned_procedure")
 more = importlib.import_module("45_more_surveys")
-merge = importlib.import_module("49_merged_from_the_start").merge
-DEVELOPMENTAL = importlib.import_module("39_linked_groups").DEVELOPMENTAL
+merged_start = importlib.import_module("49_merged_from_the_start")
+matched = importlib.import_module("44_matched_models")
+linked = importlib.import_module("39_linked_groups")
+merge, DEVELOPMENTAL = merged_start.merge, linked.DEVELOPMENTAL
 TABLES = RAW_DIR.parents[1] / "reports" / "tables"
-NAMES = ("three_scales", "four_scales", "four_groups")
+FIRST = ("three_scales", "four_scales", "four_groups")
+ADDED = ("three_scales_linked", "free_scales", "linked_groups")  # after five new readers
+NAMES = (*FIRST, *ADDED)
 
 
 def children(years, flags: list[str]) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -57,7 +64,7 @@ def children(years, flags: list[str]) -> tuple[pd.DataFrame, pd.DataFrame]:
 
 def main() -> None:
     parser = make_parser(__doc__.splitlines()[0], backend=False)
-    parser.add_argument("--part", choices=("data", "real", "fit", "four", "all", "collect"), required=True)
+    parser.add_argument("--part", choices=("data", "real", "fit", "uneven", "four", "all", "checks", "collect"), required=True)
     parser.add_argument("--model", choices=NAMES)
     parser.add_argument("--variant", choices=("merged", "third"))
     parser.add_argument("--surveys", type=int, nargs=2, help="first survey and one past the last (default 0 100 for four, 0 25 for all)")
@@ -67,10 +74,11 @@ def main() -> None:
     folder.mkdir(parents=True, exist_ok=True)
     if args.part == "collect":
         for stem in ("four", "merged/four", "third/four", "third/all"):
-            joined = pd.concat({m: pd.read_csv(folder / f"{stem}_{m}.csv") for m in NAMES}, names=["data"]).reset_index(level=0)
+            names = FIRST if stem.startswith("third") else NAMES
+            joined = pd.concat({m: pd.read_csv(folder / f"{stem}_{m}.csv") for m in names}, names=["data"]).reset_index(level=0)
             stem = "all" if stem == "third/all" else "_".join(reversed(stem.split("/")))
             joined.to_csv(TABLES / f"adhd_{stem}.csv", index=False)
-        for stem in ("real", "merged/real", "third/real", "profiles", "sample"):
+        for stem in ("checks", "merged/checks", "real", "merged/real", "third/real", "profiles", "sample"):
             pd.read_csv(folder / f"{stem}.csv").to_csv(TABLES / f"adhd_{'_'.join(reversed(stem.split('/')))}.csv", index=False)
         return
     if args.part == "data":
@@ -94,7 +102,24 @@ def main() -> None:
     models = home if args.variant == "third" else folder
     cell, cell_new = planned.cells_of(table), planned.cells_of(new)
     if args.part == "fit":
-        planned.part_cells(X, cell, args.model, [], seed, folder)
+        block = [flags.index(f) for f in (*linked.BLOCKS["B"], "any of four") if f in flags]
+        planned.part_cells(X, cell, args.model, block if args.model in ADDED else [], seed, folder)
+    elif args.part == "uneven":
+        merged_start.part_uneven(X, cell, seed, folder, (("free_scales", "three_scales"),))
+    elif args.part == "checks":
+        k = 6 if args.variant == "merged" else 8
+
+        def check(name: str, r: int, data: np.ndarray) -> dict:
+            gap = fit_lca_fast(data, k, n_starts=10, seed=seed).bic() - fit_latent_trait(data, n_dims=3, seed=seed).bic()
+            return {"data": name, "replicate": r, "gap": round(gap, 2), "bunching": round(matched.bunching(data, seed), 3)}
+
+        rows = [check("real", -1, X)]
+        for name in NAMES:
+            make = planned.surveys_from(name, "partly", models, cell, cell_new, len(flags), seed)
+            rows += [check(name, r, make(r)[0]) for r in range(20)]
+            pd.DataFrame(rows).to_csv(folder / "checks.csv", index=False)
+            log(f"   {name}: " + pd.DataFrame(rows).query("data == @name")[["gap", "bunching"]].agg(["min", "median", "max"]).round(0).to_string())
+        log(str(rows[0]))
     elif args.part == "real":
         row = more.one_survey(X, X_new, table, 0, seed)
         pd.DataFrame([row]).to_csv(folder / "real.csv", index=False)

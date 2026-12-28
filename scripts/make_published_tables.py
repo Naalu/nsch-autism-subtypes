@@ -109,6 +109,9 @@ def main() -> None:
         found += [int(x) for x in tougher.loc[which].loc[kind, tag]]
         return sorted(found)
 
+    own = pd.read_csv(kang.TABLES / "published_kang_own.csv").set_index("model")  # subtypes built from the groups of Kang et al. themselves
+    OWN = {LINKED: "linked subtypes", SIMPLE: "simple subtypes"}
+
     cells = {}
     for name, which, column, tag in (
         ("KangFirst", "first", "first", "pattern"),
@@ -119,6 +122,8 @@ def main() -> None:
     ):
         for kind, models in ((NONE, (NONE, kang.SEPARATE)), (LINKED, (LINKED,)), (SIMPLE, (SIMPLE,))):
             v = span(which, column, tag, models, kind)
+            if name == "KangSecond" and kind in OWN:
+                v = sorted([*v, int(own.loc[OWN[kind], "pattern"])])
             short = {NONE: "None", LINKED: "Linked", SIMPLE: "Simple"}[kind]
             numbers |= {f"{name}{short}Low": v[0], f"{name}{short}High": v[-1]}
             cells[name, kind] = f"{v[0]}" if v[0] == v[-1] else f"{v[0]} to {v[-1]}"
@@ -130,7 +135,35 @@ def main() -> None:
     for kind, short in ((NONE, "None"), (LINKED, "Linked"), (SIMPLE, "Simple")):
         v = sorted(int(x) for x in figure.loc[figure.model == kind, "levels of the second study"])
         numbers |= {f"KangOwnLevels{short}Low": v[0], f"KangOwnLevels{short}High": v[-1]}
-        cells["KangOwnLevels", kind] = f"{v[0]}" if v[0] == v[-1] else f"{v[0]} to {v[-1]}"
+    both = {NONE: sorted(int(p.both.sum()[m]) for m in (NONE, kang.SEPARATE)), LINKED: [int(p.both.sum()[LINKED])], SIMPLE: [int(p.both.sum()[SIMPLE])]}
+    for kind, short in ((NONE, "None"), (LINKED, "Linked"), (SIMPLE, "Simple")):
+        numbers |= {f"KangPairs{short}Low": both[kind][0], f"KangPairs{short}High": both[kind][-1]}
+        cells["KangPairs", kind] = " to ".join(map(str, both[kind]))
+    fitted = pd.read_csv(kang.TABLES / "published_kang_own_settings.csv")
+    chosen = {"Linked": fitted.loc[fitted.distance.idxmin()], "Simple": fitted[fitted.r == 0].sort_values("distance").iloc[0]}
+    for short, row in chosen.items():
+        numbers |= {f"KangSelf{short}Sd": f"{row.sd:g}", f"KangSelf{short}R": f"{row.r:g}"}
+        numbers[f"KangSelf{short}Levels"] = int(own.loc[f"{short.lower()} subtypes", "levels of the second study"])
+        numbers[f"KangSelf{short}Pattern"] = int(own.loc[f"{short.lower()} subtypes", "pattern"])
+    none_own = own.loc[NONE, "levels of the second study"].astype(int)
+    numbers |= {"KangSelfNoneLow": none_own.min(), "KangSelfNoneHigh": none_own.max()}
+    lines = [
+        "\\begin{tabular}{lccccc}",
+        "\\toprule",
+        " & Published & \\multicolumn{2}{c}{Without subtypes} & \\multicolumn{2}{c}{Kang et al.'s own groups} \\\\",
+    ]
+    lines += ["\\cmidrule(lr){3-4}\\cmidrule(lr){5-6}", " & & Skewness 0 & Skewness 1 & Linked & Simple \\\\", "\\midrule"]
+    columns = [own.loc[NONE].iloc[0], own.loc[NONE].iloc[-1], own.loc["linked subtypes"], own.loc["simple subtypes"]]
+    for label, known, column in (
+        ("Pattern, of 100 samples", "yes", "pattern"),
+        ("Levels of Kang et al., of 100", "yes", "levels of the second study"),
+        ("BIC lowest at five of one to five groups, of 100", "yes", "BIC at five"),
+    ):
+        lines.append(f"{label} & {known} & " + " & ".join(f"{int(c[column])}" for c in columns) + " \\\\")
+    for k in range(2, 6):
+        shown = [f"{c[f'gain{k} median']:.0f} ({c[f'gain{k} low']:.0f} to {c[f'gain{k} high']:.0f})" for c in columns]
+        lines.append(f"Gain, {k} groups over one & {kang.GAINS['second'][k - 2]:.0f} & " + " & ".join(shown) + " \\\\")
+    write("supp_kang_own.tex", [*lines, "\\bottomrule", "\\end{tabular}"])
     gap = second[:, 0] - second[:, 1]
     names = {0: "Low or moderate from both", 1: "Higher from parents", 2: "Higher from teachers", 3: "High from both"}
     printed, read = levels(kang.PROFILE_MEAN), levels(kang.KANG_MEAN)
@@ -165,10 +198,8 @@ def main() -> None:
             for label, known, name in (
                 ("Pattern$^{a}$, in samples like Lerner et al. (218 youth)", "yes", "KangFirst"),
                 ("Pattern, and BIC chose four groups", "yes", "KangChosen"),
-                ("Pattern and the levels of Lerner et al.$^{b}$", "yes", "KangFirstClose"),
-                ("Pattern, in samples like Kang et al. (514 youth)", "yes$^{c}$", "KangSecond"),
-                ("Pattern and the levels of Lerner et al.$^{b}$", "no$^{c}$", "KangSecondClose"),
-                ("The levels reported by Kang et al.$^{b}$", "yes$^{c}$", "KangOwnLevels"),
+                ("Pattern, in samples like Kang et al. (514 youth)", "yes$^{b}$", "KangSecond"),
+                ("Pattern in both samples of a pair", "yes", "KangPairs"),
             )
         ),
         f"\\quad Stricter check: agreement of at least {PASS} & not known & " + " & ".join(str(p.passed.sum()[m]) for m in MODELS) + " \\\\",

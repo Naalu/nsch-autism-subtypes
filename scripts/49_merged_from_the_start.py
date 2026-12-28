@@ -64,15 +64,18 @@ def part_second(X: np.ndarray, cell: np.ndarray, block: list[int], folder) -> No
     (folder / "linked_second.pkl").write_bytes(pickle.dumps({"shared": dict.fromkeys(range(4), second), "partly": partly, "pull": saved["pull"]}))
 
 
-def part_uneven(X: np.ndarray, cell: np.ndarray, seed: int, folder) -> None:
+UNEVEN = (("free_scales", "three_scales"), ("free_scales4", "four_scales"))
+
+
+def part_uneven(X: np.ndarray, cell: np.ndarray, seed: int, folder, models=UNEVEN) -> None:
     real, rows = matched.bunching(X, seed), []
-    for name, source in (("free_scales", "three_scales"), ("free_scales4", "four_scales")):
+    for name, source in models:
         scales = pickle.loads((folder / f"{source}.pkl").read_bytes())["partly"]
         free = {c: matched.free_spread(scales[c], X[cell == c]) for c in range(4)}
         medians = {}
         for width in matched.WIDTHS:
-            models = {c: matched.smoothed(*free[c], width) for c in range(4)}
-            scores = [matched.bunching(planned.draw(models, cell, X.shape[1], seed + 91_000 + 13 * r), seed) for r in range(10)]
+            drawn = {c: matched.smoothed(*free[c], width) for c in range(4)}
+            scores = [matched.bunching(planned.draw(drawn, cell, X.shape[1], seed + 91_000 + 13 * r), seed) for r in range(10)]
             medians[width] = float(np.median(scores))
             rows.append({"model": name, "setting": width, "median": medians[width], "low": min(scores), "high": max(scores), "real": real})
             log(f"   {name}, width {width:g}: bunching {medians[width]:.1f}; real {real:.1f}")

@@ -35,14 +35,19 @@ ROWS = {
     "linked_groups": "Four subtypes, linked diagnoses",
     "linked_second": "The same, second solution",
     "three_scales": "Three dimensions",
-    "four_scales": "Four dimensions",
     "three_scales_linked": "Three dimensions, extra pairs",
     "free_scales": "Three dimensions, uneven spread",
+    "free_linked3": "Three dimensions, both additions",
+    "four_scales": "Four dimensions",
     "free_scales4": "Four dimensions, uneven spread",
+    "free_linked4": "Four dimensions, both additions",
     "hybrid": "Subtypes plus dimensions",
 }
 SUBTYPES = ("four_groups", "eight_groups", "linked_groups", "linked_second")
-MORE = ("linked_second", "free_scales4")  # step 48
+MORE = ("linked_second", "free_scales4", "free_linked3", "free_linked4")  # steps 48 and 51
+SHORT = {"Four": "four_groups", "Eight": "eight_groups", "Linked": "linked_groups", "Second": "linked_second", "ThreeD": "three_scales", "FourD": "four_scales"}
+SHORT |= {"Pairs": "three_scales_linked", "FreeThree": "free_scales", "FreeFour": "free_scales4", "BothThree": "free_linked3", "BothFour": "free_linked4"}
+SHORT |= {"Mixed": "hybrid", "Close": "four_close", "Six": "six_groups"}
 GROUPS = {  # the names of the tables, and those of the paper
     "Fewer reported diagnoses": "Fewer reported\ndiagnoses",
     "Developmental and language": "Developmental\nand language",
@@ -96,7 +101,7 @@ def name_rows(ax, at: dict[str, float]) -> None:
     ax.set_yticks(list(at.values()), [ROWS[k] for k in at])
     ax.tick_params(axis="y", length=0)
     first = next(k for k in at if k not in SUBTYPES)
-    for key, text in ((next(iter(at)), "With subtypes"), (first, "Without subtypes"), ("hybrid", "Both")):
+    for key, text in ((next(iter(at)), "With subtypes"), (first, "Without subtypes"), ("hybrid", "Subtypes and dimensions")):
         ax.annotate(
             text,
             (0, at[key] - 0.85),
@@ -199,11 +204,17 @@ def figure_profiles() -> None:
     save(fig, "profiles")
 
 
+def added(kind: str) -> pd.DataFrame:
+    """The surveys (kind "models") or the checks (kind "checks") of the models added in steps 48 and 51."""
+    files = {"models": ("two_more_models", "pairs_and_spread"), "checks": ("two_more_checks", "pairs_and_spread_checks")}[kind]
+    return pd.concat([pd.read_csv(TABLES / f"{name}.csv") for name in files])
+
+
 def by_survey(d: dict) -> pd.DataFrame:
     """One row per simulated survey: which analyses it passed, for every model of the paper and the two of the supplement."""
     first = pd.read_csv(TABLES / "planned_rule.csv").set_index(["data", "replicate"]).four.astype(bool)
     later = pd.read_csv(TABLES / "more_surveys.csv").query("replicate >= 50")
-    two = pd.read_csv(TABLES / "two_more_models.csv")
+    two = added("models")
     later, two = (t.set_index(["data", "replicate"]) for t in (later, two))
 
     def passed(t: pd.DataFrame, tag: str) -> pd.Series:
@@ -339,8 +350,9 @@ def distances(scores: np.ndarray, real: np.ndarray) -> tuple[np.ndarray, float]:
 
 def checks(d: dict) -> dict[str, dict[str, tuple[np.ndarray, float, bool]]]:
     """For each comparison and model: the surveys' values, the real survey's, and whether only high values count as far out."""
-    two = pd.read_csv(TABLES / "two_more_checks.csv").set_index(["data", "replicate"])
-    four = pd.read_csv(TABLES / "two_more_models.csv").set_index(["data", "replicate"])[[f"four {t}" for t in TESTS]]
+    two = added("checks").set_index(["data", "replicate"])
+    four = added("models").set_index(["data", "replicate"])[[f"four {t}" for t in TESTS]]
+    longer = pd.read_csv(TABLES / "longer_checks.csv").set_index("data")  # surveys 51 to 200 where the first 50 left the verdict close
     real_gap = float(d["gaps"].loc["real", "eight"].iloc[0])
     out: dict[str, dict] = {"four": {}, "eight": {}, "gap": {}, "bunching": {}}
     for key in (*ROWS, "four_close", "six_groups"):
@@ -349,8 +361,11 @@ def checks(d: dict) -> dict[str, dict[str, tuple[np.ndarray, float, bool]]]:
         at_eight = two.loc[key, ["eight Years", "eight 2025"]] if new else d["eight"].loc[("partly", key)]
         out["four"][key] = (*distances(at_four.to_numpy(float), d["real_four"]), True)
         out["eight"][key] = (*distances(at_eight.to_numpy(float), d["real"][["Years", "2025"]].to_numpy(float)), True)
-        out["gap"][key] = ((two.loc[key, "gap"] if new else d["gaps"].loc[key, "eight"]).to_numpy(float), real_gap, False)
-        out["bunching"][key] = ((two.loc[key, "bunching"] if new else d["bunching"].loc[key]).to_numpy(float), d["bunching_real"], False)
+        gap, bunching = (two.loc[key, "gap"], two.loc[key, "bunching"]) if new else (d["gaps"].loc[key, "eight"], d["bunching"].loc[key])
+        if key in longer.index:
+            gap, bunching = pd.concat([gap, longer.loc[key, "gap"]]), pd.concat([bunching, longer.loc[key, "bunching"]])
+        out["gap"][key] = (gap.to_numpy(float), real_gap, False)
+        out["bunching"][key] = (bunching.to_numpy(float), d["bunching_real"], False)
     return out
 
 
@@ -514,10 +529,13 @@ def table_models(d: dict) -> str:
         return "similar" if abs(away) < 2 * r.se_four_scales else "worse" if away > 0 else "better"
 
     kinds = list(dict.fromkeys(held.index.get_level_values(0)))
+    new = pd.read_csv(TABLES / "pairs_and_spread_prediction.csv").query("against == 'four_scales'")
+    new = new.rename(columns={"difference": "minus_four_scales", "se": "se_four_scales"}).set_index(["scored on", "model"])
+    held = pd.concat([held, new[["minus_four_scales", "se_four_scales"]]])
     body = ["\\emph{With subtypes} & & & & & \\\\"]
     for key, name in ROWS.items():
         if key in ("three_scales", "hybrid"):
-            body += ["\\addlinespace", f"\\emph{{{'Without subtypes' if key == 'three_scales' else 'Both'}}} & & & & & \\\\"]
+            body += ["\\addlinespace", f"\\emph{{{'Without subtypes' if key == 'three_scales' else 'Subtypes and dimensions'}}} & & & & & \\\\"]
         failed = [letter for which, letter in letters.items() if tail(*found[which][key])[2]]
         cells = [f"\\quad {name}", ", ".join(failed) or "none"]
         cells.append(f"{value[key] - min(value.values()):,d}" if key in value else "--")
@@ -542,7 +560,9 @@ def numbers_of_checks(d: dict) -> dict[str, object]:
         "Bell": bell,
         "With": [*SUBTYPES, "four_close", "six_groups"],
         "WithAll": [*SUBTYPES, "four_close", "six_groups", "hybrid"],
-        "Spread": ["free_scales", "free_scales4"],
+        "Spread": [k for k in plain if k.startswith("free")],
+        "One": [k for k in plain if k not in ("free_linked3", "free_linked4")],
+        "BothAdded": ["free_linked3", "free_linked4"],
         "LinkedBoth": ["linked_groups", "linked_second"],
     }
     for which, tag in tags.items():
@@ -550,22 +570,19 @@ def numbers_of_checks(d: dict) -> dict[str, object]:
         for kind, keys in kinds.items():
             values = [share[k] for k in keys if k in share]
             v[f"{tag}{kind}Low"], v[f"{tag}{kind}High"] = min(values), max(values)
-        for key, name in (("linked_second", "Second"), ("free_scales4", "FreeFour"), ("hybrid", "Mixed"), ("eight_groups", "EightSimple")):
+        for name, key in {**SHORT, "EightSimple": "eight_groups"}.items():
             v[f"{tag}{name}"] = share.get(key, "??")
     for which, tag in (("four", "CheckFour"), ("eight", "CheckEight"), ("gap", "CheckGap"), ("bunching", "CheckBunch")):
-        for key, name in {
-            **dict(zip(ROWS, ("Four", "Eight", "Linked", "Second", "ThreeD", "FourD", "Pairs", "FreeThree", "FreeFour", "Mixed"), strict=True)),
-            "four_close": "Close",
-            "six_groups": "Six",
-        }.items():
-            v[f"{tag}{name}"] = tail(*found[which][key])[0]
+        for name, key in SHORT.items():
+            v[f"{tag}{name}"], v[f"{tag}{name}Of"], _ = tail(*found[which][key])
             if which == "gap":
                 values = found[which][key][0]
                 v[f"Gap{name}Low"], v[f"Gap{name}High"] = (f"{x:,.0f}".replace("-", "$-$") for x in (values.min(), values.max()))
-    two = pd.read_csv(TABLES / "two_more_models.csv").query("data == 'free_scales4'")
+    two = added("models").set_index("data")
     seventy = [int((d["lowest"].loc[("partly", k)] >= 0.70).sum()) for k in plain if k not in MORE]
-    seventy.append(int((two[[f"four {t}" for t in TESTS]] >= 0.70).all(axis=1).sum()))
+    seventy += [int((two.loc[k, [f"four {t}" for t in TESTS]] >= 0.70).all(axis=1).sum()) for k in plain if k in MORE]
     v["SeventyNoneLow"], v["SeventyNoneHigh"] = min(seventy), max(seventy)
+    v["SeventyBothThree"] = int((two.loc["free_linked3", [f"four {t}" for t in TESTS]] >= 0.70).all(axis=1).sum())
     v["GapReal"] = f"{d['gaps'].loc['real', 'eight'].iloc[0]:.0f}"
     more = json.loads((TABLES / "two_more_models.json").read_text())
     points = more["points_for_90"]
@@ -576,7 +593,7 @@ def numbers_of_checks(d: dict) -> dict[str, object]:
 
 
 def supp_two_more(d: dict) -> str:
-    """Passes and checks of the two models of step 48."""
+    """Passes and checks of the models of steps 48 and 51."""
     counts, found = pass_counts(d), checks(d)
     lines = {
         "planned": "Planned analysis",
@@ -586,9 +603,9 @@ def supp_two_more(d: dict) -> str:
         "path": "Course of the real survey",
         "anypath": "The same, any number",
     }
-    body = ["\\emph{Surveys that passed} & & \\\\"]
+    body = ["\\emph{Surveys that passed} & & & & \\\\"]
     body += [f"\\quad {name} & " + " & ".join("{} of {}".format(*counts[which][k]) for k in MORE) + " \\\\" for which, name in lines.items()]
-    body += ["\\addlinespace", "\\emph{Surveys as extreme as the real children} & & \\\\"]
+    body += ["\\addlinespace", "\\emph{Surveys as extreme as the real children} & & & & \\\\"]
     names = {
         "four": "(a) Scores, four groups",
         "eight": "(b) Scores, eight groups",
@@ -602,7 +619,11 @@ def supp_two_more(d: dict) -> str:
             count, n, _ = tail(values, real, upper)
             cells.append(f"{count} of {n}" + ("" if upper else f" ({values.min():,.0f} to {values.max():,.0f})"))
         body.append(f"\\quad {name} & " + " & ".join(cells) + " \\\\")
-    return simple_table("lcc", [" & Linked diagnoses, second solution & Four dimensions, uneven spread \\\\"], body)
+    head = [
+        " & Linked diagnoses, & Four dimensions, & Three dimensions, & Four dimensions, \\\\",
+        " & second solution & uneven spread & both additions & both additions \\\\",
+    ]
+    return simple_table("lcccc", head, body)
 
 
 def supp_course(d: dict) -> str:
@@ -616,10 +637,15 @@ def supp_course(d: dict) -> str:
     body = []
     for key, name in names.items():
         (planned, n), (rule, m), (path, k) = (counts[w][key] for w in ("planned", "rule", "path"))
+        loose, few = counts["anypath"].get(key, (0, 0))
         if key in ("three_scales", "hybrid"):
             body.append("\\addlinespace")
-        body.append(f"{name} & {n - planned} of {n} & {rule} of {m} & {path} of {k} \\\\")
-    return simple_table("lccc", ["Generating model & Failed planned analysis & Passed second rule & Both \\\\"], body)
+        body.append(f"{name} & {n - planned} of {n} & {rule} of {m} & {path} of {k} & {f'{loose} of {few}' if few else '--'} \\\\")
+    head = [
+        " & Failed planned & Passed & & Both, with any \\\\",
+        "Generating model & analysis & second rule & Both & number of groups \\\\",
+    ]
+    return simple_table("lcccc", head, body)
 
 
 def main() -> None:

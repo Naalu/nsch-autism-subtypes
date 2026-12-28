@@ -8,6 +8,7 @@ the two papers.
 ``--part pairs``   simulates 100 pairs of samples (218 and 514 youth) from each model.
 ``--part checks``  counts the published pattern by sample size, by method and by how the settings were chosen.
 ``--part figure``  asks which samples give the averages in Figure 1 of Kang et al.
+``--part own``     asks the same of subtypes built from the groups of Kang et al. themselves.
 ``--part tougher``  repeats the counts with skewed ratings and with a rule that also asks for the printed levels.
 """
 
@@ -231,6 +232,44 @@ def figure_match(job) -> dict:
     }
 
 
+def own_groups(n: int, sd: float, r: float, rng) -> np.ndarray:
+    """The four profiles of Kang et al.; ``sd`` within a profile, ratings by the same person correlated r there."""
+    group = rng.choice(4, n, p=KANG_SHARE / KANG_SHARE.sum())
+    z = np.sqrt(r) * np.repeat(rng.normal(size=(n, 2)), 3, axis=1) + np.sqrt(1 - r) * rng.normal(size=(n, 6))
+    place = np.array([[before_cutting(m, sd) for m in means] for means in KANG_MEAN]) if (sd not in OWN_PLACES) else OWN_PLACES[sd]
+    OWN_PLACES[sd] = place
+    return rate(z, place[group, :, 0], place[group, :, 1])
+
+
+OWN_PLACES: dict[float, np.ndarray] = {}
+
+
+def own_gains(job) -> np.ndarray:
+    sd, r, seed = job
+    x = own_groups(SIZE["second"], sd, r, np.random.default_rng([seed, 6]))
+    ll = [sort(x, "second", k, 10, seed).loglik for k in range(1, 6)]
+    return np.array(ll[1:]) - ll[0]
+
+
+def one_of_second(job) -> dict:
+    """One sample like the second study's, for every model with settings chosen from that study's fit table."""
+    kind, skew, settings, place, r, seed = job
+    rng, n = np.random.default_rng([seed, r, int(10 * skew), len(kind), 99]), SIZE["second"]
+    x = skewed(n, *settings, skew, place, rng) if kind == NONE else own_groups(n, *settings, rng)
+    fits = [sort(x, "second", k, 50, seed + r) for k in range(1, 6)]
+    lls = np.array([f.loglik for f in fits])
+    bic = PARAMETERS["second"] * np.log(n) - 2 * lls
+    return {
+        "model": kind,
+        "skewness": skew,
+        "pattern": published_pattern(differences(fits[3].mean, x)),
+        "levels of the second study": close_match(fits[3].mean, x, target=KANG_LEVELS),
+        "BIC at four": int(bic.argmin()) == 3,
+        "BIC at five": int(bic.argmin()) == 4,
+        **{f"gain{k}": lls[k - 1] - lls[0] for k in range(2, 6)},
+    }
+
+
 def tougher(job) -> dict:
     kind, skew, which, settings, place, r, seed = job
     rng, n = np.random.default_rng([seed, r, int(10 * skew), len(kind), len(which)]), SIZE[which]
@@ -251,7 +290,7 @@ def tougher(job) -> dict:
 
 def main() -> None:
     parser = make_parser(__doc__.splitlines()[0], backend=False)
-    parser.add_argument("--part", choices=["choose", "pairs", "checks", "tougher", "figure"], required=True)
+    parser.add_argument("--part", choices=["choose", "pairs", "checks", "tougher", "figure", "own"], required=True)
     parser.add_argument("--workers", type=int, default=2)
     args = parser.parse_args()
     chosen_path = TABLES / "published_kang_settings.csv"
@@ -272,6 +311,29 @@ def main() -> None:
             both, first = KANG_LEVELS / sd, LEVELS / sd
             off = min(np.abs(both[list(order)] - first).max() for order in permutations(range(4)))
             log(f"second study, parent minus teacher: {np.round(both[:, 0] - both[:, 1], 2)}; largest distance from the first study's levels {off:.2f} SD")
+            return
+        if args.part == "own":
+            grid = [(sd, r) for sd in np.round(np.arange(1.5, 5.01, 0.25), 2) for r in np.round(np.arange(0, 0.61, 0.1), 1)]
+            found = np.array(list(pool.map(own_gains, [(*g, args.seed + s) for g in grid for s in range(20)], chunksize=20)))
+            table = pd.DataFrame(grid, columns=["sd", "r"]).assign(
+                distance=((found.reshape(len(grid), 20, 4).mean(axis=1) / GAINS["second"] - 1) ** 2).sum(axis=1)
+            )
+            table = pd.concat([table, pd.DataFrame(found.reshape(len(grid), 20, 4).mean(axis=1), columns=[f"gain{k}" for k in range(2, 6)])], axis=1)
+            table.sort_values("distance").round(3).to_csv(TABLES / "published_kang_own_settings.csv", index=False)
+            log(table.sort_values("distance").head(6).to_string())
+            simple, any_link = table[table.r == 0], table
+            chosen = {f"{name} subtypes": tuple(t.loc[t.distance.idxmin(), ["sd", "r"]]) for name, t in (("simple", simple), ("linked", any_link))}
+            free = degree_settings()[SEPARATE]["second"]
+            cells = [(NONE, skew, free, placed(*free, skew)) for skew in (0.0, 0.5, 1.0)] + [(kind, 0.0, v, None) for kind, v in chosen.items()]
+            table = pd.DataFrame(list(pool.map(one_of_second, [(*cell, r, args.seed) for cell in cells for r in range(100)], chunksize=5)))
+            gains_ = [f"gain{k}" for k in range(2, 6)]
+            groups = table.groupby(["model", "skewness"], sort=False)
+            out = groups[["pattern", "levels of the second study", "BIC at four", "BIC at five"]].sum()
+            for name, q in (("low", 0.05), ("median", 0.5), ("high", 0.95)):
+                out = out.join(groups[gains_].quantile(q).add_suffix(f" {name}"))
+            out.round(1).reset_index().to_csv(TABLES / "published_kang_own.csv", index=False)
+            log(f"settings {chosen}, published gains {np.round(GAINS['second'], 1)}")
+            log(out.round(1).T.to_string())
             return
         if args.part == "tougher":
             own, jobs = degree_settings()[SEPARATE], []
