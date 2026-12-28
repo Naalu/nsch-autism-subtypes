@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import importlib
-import re
 
 import pandas as pd
 
@@ -30,6 +29,7 @@ def main() -> None:
     for which in kang.SIZE:
         pairs[which] = [kang.published_pattern(d) for d in pairs[[f"{which} d{i}" for i in range(1, 5)]].to_numpy()]
     pairs["both"] = pairs["first"] & pairs["second"]
+    pairs["chosen"] = pairs["first"] & (pairs["first bic"] == 4)  # BIC chooses four too, as in the first study
     pairs["passed"] = pairs.ari >= PASS
 
     def both_at(model: str, apart: float) -> int:
@@ -58,7 +58,6 @@ def main() -> None:
     if not (p.size() == 100).all() or p.ngroups != 4:
         raise SystemExit("every model needs 100 pairs")
     none = checks[checks.model == NONE].groupby("variances").pattern
-    lew = dict(re.findall(r"newcommand\{\\(\w+)\}\{([^}]*)\}", (GENERATED / "reanalysis_numbers.tex").read_text()))
     numbers = {
         "KangWithin": f"{settings[NONE]['first'][0]:.2f}",
         "KangBetween": f"{settings[NONE]['first'][1]:.2f}",
@@ -79,6 +78,7 @@ def main() -> None:
     }
     for tag, m in (("None", NONE), ("Linked", LINKED), ("Simple", SIMPLE), ("Own", kang.SEPARATE)):
         numbers |= {f"KangFirst{tag}": p["first"].sum()[m], f"KangSecond{tag}": p["second"].sum()[m]}
+        numbers |= {f"KangChosen{tag}": p.chosen.sum()[m]}
         numbers |= {f"KangBoth{tag}": p.both.sum()[m], f"KangAri{tag}": p.passed.sum()[m]}
         if m not in MODELS:
             continue
@@ -88,6 +88,12 @@ def main() -> None:
             numbers[f"Reetzke{name}Reached{tag}"] = r.reached.sum()[age, m]
             numbers[f"Reetzke{name}Other{tag}"] = other.passed.sum()[age, m]
     write("published_numbers.tex", [f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in numbers.items()])
+
+    def youths(series: pd.Series) -> str:
+        """Counts of 100 for the two parent and teacher studies; without subtypes, both settings."""
+        low, high = series[NONE], series[kang.SEPARATE]  # the same settings for both studies, or each study's own
+        first = f"{low} of 100" if low == high else f"{low} or {high} of 100$^{{c}}$"
+        return " & ".join([first, *(f"{series[m]} of 100" for m in MODELS[1:])])
 
     def counted(series: pd.Series, *key) -> str:
         n = SIZES[key[0]] if key else 100
@@ -103,10 +109,10 @@ def main() -> None:
         "Check & result & subtypes & Linked & Simple \\\\",
         "\\midrule",
         "\\multicolumn{5}{l}{\\textbf{Lerner et al. (2017) and Kang et al. (2023):} four groups by parents' and teachers' ratings} \\\\",
-        f"\\quad Pattern$^{{a}}$ found by Lerner et al., 218 youth & yes & {counted(p['first'].sum())} \\\\",
-        f"\\quad The same pattern found by Kang et al., 514 youth & yes & {counted(p['second'].sum())} \\\\",
-        f"\\quad Pattern found in both samples & yes & {counted(p.both.sum())} \\\\",
-        f"\\quad Stricter check: agreement of at least {PASS} & not known & {counted(p.passed.sum())} \\\\",
+        f"\\quad Pattern$^{{a}}$ found by Lerner et al., 218 youth & yes & {youths(p['first'].sum())} \\\\",
+        f"\\quad The same, and BIC chose four groups & yes & {youths(p.chosen.sum())} \\\\",
+        f"\\quad Pattern found again by Kang et al., 514 youth & yes$^{{b}}$ & {youths(p['second'].sum())} \\\\",
+        f"\\quad Stricter check: agreement of at least {PASS} & not known & {youths(p.passed.sum())} \\\\",
         "\\addlinespace",
     ]
     for age, groups in (("children", "three groups by skills; 4,682 children"), ("adolescents", "two groups by skills; 1,135 adolescents")):
@@ -118,11 +124,7 @@ def main() -> None:
             f"\\quad Stricter check: agreement of at least {PASS} & not known & {counted(r.passed.sum(), age)} \\\\",
             "\\addlinespace",
         ]
-    rows += [
-        "\\multicolumn{5}{l}{\\textbf{Lew and Xian (2019):} four groups by childhood adversities; " + f"{lew['LewChildren']} US children$^{{b}}$}} \\\\",
-        f"\\quad Stricter check: agreement of at least {PASS} & {lew['LewSplitReal']} & "
-        f"{lew['LewSplitPassScales']} of 100 & -- & {lew['LewSplitPassGroups']} of 100 \\\\",
-    ]
+    rows.pop()
     write("table_published.tex", [*rows, "\\bottomrule", "\\end{tabular}"])
 
     shown = (NONE, kang.SEPARATE, LINKED, SIMPLE)
@@ -137,6 +139,8 @@ def main() -> None:
             f" & BIC lowest at {best}, of 1 to 5 & yes & " + " & ".join(f"{(p.get_group(m)[f'{which} bic'] == best).sum()} of 100" for m in shown) + " \\\\"
         )
         fit.append(" & Pattern found & yes & " + " & ".join(f"{p[which].sum()[m]} of 100" for m in shown) + " \\\\")
+        if which == "first":
+            fit.append(" & Pattern found and BIC lowest at 4 & yes & " + " & ".join(f"{p.chosen.sum()[m]} of 100" for m in shown) + " \\\\")
         fit.append("\\addlinespace")
     fit.append("Both & Pattern found in both & yes & " + " & ".join(f"{p.both.sum()[m]} of 100" for m in shown) + " \\\\")
     fit.append(" & Stricter check passed & -- & " + " & ".join(f"{p.passed.sum()[m]} of 100" for m in shown) + " \\\\")

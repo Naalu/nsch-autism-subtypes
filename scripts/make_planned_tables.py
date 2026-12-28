@@ -26,16 +26,16 @@ PASS = 0.65
 DESIGNS = ("partly", "shared", "separate")
 TESTS = ["Years", "2025", "Ages 6 to 11", "Ages 12 to 17"]
 MODELS = {
-    "four_groups": "Four classes",
-    "four_close": "Four classes, closer together",
-    "six_groups": "Six classes",
-    "eight_groups": "Eight classes",
-    "linked_groups": "Four classes, diagnoses linked",
-    "three_scales": "Three scales",
-    "four_scales": "Four scales",
-    "three_scales_linked": "Three scales, diagnoses linked",
-    "free_scales": "Three scales, uneven spread",
-    "hybrid": "Hybrid (scales, second cluster)",
+    "four_groups": "Four simple subtypes",
+    "four_close": "Four simple subtypes, closer together",
+    "six_groups": "Six simple subtypes",
+    "eight_groups": "Eight simple subtypes",
+    "linked_groups": "Four subtypes, linked diagnoses",
+    "three_scales": "Three dimensions",
+    "four_scales": "Four dimensions",
+    "three_scales_linked": "Three dimensions, extra pairs",
+    "free_scales": "Three dimensions, uneven spread",
+    "hybrid": "Subtypes plus dimensions",
 }
 LAST_OF_KIND = ("linked_groups", "free_scales")
 TAG = {
@@ -203,7 +203,7 @@ def supp_power(d: dict) -> str:
     body = [f"{MODELS[key]} & " + " & ".join(f"{share.loc[key, to]:.0f}" for to in keys) + " \\\\" for key in keys]
     short = ("Four", "Closer", "Six", "Eight", "Linked", "Three", "Four", "Linked", "Uneven", "")
     head = [
-        " & \\multicolumn{5}{c}{Typical of classes} & \\multicolumn{4}{c}{Typical of scales} & Hybrid \\\\",
+        " & \\multicolumn{5}{c}{Typical of subtypes} & \\multicolumn{4}{c}{Typical of dimensions} & Both \\\\",
         "\\cmidrule(lr){2-6}\\cmidrule(lr){7-10}",
         "Surveys from & " + " & ".join(short) + " \\\\",
     ]
@@ -297,7 +297,7 @@ def supp_scores(d: dict) -> str:
 def supp_heldout() -> str:
     """Held-out log-likelihood of every model minus that of three and of four scales, with standard errors from per-child differences."""
     h = pd.read_csv(TABLES / "heldout_exact.csv").set_index(["scored on", "model"])
-    names = MODELS | {"linked_groups": "Four classes, eight diagnoses linked", "three_scales_linked": "Three scales, eight diagnoses linked"}
+    names = MODELS | {"linked_groups": "Four subtypes, linked diagnoses", "three_scales_linked": "Three dimensions, extra pairs"}
     order = ["four_groups", "six_groups", "eight_groups", "linked_groups", "three_scales", "four_scales", "three_scales_linked"]
     body = []
     for split, label in (("partly shared, five folds", "Partly shared"), ("2022 to 2024", "2022 to 2024"), ("2025", "2025")):
@@ -307,20 +307,20 @@ def supp_heldout() -> str:
             row = h.loc[(split, key)]
             cells = ["0" if key == other else f"{whole(row[f'minus_{other}'])} ({row[f'se_{other}']:.0f})" for other in ("three_scales", "four_scales")]
             body.append(f"\\quad {names[key]} & $-${abs(row.heldout):,.0f} & " + " & ".join(cells) + " \\\\")
-    return simple_table("lrrr", ["Model & Log-likelihood & Minus three scales (SE) & Minus four scales (SE) \\\\"], body)
+    return simple_table("lrrr", ["Model & Log-likelihood & Minus three dimensions (SE) & Minus four dimensions (SE) \\\\"], body)
 
 
 def supp_class_fits() -> str:
-    """BIC of every latent class and scale model fitted to all children; scales from two up finely integrated."""
+    """BIC of every model with groups or with dimensions fitted to all children; dimensions from two up finely integrated."""
     c = pd.read_csv(TABLES / "model_comparison.csv").set_index(["family", "size"])
     exact = best_fits().bic
     body = []
-    for family, sizes, one, many in (("latent class", range(1, 9), "class", "classes"), ("latent trait", range(1, 5), "scale", "scales")):
+    for family, sizes, one, many in (("latent class", range(1, 9), "group", "groups"), ("latent trait", range(1, 5), "dimension", "dimensions")):
         for size in sizes:
             row = c.loc[(family, size)]
             bic = exact.get(f"scales_{size}", row.bic) if family == "latent trait" else row.bic
             body.append(f"{size} {one if size == 1 else many} & {int(row.n_parameters)} & {round(bic):,d} \\\\")
-        if one == "class":
+        if family == "latent class":
             body.append("\\addlinespace")
     return simple_table("lrr", ["Model & Parameters & BIC \\\\"], body)
 
@@ -412,11 +412,11 @@ def supp_bunching(d: dict) -> str:
 
 
 FIT_NAMES = {
-    "hybrid_4_2": ("Hybrid: four scales with a second cluster", 89, True),
-    "scales_4": ("Four scales", 84, True),
-    "scales_3": ("Three scales", 69, False),
-    "scales_2": ("Two scales", 53, False),
-    "linked_3": ("Three scales, eight diagnoses linked", 97, True),
+    "hybrid_4_2": ("Subtypes plus dimensions", 89, True),
+    "scales_4": ("Four dimensions", 84, True),
+    "scales_3": ("Three dimensions", 69, False),
+    "scales_2": ("Two dimensions", 53, False),
+    "linked_3": ("Three dimensions, extra pairs", 97, True),
 }
 
 
@@ -433,12 +433,13 @@ def best_fits() -> pd.DataFrame:
     classes = pd.read_csv(TABLES / "model_comparison.csv").query("family == 'latent class'").set_index("size")
     for size, word in ((8, "Eight"), (7, "Seven"), (6, "Six"), (4, "Four")):
         r = classes.loc[size]
-        rows.append((f"classes_{size}", f"{word} classes", int(r.n_parameters), 20, -(r.bic - r.n_parameters * np.log(n)) / 2, r.bic, np.nan, False))
+        rows.append((f"classes_{size}", f"{word} groups", int(r.n_parameters), 20, -(r.bic - r.n_parameters * np.log(n)) / 2, r.bic, np.nan, False))
     linked = pd.read_csv(TABLES / "linked_fits.csv")
-    for block, what in (("B", "eight diagnoses linked"),):
+    for block in ("B",):
         r = linked[linked.block == block].sort_values("bic").iloc[0]
         word = {4: "Four"}[int(r.groups)]
-        rows.append((f"linked_{word}", f"{word} classes, {what}", int(r.parameters), 20, -(r.bic - r.parameters * np.log(n)) / 2, r.bic, np.nan, False))
+        value = -(r.bic - r.parameters * np.log(n)) / 2
+        rows.append((f"linked_{word}", f"{word} subtypes, linked diagnoses", int(r.parameters), 20, value, r.bic, np.nan, False))
     out = pd.DataFrame(rows, columns=["key", "name", "parameters", "starts", "log_likelihood", "bic", "spread", "at_limit"]).set_index("key")
     return out.sort_values("bic")
 
@@ -479,9 +480,9 @@ def supp_fits_by_group() -> str:
         cells = " & ".join(whole(x - best) if round(x - best) else "0" for x in (part["4 classes"], classes.min(), part["2 scales"], part["3 scales"]))
         body.append(f"{level} & {n:,d} & {cells} & {classes.idxmin().split()[0]} \\\\")
     head = [
-        " & & \\multicolumn{4}{c}{BIC minus that of the better scale model} & Classes with \\\\",
+        " & & \\multicolumn{4}{c}{BIC minus that of the better model with dimensions} & Groups with \\\\",
         "\\cmidrule(lr){3-6}",
-        "Children & Number & Four classes & Best classes & Two scales & Three scales & the lowest BIC \\\\",
+        "Children & Number & Four groups & Best groups & Two dimensions & Three dimensions & the lowest BIC \\\\",
     ]
     return simple_table("lrrrrrc", head, body)
 
@@ -500,14 +501,14 @@ def supp_gaps(d: dict) -> str:
         if key in g.index.get_level_values(0)
     ]
     body += ["\\addlinespace", "Real children & " + " & ".join(whole(g.loc["real", c].iloc[0]) for c in ("four", "eight")) + " \\\\"]
-    return simple_table("lcc", ["Generating model & Four classes minus three scales & Eight classes minus three scales \\\\"], body)
+    return simple_table("lcc", ["Generating model & Four groups minus three dimensions & Eight groups minus three dimensions \\\\"], body)
 
 
 def table_stability() -> str:
     """Stability and replication of four linked classes: simulated surveys of two kinds and the real children."""
     s = pd.read_csv(TABLES / "linked_stability.csv")
     rows = {"smallest_jaccard": "Least stable class (mean Jaccard)", **{f"{t}: ari": f"{t.replace(' to ', '--')} (ARI)" for t in TESTS}}
-    kinds = {"linked_groups": "linked classes", "three_scales": "three scales"}
+    kinds = {"linked_groups": "linked subtypes", "three_scales": "three dimensions"}
     sets = {key: s[s.data == key] for key in kinds}
     real = s[s.data == "real"].iloc[0]
     body = [
@@ -519,14 +520,14 @@ def table_stability() -> str:
 
 
 CV_NAMES = {
-    "four_groups": "Four classes",
-    "six_groups": "Six classes",
-    "eight_groups": "Eight classes",
-    "linked_groups": "Four classes, eight diagnoses linked",
-    "three_scales": "Three scales",
-    "four_scales": "Four scales",
-    "three_scales_linked": "Three scales, eight diagnoses linked",
-    "four_scales_linked": "Four scales, eight diagnoses linked",
+    "four_groups": "Four simple subtypes",
+    "six_groups": "Six simple subtypes",
+    "eight_groups": "Eight simple subtypes",
+    "linked_groups": "Four subtypes, linked diagnoses",
+    "three_scales": "Three dimensions",
+    "four_scales": "Four dimensions",
+    "three_scales_linked": "Three dimensions, extra pairs",
+    "four_scales_linked": "Four dimensions, extra pairs",
 }
 
 
@@ -638,12 +639,12 @@ def supp_equal() -> str:
     fits = pd.read_csv(TABLES / "linked_scales_fits.csv").set_index("model")
     held = pd.read_csv(TABLES / "linked_scales_heldout.csv").set_index(["split", "model"])
     names = {
-        "linked four groups": "Four classes, eight diagnoses linked",
-        "3 scales": "Three scales",
-        "4 scales": "Four scales",
-        "3 scales, linked": "Three scales, eight diagnoses linked",
-        "4 scales, linked": "Four scales, eight diagnoses linked",
-        "8 groups": "Eight classes",
+        "linked four groups": "Four subtypes, linked diagnoses",
+        "3 scales": "Three dimensions",
+        "4 scales": "Four dimensions",
+        "3 scales, linked": "Three dimensions, extra pairs",
+        "4 scales, linked": "Four dimensions, extra pairs",
+        "8 groups": "Eight simple subtypes",
     }
     body = []
     for key, name in names.items():
@@ -652,7 +653,7 @@ def supp_equal() -> str:
             for s in ("2022_24", "2025")
         ]
         body.append(f"{name} & {int(fits.loc[key, 'parameters'])} & {fits.loc[key, 'bic']:,.0f} & " + " & ".join(lead) + " \\\\")
-    head = [" & & & \\multicolumn{2}{c}{Lead over linked classes (SE)} \\\\", "\\cmidrule(lr){4-5}", "Model & Parameters & BIC & 2022 to 2024 & 2025 \\\\"]
+    head = [" & & & \\multicolumn{2}{c}{Lead over linked subtypes (SE)} \\\\", "\\cmidrule(lr){4-5}", "Model & Parameters & BIC & 2022 to 2024 & 2025 \\\\"]
     return simple_table("lrrrr", head, body)
 
 
@@ -760,6 +761,7 @@ def macros(d: dict) -> list[str]:
             raise ValueError(f"merged_tests.csv is incomplete for {key}")
         v[f"MergedFar{tag}"] = int(as_far_out(scores.to_numpy(), real_merged)["far"])
         v[f"MergedPass{tag}"] = int((scores >= PASS).all(axis=1).sum())
+    v["MergedPassLow"] = min(v[f"MergedPass{tag}"] for tag in TAG.values())
     v["MergedPassHigh"] = max(v[f"MergedPass{tag}"] for tag in TAG.values())
     v["MergedRealNew"] = f"{real_merged[1]:.2f}"
     same = 100 * pd.read_csv(TABLES / "same_group.csv").same_group
@@ -818,6 +820,9 @@ def macros(d: dict) -> list[str]:
     for key, tag in (("real", "Real"), ("linked_groups", "Own"), ("three_scales", "Scales")):
         g = s[s.data == key].smallest_jaccard
         v[f"Jac{tag}Low"], v[f"Jac{tag}High"] = f"{g.min():.2f}", f"{g.max():.2f}"
+    own = [f"{t}: ari" for t in TESTS]
+    v["LinkedOwnLow"], v["LinkedOwnHigh"] = (f"{f(s.loc[s.data == 'real', own].iloc[0]):.2f}" for f in (min, max))
+    v["LinkedOwnMedLow"], v["LinkedOwnMedHigh"] = (f"{f(s.loc[s.data == 'linked_groups', own].median()):.2f}" for f in (min, max))
     starts = pd.read_csv(TABLES / "linked_starts.csv").sort_values("log_likelihood", ascending=False)
     gap = starts.log_likelihood.max() - starts.log_likelihood
     v["StartsAtBest"] = int((gap < 0.1).sum())
@@ -877,7 +882,7 @@ def figure(d: dict) -> None:
         hollow = marker == "s"
         ax.scatter(w["Years"], w["2025"], s=16, marker=marker, facecolor="none" if hollow else ink, edgecolor=ink, linewidth=0.8, alpha=0.75)
         ax.scatter(d["real"]["Years"], d["real"]["2025"], s=170, marker="*", color="black", edgecolor="white", linewidth=0.8, zorder=5)
-        ax.set_title(f"({letter}) {MODELS[key]}\n{len(w)} surveys", loc="left", fontsize=10)
+        ax.set_title(f"({letter}) {MODELS[key]}\n{len(w)} surveys", loc="left", fontsize=9)
         ax.set(xlim=(0.3, 1), ylim=(0.3, 1), xticks=[0.4, 0.6, 0.8, 1.0], yticks=[0.4, 0.6, 0.8, 1.0])
         ax.set_aspect("equal")
         ax.spines[["top", "right"]].set_visible(False)

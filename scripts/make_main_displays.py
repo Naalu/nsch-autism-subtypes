@@ -33,13 +33,16 @@ ROWS = {
     "four_groups": "Four simple subtypes",
     "eight_groups": "Eight simple subtypes",
     "linked_groups": "Four subtypes, linked diagnoses",
+    "linked_second": "The same, second solution",
     "three_scales": "Three dimensions",
     "four_scales": "Four dimensions",
     "three_scales_linked": "Three dimensions, extra pairs",
     "free_scales": "Three dimensions, uneven spread",
+    "free_scales4": "Four dimensions, uneven spread",
     "hybrid": "Subtypes plus dimensions",
 }
-SUBTYPES = ("four_groups", "eight_groups", "linked_groups")
+SUBTYPES = ("four_groups", "eight_groups", "linked_groups", "linked_second")
+MORE = ("linked_second", "free_scales4")  # step 48
 GROUPS = {  # the names of the tables, and those of the paper
     "Fewer reported diagnoses": "Fewer reported\ndiagnoses",
     "Developmental and language": "Developmental\nand language",
@@ -196,13 +199,35 @@ def figure_profiles() -> None:
     save(fig, "profiles")
 
 
+def by_survey(d: dict) -> pd.DataFrame:
+    """One row per simulated survey: which analyses it passed, for every model of the paper and the two of the supplement."""
+    first = pd.read_csv(TABLES / "planned_rule.csv").set_index(["data", "replicate"]).four.astype(bool)
+    later = pd.read_csv(TABLES / "more_surveys.csv").query("replicate >= 50")
+    two = pd.read_csv(TABLES / "two_more_models.csv")
+    later, two = (t.set_index(["data", "replicate"]) for t in (later, two))
+
+    def passed(t: pd.DataFrame, tag: str) -> pd.Series:
+        return (t[[f"{tag} {test}" for test in TESTS]] >= PASS).all(axis=1)
+
+    out = pd.DataFrame(
+        {
+            "planned": pd.concat([(d["chosen"].loc["partly"] >= PASS).all(axis=1), passed(two, "bic")]),
+            "always": pd.concat([(d["scores"].loc["partly"] >= PASS).all(axis=1), passed(two, "four")]),
+        }
+    )
+    later_rule = [(t.rule_k == 4) & passed(t, "four") for t in (later, two)]
+    out["rule"] = pd.concat([first, *later_rule])
+    whole = pd.concat([later, two[two.index.get_level_values("replicate") >= 50]])
+    out["any"] = passed(whole, "rule").astype(float).reindex(out.index)
+    ran = out.planned.notna() & out.rule.notna()
+    out["path"] = (out.rule.eq(True) & out.planned.eq(False)).astype(float).where(ran)
+    return out
+
+
 def pass_counts(d: dict) -> dict[str, dict[str, tuple[int, int]]]:
-    return {
-        "always": {k: (int(d["four"][("partly", k)]), 100) for k in ROWS},
-        "rule": {k: (int(d["rule"][k]), int(d["rule_n"][k])) for k in ROWS},
-        "any": {k: (int(d["any"][k]), int(d["any_n"][k])) for k in ROWS if k in d["any"].index},
-        "planned": {k: tuple(int(v) for v in d["bic_pass"].loc[("partly", k), ["sum", "size"]]) for k in ROWS},
-    }
+    """For each analysis and model, how many surveys passed and how many were run."""
+    table = by_survey(d).groupby(level="data").agg(["sum", "count"])
+    return {which: {k: tuple(int(v) for v in table.loc[k, which]) for k in table.index} for which in ("planned", "always", "rule", "any", "path")}
 
 
 def figure_passes(d: dict) -> None:
@@ -212,9 +237,9 @@ def figure_passes(d: dict) -> None:
         ("planned", "(a) Planned\nanalysis", "failed"),
         ("always", "(b) Always four\ngroups", "passed"),
         ("rule", "(c) Second rule,\nmust choose four", "passed"),
-        ("any", "(d) Second rule,\nany number", "passed"),
+        ("path", "(d) Failed (a), then\npassed (c)", "did so"),
     )
-    fig, axes = plt.subplots(1, 4, figsize=(7.2, 3.8), sharey=True, layout="constrained")
+    fig, axes = plt.subplots(1, 4, figsize=(7.2, 4.3), sharey=True, layout="constrained")
     fig.get_layout_engine().set(wspace=0.04)
     for ax, (which, title, real) in zip(axes, panels, strict=True):
         for key, y in at.items():
@@ -236,7 +261,7 @@ def figure_passes(d: dict) -> None:
             )
         ax.set(xlim=(-6, 106), xticks=[0, 50, 100], ylim=(max(at.values()) + 0.6, -0.35))
         ax.set_title(title, loc="left", fontweight="bold", pad=17)
-        ax.set_xlabel(f"% of {counts[which]['three_scales'][1]} simulated\nsurveys that passed", fontsize=8.5)
+        ax.set_xlabel(f"% of {counts[which]['three_scales'][1]} simulated\nsurveys{' that passed' if which != 'path' else ''}", fontsize=8.5)
         ax.text(0, 1.03, f"Real survey: {real}", transform=ax.transAxes, color=REAL, va="bottom", fontsize=8.5)
         ax.grid(axis="x", color="#e2e2e2", linewidth=0.6)
         ax.set_axisbelow(True)
@@ -304,42 +329,76 @@ def figure_same_groups() -> dict[str, float]:
     }
 
 
-def figure_scores(d: dict) -> None:
-    """Scores of simulated surveys on the four tests at four groups, the real survey's, and how unusual the four are together."""
-    at = places(ROWS)
-    fig, axes = plt.subplots(1, 5, figsize=(6.5, 4.0), sharey=True, layout="constrained", width_ratios=(1, 1, 1, 1, 0.9))
-    fig.get_layout_engine().set(wspace=0.03)
+def distances(scores: np.ndarray, real: np.ndarray) -> tuple[np.ndarray, float]:
+    """How far each survey, and the real one, lies from the average of the surveys (Mahalanobis distance)."""
+    middle, inverse = scores.mean(axis=0), np.linalg.inv(np.cov(scores.T))
+    away, own = scores - middle, real - middle
+    return np.sqrt(np.einsum("ij,jk,ik->i", away, inverse, away)), float(np.sqrt(own @ inverse @ own))
+
+
+def checks(d: dict) -> dict[str, dict[str, tuple[np.ndarray, float, bool]]]:
+    """For each comparison and model: the surveys' values, the real survey's, and whether only high values count as far out."""
+    two = pd.read_csv(TABLES / "two_more_checks.csv").set_index(["data", "replicate"])
+    four = pd.read_csv(TABLES / "two_more_models.csv").set_index(["data", "replicate"])[[f"four {t}" for t in TESTS]]
+    real_gap = float(d["gaps"].loc["real", "eight"].iloc[0])
+    out: dict[str, dict] = {"four": {}, "eight": {}, "gap": {}, "bunching": {}}
+    for key in (*ROWS, "four_close", "six_groups"):
+        new = key in MORE
+        at_four = four.loc[key] if new else d["scores"].loc[("partly", key)]
+        at_eight = two.loc[key, ["eight Years", "eight 2025"]] if new else d["eight"].loc[("partly", key)]
+        out["four"][key] = (*distances(at_four.to_numpy(float), d["real_four"]), True)
+        out["eight"][key] = (*distances(at_eight.to_numpy(float), d["real"][["Years", "2025"]].to_numpy(float)), True)
+        out["gap"][key] = ((two.loc[key, "gap"] if new else d["gaps"].loc[key, "eight"]).to_numpy(float), real_gap, False)
+        out["bunching"][key] = ((two.loc[key, "bunching"] if new else d["bunching"].loc[key]).to_numpy(float), d["bunching_real"], False)
+    return out
+
+
+def tail(values: np.ndarray, real: float, upper: bool) -> tuple[int, int, bool]:
+    """Surveys as extreme as the real one, surveys run, and whether that rules the model out (5%, or 2.5% on the nearer side)."""
+    high = int((values >= real - 1e-9).sum())
+    count = high if upper else min(high, int((values <= real + 1e-9).sum()))
+    return count, len(values), count / len(values) < (0.05 if upper else 0.025)
+
+
+def figure_checks(d: dict) -> None:
+    """Four comparisons of the real survey with surveys from every model."""
+    found, at = checks(d), places(ROWS)
+    panels = (
+        ("four", "(a) Scores,\nfour groups", "Distance from the\nmodel's average"),
+        ("eight", "(b) Scores,\neight groups", "Distance from the\nmodel's average"),
+        ("gap", "(c) Eight groups or\nthree dimensions", "BIC, groups\nminus dimensions"),
+        ("bunching", "(d) Bunching", "Bunching\nscore"),
+    )
     rng = np.random.default_rng(0)
-    titles = ("Across years", "New children", "Ages 6 to 11", "Ages 12 to 17")
-    for ax, test, title, real in zip(axes, TESTS, titles, d["real_four"], strict=False):
+    fig, axes = plt.subplots(1, 4, figsize=(7.2, 4.4), sharey=True, layout="constrained")
+    fig.get_layout_engine().set(wspace=0.04)
+    for ax, (which, title, label) in zip(axes, panels, strict=True):
         for key, y in at.items():
-            x = d["scores"].loc[("partly", key), test].to_numpy()
-            ax.plot(x, y + rng.uniform(-0.27, 0.27, len(x)), marker(key), color=color(key), alpha=0.4, markersize=2.3, markeredgewidth=0)
-            ax.plot([x.mean()] * 2, [y - 0.36, y + 0.36], color="black", linewidth=1.8)
-        ax.axvline(PASS, color=QUIET, linewidth=0.9, linestyle=(0, (4, 3)), zorder=1)
-        ax.axvline(real, color=REAL, linewidth=1.5, zorder=1.5)
-        ax.set(xlim=(0.35, 1.02), xticks=[0.5, 0.7, 0.9], ylim=(max(at.values()) + 0.6, -0.35))
-        ax.set_title(title, loc="left", fontweight="bold", pad=17, fontsize=8.5)
-        ax.text(0, 1.03, f"Real: {real:.2f}", transform=ax.transAxes, color=REAL, va="bottom", fontsize=8)
-        ax.set_xlabel("Agreement score", fontsize=8)
-    axes[0].text(PASS - 0.015, 0.15, "0.65", ha="right", va="center", fontsize=7.5, color=QUIET)
-    for key, y in at.items():
-        far = int(d["far_four"].loc[("partly", key)].far)
-        axes[4].text(
-            0.08,
-            y,
-            f"{far}" if far >= 5 else f"{far}: ruled out",
-            va="center",
-            fontsize=8.5,
-            fontweight="bold" if far < 5 else "normal",
-            transform=axes[4].get_yaxis_transform(),
-        )
-    axes[4].set_title("Surveys as far\nout as the real\none, of 100$^{*}$", loc="left", fontsize=8, pad=3)
-    axes[4].set_xticks([])
-    axes[4].spines[["left", "bottom"]].set_visible(False)
-    axes[4].tick_params(length=0)
+            values, real, upper = found[which][key]
+            count, n, out = tail(values, real, upper)
+            shown = values if n <= 100 else values[:100]
+            ax.plot(shown, y + rng.uniform(-0.24, 0.24, len(shown)), marker(key), color=color(key), alpha=0.4, markersize=2.4, markeredgewidth=0)
+            ax.plot([real] * 2, [y - 0.4, y + 0.4], color=REAL, linewidth=2.0, zorder=3)
+            ax.annotate(
+                f"{count} of {n}",
+                (1.01, y),
+                xycoords=("axes fraction", "data"),
+                ha="left",
+                va="center",
+                fontsize=7,
+                fontweight="bold" if out else "normal",
+                color="black" if out else QUIET,
+            )
+        ax.set(ylim=(max(at.values()) + 0.6, -0.35))
+        ax.set_title(title, loc="left", fontweight="bold", fontsize=8.5)
+        ax.set_xlabel(label, fontsize=8)
+        if which in ("four", "eight"):
+            ax.set_xlim(left=-0.3)
+        ax.grid(axis="x", color="#e2e2e2", linewidth=0.6)
+        ax.set_axisbelow(True)
+    axes[2].set_xticks([0, 500, 1000])
     name_rows(axes[0], at)
-    save(fig, "scores")
+    save(fig, "checks")
 
 
 # ---------------------------------------------------------------- tables
@@ -432,8 +491,8 @@ def table_tests() -> str:
 
 
 def table_models(d: dict) -> str:
-    """How the real survey compares with each model: resamples, scores, BIC and prediction, the last two against four dimensions."""
-    bic, held = best_fits().bic.round(), pd.read_csv(TABLES / "heldout_exact.csv").set_index(["scored on", "model"])
+    """How the real survey compares with each model: the checks of the figure that it fails, BIC and prediction, the last against four dimensions."""
+    bic, held = best_fits().bic, pd.read_csv(TABLES / "heldout_exact.csv").set_index(["scored on", "model"])
     fit = {
         "four_groups": "classes_4",
         "eight_groups": "classes_8",
@@ -443,6 +502,10 @@ def table_models(d: dict) -> str:
         "three_scales_linked": "linked_3",
         "hybrid": "hybrid_4_2",
     }
+    value = {key: round(bic[name]) for key, name in fit.items()}
+    second = json.loads((TABLES / "two_more_models.json").read_text())["linked"]
+    value["linked_second"] = round(bic["linked_Four"] + 2 * (second["best"] - second["second"]))
+    letters, found = dict(zip(("four", "eight", "gap", "bunching"), "abcd", strict=True)), checks(d)
 
     def verdict(kind: str, key: str) -> str:  # worse or better only beyond two standard errors
         r = held.loc[(kind, key)]
@@ -450,26 +513,104 @@ def table_models(d: dict) -> str:
         return "similar" if abs(away) < 2 * r.se_four_scales else "worse" if away > 0 else "better"
 
     kinds = list(dict.fromkeys(held.index.get_level_values(0)))
-    refits = pd.read_csv(TABLES / "replication_refits.csv")
-    body = ["\\emph{With subtypes} & & & & & & \\\\"]
+    body = ["\\emph{With subtypes} & & & & & \\\\"]
     for key, name in ROWS.items():
         if key in ("three_scales", "hybrid"):
-            body += ["\\addlinespace", f"\\emph{{{'Without subtypes' if key == 'three_scales' else 'Both'}}} & & & & & & \\\\"]
-        far = int(d["far_four"].loc[("partly", key)].far)
-        cells = [f"\\quad {name}", f"{d['joint'][key]:.0f}\\%", "yes" if far < 5 else "no"]
-        cells.append(f"{bic[fit[key]] - min(bic[m] for m in fit.values()):,.0f}" if key in fit else "--")
+            body += ["\\addlinespace", f"\\emph{{{'Without subtypes' if key == 'three_scales' else 'Both'}}} & & & & & \\\\"]
+        failed = [letter for which, letter in letters.items() if tail(*found[which][key])[2]]
+        cells = [f"\\quad {name}", ", ".join(failed) or "none"]
+        cells.append(f"{value[key] - min(value.values()):,d}" if key in value else "--")
         cells += ["reference"] * 3 if key == "four_scales" else [verdict(k, key) if (k, key) in held.index else "--" for k in kinds]
         body.append(" & ".join(cells) + " \\\\")
-    body += ["\\addlinespace", f"Real survey & {100 * (refits[TESTS] >= PASS).all(axis=1).mean():.0f}\\% & & & & & \\\\"]
     head = [
-        " & \\multicolumn{2}{c}{Does it give scores} & \\multicolumn{4}{c}{How well does it describe the diagnoses?$^{c}$} \\\\",
-        " & \\multicolumn{2}{c}{like the real ones?} & \\multicolumn{4}{c}{} \\\\",
-        "\\cmidrule(lr){2-3}\\cmidrule(lr){4-7}",
-        " & Random samples & Ruled out & BIC above & \\multicolumn{3}{c}{Prediction of other children,$^{d}$ against four dimensions} \\\\",
-        "\\cmidrule(lr){5-7}",
-        "Model & that passed$^{a}$ & by scores?$^{b}$ & the best & Random fifths & 2022 to 2024 & 2025 \\\\",
+        " & Checks failed & BIC above & \\multicolumn{3}{c}{Prediction of other children,$^{c}$ against four dimensions} \\\\",
+        "\\cmidrule(lr){4-6}",
+        "Model & (Figure~\\ref{fig:checks})$^{a}$ & the best$^{b}$ & Random fifths & 2022 to 2024 & 2025 \\\\",
     ]
-    return simple_table("lcccccc", head, body)
+    return simple_table("lccccc", head, body)
+
+
+def numbers_of_checks(d: dict) -> dict[str, object]:
+    """Counts and ranges for the text: passes by model and kind, the route of the real survey, and the checks."""
+    counts, found, v = pass_counts(d), checks(d), {}
+    tags = {"planned": "BicPct", "always": "AlwaysPct", "rule": "RulePct", "any": "AnyPct", "path": "PathPct"}
+    plain = [k for k in ROWS if k not in SUBTYPES and k != "hybrid"]
+    bell = [k for k in plain if not k.startswith("free")]
+    kinds = {"None": plain, "Bell": bell, "With": [*SUBTYPES, "four_close", "six_groups"], "LinkedBoth": ["linked_groups", "linked_second"]}
+    for which, tag in tags.items():
+        share = {k: round(100 * x / n) for k, (x, n) in counts[which].items() if n}
+        for kind, keys in kinds.items():
+            values = [share[k] for k in keys if k in share]
+            v[f"{tag}{kind}Low"], v[f"{tag}{kind}High"] = min(values), max(values)
+        for key, name in (("linked_second", "Second"), ("free_scales4", "FreeFour"), ("hybrid", "Mixed"), ("eight_groups", "EightSimple")):
+            v[f"{tag}{name}"] = share.get(key, "??")
+    for which, tag in (("four", "CheckFour"), ("eight", "CheckEight"), ("gap", "CheckGap"), ("bunching", "CheckBunch")):
+        for key, name in {
+            **dict(zip(ROWS, ("Four", "Eight", "Linked", "Second", "ThreeD", "FourD", "Pairs", "FreeThree", "FreeFour", "Mixed"), strict=True)),
+            "four_close": "Close",
+            "six_groups": "Six",
+        }.items():
+            v[f"{tag}{name}"] = tail(*found[which][key])[0]
+            if which == "gap":
+                values = found[which][key][0]
+                v[f"Gap{name}Low"], v[f"Gap{name}High"] = (f"{x:,.0f}".replace("-", "$-$") for x in (values.min(), values.max()))
+    two = pd.read_csv(TABLES / "two_more_models.csv").query("data == 'free_scales4'")
+    seventy = [int((d["lowest"].loc[("partly", k)] >= 0.70).sum()) for k in plain if k not in MORE]
+    seventy.append(int((two[[f"four {t}" for t in TESTS]] >= 0.70).all(axis=1).sum()))
+    v["SeventyNoneLow"], v["SeventyNoneHigh"] = min(seventy), max(seventy)
+    v["GapReal"] = f"{d['gaps'].loc['real', 'eight'].iloc[0]:.0f}"
+    more = json.loads((TABLES / "two_more_models.json").read_text())
+    points = more["points_for_90"]
+    v["PointsThreeLow"], v["PointsThreeHigh"] = min(points["free_scales"]), max(points["free_scales"])
+    v["PointsFourLow"], v["PointsFourHigh"] = min(points["free_scales4"]), max(points["free_scales4"])
+    v["HeaviestThree"], v["HeaviestFour"] = (f"{100 * max(more['heaviest'][k]):.0f}" for k in ("free_scales", "free_scales4"))
+    return v
+
+
+def supp_two_more(d: dict) -> str:
+    """Passes and checks of the two models of step 48."""
+    counts, found = pass_counts(d), checks(d)
+    lines = {
+        "planned": "Planned analysis",
+        "always": "Always four groups",
+        "rule": "Second rule",
+        "any": "Second rule, any number",
+        "path": "Course of the real survey",
+    }
+    body = ["\\emph{Surveys that passed} & & \\\\"]
+    body += [f"\\quad {name} & " + " & ".join("{} of {}".format(*counts[which][k]) for k in MORE) + " \\\\" for which, name in lines.items()]
+    body += ["\\addlinespace", "\\emph{Surveys as extreme as the real children} & & \\\\"]
+    names = {
+        "four": "(a) Scores, four groups",
+        "eight": "(b) Scores, eight groups",
+        "gap": "(c) BIC, eight groups minus three dimensions",
+        "bunching": "(d) Bunching",
+    }
+    for which, name in names.items():
+        cells = []
+        for k in MORE:
+            values, real, upper = found[which][k]
+            count, n, _ = tail(values, real, upper)
+            cells.append(f"{count} of {n}" + ("" if upper else f" ({values.min():,.0f} to {values.max():,.0f})"))
+        body.append(f"\\quad {name} & " + " & ".join(cells) + " \\\\")
+    return simple_table("lcc", [" & Linked diagnoses, second solution & Four dimensions, uneven spread \\\\"], body)
+
+
+def supp_course(d: dict) -> str:
+    """How often surveys from every model failed the planned analysis, passed under the second rule, and did both."""
+    counts = pass_counts(d)
+    names = {}
+    for key, name in ROWS.items():
+        names[key] = "Linked diagnoses, second solution" if key == "linked_second" else name
+        if key == "eight_groups":
+            names |= {"six_groups": "Six simple subtypes", "four_close": "Four simple subtypes, closer together"}
+    body = []
+    for key, name in names.items():
+        (planned, n), (rule, m), (path, k) = (counts[w][key] for w in ("planned", "rule", "path"))
+        if key in ("three_scales", "hybrid"):
+            body.append("\\addlinespace")
+        body.append(f"{name} & {n - planned} of {n} & {rule} of {m} & {path} of {k} \\\\")
+    return simple_table("lccc", ["Generating model & Failed planned analysis & Passed second rule & Both \\\\"], body)
 
 
 def main() -> None:
@@ -479,7 +620,7 @@ def main() -> None:
     figure_profiles()
     figure_passes(d)
     away = figure_same_groups()
-    figure_scores(d)
+    figure_checks(d)
     log("   " + ", ".join(f"{k} {v:.3f}" for k, v in away.items()))
     macros = {
         "SameWithin": f"{away['within']}",
@@ -495,11 +636,14 @@ def main() -> None:
         "SameOutsideLinked": f"{away['outside_linked_groups']}",
         "SameBeyondSimple": f"{away['beyond_four_groups']}",
         "SameBeyondLinked": f"{away['beyond_linked_groups']}",
+        **numbers_of_checks(d),
     }
     files = {
         "table_children": table_children(),
         "table_tests": table_tests(),
         "table_models": table_models(d),
+        "supp_two_more": supp_two_more(d),
+        "supp_course": supp_course(d),
         "display_numbers": "\n".join(
             ["% Generated by scripts/make_main_displays.py. Do not edit by hand.", *(f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in macros.items())]
         ),

@@ -17,15 +17,15 @@
   \node[box=4.35cm] (x) at (12.2,-0.75) {Table~\ref{tab:children}: the children\\ Table~\ref{tab:tests}: scores on the tests\\ Figure~\ref{fig:profiles}: the four groups};
 
   \node[head] at (0,-2.75) {Question 2. How often would groups replicate if there were no subtypes, here and in other studies?};
-  \node[box=4.55cm, draw=with] (s) at (0,-3.72) {\textcolor{with}{\textbf{Simulated, with subtypes}}\\ Three models; an eighth model combines both kinds};
-  \node[box=4.55cm, draw=without] (n) at (0,-5.42) {\textcolor{without}{\textbf{Simulated, without subtypes}}\\ Children differ only by degree (four models)};
+  \node[box=4.55cm, draw=with] (s) at (0,-3.72) {\textcolor{with}{\textbf{Simulated, with subtypes}}\\ Four models; a tenth model combines both kinds};
+  \node[box=4.55cm, draw=without] (n) at (0,-5.42) {\textcolor{without}{\textbf{Simulated, without subtypes}}\\ Children differ only by degree (five models)};
   \node[box=5.2cm] (b) at (5.9,-4.57) {Analyze every simulated survey with the planned analysis, with always four groups, and with the second rule\\[2pt] Simulate other studies and repeat their checks};
-  \node[box=4.35cm] (y) at (12.2,-4.57) {Figure~\ref{fig:passes}: how often simulated surveys pass\\ Figure~\ref{fig:same}: the groups found\\ Table~\ref{tab:published}: other studies};
+  \node[box=4.35cm] (y) at (12.2,-4.57) {Figure~\ref{fig:passes}: how often simulated surveys pass\\ Table~\ref{tab:published}: other studies};
 
   \node[head] at (0,-6.8) {Question 3. Do the real children look more like simulated children with subtypes or without?};
   \node[box=4.55cm] (m) at (0,-7.8) {\textcolor{real}{\textbf{Real survey}} and the models behind the simulated surveys};
-  \node[box=5.2cm] (c) at (5.9,-7.8) {Compare agreement scores, BIC, and prediction of children left out};
-  \node[box=4.35cm] (z) at (12.2,-7.8) {Figure~\ref{fig:scores}: agreement scores\\ Table~\ref{tab:models}: all comparisons};
+  \node[box=5.2cm] (c) at (5.9,-7.8) {Four checks of each model, then BIC and prediction of children left out};
+  \node[box=4.35cm] (z) at (12.2,-7.8) {Figure~\ref{fig:checks}: the four checks\\ Table~\ref{tab:models}: all comparisons};
 
   \draw[arrow] (r) -- (a); \draw[arrow] (a) -- (x);
   \draw[arrow] (s.east) -- (s.east -| b.west); \draw[arrow] (n.east) -- (n.east -| b.west); \draw[arrow] (b) -- (y);

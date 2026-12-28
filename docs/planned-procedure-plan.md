@@ -233,3 +233,7 @@ Before they are run (`scripts/48_two_more_models.py`), two more generating model
 - *Four scales, uneven spread.* The first round had a smoothed copy of the children's own spread on four scales, and none of 100 surveys took the path to four groups that passed. That round used separate models. The same kind of model is built under the main design as the uneven spread on three scales was: a free-shape spread in each cell, smoothed by the width at which surveys bunch most like the children. Reading: it joins the models without subtypes, and every range given for them includes it, whatever it shows.
 
 The uneven spreads are kept among the models without subtypes, because the spread is not a few clumps: on three scales it takes about 60 to 75 points to hold 90% of the children. But a reader may see it differently, so the paper says so and gives the main range without them as well.
+
+Change for time only (2026-12-27, after three to six surveys of each model, before any count was read): on surveys 1 to 50 the second rule is followed only as far as needed to know whether it chooses four groups that pass, as was done for the first 50 surveys of every other model. Surveys 51 to 100 run it to its end.
+
+Two further uses, decided at the same time: the two new models also go through the comparisons with the real survey (scores at eight groups, BIC gap, bunching; 50 surveys each), so that the table of checks has no gaps.

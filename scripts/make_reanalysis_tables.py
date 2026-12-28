@@ -130,6 +130,7 @@ def main() -> None:
     for generator, tag in (("classes", "Groups"), ("scales", "Scales")):
         ari, k, d, g = simulated(generator, split), simulated(generator, lowest), simulated(generator, drop), simulated(generator, gap)
         numbers += macro(f"LewSplitPass{tag}", str(int((ari >= ARI_PASS).sum())))
+        numbers += macro(f"LewSplitReached{tag}", str(int((ari >= real_split).sum())))
         numbers += macro(f"LewSplitLow{tag}", f"{ari.min():.2f}")
         numbers += macro(f"LewSplitHigh{tag}", f"{ari.max():.2f}")
         numbers += macro(f"LewSeven{tag}", str(int((k == 7).sum())))
@@ -183,18 +184,18 @@ def main() -> None:
             ("Split-half replication (ARI)", f"{real(split):.2f}", span("classes", split, digits=2), span("scales", split, digits=2)),
             (f"\\quad surveys passing {ARI_PASS}", "pass" if real(split) >= ARI_PASS else "fail", passes("classes"), passes("scales")),
             (f"Groups with the lowest BIC (1 to {top})", str(int(real(lowest))), chosen("classes"), chosen("scales")),
-            (f"BIC drop, {drop_words} classes", whole(real(drop)), span("classes", drop), span("scales", drop)),
-            (f"BIC, {k_words} classes minus scales$^{{a}}$", whole(real(gap)), span("classes", gap), span("scales", gap)),
+            (f"BIC drop, {drop_words} groups", whole(real(drop)), span("classes", drop), span("scales", drop)),
+            (f"BIC, {k_words} groups minus dimensions$^{{a}}$", whole(real(gap)), span("classes", gap), span("scales", gap)),
         ]
 
     n_all = pd.read_csv(TABLES / "lew2019_outcome_sample_all.csv")["children"].iloc[0]
-    table = HEADER + "\\begin{tabular}{lrrr}\n\\toprule\n & Real children & Surveys from classes & Surveys from scales \\\\\n\\midrule\n"
+    table = HEADER + "\\begin{tabular}{lrrr}\n\\toprule\n & Real children & Surveys from subtypes & Surveys from dimensions \\\\\n\\midrule\n"
     table += (
-        f"\\multicolumn{{4}}{{l}}{{\\emph{{Children with at least one adversity ({whole(flow['in the class model'])}), four classes, as published}}}} \\\\\n"
+        f"\\multicolumn{{4}}{{l}}{{\\emph{{Children with at least one adversity ({whole(flow['in the class model'])}), four groups, as published}}}} \\\\\n"
     )
     table += "".join(" & ".join(row) + " \\\\\n" for row in panel("", "four", 7, drop, "three to four"))
     table += "\\midrule\n"
-    table += f"\\multicolumn{{4}}{{l}}{{\\emph{{All children ({whole(n_all)}), five classes$^{{b}}$}}}} \\\\\n"
+    table += f"\\multicolumn{{4}}{{l}}{{\\emph{{All children ({whole(n_all)}), five groups$^{{b}}$}}}} \\\\\n"
     table += "".join(" & ".join(row) + " \\\\\n" for row in panel("_all", "five", 8, "BIC drop, 4 to 5 classes", "four to five"))
     table += "\\bottomrule\n\\end{tabular}\n"
     (GENERATED / "table_reanalysis.tex").write_text(table)
