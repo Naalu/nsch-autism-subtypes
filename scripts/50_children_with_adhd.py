@@ -8,7 +8,7 @@ aged 6 to 17 with current ADHD who were never told that they have autism, 2016 t
 ``--part real``              the real children through all four analyses, and the profiles of their four groups
 ``--part fit --model NAME``  the model that surveys are drawn from
 ``--part four --model NAME`` the four tests with four groups on 100 surveys
-``--part all --model NAME``  all four analyses on the first 25 surveys
+``--part all --model NAME``  all four analyses on the first 25 surveys (used with ``--variant third``)
 ``--variant merged``         the four overlapping diagnoses counted as one from the start
 ``--variant third``          children and surveys thinned to the size of the paper's sample
 ``--part collect``           reports/tables/adhd_{real,profiles,four,all}.csv
@@ -66,9 +66,9 @@ def main() -> None:
     folder = home / args.variant if args.variant else home
     folder.mkdir(parents=True, exist_ok=True)
     if args.part == "collect":
-        for stem in ("four", "merged/four", "third/four", "all"):
+        for stem in ("four", "merged/four", "third/four", "third/all"):
             joined = pd.concat({m: pd.read_csv(folder / f"{stem}_{m}.csv") for m in NAMES}, names=["data"]).reset_index(level=0)
-            stem = "_".join(reversed(stem.split("/")))
+            stem = "all" if stem == "third/all" else "_".join(reversed(stem.split("/")))
             joined.to_csv(TABLES / f"adhd_{stem}.csv", index=False)
         for stem in ("real", "merged/real", "third/real", "profiles", "sample"):
             pd.read_csv(folder / f"{stem}.csv").to_csv(TABLES / f"adhd_{'_'.join(reversed(stem.split('/')))}.csv", index=False)

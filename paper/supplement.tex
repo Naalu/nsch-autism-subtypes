@@ -20,6 +20,7 @@
 \input{generated/reanalysis_numbers}
 \input{generated/planned_numbers}
 \input{generated/published_numbers}
+\input{generated/merged_numbers}
 \input{generated/display_numbers}
 \graphicspath{{../reports/figures/results/}{../reports/figures/}}
 \renewcommand{\thetable}{S\arabic{table}}
@@ -182,6 +183,7 @@ Dec 27 & The test of Lerner et al. (2017) and Kang et al. (2023) corrected and r
 Dec 27 & Two more generating models (the second solution with linked diagnoses, and four dimensions with uneven spread); all checks for all models in the paper's Figure~5; the course of the real survey as an analysis (planned analysis failed, second rule passed); samples like those of Lerner et al. in which BIC also chose four groups; Lew and Xian (2019) moved to Section~S8 & Asked for by six assistant-run referees; models, settings and readings committed before the runs, the last two counts read from saved surveys \\
 Dec 28 & Skewed ratings and a closer match for the profiles of Lerner et al. and Kang et al.; the course of the real survey with any number of groups & Asked for by three more assistant-run referees; the first two logged before they were run, the last counted from saved surveys \\
 Dec 28 & The levels in Figure~1 of Kang et al. compared with those of Lerner et al. and with simulated samples; every cited source looked up again and five sentences about sources corrected & Figure supplied by the first author; reading logged before the run \\
+Dec 28 & The simulations with the four overlapping diagnoses merged from the start; the same analysis in children with ADHD & The first agreed to and the second suggested by the first author; plans and readings committed before the runs, two checks on the second after its first results \\
 \end{longtable}
 \end{small}
 
@@ -238,11 +240,21 @@ Eight groups: ages 6--11, ages 12--17 & \RealEightYoung, \RealEightOld & \\
 
 \begin{table}[!htbp]
 \centering
-\caption{The four tests at four groups when developmental delay, speech or language disorder, learning disability and intellectual disability are merged into one item: ARI in the children, and median (lowest to highest) in 100 surveys from each generating model. The last columns give the surveys whose scores lie at least as far from their model's average as the children's, on the two tests with new children and on all four; under 5 is read as untypical. The generating models were fitted to all 18 items and their surveys merged afterwards.}
+\caption{The four tests at four groups when developmental delay, speech or language disorder, learning disability and intellectual disability are merged into one item: ARI in the children, and median (lowest to highest) in 100 surveys from each generating model. The last columns give the surveys whose scores lie at least as far from their model's average as the children's, on the two tests with new children and on all four; under 5 is read as untypical. The generating models were fitted to all 18 items and their surveys merged afterwards; Table~\ref{S:mergedstart} merges first and is the version used in the paper.}
 \label{S:mergedtests}
 \small
 \setlength{\tabcolsep}{5pt}
 \resizebox{\textwidth}{!}{\input{generated/supp_merged_tests}}
+\end{table}
+
+\emph{Diagnoses merged from the start.} Merging after simulation distorts the models, because surveys built with four separate diagnoses are then sorted with one. Assistant-run referees asked for the models to be fitted to the 15 merged items instead. This was done on December 28 with the plan and readings committed first. Ten models were fitted anew; six simple subtypes take the place of eight, because BIC chose \StartRealBic{} groups here. All surveys went through the analyses of the paper (Table~\ref{S:mergedstart}). With four groups, \StartFourNoneLow{} to \StartFourNoneHigh{} of 100 surveys without subtypes passed, which was neither of the clear outcomes named in advance, so the paper gives both ranges. In the real children, the \StartRealBic{} groups chosen by BIC failed (\StartRealSixNew{} in the children of 2025) and the second rule chose two groups, which passed (\StartRealTwoLow{} to \StartRealTwoHigh). Groups chosen by that rule also passed in \StartAnyNoneLow\% to \StartAnyNoneHigh\% of surveys without subtypes and in \StartAnyLinkedLow\% and \StartAnyLinkedHigh\% of those with linked diagnoses. Surveys from four simple subtypes nearly always passed with four groups, and none scored as low as the real children in 2025, so that model remains ruled out. An earlier version of the paper said that it was not, because of Table~\ref{S:mergedtests}.
+
+\begin{table}[!htbp]
+\centering
+\caption{Surveys that passed all four tests when the four overlapping diagnoses were merged before the models were built. Always four groups: number of 100 surveys. Other columns: number of \StartSurveys{} surveys (fewer than elsewhere, for time only). Last column: the second rule chose two groups and they passed.}
+\label{S:mergedstart}
+\small
+\input{generated/supp_merged_start}
 \end{table}
 
 \emph{The second rule.} With 50, 100 or 200 bootstrap resamples and a threshold anywhere from 0.7 to 0.8, the second rule gives four groups on the real children. The rule exactly as it ran inside simulated surveys (50 resamples of 5 starts, stopping after two unstable values) also chooses \InsideRuleK{} groups on the real children.
@@ -278,7 +290,7 @@ Eight groups: ages 6--11, ages 12--17 & \RealEightYoung, \RealEightOld & \\
 
 The uneven spread on three dimensions is not a few clumps. The points of the grid that together hold 90\% of the children number \PointsThreeLow{} to \PointsThreeHigh{} in the four cells, and the heaviest point holds at most \HeaviestThree\%. Still, children who sit at many separate points could be called many small subtypes, so the paper also gives its main range without the models with uneven spread.
 
-\emph{Two models added on December 27.} The first is the second solution of the model of subtypes with linked diagnoses. It lies \StartsSecondBic{} BIC units behind the best one and sorts the children differently (Section~S6); its subtypes hold 57\%, 32\%, 8\% and 3\% of the children. The second has four dimensions with an uneven spread, made as described above from the four-dimension model. The width of the noise that came nearest the children's bunching was 0.4 standard deviations, and \PointsFourLow{} to \PointsFourHigh{} points hold 90\% of the children. Both are partly shared. Table~\ref{S:twomore} gives their results, which the paper includes in every range, so that the ten models of the paper are not the ten of Table~\ref{S:planned}. They were not run in the other designs, with merged diagnoses, or with resampled surveys.
+\emph{Two models added on December 27.} The first is the second solution of the model of subtypes with linked diagnoses. It lies \StartsSecondBic{} BIC units behind the best one and sorts the children differently (Section~S6); its subtypes hold 57\%, 32\%, 8\% and 3\% of the children. The second has four dimensions with an uneven spread, made as described above from the four-dimension model. The width of the noise that came nearest the children's bunching was 0.4 standard deviations, and \PointsFourLow{} to \PointsFourHigh{} points hold 90\% of the children. Both are partly shared. Table~\ref{S:twomore} gives their results, which the paper includes in every range, so that the ten models of the paper are not the ten of Table~\ref{S:planned}. They were not run in the other designs, with diagnoses merged after simulation, or with resampled surveys.
 
 \begin{table}[!htbp]
 \centering
@@ -611,6 +623,21 @@ The difference between the two studies came from the variances, not from the num
 \label{S:reetzke}
 \small
 \resizebox{\textwidth}{!}{\input{generated/supp_reetzke}}
+\end{table}
+
+\subsection*{Children with ADHD}
+Zablotsky et al. (2018) sorted 2,495 US children with ADHD by ten co-occurring diagnoses into four classes: low comorbidity (64.5\%), mainly internalizing (18.5\%), mainly developmental (13.7\%) and high comorbidity (3.3\%). They did not test replication. Because these are the same four combinations as in our paper, children with ADHD were chosen to see whether our results are specific to autism, before any group was fitted to them (plan committed on December 28).
+
+The sample was all children aged 6 to 17 in the National Survey of Children's Health with current ADHD who had never been told that they had autism and had an answer for every diagnosis: \AdhdChildren{} in 2016 to 2024 and \AdhdNew{} in 2025. No child is also in the autism sample. ADHD was left out, so 17 diagnoses remained. Four groups held \AdhdShareOne\% (few other diagnoses), \AdhdShareTwo\% (mainly anxiety and depression), \AdhdShareThree\% (mainly developmental) and \AdhdShareLast\% (both). Surveys were simulated from three and four dimensions and from four simple subtypes, fitted to these children as in the main analysis; linked diagnoses and uneven spread were not tried.
+
+Table~\ref{S:adhd} gives the results with four groups. Two checks were added after the first row was seen and before they were run. Sample size did not explain the result, since most surveys without subtypes also passed when thinned to the size of the autism sample. Overlapping diagnoses did in large part: with the four merged from the start, the real children failed and few surveys passed. In the thinned samples, BIC chose five groups in the real children, and these passed; the planned analysis was also passed in \AdhdPlannedThree{} and \AdhdPlannedFour{} of \AdhdFullN{} surveys without subtypes and in \AdhdPlannedSimple{} of \AdhdFullN{} with four simple subtypes. The same analysis in one more population does not show how general the problem is.
+
+\begin{table}[!htbp]
+\centering
+\caption{Four groups in children with ADHD and without autism: agreement scores of the real children, and simulated surveys that passed all four tests. The models of the second row are those of the first.}
+\label{S:adhd}
+\small
+\resizebox{\textwidth}{!}{\input{generated/supp_adhd}}
 \end{table}
 
 \subsection*{Class analyses of the same survey}
