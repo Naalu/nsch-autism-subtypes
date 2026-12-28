@@ -276,3 +276,7 @@ Two objections are plain: the ADHD items also hold the four overlapping diagnose
 - `third`: the real children and the surveys thinned at random to the paper's 8,891 children and 1,505 new ones, so that size alone changes.
 
 The reading for ADHD (at least 20 from both models without subtypes) is applied to each. If `merged` fails it, the paper says that in both populations the overlapping diagnoses carry much of the replication, and does not call the ADHD result independent of that.
+
+Results of the two checks (2026-12-28), four groups, surveys passing all four tests of 100. *Thinned to the paper's sample size:* 73 and 75 without subtypes (three and four dimensions), 50 with four simple subtypes; the real children pass (0.84, 0.91, 0.71, 0.96). *Merged from the start:* 22 and 8 without subtypes, 34 with four simple subtypes; the real children fail (0.32, 0.42, 0.68, 0.92). So size does not explain the ADHD result, and the merged variant fails its reading: in both populations the four overlapping diagnoses carry much of the replication.
+
+Changes for time only, before the remaining counts were looked at: the full analyses run on 25 surveys per model and not 50 (15 merged items; 25 of three dimensions and of linked subtypes and 6 of four dimensions had been seen), and for ADHD they run on the thinned variant. The thinned real children also pass the planned analysis (BIC chose five groups; 0.82, 0.85, 0.93, 0.94), so how often surveys without subtypes do the same is the question for those 25.
