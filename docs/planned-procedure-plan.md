@@ -237,3 +237,9 @@ The uneven spreads are kept among the models without subtypes, because the sprea
 Change for time only (2026-12-27, after three to six surveys of each model, before any count was read): on surveys 1 to 50 the second rule is followed only as far as needed to know whether it chooses four groups that pass, as was done for the first 50 surveys of every other model. Surveys 51 to 100 run it to its end.
 
 Two further uses, decided at the same time: the two new models also go through the comparisons with the real survey (scores at eight groups, BIC gap, bunching; 50 surveys each), so that the table of checks has no gaps.
+
+Result (2026-12-28 UTC). *Linked subtypes, second solution:* the planned analysis was passed in 14 of 100 surveys, always four groups in 76, the second rule in 3, any number in 35 of 50, and the course of the real survey occurred in 2. So a pass with four groups is not in general less likely with linked subtypes than without subtypes (31 and 76 of 100 against 31 to 61), and that sentence is gone; under the second rule it still is. The second solution bunches less than the real children in all 50 surveys. *Four scales, uneven spread:* 2, 31, 17, 16 of 50 and 17; the range without subtypes for always four groups goes from 45 to 61 to 31 to 61. Its BIC gap (649 to 899) misses the real one (563), and its bunching covers it.
+
+*The course of the real survey* (planned analysis failed, second rule passed), partly shared models: without subtypes 21, 36, 30, 14 and 17 of 100; with subtypes 0 (four simple), 10 (eight), 3 and 2 (linked), 0 of 50 (six) and 0 of 50 (four closer together); combined model 33.
+
+*All checks:* only the best solution of the linked subtypes fails none of the four checks, and it fails the two that were made for it (Section S6). No model matches the real survey in every comparison.
