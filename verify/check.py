@@ -18,6 +18,7 @@ verify/models/. Results go to verify/output/.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import time
@@ -203,7 +204,7 @@ def report(found: pd.DataFrame, analysis: str, new_seeds: bool) -> list[str]:
     lines = [
         "",
         title,
-        f"{'model':38s}{'passed here':>14s}{'same, paper' if not new_seeds else 'paper, of 100':>16s}{'typical difference':>21s}{'verdicts that differ':>22s}",
+        f"{'model':38s}{'passed here':>14s}{'same, paper' if not new_seeds else 'paper, of 100':>16s}{'typical difference':>21s}{'largest':>9s}{'over 0.01':>11s}{'verdicts that differ':>22s}",
     ]
     names = {p.stem: json.loads(p.read_text())["name"] for p in (HERE / "models").glob("*.json")}
     order = ["real", *json.loads((HERE / "models" / "order.txt").read_text())]
@@ -217,8 +218,11 @@ def report(found: pd.DataFrame, analysis: str, new_seeds: bool) -> list[str]:
             continue
         same = paper.loc[own.index]
         theirs, difference = (same >= PASS).all(axis=1), (own - same).abs().to_numpy()
-        cells = f"{f'{ok.sum()} of {len(ok)}':>14s}{f'{theirs.sum()} of {len(ok)}':>16s}{np.median(difference):>21.3f}"
+        cells = f"{f'{ok.sum()} of {len(ok)}':>14s}{f'{theirs.sum()} of {len(ok)}':>16s}{np.median(difference):>21.3f}{difference.max():>9.3f}{(difference > 0.01).sum():>11d}"
         lines.append(f"{names.get(name, 'Real children'):38s}{cells}{(ok != theirs).sum():>22d}")
+    real = found[found.model == "real"]
+    if len(real):
+        lines += ["", "Scores of the real children (Table 3): " + ", ".join(f"{t} {real[f'{analysis} {t}'].iloc[0]:.2f}" for t in TESTS)]
     return lines
 
 
@@ -234,7 +238,9 @@ def main() -> None:
     jobs = [("real", -1, 0, args.planned)] + [(m, s, 1_000_000 * args.new_seeds, args.planned) for s in range(args.surveys) for m in models]
     folder = HERE / "output"
     folder.mkdir(exist_ok=True)
-    path = folder / f"surveys{'_new' if args.new_seeds else ''}{'_planned' if args.planned else ''}.csv"
+    sources = [Path(__file__), *sorted((HERE / "models").glob("*.json"))]
+    version = hashlib.sha256(b"".join(p.read_bytes() for p in sources)).hexdigest()[:8]  # changed code or models start afresh
+    path = folder / f"surveys{'_new' if args.new_seeds else ''}{'_planned' if args.planned else ''}_{version}.csv"
     rows = pd.read_csv(path).to_dict("records") if path.exists() else []  # go on where an earlier run stopped
     done = {(r["model"], int(r["survey"])) for r in rows}
     todo = [j for j in jobs if (j[0], j[1]) not in done]

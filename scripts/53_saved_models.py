@@ -44,6 +44,7 @@ def to_plain(model) -> dict:
             "log_likelihood": float(model.log_likelihood),
             "children": int(model.n_children),
         }
+    uneven = model.shares is not None  # these keep the log-likelihood of the model they started from, which is not their own
     return {
         "kind": "dimensions",
         "slopes": model.slopes.tolist(),
@@ -54,13 +55,18 @@ def to_plain(model) -> dict:
         "bump_centers": [] if model.means is None else model.means.tolist(),
         "linked": [int(i) for i in model.block],
         "links": model.links.tolist(),
-        "log_likelihood": float(model.log_likelihood),
+        "log_likelihood": None if uneven else float(model.log_likelihood),
         "children": int(model.n_children),
     }
 
 
 def from_plain(m: dict):
-    shared = {"links": np.array(m["links"]), "block": m["linked"], "log_likelihood": m["log_likelihood"], "n_children": m["children"]}
+    shared = {
+        "links": np.array(m["links"]),
+        "block": m["linked"],
+        "log_likelihood": np.nan if m["log_likelihood"] is None else m["log_likelihood"],
+        "n_children": m["children"],
+    }
     if m["kind"] == "subtypes":
         shares = np.array(m["shares"])
         empty = np.zeros((0, len(shares)))  # the children's own probabilities are not in the files
@@ -72,26 +78,27 @@ def from_plain(m: dict):
     return ScaleModel(**{k: v for k, v in {**shared, **fields, **bumps}.items() if k in names})
 
 
+STARTS = {"four_scales_linked": "Four dimensions, extra pairs"}  # not in Figure 4; step 54 starts from it
+
+
 def part_export(folder) -> None:
     displays = importlib.import_module("make_main_displays")
     (VERIFY / "models").mkdir(parents=True, exist_ok=True)
+    (VERIFY / "starts").mkdir(parents=True, exist_ok=True)
     _, flags = load_analysis(MAIN_YEARS)
     keys = list(displays.ROWS)
-    for name in keys:
+    for name, label in {**displays.ROWS, **STARTS}.items():
         saved = pickle.loads((folder / f"{name}.pkl").read_bytes())
-        for part in ("partly", "shared"):  # a model with no version for all children has only the first
-            if part not in saved:
-                saved[part] = {}
         plain = {
-            "name": displays.ROWS[name],
+            "name": label,
             "diagnoses": flags,
             "cells_are": ["ages 6 to 11, 2016 to 2021", "ages 12 to 17, 2016 to 2021", "ages 6 to 11, 2022 on", "ages 12 to 17, 2022 on"],
             "pull": saved.get("pull"),
             "setting": saved.get("setting"),
             "cells": [to_plain(saved["partly"][c]) for c in range(4)],
-            "all_children": [to_plain(saved["shared"][c]) for c in range(4)] if saved["shared"] else [],
+            "all_children": [to_plain(saved["shared"][c]) for c in range(4)] if saved.get("shared") else [],
         }
-        (VERIFY / "models" / f"{name}.json").write_text(json.dumps(plain))
+        (VERIFY / ("starts" if name in STARTS else "models") / f"{name}.json").write_text(json.dumps(plain))
     (VERIFY / "models" / "order.txt").write_text(json.dumps(keys))
     recorded().round(4).to_csv(VERIFY / "paper_surveys.csv", index=False)
     log(f"   {len(keys)} models and {len(recorded())} surveys written to verify/")
@@ -115,12 +122,12 @@ def recorded() -> pd.DataFrame:
 
 def part_restore(folder) -> None:
     folder.mkdir(parents=True, exist_ok=True)
-    for name in json.loads((VERIFY / "models" / "order.txt").read_text()):
-        path = folder / f"{name}.pkl"
+    for source in sorted((*(VERIFY / "models").glob("*.json"), *(VERIFY / "starts").glob("*.json"))):
+        name, path = source.stem, folder / f"{source.stem}.pkl"
         if path.exists():
             log(f"   {name}: kept the file that is there")
             continue
-        plain = json.loads((VERIFY / "models" / f"{name}.json").read_text())
+        plain = json.loads(source.read_text())
         saved = {"partly": {c: from_plain(m) for c, m in enumerate(plain["cells"])}}
         if plain["all_children"]:
             saved["shared"] = {c: from_plain(m) for c, m in enumerate(plain["all_children"])}
