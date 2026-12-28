@@ -326,3 +326,17 @@ Results of this entry (2026-12-28 UTC; `reports/tables/pairs_and_spread*.csv`, `
 2. **1,200 new surveys** from the same models with other random numbers. Expected: rates within sampling error of the paper's. Reading: the two rates of a model are compared with a two-sided test for two proportions at 0.05; with twelve models, none or one below 0.05 is what chance gives. The paper's numbers are not replaced by the new ones, whatever they show; a clear difference would be reported.
 
 Seen before this was written: the first five surveys per model of each run, from testing the notebook (no verdict differed in run 1; run 2 gave 0 to 5 of 5).
+
+### 2026-12-28, night: smooth dimensions, after four of five new readers, written before the runs
+
+Two readers doubted that the models with an uneven spread are models "without subtypes". They were right to. The spread is a set of weights on a grid, smoothed by a little noise. Counting the peaks of the fitted densities (mean shift from every grid point) gives 67 to 109 separate peaks per set of children for three dimensions with both additions and 139 to 258 for four; 32 to 42 and 69 to 100 grid points hold 90% of the children. The two models with an uneven spread alone are of the same kind. These are models of many small clusters placed in a space, not of children who differ only by degree. **Whatever the runs below show, the four models are renamed in the paper, no longer count as "without subtypes", and no longer enter the ranges given for models without subtypes.**
+
+*New models* (`scripts/54_smooth_dimensions.py`): `smooth_linked3` and `smooth_linked4`, three and four dimensions with extra pairs and a spread of any shape that has a single peak. As in step 51 the weights on the grid are freed and the items refitted in turn, five rounds. In every round the weights are smoothed by normal noise that carries a share *f* of the variance in each dimension, with the grid points drawn in so that the variance is kept; *f* is the smallest of 0.05, 0.10, ..., 1 for which the density has one peak (*f* = 1 is a normal spread). *f* is set by the number of peaks alone and not by any comparison with the children. Known from step 51 before writing this: bunching medians in ten surveys at heavy smoothing (width 0.9), 78 for three dimensions and 99 for four, real 94; the items there had been fitted under the lumpy spread.
+
+*Runs:* 100 surveys each through the analyses and comparisons of step 48, same seeds.
+
+*Readings.*
+- Both enter "without subtypes" and its ranges, whatever they show. The ranges are then over models with a normal or single-peaked spread only.
+- If one of them fails none of the comparisons A to D, the paper says that children who differ only by degree could look like the real ones in all four, and gives that model's rates.
+- If both fail, the paper says that no model with a smooth spread reproduced the children in all four comparisons, that the models that did have subtypes with linked diagnoses or many small clusters, and that this is some evidence against a purely smooth spread of these diagnoses; it does not make the four groups the subtypes.
+- If always four groups passes in fewer than 20 of 100 surveys of a model that fails no comparison, the main claim is withdrawn for four groups.
