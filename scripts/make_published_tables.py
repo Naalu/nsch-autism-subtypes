@@ -87,13 +87,28 @@ def main() -> None:
             numbers[f"Reetzke{name}Halves{tag}"] = r.passed.sum()[age, m]
             numbers[f"Reetzke{name}Reached{tag}"] = r.reached.sum()[age, m]
             numbers[f"Reetzke{name}Other{tag}"] = other.passed.sum()[age, m]
-    write("published_numbers.tex", [f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in numbers.items()])
+    tougher = pd.read_csv(kang.TABLES / "published_kang_tougher.csv").set_index(["sample", "model", "skewness"])
 
-    def youths(series: pd.Series) -> str:
-        """Counts of 100 for the two parent and teacher studies; without subtypes, both settings."""
-        low, high = series[NONE], series[kang.SEPARATE]  # the same settings for both studies, or each study's own
-        first = f"{low} of 100" if low == high else f"{low} or {high} of 100$^{{c}}$"
-        return " & ".join([first, *(f"{series[m]} of 100" for m in MODELS[1:])])
+    def span(which: str, column: str, tag: str, models: tuple[str, ...], kind: str) -> list[int]:
+        """Counts of 100 over the two settings and the tougher runs: the pairs' column, and the matching one of the tougher table."""
+        found = [int(p[column].sum()[m]) for m in models] if column else []
+        found += [int(x) for x in tougher.loc[which].loc[kind, tag]]
+        return sorted(found)
+
+    cells = {}
+    for name, which, column, tag in (
+        ("KangFirst", "first", "first", "pattern"),
+        ("KangChosen", "first", "chosen", "pattern and BIC at four"),
+        ("KangFirstClose", "first", "", "close match"),
+        ("KangSecond", "second", "second", "pattern"),
+        ("KangSecondClose", "second", "", "close match"),
+    ):
+        for kind, models in ((NONE, (NONE, kang.SEPARATE)), (LINKED, (LINKED,)), (SIMPLE, (SIMPLE,))):
+            v = span(which, column, tag, models, kind)
+            short = {NONE: "None", LINKED: "Linked", SIMPLE: "Simple"}[kind]
+            numbers |= {f"{name}{short}Low": v[0], f"{name}{short}High": v[-1]}
+            cells[name, kind] = f"{v[0]}" if v[0] == v[-1] else f"{v[0]} to {v[-1]}"
+    write("published_numbers.tex", [f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in numbers.items()])
 
     def counted(series: pd.Series, *key) -> str:
         n = SIZES[key[0]] if key else 100
@@ -108,11 +123,18 @@ def main() -> None:
         "\\cmidrule(lr){4-5}",
         "Check & result & subtypes & Linked & Simple \\\\",
         "\\midrule",
-        "\\multicolumn{5}{l}{\\textbf{Lerner et al. (2017) and Kang et al. (2023):} four groups by parents' and teachers' ratings} \\\\",
-        f"\\quad Pattern$^{{a}}$ found by Lerner et al., 218 youth & yes & {youths(p['first'].sum())} \\\\",
-        f"\\quad The same, and BIC chose four groups & yes & {youths(p.chosen.sum())} \\\\",
-        f"\\quad Pattern found again by Kang et al., 514 youth & yes$^{{b}}$ & {youths(p['second'].sum())} \\\\",
-        f"\\quad Stricter check: agreement of at least {PASS} & not known & {youths(p.passed.sum())} \\\\",
+        "\\multicolumn{5}{l}{\\textbf{Lerner et al. (2017) and Kang et al. (2023):} four groups by parents' and teachers' ratings; samples of 100} \\\\",
+        *(
+            f"\\quad {label} & {known} & " + " & ".join(cells[name, m] for m in MODELS) + " \\\\"
+            for label, known, name in (
+                ("Pattern$^{a}$, in samples like Lerner et al. (218 youth)", "yes", "KangFirst"),
+                ("Pattern, and BIC chose four groups", "yes", "KangChosen"),
+                ("Pattern and the same levels of ratings$^{b}$", "yes", "KangFirstClose"),
+                ("Pattern, in samples like Kang et al. (514 youth)", "yes$^{c}$", "KangSecond"),
+                ("Pattern and the same levels of ratings$^{b}$", "not known$^{c}$", "KangSecondClose"),
+            )
+        ),
+        f"\\quad Stricter check: agreement of at least {PASS} & not known & " + " & ".join(str(p.passed.sum()[m]) for m in MODELS) + " \\\\",
         "\\addlinespace",
     ]
     for age, groups in (("children", "three groups by skills; 4,682 children"), ("adolescents", "two groups by skills; 1,135 adolescents")):
@@ -126,6 +148,16 @@ def main() -> None:
         ]
     rows.pop()
     write("table_published.tex", [*rows, "\\bottomrule", "\\end{tabular}"])
+
+    body = []
+    for which, label in (("first", "Lerner et al."), ("second", "Kang et al.")):
+        for i, ((model, skew), x) in enumerate(tougher.loc[which].iterrows()):
+            kind = f"Without subtypes, skewness {skew:.1f}" if model == NONE else {LINKED: "Linked subtypes", SIMPLE: "Simple subtypes"}[model]
+            counts = [int(x[c]) for c in ("pattern", "pattern and BIC at four", "close match")]
+            body.append(f"{label if i == 0 else ''} & {kind} & " + " & ".join(map(str, counts)) + " \\\\")
+        body.append("\\addlinespace")
+    head = ["\\begin{tabular}{llccc}", "\\toprule", "Samples like & Model & Pattern & Pattern, BIC at four & Same levels \\\\", "\\midrule"]
+    write("supp_tougher.tex", [*head, *body[:-1], "\\bottomrule", "\\end{tabular}"])
 
     shown = (NONE, kang.SEPARATE, LINKED, SIMPLE)
     fit = ["\\begin{tabular}{llccccc}", "\\toprule", " & & & \\multicolumn{2}{c}{Without subtypes} & \\multicolumn{2}{c}{With subtypes} \\\\"]

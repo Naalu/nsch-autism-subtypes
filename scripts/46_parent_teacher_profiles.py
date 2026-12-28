@@ -7,17 +7,18 @@ the two papers.
 ``--part choose``  picks the settings of the model without subtypes from both fit tables.
 ``--part pairs``   simulates 100 pairs of samples (218 and 514 youth) from each model.
 ``--part checks``  counts the published pattern by sample size, by method and by how the settings were chosen.
+``--part tougher``  repeats the counts with skewed ratings and with a rule that also asks for the printed levels.
 """
 
 from __future__ import annotations
 
 from concurrent.futures import ProcessPoolExecutor
-from itertools import product
+from itertools import permutations, product
 
 import numpy as np
 import pandas as pd
 from scipy.optimize import minimize
-from scipy.stats import norm
+from scipy.stats import gamma, norm
 
 from _common import REPO, log, make_parser
 from nsch_subtypes.mixture import Mixture, fit_mixture
@@ -52,6 +53,7 @@ GAINS = {"first": LERNER[1:] - LERNER[0], "second": KANG[1:] - KANG[0]}
 SIZE = {"first": 218, "second": 514}
 PARAMETERS = {"first": 12 + 13 * np.arange(5), "second": 12 + 7 * np.arange(5)}
 TOP, LINK, MIN_VAR = 12, 0.3, 0.25
+NONE = "without subtypes"
 
 
 def moments(mu: float, sigma: float) -> tuple[float, float]:
@@ -160,15 +162,82 @@ def pair(job) -> dict:
     return row
 
 
+LEVELS = np.stack([(PROFILE_MEAN[:, c].mean(axis=1) - MEAN[c].mean()) for c in (slice(0, 3), slice(3, 6))], axis=1)  # points on the 0 to 12 scale
+
+
+def skewed(n: int, w: float, c: float, skew: float, place: np.ndarray, rng) -> np.ndarray:
+    """As ``no_subtypes``, with a skewed parent level and teacher level (standardized gamma variables)."""
+
+    def level(z: np.ndarray) -> np.ndarray:
+        if not skew:
+            return z
+        shape = 4 / skew**2
+        return (gamma.ppf(norm.cdf(z), shape) - shape) / np.sqrt(shape)
+
+    parent = rng.normal(size=n)
+    teacher = (c / w) * parent + np.sqrt(1 - (c / w) ** 2) * rng.normal(size=n)
+    z = np.sqrt(w) * np.stack([level(parent)] * 3 + [level(teacher)] * 3, axis=1) + np.sqrt(1 - w) * rng.normal(size=(n, 6))
+    return rate(z, place[:, 0], place[:, 1])
+
+
+def placed(w: float, c: float, skew: float) -> np.ndarray:
+    """Means and SDs before cutting off that give skewed ratings the printed means and SDs."""
+    place = ALL.copy()
+    for _ in range(15):
+        x = skewed(100_000, w, c, skew, place, np.random.default_rng(1))
+        place[:, 1] *= SD / x.std(axis=0)
+        place[:, 0] += MEAN - x.mean(axis=0)
+    return place
+
+
+def close_match(mean: np.ndarray, x: np.ndarray, apart: float = 0.5) -> bool:
+    """Whether the four profiles can be paired with the printed ones so that every level is within ``apart`` SDs."""
+    rater = [x[:, :3].mean(axis=1), x[:, 3:].mean(axis=1)]
+    found = np.stack([(mean[:, 3 * i : 3 * i + 3].mean(axis=1) - r.mean()) / r.std() for i, r in enumerate(rater)], axis=1)
+    printed = LEVELS / np.array([r.std() for r in rater])
+    return any((np.abs(found[list(order)] - printed) <= apart).all() for order in permutations(range(4)))
+
+
+def tougher(job) -> dict:
+    kind, skew, which, settings, place, r, seed = job
+    rng, n = np.random.default_rng([seed, r, int(10 * skew), len(kind), len(which)]), SIZE[which]
+    x = skewed(n, *settings, skew, place, rng) if kind == NONE else subtypes(n, settings[0], 0.0, rng)
+    fits = [sort(x, which, k, 50, seed + r) for k in range(1, 6)]
+    bic = PARAMETERS[which] * np.log(n) - 2 * np.array([f.loglik for f in fits])
+    found = published_pattern(differences(fits[3].mean, x))
+    return {
+        "model": kind,
+        "skewness": skew,
+        "sample": which,
+        "pattern": found,
+        "pattern and BIC at four": found and int(bic.argmin()) == 3,
+        "close match": close_match(fits[3].mean, x),
+        "gain4": fits[3].loglik - fits[0].loglik,
+    }
+
+
 def main() -> None:
     parser = make_parser(__doc__.splitlines()[0], backend=False)
-    parser.add_argument("--part", choices=["choose", "pairs", "checks"], required=True)
+    parser.add_argument("--part", choices=["choose", "pairs", "checks", "tougher"], required=True)
     parser.add_argument("--workers", type=int, default=2)
     args = parser.parse_args()
     chosen_path = TABLES / "published_kang_settings.csv"
     target = np.concatenate(list(GAINS.values()))
     log(f"published gains over one profile: {np.round(target, 1)}")
     with ProcessPoolExecutor(args.workers) as pool:
+        if args.part == "tougher":
+            own, jobs = degree_settings()[SEPARATE], []
+            for which in SIZE:
+                cells = [(NONE, skew, own[which], placed(*own[which], skew)) for skew in (0.0, 0.5, 1.0)]
+                cells += [(kind, 0.0, FIXED[kind], None) for kind in FIXED]
+                jobs += [(kind, skew, which, setting, place, r, args.seed) for kind, skew, setting, place in cells for r in range(100)]
+            table = pd.DataFrame(list(pool.map(tougher, jobs, chunksize=5)))
+            out = table.groupby(["sample", "model", "skewness"], sort=False).agg(
+                {"pattern": "sum", "pattern and BIC at four": "sum", "close match": "sum", "gain4": "median"}
+            )
+            out.round(1).reset_index().to_csv(TABLES / "published_kang_tougher.csv", index=False)
+            log(out.to_string())
+            return
         if args.part == "choose":
             grid = [(w, c) for w, c in product(np.round(np.arange(0.30, 0.91, 0.05), 2), np.round(np.arange(0, 0.61, 0.05), 2)) if c < w]
             jobs = [(w, c, which, args.seed + s) for w, c in grid for which in SIZE for s in range(20)]

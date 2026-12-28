@@ -221,13 +221,14 @@ def by_survey(d: dict) -> pd.DataFrame:
     out["any"] = passed(whole, "rule").astype(float).reindex(out.index)
     ran = out.planned.notna() & out.rule.notna()
     out["path"] = (out.rule.eq(True) & out.planned.eq(False)).astype(float).where(ran)
+    out["anypath"] = (out["any"].eq(1) & out.planned.eq(False)).astype(float).where(out["any"].notna())
     return out
 
 
 def pass_counts(d: dict) -> dict[str, dict[str, tuple[int, int]]]:
     """For each analysis and model, how many surveys passed and how many were run."""
     table = by_survey(d).groupby(level="data").agg(["sum", "count"])
-    return {which: {k: tuple(int(v) for v in table.loc[k, which]) for k in table.index} for which in ("planned", "always", "rule", "any", "path")}
+    return {which: {k: tuple(int(v) for v in table.loc[k, which]) for k in table.index} for which in ("planned", "always", "rule", "any", "path", "anypath")}
 
 
 def figure_passes(d: dict) -> None:
@@ -533,10 +534,17 @@ def table_models(d: dict) -> str:
 def numbers_of_checks(d: dict) -> dict[str, object]:
     """Counts and ranges for the text: passes by model and kind, the route of the real survey, and the checks."""
     counts, found, v = pass_counts(d), checks(d), {}
-    tags = {"planned": "BicPct", "always": "AlwaysPct", "rule": "RulePct", "any": "AnyPct", "path": "PathPct"}
+    tags = {"planned": "BicPct", "always": "AlwaysPct", "rule": "RulePct", "any": "AnyPct", "path": "PathPct", "anypath": "AnyPathPct"}
     plain = [k for k in ROWS if k not in SUBTYPES and k != "hybrid"]
     bell = [k for k in plain if not k.startswith("free")]
-    kinds = {"None": plain, "Bell": bell, "With": [*SUBTYPES, "four_close", "six_groups"], "LinkedBoth": ["linked_groups", "linked_second"]}
+    kinds = {
+        "None": plain,
+        "Bell": bell,
+        "With": [*SUBTYPES, "four_close", "six_groups"],
+        "WithAll": [*SUBTYPES, "four_close", "six_groups", "hybrid"],
+        "Spread": ["free_scales", "free_scales4"],
+        "LinkedBoth": ["linked_groups", "linked_second"],
+    }
     for which, tag in tags.items():
         share = {k: round(100 * x / n) for k, (x, n) in counts[which].items() if n}
         for kind, keys in kinds.items():
@@ -576,6 +584,7 @@ def supp_two_more(d: dict) -> str:
         "rule": "Second rule",
         "any": "Second rule, any number",
         "path": "Course of the real survey",
+        "anypath": "The same, any number",
     }
     body = ["\\emph{Surveys that passed} & & \\\\"]
     body += [f"\\quad {name} & " + " & ".join("{} of {}".format(*counts[which][k]) for k in MORE) + " \\\\" for which, name in lines.items()]
