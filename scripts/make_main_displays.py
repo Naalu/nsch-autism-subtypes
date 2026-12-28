@@ -272,7 +272,7 @@ def figure_passes(d: dict) -> None:
                 fontsize=8,
             )
         ax.set(xlim=(-6, 106), xticks=[0, 50, 100], ylim=(max(at.values()) + 0.6, -0.35))
-        ax.set_title(title, loc="left", fontweight="bold", pad=17)
+        ax.set_title(title, loc="left", fontweight="bold", pad=20)
         ax.set_xlabel(f"% of {counts[which]['three_scales'][1]} simulated\nsurveys{' that passed' if which != 'path' else ''}", fontsize=8.5)
         ax.text(0, 1.03, f"Real survey: {real}", transform=ax.transAxes, color=REAL, va="bottom", fontsize=8.5)
         ax.grid(axis="x", color="#e2e2e2", linewidth=0.6)
@@ -618,6 +618,9 @@ def supp_two_more(d: dict) -> str:
     }
     body = ["\\emph{Surveys that passed} & & & & \\\\"]
     body += [f"\\quad {name} & " + " & ".join("{} of {}".format(*counts[which][k]) for k in MORE) + " \\\\" for which, name in lines.items()]
+    scores = added("models").set_index("data")[[f"four {t}" for t in TESTS]]
+    strict = [int((scores.loc[k] >= 0.70).all(axis=1).sum()) for k in MORE]
+    body.insert(3, "\\quad The same, threshold 0.70 & " + " & ".join(f"{n} of 100" for n in strict) + " \\\\")
     body += ["\\addlinespace", "\\emph{Surveys as extreme as the real children} & & & & \\\\"]
     names = {
         "four": "A. Scores, four groups",
