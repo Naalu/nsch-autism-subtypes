@@ -576,3 +576,13 @@ Chris Reger asked whether more papers would help and whether the search could be
 
 *Most of the added studies were read as abstracts*, and one of the eight abstracts checked earlier in full had said more than the paper did. The counts can change when they are read.
 
+*Four of the studies with six or more groups read in full, from PDFs supplied by Chris Reger, before any result of the test was seen.* One changes from "yes" to "partly", one keeps "partly" with another number, one keeps "yes", and one is taken out.
+
+- Gdowski et al. 1985: 15 groups were looked for in each half and 11 were alike. The entry had 12, the number that Saunders et al. took over. It stays "partly".
+- Lessing et al. 1982: eight types in each of three samples, seven alike in at least two and one in all three. The authors call the replicability moderate. The entry had seven groups and "yes"; it is now eight and "partly".
+- Kamphaus et al. 2003: ten groups, chosen from 5 to 11 by how clear they were, replicated in both random halves. "Yes" stays.
+- Holcomb et al. 1987: the second half was sorted by the groups of the first and a classifier repeated that sorting in 93%. By the rules written before the search (no study that only tested whether a classifier can repeat its own labels) it is taken out. This favors the pattern that the paper would like to see, so the supplement says that it was taken out and what the count would be with it.
+- For Thompson et al. 1989 a later paper of the authors was supplied (1992). It says that the six groups replicated across parts of the sample. The entry stays "yes", read as an abstract. It also names Curry and Thompson 1982, "a replicated cluster analysis" with four groups in children with developmental disabilities. PubMed has no abstract, so it is not entered. Neither is Edelbrock and Achenbach 1980, whose abstract says that the groups are reliable but not in whom.
+
+The rule that took Holcomb et al. out was applied to all studies with fewer groups too; in each, the second sample was grouped anew. Now 29 of 35, 4 of 4 and 2 of 9, and without shared authors 16 of 22, 4 of 4 and 2 of 6.
+
