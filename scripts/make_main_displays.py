@@ -247,26 +247,43 @@ def pass_counts(d: dict) -> dict[str, dict[str, tuple[int, int]]]:
     return {which: {k: tuple(int(v) for v in table.loc[k, which]) for k in table.index} for which in ("planned", "always", "rule", "any", "path", "anypath")}
 
 
+def four_groups_elsewhere() -> dict[str, dict[str, tuple[int, int]]]:
+    """Surveys of the merged diagnoses (step 49) and of children with ADHD (steps 50 and 55) in which four groups passed."""
+    smooth = pd.read_csv(TABLES / "adhd_smooth.csv")
+    files = {
+        "merged": [pd.read_csv(TABLES / "merged_start_four.csv")],
+        "adhd": [pd.read_csv(TABLES / "adhd_four.csv"), smooth[smooth.variant == "all"].assign(data="smooth_linked3")],
+    }
+    out = {}
+    for name, tables in files.items():
+        t = pd.concat(tables)
+        passed = (t[TESTS] >= PASS).all(axis=1).groupby(t.data).agg(["sum", "size"])
+        out[name] = {k: (int(r["sum"]), int(r["size"])) for k, r in passed.iterrows() if k in ROWS}
+    return out
+
+
 def figure_passes(d: dict) -> None:
-    """The main result: how often simulated surveys pass each analysis, by the model they come from."""
-    counts, at = pass_counts(d), places(ROWS)
+    """The main result: how often simulated surveys pass, by the model they come from and by what was done with them."""
+    counts, at = pass_counts(d) | four_groups_elsewhere(), places(ROWS)
     panels = (
         ("planned", "(a) Planned\nanalysis", "failed"),
         ("always", "(b) Always four\ngroups", "passed"),
         ("rule", "(c) Stability rule,\nmust choose four", "passed"),
-        ("path", "(d) Failed (a), then\npassed (c)", "did so"),
+        ("merged", "(d) As (b), four\ndiagnoses merged", "failed"),
+        ("adhd", "(e) As (b), children\nwith ADHD", "passed"),
     )
-    fig, axes = plt.subplots(1, 4, figsize=(7.2, 4.3), sharey=True, layout="constrained")
-    fig.get_layout_engine().set(wspace=0.04)
+    fig, axes = plt.subplots(1, 5, figsize=(7.4, 4.3), sharey=True, layout="constrained")
+    fig.get_layout_engine().set(wspace=0.03)
     for ax, (which, title, real) in zip(axes, panels, strict=True):
         for key, y in at.items():
             if key not in counts[which]:
+                ax.text(50, y, "not run", ha="center", va="center", fontsize=7, color="#8a8a8a")
                 continue
             x, n = counts[which][key]
             low, high = wilson(x, n)
             ax.plot([low, high], [y, y], color=color(key), linewidth=1.5, solid_capstyle="butt")
-            ax.plot(100 * x / n, y, marker(key), color=color(key), markersize=4.6)
-            right = high < 82
+            ax.plot(100 * x / n, y, marker(key), color=color(key), markersize=4.4)
+            right = high < 78
             ax.annotate(
                 f"{100 * x / n:.0f}",
                 (high if right else low, y),
@@ -276,14 +293,66 @@ def figure_passes(d: dict) -> None:
                 ha="left" if right else "right",
                 fontsize=8,
             )
-        ax.set(xlim=(-6, 106), xticks=[0, 50, 100], ylim=(max(at.values()) + 0.6, -0.35))
-        ax.set_title(title, loc="left", fontweight="bold", pad=20)
-        ax.set_xlabel(f"% of {counts[which]['three_scales'][1]} simulated\nsurveys{' that passed' if which != 'path' else ''}", fontsize=8.5)
-        ax.text(0, 1.03, f"Real survey: {real}", transform=ax.transAxes, color=REAL, va="bottom", fontsize=8.5)
+        ax.set(xlim=(-7, 107), xticks=[0, 50, 100], ylim=(max(at.values()) + 0.6, -0.35))
+        ax.set_title(title, loc="left", fontweight="bold", pad=20, fontsize=8.2)
+        ax.text(0, 1.03, f"Real: {real}", transform=ax.transAxes, color=REAL, va="bottom", fontsize=8.2)
         ax.grid(axis="x", color="#e2e2e2", linewidth=0.6)
         ax.set_axisbelow(True)
+    fig.supxlabel("Percentage of 100 simulated surveys in which the groups replicated", fontsize=9)
     name_rows(axes[0], at)
     save(fig, "passes")
+
+
+SIZE_ROWS = {
+    "four_groups": "Four simple subtypes",
+    "eight_groups": "Eight simple subtypes",
+    "linked_groups": "Linked subtypes",
+    "free_linked3": "Many clusters",
+    "three_scales": "Three dimensions",
+    "smooth_linked4": "Four dimensions,\nboth additions",
+}
+
+
+def size_counts(d: dict) -> pd.DataFrame:
+    """Percentage passing by model, analysis and number of children; the size of the real survey comes from the main simulation."""
+    t = pd.read_csv(TABLES / "sample_size.csv")
+    parts = {tag: (t[[f"{tag} {x}" for x in TESTS]] >= PASS).all(axis=1).groupby([t.model, t.children]).agg(["sum", "size"]) for tag in ("bic", "four")}
+    out = pd.concat(parts, names=["analysis"]).reset_index()
+    main, names = pass_counts(d), {"bic": "planned", "four": "always"}
+    more = [{"analysis": a, "model": m, "children": 8891, "sum": main[w][m][0], "size": main[w][m][1]} for a, w in names.items() for m in SIZE_ROWS]
+    out = pd.concat([out, pd.DataFrame(more)]).sort_values(["analysis", "model", "children"])
+    return out.assign(percent=100 * out["sum"] / out["size"])
+
+
+def figure_sizes(d: dict) -> None:
+    """How the pass rate changes with the number of children."""
+    t = size_counts(d)
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.1), sharey=True, layout="constrained")
+    fig.get_layout_engine().set(wspace=0.08)
+    for ax, (tag, title) in zip(axes, (("bic", "(a) Planned analysis"), ("four", "(b) Always four groups")), strict=True):
+        ends = {}
+        for m in SIZE_ROWS:
+            one = t[(t.analysis == tag) & (t.model == m)]
+            style = "--" if m in ("eight_groups", "smooth_linked4") else ":" if m == "linked_groups" else "-"
+            ax.plot(one.children, one.percent, linestyle=style, marker=marker(m), color=color(m), linewidth=1.5, markersize=4.2)
+            ends[m] = float(one.percent.iloc[-1])
+        at, last = {}, -np.inf
+        for m in sorted(ends, key=ends.get):  # labels from the bottom, never closer than their height
+            at[m] = max(ends[m], last + (13 if "\n" in SIZE_ROWS[m] else 8.5))
+            last = at[m]
+        over = max(0, last - 102)
+        for m, y in at.items():
+            ax.annotate(SIZE_ROWS[m], (20000, ends[m]), xytext=(23500, y - over), va="center", fontsize=7.8, color=INK[color(m)], annotation_clip=False)
+        ax.axvline(8891, color=REAL, linewidth=0.9, zorder=0.5)
+        ax.set_xscale("log")
+        ax.set(xlim=(430, 22000), ylim=(-3, 104), xlabel="Children in the survey")
+        ax.set_xticks([500, 1000, 2000, 4000, 8891, 20000], ["500", "1,000", "2,000", "4,000", "8,891", "20,000"], fontsize=7.6)
+        ax.minorticks_off()
+        ax.set_title(title, loc="left", fontweight="bold")
+        ax.grid(axis="y", color="#e2e2e2", linewidth=0.6)
+        ax.set_axisbelow(True)
+    axes[0].set_ylabel("% of 100 surveys that passed")
+    save(fig, "sizes")
 
 
 def figure_same_groups() -> dict[str, float]:

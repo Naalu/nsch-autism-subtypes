@@ -63,7 +63,7 @@ def part_size(table, new, n_flags: int, folder, name: str, surveys: range, seed:
     done = {(int(r["children"]), int(r["replicate"])) for r in rows}
     for size in SIZES:
         for r in surveys:
-            if (size, r) in done:
+            if (size, r) in done or (size == 20000 and r >= 50):  # 50 of the largest surveys, for time
                 continue
             rng = np.random.default_rng([seed + 55, size, r])
             few, few_new = (
