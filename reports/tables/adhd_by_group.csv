@@ -1,0 +1,103 @@
+group,children,trait,share,low,high,n
+All children,27340,Share of US children with ADHD,1.0,1.0,1.0,27340
+All children,27340,Boys,0.6548,0.6433,0.6664,27340
+All children,27340,Takes medicine for ADHD,0.5917,0.5795,0.604,27214
+All children,27340,ADHD rated mild,0.4352,0.4231,0.4473,27148
+All children,27340,ADHD rated moderate,0.4425,0.4303,0.4546,27148
+All children,27340,ADHD rated severe,0.1223,0.1129,0.1318,27148
+All children,27340,"Asian, non-Hispanic",0.0096,0.0079,0.0112,27340
+All children,27340,"Black, non-Hispanic",0.147,0.1365,0.1576,27340
+All children,27340,Hispanic,0.1916,0.1797,0.2035,27340
+All children,27340,"Other or more than one race, non-Hispanic",0.0714,0.0661,0.0767,27340
+All children,27340,"White, non-Hispanic",0.5804,0.5679,0.5929,27340
+All children,27340,Below 100% of the poverty line,0.1974,0.189,0.2119,27340
+All children,27340,100% to 199%,0.2121,0.1999,0.2209,27340
+All children,27340,200% to 399%,0.2702,0.258,0.2789,27340
+All children,27340,400% or more,0.3202,0.3107,0.3307,27340
+All children,27340,Mean age,12.0263,,,27340
+All children,27340,Mean number of the 17 diagnoses,1.8821,,,27340
+Group 0,6839,Share of US children with ADHD,0.2192,0.2095,0.229,27340
+Group 0,6839,Boys,0.5554,0.5318,0.579,6839
+Group 0,6839,Takes medicine for ADHD,0.616,0.5918,0.6402,6817
+Group 0,6839,ADHD rated mild,0.2976,0.2757,0.3194,6797
+Group 0,6839,ADHD rated moderate,0.5243,0.4999,0.5487,6797
+Group 0,6839,ADHD rated severe,0.1781,0.1586,0.1977,6797
+Group 0,6839,"Asian, non-Hispanic",0.0059,0.0041,0.0077,6839
+Group 0,6839,"Black, non-Hispanic",0.1203,0.1003,0.1403,6839
+Group 0,6839,Hispanic,0.1878,0.1631,0.2125,6839
+Group 0,6839,"Other or more than one race, non-Hispanic",0.093,0.0797,0.1064,6839
+Group 0,6839,"White, non-Hispanic",0.593,0.567,0.6189,6839
+Group 0,6839,Below 100% of the poverty line,0.1984,0.1746,0.2205,6839
+Group 0,6839,100% to 199%,0.2185,0.1916,0.2298,6839
+Group 0,6839,200% to 399%,0.2708,0.2529,0.2953,6839
+Group 0,6839,400% or more,0.3123,0.2963,0.339,6839
+Group 0,6839,Mean age,12.7515,,,6839
+Group 0,6839,Mean number of the 17 diagnoses,2.8696,,,6839
+Group 1,1279,Share of US children with ADHD,0.0493,0.0442,0.0544,27340
+Group 1,1279,Boys,0.6,0.5494,0.6506,1279
+Group 1,1279,Takes medicine for ADHD,0.7113,0.6627,0.7598,1266
+Group 1,1279,ADHD rated mild,0.1666,0.1269,0.2064,1267
+Group 1,1279,ADHD rated moderate,0.4511,0.3994,0.5027,1267
+Group 1,1279,ADHD rated severe,0.3823,0.3288,0.4358,1267
+Group 1,1279,"Asian, non-Hispanic",0.0063,0.0016,0.0109,1279
+Group 1,1279,"Black, non-Hispanic",0.2126,0.1653,0.2598,1279
+Group 1,1279,Hispanic,0.1995,0.1543,0.2446,1279
+Group 1,1279,"Other or more than one race, non-Hispanic",0.1015,0.0701,0.133,1279
+Group 1,1279,"White, non-Hispanic",0.4801,0.4284,0.5318,1279
+Group 1,1279,Below 100% of the poverty line,0.3808,0.3175,0.421,1279
+Group 1,1279,100% to 199%,0.2596,0.2097,0.3046,1279
+Group 1,1279,200% to 399%,0.2175,0.1867,0.2739,1279
+Group 1,1279,400% or more,0.142,0.1151,0.1715,1279
+Group 1,1279,Mean age,12.3033,,,1279
+Group 1,1279,Mean number of the 17 diagnoses,5.7157,,,1279
+Group 2,351,Share of US children with ADHD,0.0133,0.0108,0.0157,27340
+Group 2,351,Boys,0.6007,0.5074,0.6941,351
+Group 2,351,Takes medicine for ADHD,0.6101,0.5219,0.6983,351
+Group 2,351,ADHD rated mild,0.2635,0.1873,0.3396,347
+Group 2,351,ADHD rated moderate,0.4786,0.3851,0.5721,347
+Group 2,351,ADHD rated severe,0.2579,0.1654,0.3504,347
+Group 2,351,"Asian, non-Hispanic",0.0169,0.0061,0.0277,351
+Group 2,351,"Black, non-Hispanic",0.2759,0.1805,0.3713,351
+Group 2,351,Hispanic,0.2279,0.1369,0.3188,351
+Group 2,351,"Other or more than one race, non-Hispanic",0.0747,0.0386,0.1108,351
+Group 2,351,"White, non-Hispanic",0.4047,0.3201,0.4893,351
+Group 2,351,Below 100% of the poverty line,0.2505,0.1701,0.3413,351
+Group 2,351,100% to 199%,0.248,0.1677,0.3412,351
+Group 2,351,200% to 399%,0.2669,0.1849,0.3451,351
+Group 2,351,400% or more,0.2346,0.1552,0.2945,351
+Group 2,351,Mean age,11.6309,,,351
+Group 2,351,Mean number of the 17 diagnoses,5.7816,,,351
+Group 3,16013,Share of US children with ADHD,0.5907,0.579,0.6024,27340
+Group 3,16013,Boys,0.6946,0.6796,0.7097,16013
+Group 3,16013,Takes medicine for ADHD,0.5744,0.5583,0.5905,15942
+Group 3,16013,ADHD rated mild,0.5389,0.5227,0.5552,15902
+Group 3,16013,ADHD rated moderate,0.4025,0.3869,0.418,15902
+Group 3,16013,ADHD rated severe,0.0586,0.0475,0.0697,15902
+Group 3,16013,"Asian, non-Hispanic",0.0107,0.0083,0.0132,16013
+Group 3,16013,"Black, non-Hispanic",0.1337,0.12,0.1474,16013
+Group 3,16013,Hispanic,0.1881,0.1719,0.2043,16013
+Group 3,16013,"Other or more than one race, non-Hispanic",0.0634,0.0573,0.0695,16013
+Group 3,16013,"White, non-Hispanic",0.604,0.5869,0.6211,16013
+Group 3,16013,Below 100% of the poverty line,0.1676,0.1568,0.1868,16013
+Group 3,16013,100% to 199%,0.1973,0.1828,0.2114,16013
+Group 3,16013,200% to 399%,0.2761,0.2585,0.286,16013
+Group 3,16013,400% or more,0.359,0.3449,0.3728,16013
+Group 3,16013,Mean age,11.9779,,,16013
+Group 3,16013,Mean number of the 17 diagnoses,0.827,,,16013
+Group 4,2858,Share of US children with ADHD,0.1275,0.1191,0.1359,27340
+Group 4,2858,Boys,0.6684,0.6333,0.7035,2858
+Group 4,2858,Takes medicine for ADHD,0.5828,0.5477,0.6179,2838
+Group 4,2858,ADHD rated mild,0.3111,0.279,0.3432,2835
+Group 4,2858,ADHD rated moderate,0.4801,0.4446,0.5156,2835
+Group 4,2858,ADHD rated severe,0.2088,0.1776,0.2401,2835
+Group 4,2858,"Asian, non-Hispanic",0.011,0.0061,0.016,2858
+Group 4,2858,"Black, non-Hispanic",0.2161,0.1827,0.2495,2858
+Group 4,2858,Hispanic,0.207,0.1737,0.2404,2858
+Group 4,2858,"Other or more than one race, non-Hispanic",0.0594,0.045,0.0738,2858
+Group 4,2858,"White, non-Hispanic",0.5064,0.471,0.5418,2858
+Group 4,2858,Below 100% of the poverty line,0.2573,0.2339,0.301,2858
+Group 4,2858,100% to 199%,0.248,0.2183,0.2792,2858
+Group 4,2858,200% to 399%,0.2627,0.2261,0.2862,2858
+Group 4,2858,400% or more,0.232,0.2002,0.2551,2858
+Group 4,2858,Mean age,10.9375,,,2858
+Group 4,2858,Mean number of the 17 diagnoses,3.1854,,,2858

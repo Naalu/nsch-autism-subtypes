@@ -1,0 +1,31 @@
+population,kind,model,bic
+autism,with,2 groups,110040.0
+autism,with,3 groups,107716.7
+autism,with,4 groups,106427.5
+autism,with,5 groups,105958.9
+autism,with,6 groups,105779.8
+autism,with,7 groups,105660.9
+autism,with,8 groups,105655.0
+autism,with,9 groups,105709.5
+autism,with,10 groups,105779.0
+autism,with,11 groups,105860.0
+autism,with,12 groups,105941.5
+autism,with,linked_groups,105130.7
+autism,without,three_scales,105092.3
+autism,without,four_scales,104877.4
+autism,without,three_scales_linked,104877.0
+adhd,with,2 groups,230024.4
+adhd,with,3 groups,223750.1
+adhd,with,4 groups,222719.4
+adhd,with,5 groups,222376.1
+adhd,with,6 groups,222304.6
+adhd,with,7 groups,222345.5
+adhd,with,8 groups,222381.9
+adhd,with,9 groups,222458.8
+adhd,with,10 groups,222570.8
+adhd,with,11 groups,222674.9
+adhd,with,12 groups,222800.9
+adhd,with,linked_groups,221964.2
+adhd,without,three_scales,221767.3
+adhd,without,four_scales,221707.2
+adhd,without,three_scales_linked,221630.6
