@@ -440,3 +440,12 @@ Details fixed with the code. The difference in severity is the Kruskal-Wallis st
 ### 2026-12-29 (UTC): result of the check of the stability rule
 
 All 750 surveys of the five models without subtypes are done (`reports/tables/more_stability_surveys.csv`). Groups chosen by the stability rule replicated in 69, 86, 99, 81 and 78 of 150 surveys: three dimensions 46% (95% interval 38 to 54), four dimensions 57% (49 to 65), three dimensions with extra pairs 66% (58 to 73), and three and four dimensions with both additions 54% (46 to 62) and 52% (44 to 60). By the rule fixed beforehand, the lowest rate is 46% and therefore above 25%: the paper keeps this as its leading result. The range is 46% to 66%, against 48% to 74% in the 50 surveys of the pilot, and the new one is used from here on. The rule chose four or five groups in 697 of the 750 surveys. The four models with subtypes have not been run again yet; their rates still rest on the pilot.
+
+### 2026-12-29 (UTC): the advice on surveys of known truth (step 55), now a pilot
+
+All 100 surveys are done (`reports/tables/advice.csv`, `advice_verdicts.csv`). Read by the rules of step 55, which were fixed before the runs: the advice never misled (no "good evidence for" in 40 surveys without subtypes, no "good evidence against" in 40 with them), and it was not of use. Of 200 verdicts, 199 were "undecided" and one was "for", which was right (four simple subtypes, planned analysis). The run counts as the pilot of run E.
+
+Two things seen in it, neither part of the rules:
+
+- *Four simple subtypes stayed undecided too.* A model without subtypes that is fitted to such a survey copies the four groups well enough for its own surveys to pass: at the median 100% under both analyses. So the ratio that such a researcher would estimate is about 1. The large ratio that the paper gives for four simple subtypes uses models without subtypes fitted to the real children, and the text has to say so.
+- *Which kind of model fits better was right every time.* The best model with subtypes had the lower BIC in all 40 surveys with subtypes, and the best model without them in all 40 surveys without (differences of 58 to 564 and 277 to 483). The correct kind of model was among those fitted, or close to it, which makes this easier than in practice. In the real children the comparison favours no subtypes by 254 (three dimensions with extra pairs against four linked subtypes, one model for all ages and years), a little below the 277 to 483 of the surveys without subtypes and far from those with them.
