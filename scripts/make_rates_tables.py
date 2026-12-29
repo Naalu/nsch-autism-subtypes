@@ -66,10 +66,11 @@ def table_rates(c: dict, names: dict[str, str]) -> tuple[str, dict]:
         none = [c[a][m] for m in NONE if m in c[a]]
         low, high = (f(100 * x / n for x, n in none) for f in (min, max))
         runs, tag = sorted({n for _, n in none}), {"adhdbic": "AdhdBic", "adhdrule": "AdhdRule"}.get(a, a.capitalize())
+        ran = f"{runs[0]}" if len(runs) == 1 else f"{runs[0]} to {runs[-1]}"
         macros |= {f"{tag}NoneLow": f"{low:.0f}", f"{tag}NoneHigh": f"{high:.0f}"}
         body.append(
             f"\\multicolumn{{6}}{{l}}{{\\textbf{{{title}}} (without subtypes, "
-            f"{low:.0f}\\% to {high:.0f}\\% passed; {len(none)} models, {runs[-1]} surveys each)}} \\\\"
+            f"{low:.0f}\\% to {high:.0f}\\% passed; {len(none)} models, {ran} surveys each)}} \\\\"
         )
         for k, label in KINDS.items():
             if k not in c[a]:
