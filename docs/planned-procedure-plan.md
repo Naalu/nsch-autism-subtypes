@@ -533,3 +533,5 @@ At Chris Reger's request, a table of published studies is set beside the number 
 
 *A claim of the paper corrected on the way.* All full texts at hand were searched for comparisons with data without groups. Litman et al. 2025, Lombardo et al. 2016 and Karalunas et al. 2026 compared their replication with shuffled data, shuffled labels or random groups. The introduction now says so, and limits its claim to replication among children who differ only by degree.
 
+*Neuman et al. 1999 read in full, from a PDF supplied by Chris Reger, before any result of the test was seen.* It confirms the entry made from the description in Rasmussen et al. 2002a: six groups in each sample, four alike in all three, a fifth in the two samples from families at risk, and so "partly". Solutions with seven or more groups added only small groups that came and went. One study, Robin et al. 2008, remains an abstract.
+
