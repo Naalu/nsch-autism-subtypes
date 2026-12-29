@@ -9,6 +9,7 @@ seed range that no earlier step uses. Every part can be stopped and started agai
 ``--part checksreal``              those two checks on the real children
 ``--part adhd --model NAME``       the planned analysis and the stability rule in ADHD samples of the autism sample's size
 ``--part adhdreal``                the same for samples of that size drawn from the real children with ADHD
+``--part bicreal``                the BIC of the same four models in the real children
 ``--part sizes --model NAME``      1,000 and 2,000 children: four groups, the stability rule, and correlated profiles
 ``--part reference --model NAME``  the advice test: models fitted to one very large survey, and their pass rates
 ``--part advice --model NAME``     the advice test: models fitted to each survey, and their pass rates
@@ -194,11 +195,18 @@ def part_sizes(table, new, flags, folder, cells, name: str, which: range) -> Non
             add({"children": size, "replicate": r, **four_fixed(*data, few, 0), **alike, **stability_rule(*data, few, seed)})
 
 
-def fitted_family(X, cell, block, cells, path, seed: int) -> dict:
-    """The four models of the advice test fitted to one survey; saved, because this takes about two minutes."""
+def fitted_family(X, cell, block, cells, path, seed: int) -> tuple[dict, dict]:
+    """The four models of the advice test fitted to one survey, and the BIC of each as one model of all children.
+
+    Saved, because this takes about two minutes."""
     if not path.exists():
         pulls = {m: pickle.loads((cells / f"{m}.pkl").read_bytes())["pull"] for m in FITTED}
-        path.write_bytes(pickle.dumps({m: slim(fit_as_paper(X, cell, m, block, pulls[m], seed)[1]) for m in FITTED}))
+        fits = {m: fit_as_paper(X, cell, m, block, pulls[m], seed) for m in FITTED}
+        path.write_bytes(
+            pickle.dumps(
+                ({f"bic {m}": round(float(everyone.bic()), 2) for m, (everyone, _) in fits.items()}, {m: slim(partly) for m, (_, partly) in fits.items()})
+            )
+        )
     return pickle.loads(path.read_bytes())
 
 
@@ -212,7 +220,7 @@ def part_reference(table, new, flags, folder, cells, name: str, which: range) ->
         fitted_family(planned.draw(truth, big, len(flags), seed_for("reference", name, 10**6)), big, block, cells, path, 0)
     rows, add = step55.saver(folder / f"reference_{name}_from{which.start:02d}.csv")
     done = {(r["fitted"], int(r["replicate"])) for r in rows}
-    for m, models in pickle.loads(path.read_bytes()).items():
+    for m, models in pickle.loads(path.read_bytes())[1].items():
         for r in (AT_ONCE * b + i for b in which for i in range(AT_ONCE)):
             if (m, r) not in done:
                 data = draw_both(models, cell, cell_new, len(flags), seed_for("reference", name, FITTED.index(m), r))
@@ -226,9 +234,10 @@ def part_advice(table, new, flags, folder, cells, name: str, which: range, simul
     done = {(int(r["survey"]), r["fitted"], int(r["replicate"])) for r in rows}
     for s in which:
         X, X_new = draw_both(truth, cell, cell_new, len(flags), seed_for("advice", name, s))
-        if (s, "itself", -1) not in done:
-            add({"survey": s, "fitted": "itself", "replicate": -1, **step55.planned_analysis(X, X_new, table, 0)})
-        for m, models in fitted_family(X, cell, block, cells, folder / f"advice_{name}_{s:03d}.pkl", 0).items():
+        bics, family = fitted_family(X, cell, block, cells, folder / f"advice_{name}_{s:03d}.pkl", 0)
+        if (s, "itself", -1) not in done:  # the survey's own result, and which kind of model fits it better
+            add({"survey": s, "fitted": "itself", "replicate": -1, **step55.planned_analysis(X, X_new, table, 0), **bics})
+        for m, models in family.items():
             for r in range(simulations):
                 if (s, m, r) not in done:
                     data = draw_both(models, cell, cell_new, len(flags), seed_for("advice", name, 1000 + 10 * s + FITTED.index(m), r))
@@ -238,7 +247,7 @@ def part_advice(table, new, flags, folder, cells, name: str, which: range, simul
 
 def main() -> None:
     parser = make_parser(__doc__.splitlines()[0], backend=False)
-    parser.add_argument("--part", choices=("refits", "adhd", "adhdreal", "checksreal", "sizes", "reference", "advice"), required=True)
+    parser.add_argument("--part", choices=("refits", "adhd", "adhdreal", "checksreal", "bicreal", "sizes", "reference", "advice"), required=True)
     parser.add_argument("--model", choices=(*WITHOUT, *WITH, "hybrid"))
     parser.add_argument("--first", "--replicate-start", type=int, default=0)
     parser.add_argument("--count", "--replicates", type=int, default=1)
@@ -257,6 +266,11 @@ def main() -> None:
     if args.part == "checksreal":
         found = two_checks(to_flag_matrix(table, flags), severity_of(table))
         pd.DataFrame([found]).to_csv(folder / "checksreal.csv", index=False)
+        return log(str(found))
+    if args.part == "bicreal":
+        X, block = to_flag_matrix(table, flags), linked.columns("B", flags)
+        found = {m: round(float(planned.fit_everyone(X, m, block, 0).bic()), 2) for m in FITTED}
+        pd.DataFrame([found]).to_csv(folder / "bicreal.csv", index=False)
         return log(str(found))
     if args.part == "sizes":
         return part_sizes(table, new, flags, folder, cells, args.model, which)
