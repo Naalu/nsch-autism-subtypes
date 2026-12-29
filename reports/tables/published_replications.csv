@@ -1,10 +1,10 @@
 people,study,doi,measures,groups,first,second,test,found_again,read
-Autism,"Lane et al. 2010, 2011",10.1007/s10803-009-0840-2; 10.1007/s10803-010-1103-y,Sensory features rated by parents,3,54,30,"New sample, grouped again",yes,abstract
-Autism,Veatch et al. 2014,10.1111/gbb.12117,"Autism features, daily skills, head size",2,--,--,"New sample, grouped again",yes,abstract
+Autism,"Lane et al. 2010, 2011",10.1007/s10803-009-0840-2; 10.1007/s10803-010-1103-y,Sensory features rated by parents,3,54,30,"New sample, grouped again; five groups fitted best, read as parts of the three",partly,full text
+Autism,Veatch et al. 2014,10.1111/gbb.12117,"Autism features, daily skills, head size",2,"1,261","2,563","New sample, grouped again; 10 smaller groups within the two became 15",yes,parts
 Autism,Lombardo et al. 2016,10.1038/srep35333,Reading emotions from eyes (adults),5,395,123,"New sample, grouped again",yes,full text
-Autism,"Lerner et al. 2017, Kang et al. 2023",10.1111/jcpp.12730; 10.1080/15374416.2022.2154217,Autism features rated by parents and teachers,4,218,514,"New sample, grouped again",yes,full text
+Autism,"Lerner et al. 2017, Kang et al. 2023",10.1111/jcpp.12730; 10.1080/15374416.2022.2154217,Autism features rated by parents and teachers,4,218,514,"New sample, grouped again; BIC was lowest at five, four were kept",yes,full text
 Autism,"Montgomery et al. 2018, Jutla et al. 2025",10.1016/j.jaac.2018.06.025; 10.1016/j.jaacop.2024.09.005,"Autism features, ability, daily skills",3,181,259,"New sample, grouped again, number set at three",partly,full text
-Autism,Mandelli et al. 2023,10.1038/s44220-023-00056-6,Daily skills in early childhood,3,"1,098",held out,Children held out of the same data,yes,abstract
+Autism,Mandelli et al. 2023,10.1038/s44220-023-00056-6,Daily skills in early childhood,3,"1,098",held out,Children held out of the same data (45\%),yes,full text
 Autism,Mandelli et al. 2024a,10.1186/s13229-024-00613-5,"Language, ability, movement, daily skills",2,615,held out,Children held out of the same data (a third),yes,full text
 Autism,Mandelli et al. 2024b,10.1186/s13229-024-00618-0,Movement skills,2,156,held out,Children held out of the same data (30\%),yes,full text
 Autism,Radhoe et al. 2024,10.1007/s10803-023-06042-2,"Questionnaires on health, mood and life (adults)",3,114,261,"New sample, grouped again",partly,full text

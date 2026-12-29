@@ -151,7 +151,7 @@ def published() -> tuple[str, dict]:
         body.append(f"\\multicolumn{{7}}{{l}}{{\\emph{{{people}}}}} \\\\")
         part = part.assign(order=pd.to_numeric(part.groups, errors="coerce").fillna(99)).sort_values("order", kind="stable")
         for r in part.itertuples():
-            full = "" if r.read == "full text" else "$^{a}$"
+            full = "$^{a}$" if r.read == "abstract" else ""
             body.append(f"\\quad {r.study}{full} & {r.measures} & {r.groups} & {r.first} & {r.second} & {r.test} & {r.found_again} \\\\")
     head = ["Study & Grouped by & Groups & Children$^{b}$ & Then in & How & Found again$^{c}$ \\\\"]
     columns = "".join(f">{{\\raggedright\\arraybackslash}}p{{{w}cm}}" for w in (6.2, 8.6)) + "ccc>{\\raggedright\\arraybackslash}p{6.4cm}c"
@@ -165,7 +165,7 @@ def published() -> tuple[str, dict]:
         "StudiesFive": int((n == 5).sum()),
         "StudiesAgain": int((t.found_again == "yes").sum()),
         "StudiesPartly": int((t.found_again == "partly").sum()),
-        "StudiesFullText": int((t.read == "full text").sum()),
+        "StudiesAbstract": int((t.read == "abstract").sum()),
     }
     links = [d.strip() for x in t.sort_values("study").itertuples() for d in x.doi.split(";")]
     names = [(x.study, x.doi) for x in t.sort_values("study").itertuples()]
