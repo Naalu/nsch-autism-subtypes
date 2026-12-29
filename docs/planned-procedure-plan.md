@@ -605,3 +605,11 @@ Mean pass rate without subtypes, %:
 The real autistic children passed with two and four groups and with no other number. The samples of the real children with ADHD passed in 86, 80, 64, 58, 16, 10 and 6%. At five groups this is above every model without subtypes (32% to 46%). That was not a question of the plan and is described only.
 
 By the plan the paper is rebuilt around the number of groups. This is a pilot; the final runs repeat it with new surveys.
+
+### 2026-12-29 (UTC, 22:00): why three groups fail in autism, and what theory expects
+
+Chris Reger asked both questions after the result was known, so this is exploratory.
+
+*Two rival solutions* (`scripts/65_rival_solutions.py`, `reports/tables/rival_solutions.csv`). At three groups the agreement in autism is either about 0.3 to 0.6 or about 0.8 to 1.0, with little between. In a very large survey from each of the five models, and in the real children, two different solutions with three groups fit almost equally well (agreement between them 0.38 to 0.47). Both have a developmental group and a group with few other diagnoses. The third group is either mostly mental health diagnoses or both kinds together. For 8,891 children the better one leads by 249, 219, 84, 30 and 9 points of log-likelihood in the five models, and the pass rates are 72, 58, 18, 10 and 6%, in the same order. The lead varies by about 65 points between samples. In the real children it is 57. In ADHD no rival was found at three groups in any of the four models. With four groups both third groups have a place, and no rival was found in either condition.
+
+*A prediction, written before it was run.* Ben-David et al. (2006) prove for methods that place centers that groups are stable in large samples whenever one solution is best, whether or not the data have clusters. If the same holds for latent classes here, failures without subtypes come from samples that are too small to settle between solutions, and pass rates should rise with the number of children, also at six and seven groups. Two models for autism (three dimensions, with and without extra pairs), 3, 6 and 7 groups, 10 surveys each with 4 and 12 times the children. The prediction fails if the rate at 12 times, over all six settings, is not at least 20 points above the rate at the size of the autism sample. It is reported whichever way it falls.
