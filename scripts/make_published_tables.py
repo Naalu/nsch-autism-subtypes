@@ -203,18 +203,7 @@ def main() -> None:
             )
         ),
         f"\\quad Stricter check: agreement of at least {PASS} & not known & " + " & ".join(str(p.passed.sum()[m]) for m in MODELS) + " \\\\",
-        "\\addlinespace",
     ]
-    for age, groups in (("children", "three groups by skills; 4,682 children"), ("adolescents", "two groups by skills; 1,135 adolescents")):
-        rows += [
-            f"\\multicolumn{{5}}{{l}}{{\\textbf{{Reetzke et al. (2026):}} {groups}}} \\\\",
-            f"\\quad The study's own: classifier agreement, average & {reetzke.PUBLISHED[age]['check']:.2f} & "
-            + " & ".join(f"{r['their check'].mean()[age, m]:.2f}" for m in MODELS)
-            + " \\\\",
-            f"\\quad Stricter check: agreement of at least {PASS} & not known & {counted(r.passed.sum(), age)} \\\\",
-            "\\addlinespace",
-        ]
-    rows.pop()
     write("table_published.tex", [*rows, "\\bottomrule", "\\end{tabular}"])
 
     body = []

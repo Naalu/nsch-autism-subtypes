@@ -14,6 +14,7 @@ WITHOUT = {
     "four_scales": "Four dimensions",
     "three_scales_linked": "Three dimensions, extra pairs",
 }
+SMOOTH = "smooth_linked3"  # step 55, children with ADHD only
 MANY = {"free_scales": "Many clusters, three dimensions", "free_scales4": "Many clusters, four dimensions"}
 WITH = {
     "four_groups": "Four simple subtypes",
@@ -74,10 +75,13 @@ def main() -> None:
     v |= {"AdhdChildren": f"{old['all answered'].sum():,}", "AdhdNew": f"{sample[sample.year == 2025]['all answered'].sum():,}"}
     if v["AdhdChildren"] != "27,340":
         raise ValueError("the caption gives another number of children")
+    WITHOUT[SMOOTH] = "Three dimensions, both additions"
     models = {**WITH, **MANY, **WITHOUT}
+    added = pd.read_csv(TABLES / "adhd_smooth.csv").assign(data=SMOOTH)
     found = {}
     for tag, short in (("", "All"), ("_third", "Third"), ("_merged", "Merged")):
         own, made_four = pd.read_csv(TABLES / f"adhd_real{tag}.csv").iloc[0], pd.read_csv(TABLES / f"adhd_four{tag}.csv")
+        made_four = pd.concat([made_four, added[added.variant == {"": "all", "_merged": "merged"}.get(tag, "")]])
         n = {m: int(passed(t).sum()) for m, t in made_four.groupby("data") if len(t) == 100}
         found[short] = (own, n)
         for kind, names in (("None", WITHOUT), ("Many", MANY), ("With", WITH)):
@@ -88,7 +92,7 @@ def main() -> None:
     for kind in ("NoneLow", "NoneHigh", "ManyLow", "ManyHigh", "WithLow", "WithHigh"):
         v[f"Adhd{kind}"] = v[f"AdhdAll{kind}"]
     v |= {"AdhdBicK": {5: "five", 6: "six"}[int(found["All"][0].bic_k)], "AdhdRuleK": {4: "four", 5: "five"}[int(found["All"][0].rule_k)]}
-    checks = pd.read_csv(TABLES / "adhd_checks.csv")
+    checks = pd.concat([pd.read_csv(TABLES / "adhd_checks.csv"), pd.read_csv(TABLES / "adhd_smooth_checks.csv").assign(data=SMOOTH)])
     rows = []
     for kind, names in (("With subtypes", WITH), ("Many small clusters", MANY), ("Without subtypes", WITHOUT)):
         rows += ["\\addlinespace"] * bool(rows) + [f"\\emph{{{kind}}} & & & & & \\\\"]

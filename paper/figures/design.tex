@@ -16,16 +16,16 @@
   \node[box=5.2cm] (a) at (5.9,-0.75) {\emph{Planned:} BIC chose eight groups; they replicated in two of the four tests\\[2pt] \emph{Added afterwards:} a stability rule chose four groups; they replicated in all four};
   \node[box=4.35cm] (x) at (12.2,-0.75) {Table~\ref{tab:children}: the children\\ Table~\ref{tab:tests}: scores on the tests\\ Figure~\ref{fig:profiles}: the four groups};
 
-  \node[head] at (0,-2.75) {Question 2. How often would groups replicate if there were no subtypes, here, in other autism studies and with ADHD?};
-  \node[box=4.55cm, draw=with] (s) at (0,-3.72) {\textcolor{with}{\textbf{Simulated, with subtypes}}\\ Four models; one more has subtypes and dimensions};
-  \node[box=4.55cm, draw=without] (n) at (0,-5.42) {\textcolor{without}{\textbf{Simulated, without subtypes}}\\ Children differ only by degree (seven models)};
-  \node[box=5.2cm] (b) at (5.9,-4.57) {Analyze every simulated survey with the planned analysis, with always four groups, and with the stability rule\\[2pt] Simulate other autism studies; sort children with ADHD};
-  \node[box=4.35cm] (y) at (12.2,-4.57) {Figure~\ref{fig:passes}: how often simulated surveys pass\\ Table~\ref{tab:published}: other studies\\ Section S8: ADHD};
+  \node[head] at (0,-2.75) {Question 2. How often would the same analysis succeed without subtypes, and what does that depend on?};
+  \node[box=4.55cm, draw=with] (s) at (0,-3.80) {\textcolor{with}{\textbf{Simulated, with subtypes}}\\ Four models; five more lie in between};
+  \node[box=4.55cm, draw=without] (n) at (0,-5.42) {\textcolor{without}{\textbf{Simulated, without subtypes}}\\ Children differ only by degree (five models)};
+  \node[box=5.2cm] (b) at (5.9,-4.60) {Repeat the analysis on every simulated survey\\[2pt] \emph{Vary} the analysis, the diagnoses, the sample size, the check and the population};
+  \node[box=4.35cm] (y) at (12.2,-4.60) {Figure~\ref{fig:passes}: analysis, diagnoses, children with ADHD\\ Figure~\ref{fig:sizes}: sample size\\ Table~\ref{tab:published}: other studies};
 
-  \node[head] at (0,-6.8) {Question 3. Do the real children look more like simulated children with subtypes or without?};
-  \node[box=4.55cm] (m) at (0,-7.8) {\textcolor{real}{\textbf{Real survey}} and the models behind the simulated surveys};
-  \node[box=5.2cm] (c) at (5.9,-7.8) {Compare four features with each model, then BIC and prediction of children left out};
-  \node[box=4.35cm] (z) at (12.2,-7.8) {Figure~\ref{fig:checks}: the four features\\ Table~\ref{tab:models}: the models};
+  \node[head] at (0,-6.8) {Question 3. Can simulation show how much a replication means when the truth is not known?};
+  \node[box=4.55cm] (m) at (0,-7.9) {\textbf{Simulated surveys treated as real}\\ 20 from each of five models};
+  \node[box=5.2cm] (c) at (5.9,-7.9) {Build a model of each kind from every one, simulate from both, and judge the replication by fixed rules};
+  \node[box=4.35cm] (z) at (12.2,-7.9) {Table~\ref{tab:advice}: verdicts, by the truth};
 
   \draw[arrow] (r) -- (a); \draw[arrow] (a) -- (x);
   \draw[arrow] (s.east) -- (s.east -| b.west); \draw[arrow] (n.east) -- (n.east -| b.west); \draw[arrow] (b) -- (y);

@@ -8,32 +8,22 @@
 \toprule
 \termhead{Surveys and children}
 Real survey & The children in our data: 8,891 surveyed in 2016 to 2024, and 1,505 surveyed in 2025, who were not used to build groups. \\ \addlinespace[3pt]
-Simulated survey & Simulated children drawn from a model, as many as in the real survey. In a simulated survey we know whether there are subtypes, because we built them in or left them out. \\ \addlinespace[3pt]
+Simulated survey & Simulated children drawn from a model, as many as in the real survey unless stated. In a simulated survey we know whether there are subtypes, because we built them in or left them out. \\ \addlinespace[3pt]
 Group & Children whom latent class analysis puts together, whether or not there are subtypes. \\ \addlinespace[3pt]
 Subtype & A distinct kind of child with its own typical diagnoses. \\ \addlinespace[6pt]
-\termhead{Models}
-Model & A description, built from a set of children, of how likely each diagnosis is. A model with groups can sort children. Any model can be used to simulate them. \\ \addlinespace[3pt]
-Simple subtypes & Subtypes within which diagnoses are unrelated (latent classes with local independence). \\ \addlinespace[3pt]
-Subtypes with linked diagnoses & Subtypes within which some diagnoses go together (latent classes with local dependence). \\ \addlinespace[3pt]
-Dimension & A scale, like height, on which every child has a place. Children further along are more likely to have certain diagnoses. Models with dimensions alone have no subtypes (latent trait models). \\ \addlinespace[3pt]
-Extra pairs, both additions & With extra pairs, some diagnoses go together more than the dimensions explain (local dependence). \emph{Both additions} means extra pairs and an uneven spread of children with a single peak (a latent distribution that is not normal). \\ \addlinespace[3pt]
+\termhead{Models that surveys are simulated from}
+Simple subtypes & Diagnoses are unrelated within a subtype (latent classes with local independence). \\ \addlinespace[3pt]
+Subtypes with linked diagnoses & Some diagnoses go together even within a subtype (latent classes with local dependence). \\ \addlinespace[3pt]
+Dimensions & Scales, like height, on which every child has a place, with no subtypes (latent trait models). Some have \emph{extra pairs} of diagnoses that go together more than the dimensions explain (local dependence), or \emph{both additions}, extra pairs and an uneven spread of children with a single peak. \\ \addlinespace[3pt]
 Many small clusters & Children gather at more than 60 separate places on the dimensions, in a pattern set to imitate the real children. Neither with nor without subtypes. \\ \addlinespace[3pt]
 Subtypes plus dimensions & Two subtypes of children who also differ along four dimensions (a factor mixture model). \\ \addlinespace[6pt]
-\termhead{Choosing the number of groups}
-BIC & Bayesian information criterion, a score for comparing models. Lower is better. \\ \addlinespace[3pt]
-Stability rule & Used after the real survey did not pass the planned analysis. Keeps the largest number of groups at which every group is found again, with an average overlap of at least 75\%, in random samples. \\ \addlinespace[3pt]
-Random sample & As many children as in the survey, drawn from the same children with repeats allowed (a bootstrap sample). \\ \addlinespace[6pt]
-\termhead{Tests of replication}
+\termhead{Replication}
 Agreement score & How alike two sortings of the same children are (adjusted Rand index): 1 is identical, near 0 is chance. \\ \addlinespace[3pt]
-Replicate & Groups replicate in a test if their agreement score is at least \PassMark, the threshold. Table~\ref{tab:tests} lists the four tests. \\ \addlinespace[6pt]
+Replicate, pass & Groups replicate in a test if their agreement score is at least \PassMark. A survey passes if its groups replicate in all four tests (Table~\ref{tab:tests}). \\ \addlinespace[6pt]
 \termhead{Analyses of a survey}
-Pass & A survey passes if its groups replicate in all four tests. \\ \addlinespace[3pt]
-Planned analysis & BIC chooses the number of groups, and the four tests follow. \\ \addlinespace[3pt]
+Planned analysis & The number of groups with the lowest BIC (Bayesian information criterion, a score for comparing models) is chosen, and the four tests follow. \\ \addlinespace[3pt]
 Always four groups & The survey is sorted into four groups, and the four tests follow. \\ \addlinespace[3pt]
-Stability rule (as an analysis) & The rule chooses the number of groups, and the four tests follow. To pass, the number must also be four. \\ \addlinespace[6pt]
-\termhead{Comparison with the real survey}
-Fails a comparison & A model fails a comparison if fewer than 5\% of its simulated surveys are as extreme as the real survey (2.5\% on the nearer side in C and D). A model that fails none may still be wrong. \\ \addlinespace[3pt]
-Bunching & Children gather at several points along the dimensions instead of mostly near the middle. \\
+Stability rule & The largest number of groups is chosen at which every group is found again, with an average overlap of at least 75\%, in random samples of the same children (bootstrap samples). The four tests follow. To pass, a simulated survey must also be given four groups. \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -66,26 +56,26 @@ With four groups, the two sortings put \SameLow\% to \SameHigh\% of the children
 
 \begin{table}[p]
 \centering
-\caption{How each model compares with the real survey. No model is best throughout. Made with code written by an artificial intelligence assistant (see the AI statement).}
-\label{tab:models}
-\small
-\setlength{\tabcolsep}{5pt}
-\resizebox{0.95\textwidth}{!}{\input{generated/table_models}}
-\\[3pt]
-\begin{minipage}{0.95\linewidth}\footnotesize
-$^{a}$ A, scores with four groups; B, scores with eight groups; C, eight groups against three dimensions by BIC; D, bunching. Two more comparisons were made for subtypes with linked diagnoses; one counted against them, the other against them and dimensions (see Results). $^{b}$ Lower BIC is better, and a difference of more than 10 is usually called very strong evidence \citep{raftery1995}. The first three models should be read as tied, because repeated fits of four dimensions differed by \BestSpreadFourS{} and those of subtypes plus dimensions by \BestSpreadHybrid. In all three, one dimension is almost entirely ADHD, with its slope at the largest value allowed. BIC cannot be compared for an uneven spread or many clusters. For BIC and for children of later years, the models were built without differences between ages and years, so these columns describe simpler versions of the models that were simulated. $^{c}$ A random fifth of the 8,891 children, predicted from the rest, or children of later years, predicted from all earlier years. Similar: the difference from four dimensions is less than twice its standard error. All differences are in Supplementary Section~S5. --, not computed.
-\end{minipage}
-\end{table}
-
-\begin{table}[p]
-\centering
-\caption{Results of other autism studies, and how often they arise in samples simulated with and without subtypes. If a result arises about as often without subtypes as with them, it is weak evidence for them. Made with code written by an artificial intelligence assistant (see the AI statement).}
+\caption{A pattern found in two published studies of autistic youth, and how often it arises in samples simulated with and without subtypes. Entries are the number of 100 samples or pairs of samples. Made with code written by an artificial intelligence assistant (see the AI statement).}
 \label{tab:published}
 \small
 \setlength{\tabcolsep}{5pt}
 \input{generated/table_published}
 \\[3pt]
 \begin{minipage}{0.97\linewidth}\footnotesize
-Entries for the first two studies are the number of 100 samples; a range covers two ways of setting the simulation and, without subtypes, ratings with no, mild or strong skew. $^{a}$ Two groups on which parents and teachers agree, and two on which they disagree in opposite directions, by more than half a standard deviation. With other cut-offs the number in both samples was \KangBothLoose{} to \KangBothStrict{} without subtypes. $^{b}$ From averages that we read off a figure. Samples with subtypes were drawn from the groups of Lerner et al. and, for this row, also from those of Kang et al. The samples have the published sizes and were simulated from numbers in the papers, some of them read off a figure or taken from the other study (Supplementary Section~S8). The studies' own data were not available, so whether they would pass the stricter check is not known. Without subtypes, youth differ only by degree. Simple subtypes have unrelated measures within a subtype; linked subtypes have measures that go together there. In the stricter check, two models were built separately, from the two samples or from random halves of one. Reetzke et al. is a preprint. With another sorting method, the stricter check was passed by the children's groups in only \ReetzkeChildOtherNone{} of 100 samples without subtypes, against \ReetzkeChildOtherLinked{} and \ReetzkeChildOtherSimple{} with them; and every model rarely gave scores as low as the published 0.84. Supplementary Section~S8 compares the simulated samples with the published numbers and adds a study of all US children.
+A range covers two ways of setting the simulation and, without subtypes, ratings with no, mild or strong skew. $^{a}$ Two groups on which parents and teachers agree, and two on which they disagree in opposite directions, by more than half a standard deviation. With other cut-offs the number in both samples was \KangBothLoose{} to \KangBothStrict{} without subtypes. $^{b}$ From averages that we read off a figure. Samples with subtypes were drawn from the groups of Lerner et al. and, for this row, also from those of Kang et al. The samples have the published sizes and were simulated from numbers in the papers, some of them read off a figure or taken from the other study (Supplementary Section~S7). The studies' own data were not available, so whether they would pass the stricter check, in which two models are built from the two samples, is not known.
+\end{minipage}
+\end{table}
+
+\begin{table}[p]
+\centering
+\caption{The advice, tried on simulated surveys whose truth is known. Each of 20 surveys from each model was treated as real: one model with subtypes and one without were built from it, 50 surveys were simulated from each (20 for the planned analysis), and the replication was judged by rules fixed beforehand. Made with code written by an artificial intelligence assistant (see the AI statement).}
+\label{tab:advice}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\resizebox{\textwidth}{!}{\input{generated/table_advice}}
+\\[3pt]
+\begin{minipage}{0.97\linewidth}\footnotesize
+Entries are numbers of surveys, of 20. $^{a}$ Verdict on subtypes. \emph{For}: the survey passed, and among surveys simulated from its models at most 10\% without subtypes and at least 50\% with them passed. \emph{Against}: the survey failed, and at least 90\% with subtypes and at most 50\% without passed. $^{b}$ Of the two models built from the survey, the one with subtypes had the lower BIC. Many small clusters are neither with nor without subtypes, so no verdict is right or wrong there.
 \end{minipage}
 \end{table}

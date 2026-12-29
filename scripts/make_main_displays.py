@@ -340,9 +340,12 @@ def figure_sizes(d: dict) -> None:
         for m in sorted(ends, key=ends.get):  # labels from the bottom, never closer than their height
             at[m] = max(ends[m], last + (13 if "\n" in SIZE_ROWS[m] else 8.5))
             last = at[m]
-        over = max(0, last - 102)
+        above = 110.0
+        for m in reversed(at):  # and back down from the top where they ran past it
+            at[m] = min(at[m], above - 8.5)
+            above = at[m]
         for m, y in at.items():
-            ax.annotate(SIZE_ROWS[m], (20000, ends[m]), xytext=(23500, y - over), va="center", fontsize=7.8, color=INK[color(m)], annotation_clip=False)
+            ax.annotate(SIZE_ROWS[m], (20000, ends[m]), xytext=(23500, y), va="center", fontsize=7.8, color=INK[color(m)], annotation_clip=False)
         ax.axvline(8891, color=REAL, linewidth=0.9, zorder=0.5)
         ax.set_xscale("log")
         ax.set(xlim=(430, 22000), ylim=(-3, 104), xlabel="Children in the survey")
@@ -351,7 +354,7 @@ def figure_sizes(d: dict) -> None:
         ax.set_title(title, loc="left", fontweight="bold")
         ax.grid(axis="y", color="#e2e2e2", linewidth=0.6)
         ax.set_axisbelow(True)
-    axes[0].set_ylabel("% of 100 surveys that passed")
+    axes[0].set_ylabel("% of surveys that passed")
     save(fig, "sizes")
 
 
@@ -619,7 +622,7 @@ def table_models(d: dict) -> str:
     head = [
         " & Comparisons failed & BIC above & \\multicolumn{3}{c}{Prediction of other children,$^{c}$ against four dimensions} \\\\",
         "\\cmidrule(lr){4-6}",
-        "Model & (Figure~\\ref{fig:checks})$^{a}$ & the best$^{b}$ & Random fifths & 2022 to 2024 & 2025 \\\\",
+        "Model & (Figure~\\ref{S:features})$^{a}$ & the best$^{b}$ & Random fifths & 2022 to 2024 & 2025 \\\\",
     ]
     return simple_table("lccccc", head, body)
 
@@ -765,6 +768,7 @@ def main() -> None:
     figure_idea()
     figure_profiles()
     figure_passes(d)
+    figure_sizes(d)
     away = figure_same_groups()
     figure_checks(d)
     log("   " + ", ".join(f"{k} {v:.3f}" for k, v in away.items()))
