@@ -26,7 +26,7 @@ def test_every_survey_has_seeds_of_its_own():
         seeds += [final.seed_for("advice", m, s) for s in range(100)]
         seeds += [final.seed_for("advice", m, 1000 + 10 * s + f, r) for s in range(100) for f in range(4) for r in range(100)]
     gaps = np.diff(np.sort(np.array(seeds, dtype=np.int64)))
-    assert gaps.min() >= 64_000  # what one survey uses
+    assert gaps.min() > 90_000 + 3  # what one survey uses, severity included
     assert min(seeds) > 10**9  # above every earlier step
 
 

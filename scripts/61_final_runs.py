@@ -5,6 +5,8 @@ seed range that no earlier step uses. Every part can be stopped and started agai
 
 ``--part refits --model NAME``     each model fitted again to resamples of the children (``--first``, ``--count``),
                                    and 20 surveys drawn from every refit, put through all three procedures
+                                   and the table of checks (severity, separation)
+``--part checksreal``              those two checks on the real children
 ``--part adhd --model NAME``       the planned analysis and the stability rule in ADHD samples of the autism sample's size
 ``--part adhdreal``                the same for samples of that size drawn from the real children with ADHD
 ``--part sizes --model NAME``      1,000 and 2,000 children: four groups, the stability rule, and correlated profiles
@@ -22,12 +24,14 @@ import pickle
 
 import numpy as np
 import pandas as pd
+from scipy.stats import kruskal
 
 from _common import MAIN_YEARS, load_analysis, log, make_parser
 from nsch_subtypes.data import to_flag_matrix
+from nsch_subtypes.hidden_outcome import draw_hidden_outcome, fit_hidden_outcome
 from nsch_subtypes.lca_fast import fit_lca_fast
 from nsch_subtypes.linked_lca import class_scores
-from nsch_subtypes.validate import adjusted_rand_index
+from nsch_subtypes.validate import SEVERITY_ORDER, adjusted_rand_index
 
 step15 = importlib.import_module("15_replication_calibration")
 planned = importlib.import_module("40_planned_procedure")
@@ -52,7 +56,7 @@ ORDER = (*WITHOUT, *WITH, "hybrid")
 
 def seed_for(part: str, name: str, first: int, second: int = 0) -> int:
     """A seed of its own for every survey, far above those of earlier steps. A survey uses up to 64,000 numbers from it on
-    (four cells, two sets of children), so seeds are 100,000 apart."""
+    (four cells, two sets of children), and one at 90,000 for severity, so seeds are 100,000 apart."""
     place = 100 * SERIES + 10 * PARTS.index(part) + ORDER.index(name)
     return ((place * 2_000_000 + first) * 2_000 + second) * 100_000
 
@@ -74,6 +78,21 @@ def four_fixed(X, X_new, table, seed: int) -> dict:
     return with_tag("four", planned.tests(X, X_new, table, 4, seed, more.STARTS["four"]))
 
 
+def severity_of(table: pd.DataFrame) -> np.ndarray:
+    """0 mild, 1 moderate, 2 severe, -1 not answered."""
+    return table["severity"].map({s: i for i, s in enumerate(SEVERITY_ORDER)}).fillna(-1).astype(int).to_numpy()
+
+
+def two_checks(X: np.ndarray, severity: np.ndarray) -> dict:
+    """With four groups in all children: does severity differ between them, and how many children are placed with 80% certainty?
+
+    The difference is the Kruskal-Wallis statistic over n - 1 (epsilon squared): 0 for none, 1 for the most there can be."""
+    four = fit_lca_fast(X, 4, n_starts=more.STARTS["four"], seed=0)
+    known = severity >= 0
+    h, p = kruskal(*[severity[known & (four.labels == k)] for k in range(4)])
+    return {"severity difference": round(h / (known.sum() - 1), 5), "severity p": p, "certain": round((four.responsibilities.max(axis=1) >= 0.8).mean(), 4)}
+
+
 def fit_as_paper(X: np.ndarray, cell: np.ndarray, name: str, block: list[int], pull: float, seed: int) -> tuple[object, dict]:
     """One model of all children, and each of the four cells pulled toward it, as for the paper's own generating models."""
     everyone = planned.fit_everyone(X, name, block, seed)
@@ -88,7 +107,7 @@ def slim(models: dict) -> dict:
     return models
 
 
-def refit(X, cell, name: str, b: int, block, cells) -> tuple[dict, dict]:
+def refit(X, cell, severity, name: str, b: int, block, cells) -> tuple:
     """The model fitted to resample ``b``: children drawn with replacement within each of the four cells."""
     seed = seed_for("refits", name, 10_000 + b)
     rng = np.random.default_rng(seed)
@@ -104,32 +123,27 @@ def refit(X, cell, name: str, b: int, block, cells) -> tuple[dict, dict]:
         for tag, file in (("best", "linked_groups"), ("second", "linked_second")):
             known = pickle.loads((cells / f"{file}.pkl").read_bytes())["shared"][0]
             note[f"like {tag}"] = round(adjusted_rand_index(own, class_scores(X, known).argmax(axis=1)), 4)
-    return slim(partly), note
+    # Severity is tied to this refit's hidden variable in the same resampled children.
+    return slim(partly), note, fit_hidden_outcome(partly, Xb, cb, severity[rows])
 
 
 def part_refits(table, new, flags, folder, cells, name: str, which: range) -> None:
+    severity = severity_of(table)
     X, cell, cell_new, block = to_flag_matrix(table, flags), planned.cells_of(table), planned.cells_of(new), linked.columns("B", flags)
     rows, add = step55.saver(folder / f"refits_{name}_from{which.start:03d}.csv")
     done = {(int(r["resample"]), int(r["replicate"])) for r in rows}
     for b in which:
         path = folder / f"refit_{name}_{b:03d}.pkl"
         if not path.exists():
-            path.write_bytes(pickle.dumps(refit(X, cell, name, b, block, cells)))
-        models, note = pickle.loads(path.read_bytes())
+            path.write_bytes(pickle.dumps(refit(X, cell, severity, name, b, block, cells)))
+        models, note, outcome = pickle.loads(path.read_bytes())
         for r in range(PER_REFIT):
             if (b, r) not in done:
                 seed = seed_for("refits", name, b, r)
                 data = draw_both(models, cell, cell_new, len(flags), seed)
-                add(
-                    {
-                        "resample": b,
-                        "replicate": r,
-                        **note,
-                        **four_fixed(*data, table, 0),
-                        **stability_rule(*data, table, seed),
-                        **step55.planned_analysis(*data, table, 0),
-                    }
-                )
+                drawn = np.where(severity < 0, -1, draw_hidden_outcome(outcome, models, data[0], cell, seed + 90_000))
+                row = {"resample": b, "replicate": r, **note, **four_fixed(*data, table, 0), **stability_rule(*data, table, seed)}
+                add(row | step55.planned_analysis(*data, table, 0) | two_checks(data[0], drawn))
         log(f"   {name}, resample {b}: done {note or ''}")
 
 
@@ -224,7 +238,7 @@ def part_advice(table, new, flags, folder, cells, name: str, which: range, simul
 
 def main() -> None:
     parser = make_parser(__doc__.splitlines()[0], backend=False)
-    parser.add_argument("--part", choices=("refits", "adhd", "adhdreal", "sizes", "reference", "advice"), required=True)
+    parser.add_argument("--part", choices=("refits", "adhd", "adhdreal", "checksreal", "sizes", "reference", "advice"), required=True)
     parser.add_argument("--model", choices=(*WITHOUT, *WITH, "hybrid"))
     parser.add_argument("--first", "--replicate-start", type=int, default=0)
     parser.add_argument("--count", "--replicates", type=int, default=1)
@@ -240,6 +254,10 @@ def main() -> None:
     new, _ = load_analysis([2025])
     if args.part == "refits":
         return part_refits(table, new, flags, folder, cells, args.model, which)
+    if args.part == "checksreal":
+        found = two_checks(to_flag_matrix(table, flags), severity_of(table))
+        pd.DataFrame([found]).to_csv(folder / "checksreal.csv", index=False)
+        return log(str(found))
     if args.part == "sizes":
         return part_sizes(table, new, flags, folder, cells, args.model, which)
     if args.part == "reference":
