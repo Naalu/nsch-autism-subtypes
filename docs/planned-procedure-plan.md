@@ -619,3 +619,13 @@ Chris Reger asked both questions after the result was known, so this is explorat
 *One setting went the other way.* With extra pairs, three groups fell from 18% to none. The tests across years and in new children agreed almost fully (0.94 and 0.97), and only the test at ages 6 to 11 failed, with an agreement of 0.44, the agreement between the two rival solutions (0.45). In that model the younger children favor the other solution, because diagnoses change with age. The theorem is about samples from one population. The age tests compare two, and more children do not help if their best solutions differ.
 
 *What theory does not give.* The theorem is proved for methods that place centers and for spectral clustering, not for latent classes, and it says what happens as samples grow. It does not predict the rates at a given size, which only the simulations show.
+
+### 2026-12-29 (UTC, 22:45): result of the shuffle test
+
+All 43 parts ran, none failed (281 rows). In every model, with and without subtypes, in both conditions, all 20 surveys passed both comparisons (p of 0.05 or less against shuffled labels and against fits to shuffled data). The profiles of the groups correlated 0.99 or more between the two samples in every model; fits to shuffled data gave about 0.70 to 0.77 on average and at most about 0.95. The real autistic children and all 20 samples of real children with ADHD passed too.
+
+By reading 1 the paper may say that a shuffle test of this kind does not tell subtypes from differences of degree: it was passed by every survey without subtypes. The sentence in the introduction stays (reading 2 does not apply). The agreement score, described only: above all 19 shuffled fits in 70% to 100% of surveys, with no pattern by kind of model. As planned, no conclusion is drawn about the published classes, whose data and method differ.
+
+### 2026-12-29 (UTC, 22:50): the design is under review; the rebuild waits
+
+Chris Reger asked whether a better study could be designed from what has been learned, and asked for the panel. Seven simulated readers (runs of an AI assistant) each proposed a design independently. Their reports are kept outside the repository. No text of the paper has been changed since the result of the test of the number of groups. Points they raised about the pilots, to check before any of these numbers is used: the evidence ratios need their denominator stated; the ratio of 14 rests on very few passes without subtypes; the larger-survey result has 10 surveys per setting; ties at three groups and failures at six to eight groups could come from too few random starts (20); "accounts for most of the contrast" hides a gap of 47 points at three groups, which the fixed reading did not cover (it averaged four to seven).
