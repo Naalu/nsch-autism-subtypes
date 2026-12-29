@@ -286,7 +286,7 @@ def four_groups_elsewhere() -> dict[str, dict[str, tuple[int, int]]]:
 
 
 def adhd_same_size(planned: dict) -> dict[str, dict[str, tuple[int, int]]]:
-    """The stability rule in samples of children with ADHD (pilot of step 61), once it is on file, and the BIC rule for a model run only there."""
+    """Samples of children with ADHD (pilot of step 61): the stability rule, and the BIC rule with the surveys of step 55 added."""
     path = TABLES / "adhd_same_size.csv"
     if not path.exists():
         return {}
@@ -296,26 +296,30 @@ def adhd_same_size(planned: dict) -> dict[str, dict[str, tuple[int, int]]]:
         passed = (t[[f"{tag} {x}" for x in TESTS]].fillna(-1) >= PASS).all(axis=1)
         if tag == "rule":
             passed &= t.rule_k > 1
-        found[tag] = {k: (int(v["sum"]), int(v["size"])) for k, v in passed.groupby(t.data).agg(["sum", "size"]).iterrows()}
-    return {"adhdrule": found["rule"], "adhdplanned": found["bic"] | planned}
+        ran = t[f"{tag}_k"].notna()
+        found[tag] = {k: (int(v["sum"]), int(v["size"])) for k, v in passed[ran].groupby(t.data[ran]).agg(["sum", "size"]).iterrows()}
+    both = {k: tuple(a + b for a, b in zip(v, planned.get(k, (0, 0)), strict=True)) for k, v in found["bic"].items()}
+    return {"adhdrule": found["rule"], "adhdplanned": both}
+
+
+def real_adhd_samples(tag: str) -> tuple[int, int]:
+    """Random samples of the real children with ADHD, as large as the autism sample: how many passed, of how many."""
+    t = pd.read_csv(TABLES / "adhd_same_size.csv").query("data == 'real'")
+    if tag == "bic":
+        t = pd.concat([t, pd.read_csv(TABLES / "adhd_real_planned.csv")])
+    return int((t[[f"{tag} {x}" for x in TESTS]].fillna(-1) >= PASS).all(axis=1).sum()), len(t)
 
 
 def figure_passes(d: dict) -> None:
     """The main result: how often simulated surveys pass, by population, rule and model; and one figure of all models for the supplement."""
     counts = pass_counts(d) | four_groups_elsewhere()
-    t = pd.read_csv(TABLES / "adhd_real_planned.csv")  # random samples of the real children, as many as in a simulated survey
-
-    def share(t: pd.DataFrame, tag: str) -> str:
-        return f"{100 * (t[[f'{tag} {x}' for x in TESTS]].fillna(-1) >= PASS).all(axis=1).mean():.0f}% passed"
-
+    share = {tag: f"{100 * np.divide(*real_adhd_samples(tag)):.0f}% passed" for tag in ("rule", "bic")}
     panels = [
         ("stability", "Autism,\nstability rule", "passed"),
         ("planned", "Autism,\nBIC rule", "failed"),
-        ("adhdplanned", "ADHD,\nBIC rule", share(t, "bic")),
+        ("adhdrule", "ADHD,\nstability rule", share["rule"]),
+        ("adhdplanned", "ADHD,\nBIC rule", share["bic"]),
     ]
-    if "adhdrule" in counts:
-        real = pd.read_csv(TABLES / "adhd_same_size.csv").query("data == 'real'")
-        panels.insert(2, ("adhdrule", "ADHD,\nstability rule", share(real, "rule")))
     draw_passes("passes", counts, [k for k in ROWS if color(k) in (WITH, WITHOUT)], panels, (7.2, 3.3))
     everything = (("stability", "Stability\nrule", "passed"), ("planned", "BIC\nrule", "failed"), ("always", "Always four\ngroups", "passed"))
     draw_passes("passes_all", counts, ROWS, everything, (6.4, 4.3))
@@ -407,6 +411,37 @@ def figure_sizes(d: dict) -> None:
         ax.set_axisbelow(True)
     axes[0].set_ylabel("% of surveys that passed")
     save(fig, "sizes")
+
+
+def strength_counts(d: dict) -> pd.DataFrame:
+    """Surveys passed with always four groups, by how distinct the subtypes or how strong the dimensions are (step 59); 1 is the model as fitted."""
+    t = pd.read_csv(TABLES / "strength.csv")
+    t["passed"] = (t[[f"four {x}" for x in TESTS]].fillna(-1) >= PASS).all(axis=1)
+    rows = [(m, float(s), int(g.passed.sum()), len(g)) for (m, s), g in t.groupby(["model", "strength"])]
+    rows += [(m, 1.0, *pass_counts(d)["always"][m]) for m in t.model.unique()]
+    return pd.DataFrame(rows, columns=["model", "strength", "passed", "surveys"]).sort_values(["model", "strength"])
+
+
+def figure_strength(d: dict) -> None:
+    """How the pass rate changes as subtypes become more distinct, or dimensions stronger."""
+    t, names = (
+        strength_counts(d),
+        {"four_groups": "Four simple\nsubtypes", "linked_groups": "Four linked\nsubtypes", "three_scales": "Three dimensions,\nno subtypes"},
+    )
+    fig, axes = plt.subplots(1, 3, figsize=(6.6, 2.5), sharey=True, layout="constrained")
+    for ax, (m, title) in zip(axes, names.items(), strict=True):
+        one = t[t.model == m]
+        ends = np.array([wilson(x, n) for x, n in zip(one.passed, one.surveys, strict=True)])
+        ax.fill_between(one.strength, ends[:, 0], ends[:, 1], color=color(m), alpha=0.18, linewidth=0)
+        ax.plot(one.strength, 100 * one.passed / one.surveys, marker=marker(m), color=color(m), linewidth=1.5, markersize=4.2)
+        ax.axvline(1, color=REAL, linewidth=0.9, zorder=0.5)
+        ax.set(xlim=(0.55, 1.45), ylim=(-3, 104), xticks=[0.6, 0.8, 1.0, 1.2, 1.4])
+        ax.set_title(title, loc="left", fontweight="bold", color=INK[color(m)], fontsize=8.6)
+        ax.grid(axis="y", color="#e2e2e2", linewidth=0.6)
+        ax.set_axisbelow(True)
+    axes[0].set_ylabel("% of surveys that passed")
+    fig.supxlabel("Strength (1 is the model fitted to the real children)", fontsize=9)
+    save(fig, "strength")
 
 
 def figure_same_groups() -> dict[str, float]:
@@ -816,6 +851,7 @@ def main() -> None:
     figure_profiles()
     figure_passes(d)
     figure_sizes(d)
+    figure_strength(d)
     away = figure_same_groups()
     figure_checks(d)
     log("   " + ", ".join(f"{k} {v:.3f}" for k, v in away.items()))
@@ -834,6 +870,16 @@ def main() -> None:
         "SameBeyondSimple": f"{away['beyond_four_groups']}",
         "SameBeyondLinked": f"{away['beyond_linked_groups']}",
         **numbers_of_checks(d),
+        **{
+            f"Strength{tag}{word}": f"{int(x)}"
+            for (m, s), x in strength_counts(d).set_index(["model", "strength"]).passed.items()
+            for tag, word in [
+                (
+                    {"four_groups": "Four", "linked_groups": "Linked", "three_scales": "Three"}[m],
+                    {0.6: "A", 0.7: "B", 0.8: "C", 0.9: "D", 1.0: "E", 1.2: "F", 1.4: "G"}[s],
+                )
+            ]
+        },
     }
     files = {
         "table_children": table_children(),
@@ -848,7 +894,7 @@ def main() -> None:
     }
     for name, text in files.items():
         (OUT / f"{name}.tex").write_text(text + "\n")
-    log(f"wrote 6 figures to {FIGURES} and {len(files)} files to {OUT}")
+    log(f"wrote 7 figures to {FIGURES} and {len(files)} files to {OUT}")
 
 
 if __name__ == "__main__":
