@@ -535,3 +535,23 @@ At Chris Reger's request, a table of published studies is set beside the number 
 
 *Neuman et al. 1999 read in full, from a PDF supplied by Chris Reger, before any result of the test was seen.* It confirms the entry made from the description in Rasmussen et al. 2002a: six groups in each sample, four alike in all three, a fifth in the two samples from families at risk, and so "partly". Solutions with seven or more groups added only small groups that came and went. One study, Robin et al. 2008, remains an abstract.
 
+
+### 2026-12-29 (UTC, evening): do groups pass a shuffle test without subtypes?
+
+Litman et al. 2025 supported the replication of their four autism classes with two comparisons: with shuffled class labels in the second sample, and with models trained on shuffled data. The introduction says that children who differ only by degree would be expected to do better than shuffled data too. That was reasoning. This test (`scripts/64_shuffle_test.py`, approved by Chris Reger) checks it.
+
+*What is done.* The first 20 surveys of step 62 from each of 13 models: for autism five without subtypes and four simple and four linked subtypes, for ADHD four without and the same two with. Also the real autistic children and the first 20 random samples of the real children with ADHD. Four groups are fitted to the first children with 20 random starts and used to sort the new ones. The result is the correlation of the groups' profiles in the two samples, over groups and conditions. It is compared with 999 shuffles of the new children's labels, and with 19 fits to first children among whom every condition was shuffled by itself. A survey passes a comparison if p is 0.05 or less, which for the refits means that the result is above all 19. Nineteen and not 99 were chosen for their cost, after two surveys were timed; their scores were not printed.
+
+*How it differs from the published test.* The published study used 239 features (108 in the replication), a mixture model for several kinds of data, and the correlation over seven groups of features. Here there are 17 or 18 diagnoses, latent class analysis, and the correlation over single diagnoses. So the paper speaks of a shuffle test of this kind, and draws no conclusion about the published classes.
+
+*Known before the runs.* Nothing about the outcome. It could go either way: groups fitted to shuffled data are still made of the diagnoses themselves, so their profiles may also be alike in new children, and then few surveys would pass.
+
+*Readings, written before the runs.*
+
+1. The paper says that a shuffle test does not tell subtypes from differences of degree if, in both conditions, at least 80% of the surveys of every model without subtypes pass both comparisons.
+2. If the mean over the models without subtypes is under 50% in either condition for the comparison with shuffled data, the sentence in the introduction that such children would be expected to do better is taken out, and the paper says that this comparison gives some protection.
+3. Otherwise the rates are given, model by model in the supplement, without either sentence as a general claim.
+4. For subtypes the rate and the ratio to the rate without are given, with the paper's words for evidence.
+5. The same comparison for the agreement score of the paper is described beside it and decides nothing. So are the real children.
+
+This is a check made after most results were known, and the paper labels it so.
