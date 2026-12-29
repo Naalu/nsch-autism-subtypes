@@ -586,3 +586,22 @@ Chris Reger asked whether more papers would help and whether the search could be
 
 The rule that took Holcomb et al. out was applied to all studies with fewer groups too; in each, the second sample was grouped anew. Now 29 of 35, 4 of 4 and 2 of 9, and without shared authors 16 of 22, 4 of 4 and 2 of 6.
 
+### 2026-12-29 (UTC, 21:34): result of the test of the number of groups
+
+All 7,357 rows are in, with no failed fit. The rates were computed twice, by `scripts/make_groups_displays.py` and directly from the saved files, and agree. The readings are those written before the runs.
+
+Mean pass rate without subtypes, %:
+
+| Groups | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|
+| Autism | 100 | 33 | 59 | 60 | 21 | 10 | 2 |
+| ADHD | 88 | 80 | 62 | 38 | 20 | 10 | 4 |
+
+1. *Holds.* The rate at 4 groups is above the rate at 7 by 49 points in autism and 51 in ADHD, and by 30 to 74 points in the nine models. The paper says that fewer groups replicate more easily without subtypes.
+2. *Holds for two and four groups only.* Three groups are not among them, because in autism they passed in 33% (6% to 72% by model). Five are not, because in ADHD they passed in 38%. So the paper says "two or four groups" and not "a few broad groups", and it says that the fall is not even from one number to the next.
+3. *Holds.* Over the four kinds of model that both conditions have, the rates at 4 to 7 groups differ by 7.5 points on average, against the limit of 27. The largest difference is at five groups, 25 points higher in autism. The paper says that the number of groups accounts for most of the contrast between the conditions under the BIC rule.
+4. *For subtypes.* The ratio to the rate without subtypes was near 1 at most numbers. The clear exception is eight simple subtypes looked for as eight groups: 70% against 2% (ratio 14, interval 4.2 to 48, some to strong evidence), and 60% against 10% at seven (4.1, 2.0 to 8.2, little to some). Four simple subtypes looked for as four groups passed in all 50 surveys in autism (1.3, 1.1 to 1.5) and in 64% in ADHD (1.0, 0.7 to 1.3): little evidence. Linked subtypes gave little evidence at their own number in both conditions. In ADHD the mean over models at five groups was lower with subtypes (23%) than without (38%).
+
+The real autistic children passed with two and four groups and with no other number. The samples of the real children with ADHD passed in 86, 80, 64, 58, 16, 10 and 6%. At five groups this is above every model without subtypes (32% to 46%). That was not a question of the plan and is described only.
+
+By the plan the paper is rebuilt around the number of groups. This is a pilot; the final runs repeat it with new surveys.
