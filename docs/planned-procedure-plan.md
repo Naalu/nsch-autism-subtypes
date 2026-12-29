@@ -472,3 +472,14 @@ The severity of a simulated child depends on the diagnoses only through the hidd
 
 The paper was rewritten in the order that the panel agreed on. Numbers from pilots are blue in the draft (`\pilot` in `paper/main.tex`).
 
+### 2026-12-29 (UTC): results of k-means and Ward's clustering (step 57)
+
+All 14 models are done, 100 surveys each (`reports/tables/other_methods.csv`). Read by the rules written before the runs.
+
+- *Four groups, k-means.* Without subtypes 55, 24, 18, 38 and 36 of 100 surveys pass (three dimensions; with extra pairs; with both additions; four dimensions; with both additions). The rule asked for at least 20 in every one. One model has 18, so the paper does not say that the problem is not special to latent class analysis; it gives the numbers. With subtypes: 100, 97, 36 and 34. The real children fail (0.63 and 0.61 in the two age tests).
+- *Four groups, Ward.* No survey of any model passes, with or without subtypes, and the real children fail. The method does not find the same groups twice even with four simple subtypes, so its failure says nothing.
+- *Once and each.* The silhouette width chooses two groups in at least 98 of 100 surveys of every model. With k-means the two groups pass in 98 to 100 of 100 surveys of every model, and in the real children (above 0.99 in all tests). When every set of children chooses its own number, 36 to 58 pass without subtypes; the real children fail because one set chose ten groups. With Ward none pass.
+- *Best of three methods, chosen afterwards.* Four groups pass with at least one method in 59 to 78 of 100 surveys without subtypes, against 50 to 61 for latent class analysis alone.
+
+Table and text are in Supplementary Section S4, with two sentences in the paper. These runs are not repeated after the freeze and are labelled so.
+

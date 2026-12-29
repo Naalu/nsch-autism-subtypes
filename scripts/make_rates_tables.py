@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 
 from _common import log
-from make_main_displays import pass_counts
+from make_main_displays import by_survey, pass_counts
 from make_paper_tables import OUT, TABLES, simple_table
 from make_planned_tables import PASS, TESTS, load
 
@@ -164,6 +164,52 @@ def table_advice() -> tuple[str, dict]:
     return simple_table("lccccccccc", head, body), macros
 
 
+def table_methods() -> tuple[str, dict]:
+    """k-means and Ward's clustering on the surveys on file (step 57), and the best of three methods chosen afterwards."""
+    t = pd.read_csv(TABLES / "other_methods.csv")
+    for a in ("four", "once", "each"):
+        t[a] = (t[[f"{a} {x}" for x in TESTS]].fillna(-1) >= PASS).all(axis=1)
+    lca = by_survey(load()).always
+    names = {
+        "four_groups": "Four simple subtypes",
+        "eight_groups": "Eight simple subtypes",
+        "linked_groups": "Four subtypes, linked diagnoses",
+        "linked_second": "Linked diagnoses, second solution",
+        "free_scales": "Many clusters, three dimensions",
+        "free_linked3": "The same, extra pairs",
+        "free_scales4": "Many clusters, four dimensions",
+        "free_linked4": "The same, extra pairs",
+        "three_scales": "Three dimensions",
+        "three_scales_linked": "Three dimensions, extra pairs",
+        "smooth_linked3": "Three dimensions, both additions",
+        "four_scales": "Four dimensions",
+        "smooth_linked4": "Four dimensions, both additions",
+        "hybrid": "Subtypes plus dimensions",
+    }
+    real = t[t.model == "real"].set_index("method")
+    cells = [("no" if not real.loc[m, a] else "yes") for m in ("kmeans", "ward") for a in ("four", "once", "each")]
+    body, found = ["Real children & yes & " + " & ".join(cells) + " & yes \\\\", "\\addlinespace"], {}
+    for m, label in names.items():
+        g = {k: x.set_index("survey") for k, x in t[t.model == m].groupby("method")}
+        own = lca.loc[m].astype(bool).reindex(g["kmeans"].index)
+        any_of = own | g["kmeans"].four | g["ward"].four
+        found[m] = [int(own.sum()), *(int(g[k][a].sum()) for k in ("kmeans", "ward") for a in ("four", "once", "each")), int(any_of.sum())]
+        if m in ("free_scales", "three_scales", "hybrid"):
+            body.append("\\addlinespace")
+        body.append(f"{label} & " + " & ".join(map(str, found[m])) + " \\\\")
+    macros = {}
+    for i, tag in ((1, "KmeansFour"), (2, "KmeansOnce"), (3, "KmeansEach"), (7, "BestOf")):
+        none = [found[m][i] for m in NONE]
+        macros |= {f"{tag}NoneLow": str(min(none)), f"{tag}NoneHigh": str(max(none))}
+    macros["KmeansOnceAllLow"] = str(min(f[2] for f in found.values()))
+    head = [
+        " & Latent class & \\multicolumn{3}{c}{$k$-means} & \\multicolumn{3}{c}{Ward's clustering} & Best of three, \\\\",
+        "\\cmidrule(lr){3-5}\\cmidrule(lr){6-8}",
+        " & four & four & once & each & four & once & each & four \\\\",
+    ]
+    return simple_table("lcccccccc", head, body), macros
+
+
 def main() -> None:
     c = counts()
     rates, macros = table_rates(c)
@@ -173,6 +219,8 @@ def main() -> None:
     files["table_checks"], more = table_checks(c)
     macros |= more
     macros |= {f"RuleCount{t}": f"{c['rule'][m][0]}" for t, m in zip(("Three", "Four", "Pairs", "BothThree", "BothFour"), NONE, strict=True)}
+    files["supp_methods"], more = table_methods()
+    macros |= more
     alike = [100 * x / n for x, n in (c["planned"][m] for m in ("three_scales", "four_scales", "smooth_linked3"))]
     macros |= {"PlannedNoneAlikeLow": f"{min(alike):.0f}", "PlannedNoneAlikeHigh": f"{max(alike):.0f}"}
     t = pd.read_csv(TABLES / "adhd_real_planned.csv")  # samples of the real children with ADHD, as large as the autism sample
