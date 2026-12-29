@@ -483,3 +483,9 @@ All 14 models are done, 100 surveys each (`reports/tables/other_methods.csv`). R
 
 Table and text are in Supplementary Section S4, with two sentences in the paper. These runs are not repeated after the freeze and are labelled so.
 
+
+### 2026-12-29 (UTC): the stability rule in children with ADHD, a pilot before the runs
+
+Chris Reger found the ADHD results buried, and they move forward in the paper. At the size of the autism sample only the planned analysis had been run there. So the stability rule is run too, with `part_adhd` and `part_adhd_real` of `scripts/61_final_runs.py` (`SERIES` 1): 50 surveys from each of six models of the children with ADHD (three and four dimensions, three dimensions with extra pairs and with both additions, four simple and four linked subtypes) and the first 50 random samples of the real children. The same runs give the planned analysis for extra pairs, which had not been run either. This is a pilot of run A2, which replaces it. A2 gains the model with extra pairs.
+
+*Reading, written before the runs.* The paper says that groups chosen by the stability rule often replicate without subtypes in both populations if the rate is 25% or more in every model without subtypes, the bound used for autism. If it is under 25% in any, the rates are given without that sentence. The share of real samples that pass is given beside them, whatever it is.
