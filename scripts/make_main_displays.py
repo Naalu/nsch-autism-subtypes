@@ -650,6 +650,9 @@ def numbers_of_checks(d: dict) -> dict[str, object]:
         for name, key in {n: SHORT[n] for n in ("Second", "FreeFour", "Mixed", "ManyThree", "ManyFour", "BothThree", "BothFour")}.items():
             v[f"{tag}{name}"] = share.get(key, "??")
         v[f"{tag}EightSimple"] = share["eight_groups"]
+    # A pass cannot be more than certain with subtypes, so 1 / (share without) bounds how much more likely it is with them.
+    without = [counts["always"][k][0] / counts["always"][k][1] for k in plain if counts["always"][k][1]]
+    v["BoundLow"], v["BoundHigh"] = f"{1 / max(without):.1f}", f"{1 / min(without):.1f}"
     for which, tag in (("four", "CheckFour"), ("eight", "CheckEight"), ("gap", "CheckGap"), ("bunching", "CheckBunch")):
         for name, key in SHORT.items():
             v[f"{tag}{name}"], v[f"{tag}{name}Of"], _ = tail(*found[which][key])
