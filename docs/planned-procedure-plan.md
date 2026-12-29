@@ -436,3 +436,7 @@ Details fixed with the code. The difference in severity is the Kruskal-Wallis st
 *Order if time runs short.* A1, A2, A3, B, E. Within E the truth "subtypes plus degree" goes first. Whatever was not run is named in the paper.
 
 *Seen while the code was tried out* (`SERIES` 1): one survey of four simple subtypes at each of the two small sizes, one simulated and one real sample of children with ADHD, one survey of the advice test, and one refit of each model. The real sample failed the planned analysis and the stability rule. None of this changed a rule above.
+
+### 2026-12-29 (UTC): result of the check of the stability rule
+
+All 750 surveys of the five models without subtypes are done (`reports/tables/more_stability_surveys.csv`). Groups chosen by the stability rule replicated in 69, 86, 99, 81 and 78 of 150 surveys: three dimensions 46% (95% interval 38 to 54), four dimensions 57% (49 to 65), three dimensions with extra pairs 66% (58 to 73), and three and four dimensions with both additions 54% (46 to 62) and 52% (44 to 60). By the rule fixed beforehand, the lowest rate is 46% and therefore above 25%: the paper keeps this as its leading result. The range is 46% to 66%, against 48% to 74% in the 50 surveys of the pilot, and the new one is used from here on. The rule chose four or five groups in 697 of the 750 surveys. The four models with subtypes have not been run again yet; their rates still rest on the pilot.
