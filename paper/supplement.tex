@@ -38,7 +38,7 @@ How often would subtypes of autism and ADHD appear to replicate if there were no
 Chris Reger and Haley Berger
 \end{center}
 
-\noindent\pilot{\textbf{Draft.} Numbers in blue, and all counts of simulated surveys in Sections~S4 and S8, come from pilot runs that the final runs will replace.}
+\noindent\pilot{\textbf{Draft.} Numbers in blue, and all counts of simulated surveys in Sections~S4, S5 and S7, come from pilot runs that the final runs will replace.}
 
 \medskip\noindent \textbf{Figures and tables.} All were made with code written by an artificial intelligence assistant (see the AI statement in the paper).
 
@@ -96,6 +96,15 @@ Year & All children & Aged 6--17 & Selected & Complete \\
 \label{S:sample}
 \small
 \input{generated/supp_sample}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{The autistic children, in all and by the four groups of the paper. The first row counts the children in the sample. All other rows are weighted to represent US autistic children aged 6 to 17. The groups were formed from the diagnoses alone. Percentages may not add up to 100 because of rounding. The parent's rating of severity is missing for 62 children.}
+\label{S:groups}
+\small
+\setlength{\tabcolsep}{5pt}
+\resizebox{\textwidth}{!}{\input{generated/supp_children_groups}}
 \end{table}
 
 \begin{table}[!htbp]
@@ -717,6 +726,13 @@ A referee asked whether switching between the two solutions could explain the lo
 \end{table}
 
 
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{map.pdf}
+\caption{Real and simulated children sorted into four groups, in autism (top) and ADHD (bottom). Each point is a child, placed on two dimensions by the child's diagnoses: developmental diagnoses across, anxiety and depression up. Colors are the four groups of latent class analysis, with the percentage of children in each; faint points are children whose group is less than 80\% certain. The simulated surveys are the first of each series, from three dimensions (middle) and from four simple subtypes (right). Every panel was made in the same way from 8,891 children, of whom 4,000 are drawn; for ADHD, the real children are a random sample of that size, so the percentages differ a little from those for all children in Figure~2 of the paper. The placement assumes that children are spread like a bell curve, which pulls any data toward one cloud. The figure therefore shows where the groups lie, and not whether there are gaps between them.}
+\label{S:map}
+\end{figure}
+
 \FloatBarrier
 \section*{S7. Other autism studies, and children with ADHD}
 
@@ -797,9 +813,38 @@ A range covers two ways of setting the simulation and, without subtypes, ratings
 \subsection*{Children with ADHD}
 Zablotsky et al. (2018) sorted 2,495 US children with ADHD by ten co-occurring diagnoses into four classes: low comorbidity (64.5\%), mainly internalizing (18.5\%), mainly developmental (13.7\%) and high comorbidity (3.3\%). They did not test replication. Because these are the same four combinations as in our paper, children with ADHD were chosen to see whether our results are specific to autism, before any group was fitted to them (plan committed on December 28).
 
-The sample was all children aged 6 to 17 in the National Survey of Children's Health with current ADHD who had never been told that they had autism and had an answer for every diagnosis: \AdhdChildren{} in 2016 to 2024 and \AdhdNew{} in 2025. No child is also in the autism sample. ADHD was left out, so 17 diagnoses remained. Four groups held \AdhdShareOne\% (few other diagnoses), \AdhdShareTwo\% (mainly anxiety and depression), \AdhdShareThree\% (mainly developmental) and \AdhdShareLast\% (both). Surveys were first simulated from three and four dimensions and from four simple subtypes, fitted to these children as in the main analysis. These are the two models without subtypes that had given the highest rates in autistic children. After five referees had pointed this out, three dimensions with extra pairs, three dimensions with an uneven spread and subtypes with linked diagnoses were added.
+The sample was all children aged 6 to 17 in the National Survey of Children's Health with current ADHD who had never been told that they had autism and had an answer for every diagnosis. In 2016 to 2024, \AdhdMet{} children met the first three criteria, \AdhdBlank{} of them had a missing answer, and \AdhdChildren{} remained. In 2025, \AdhdNew{} of \AdhdNewMet{} remained. All of them were used whatever their number of other diagnoses, and the children were not sorted by the presentations of ADHD (mainly inattentive, mainly hyperactive-impulsive or combined), which the survey does not ask about. No child is also in the autism sample. ADHD was left out, so 17 diagnoses remained. Four groups held \AdhdShareOne\% (few other diagnoses), \AdhdShareTwo\% (mainly anxiety and depression), \AdhdShareThree\% (mainly developmental) and \AdhdShareLast\% (both). Surveys were first simulated from three and four dimensions and from four simple subtypes, fitted to these children as in the main analysis. These are the two models without subtypes that had given the highest rates in autistic children. After five referees had pointed this out, three dimensions with extra pairs, three dimensions with an uneven spread and subtypes with linked diagnoses were added.
 
-Table~\ref{S:adhd} gives the results with four groups. Two checks were added after the first row was seen and before they were run. Sample size did not explain the result, since most surveys without subtypes also passed when thinned to the size of the autism sample. Overlapping diagnoses did in large part: with the four merged from the start, the real children failed and few surveys passed. In all \AdhdChildren{} children, BIC chose \AdhdBicK{} groups, which failed, and the stability rule \AdhdRuleK, which passed. In the thinned samples, BIC chose five groups in the real children, and these passed. None of these six models matched the children with ADHD in both comparisons made: only extra pairs reached the real BIC gap, and only linked diagnoses and an uneven spread the real bunching. On December 29 three dimensions with both additions and a smooth spread were added, made as in Section~S4. This model did match: \AdhdSmoothGap{} of 20 surveys were as extreme as the children on the BIC gap and \AdhdSmoothBunch{} on bunching. The planned analysis on samples of the size of the autism sample was then run on 100 surveys from five models. It was passed in \AdhdPlanThree, \AdhdPlanFour{} and \AdhdPlanSmooth{} from three dimensions, four dimensions and the new model, and in \AdhdPlanSimple{} and \AdhdPlanLinked{} from simple and linked subtypes. Later that day two more series were run with the code of the final runs, 150 surveys a model for the planned analysis, with extra pairs added, and 50 for the stability rule. For three dimensions with both additions, the planned analysis was passed in \AdhdPlanSmooth{} of 100, 33 of 50 and 51 of 100 surveys. By a rule fixed before the last series this was taken as chance, and the paper pools all surveys. It also pools \pilot{\NowAdhdRealOf} random samples of that size from the real children with ADHD, of which \pilot{\NowAdhdRealPassed} passed the planned analysis; \pilot{\NowAdhdRealRulePassed} of \pilot{\NowAdhdRealRuleOf} passed under the stability rule. The same analysis in one more population does not show how general the problem is.
+Table~\ref{S:adhd} gives the results with four groups. Two checks were added after the first row was seen and before they were run. Sample size did not explain the result, since most surveys without subtypes also passed when thinned to the size of the autism sample. When the four overlapping diagnoses were merged from the start, the real children failed and few surveys passed. This does not explain why ADHD differs from autism under the BIC rule, because merging also stopped four groups from replicating in the real autistic children. In all \AdhdChildren{} children, BIC chose \AdhdBicK{} groups, which failed, and the stability rule \AdhdRuleK, which passed. In the thinned samples, BIC chose five groups in the real children, and these passed. None of these six models matched the children with ADHD in both comparisons made: only extra pairs reached the real BIC gap, and only linked diagnoses and an uneven spread the real bunching. On December 29 three dimensions with both additions and a smooth spread were added, made as in Section~S4. This model did match: \AdhdSmoothGap{} of 20 surveys were as extreme as the children on the BIC gap and \AdhdSmoothBunch{} on bunching. The planned analysis on samples of the size of the autism sample was then run on 100 surveys from five models. It was passed in \AdhdPlanThree, \AdhdPlanFour{} and \AdhdPlanSmooth{} from three dimensions, four dimensions and the new model, and in \AdhdPlanSimple{} and \AdhdPlanLinked{} from simple and linked subtypes. Later that day two more series were run with the code of the final runs, 150 surveys a model for the planned analysis, with extra pairs added, and 50 for the stability rule. For three dimensions with both additions, the planned analysis was passed in \AdhdPlanSmooth{} of 100, 33 of 50 and 51 of 100 surveys. By a rule fixed before the last series this was taken as chance, and the paper pools all surveys. It also pools \pilot{\NowAdhdRealOf} random samples of that size from the real children with ADHD, of which \pilot{\NowAdhdRealPassed} passed the planned analysis; \pilot{\NowAdhdRealRulePassed} of \pilot{\NowAdhdRealRuleOf} passed under the stability rule. The samples of the real children were drawn from the same \AdhdChildren{} children and overlap, so their results are not independent of each other. The same analysis in one more population does not show how general the problem is.
+
+\emph{The five groups.} The stability rule chose \AdhdRuleK{} groups in the \AdhdChildren{} children. They are described in Tables~\ref{S:adhdwho} and \ref{S:adhdfive}, which were made on December 29 after readers of a draft had asked who these children are. The largest group had few other diagnoses. The others had mainly anxiety and depression, mainly developmental diagnoses, both, and, in the smallest group, several developmental diagnoses with intellectual disability in two thirds. With four groups the last two are not separate.
+
+\begin{table}[!htbp]
+\centering
+\caption{The children with ADHD, in all and by the five groups that the stability rule chose. The first row counts the children in the sample. All other rows are weighted to represent US children aged 6 to 17 with current ADHD and no autism diagnosis. The groups were formed from the diagnoses alone, without weights. Percentages may not add up to 100 because of rounding.}
+\label{S:adhdwho}
+\small
+\resizebox{\textwidth}{!}{\input{generated/supp_adhd_who}}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Diagnoses in the five groups of children with ADHD: the model's estimate of the percentage of the group that has each diagnosis, without survey weights. $<$1, less than half a percent.}
+\label{S:adhdfive}
+\small
+\resizebox{\textwidth}{!}{\input{generated/supp_adhd_five}}
+\end{table}
+
+\emph{Models with and without subtypes.} In both populations the model with the lowest BIC had no subtypes (Table~\ref{S:modelbic}). It led the best model with subtypes alone by \FitLeadAutism{} points in autism and \FitLeadAdhd{} in ADHD. The models were fitted by the code used in the trial with known truth (Section~S4), so that the difference in autism can be set beside those in its surveys; no such surveys were drawn for ADHD. A finer integration changes the difference in autism to \BestGapLinkedTop{} (Section~S5). The comparison for ADHD was added on December 29 and is exploratory. The combined model, in which two subtypes also differ by degree, was not fitted to the children with ADHD.
+
+\begin{table}[!htbp]
+\centering
+\caption{BIC of models fitted to the real children of 2016 to 2024 in each population. Lower is better; ``above lowest'' is the distance from the best model of the column.}
+\label{S:modelbic}
+\small
+\input{generated/supp_model_bic}
+\end{table}
+
 
 \begin{table}[!htbp]
 \centering
@@ -828,21 +873,21 @@ Item & Recommendation (shortened) & Where \\
 1 & Design in the title or abstract; informative abstract & Abstract (national survey, 2016 to 2024) \\
 2 & Background and rationale & Introduction, paragraphs 1 to 3 \\
 3 & Objectives & Introduction, last paragraph \\
-4 & Study design early in the paper & Methods, first and fourth sections; Figure 2 of the paper \\
-5 & Setting, locations, dates & Methods, Children and conditions; Table~\ref{S:years} \\
+4 & Study design early in the paper & Introduction, last paragraph; Methods, first, fourth and fifth sections \\
+5 & Setting, locations, dates & Methods, Children and conditions; Table~\ref{S:years}; Section~S7 for ADHD \\
 6 & Eligibility, sources and selection of participants & Methods, Children and conditions \\
 7 & Variables defined & Methods, Children and conditions; Table~\ref{S:conditions} \\
 8 & Sources of data and measurement & Methods, Children and conditions \\
 9 & Efforts to address bias & Methods, Children and conditions (blanks); Four tests; Simulated surveys; Limitations \\
-10 & Study size & Methods, Children and conditions; Table~\ref{S:years} \\
+10 & Study size & All eligible children; Methods, Children and conditions; Table 2 of the paper; Table~\ref{S:years} \\
 11 & Quantitative variables & Methods, Children and conditions; Comparison of the real survey with each model \\
 12a--b & Statistical methods; subgroups & Methods, Sorting children into groups and later sections; Sections S3 to S6 \\
 12c & Missing data & Methods, Children and conditions; Table~\ref{S:dropped} \\
-12d & Sampling strategy & Limitations (weights) \\
+12d & Sampling strategy & Methods, Characteristics of children in each group (weights); Section~S5 (strata) \\
 12e & Sensitivity analyses & Tables~\ref{S:checks}, \ref{S:marks}, \ref{S:paths}, \ref{S:cells} to \ref{S:merged} \\
-13 & Participants at each stage & Methods, Children and conditions; Table~\ref{S:years} \\
-14 & Characteristics of participants; missing data & Table 2 of the paper; Table~\ref{S:sample}; Tables~\ref{S:conditions} and \ref{S:dropped} \\
-15 & Outcome data & Figure 3 of the paper; Table~\ref{S:conditions} \\
+13 & Participants at each stage & Table 2 of the paper; Table~\ref{S:years}; Section~S7 for ADHD \\
+14 & Characteristics of participants; missing data & Table 2 of the paper; Tables~\ref{S:conditions}, \ref{S:dropped}, \ref{S:sample}, \ref{S:groups} and \ref{S:adhdwho} \\
+15 & Outcome data & Figure 2 of the paper; Tables~\ref{S:conditions} and \ref{S:adhdfive} \\
 16 & Main results with precision & Results; Tables 3 and 4 and Figures 4 and 5 of the paper; Table~\ref{S:checks} \\
 17 & Other analyses & Results; Sections S3 to S7 \\
 18 & Key results & Discussion, first paragraph \\

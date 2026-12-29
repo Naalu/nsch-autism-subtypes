@@ -60,6 +60,13 @@ GROUPS = {  # the names of the tables, and those of the paper
     "Both kinds": "Developmental\nand mental health",
 }
 LABELS = {
+    "dev_delay": "Developmental delay",
+    "intellectual": "Intellectual disability",
+    "learning": "Learning disability",
+    "heart": "Heart condition",
+    "tourette": "Tourette syndrome",
+    "epilepsy": "Epilepsy or seizures",
+    "down_syndrome": "Down syndrome",
     "speech": "Speech or language disorder",
     "behavior": "Behavior or conduct problems",
     "headache": "Headaches or migraine",
@@ -583,8 +590,135 @@ def figure_checks(d: dict) -> None:
 # ---------------------------------------------------------------- tables
 
 
+RACES = {
+    "Asian, non-Hispanic": "Asian",
+    "Black, non-Hispanic": "Black",
+    "Hispanic": "Hispanic",
+    "White, non-Hispanic": "White",
+    "Other or more than one race, non-Hispanic": "Other or more than one race",
+}
+INCOMES = {
+    "Below 100% of the poverty line": "Below the federal poverty line",
+    "100% to 199%": "100\\% to 199\\% of the line",
+    "200% to 399%": "200\\% to 399\\%",
+    "400% or more": "400\\% or more",
+}
+ADHD_FIVE = {  # step 63 numbers the groups; the names describe their profiles
+    "Group 3": "Fewer reported",
+    "Group 0": "Anxiety and depression",
+    "Group 4": "Developmental",
+    "Group 1": "Developmental and mental health",
+    "Group 2": "Developmental with intellectual disability",
+}
+
+
+def adhd_flow() -> dict[str, tuple[int, int]]:
+    """Children with ADHD who had never been told of autism, and those with every answer, in 2016 to 2024 and in 2025."""
+    t = pd.read_csv(TABLES / "adhd_sample.csv").set_index("year")
+    parts = {"main": t.loc[2016:2024].sum(), "new": t.loc[2025]}
+    return {k: (int(v["never told autism"]), int(v["all answered"])) for k, v in parts.items()}
+
+
 def table_children() -> str:
-    """Characteristics of the children, all and by group; percentages and means are weighted."""
+    """The children of the two populations side by side; percentages and means are weighted."""
+    basic, more = pd.read_csv(TABLES / "children_by_group.csv"), pd.read_csv(TABLES / "sample_by_group.csv")
+    a = basic[basic.group == "All children"].set_index("trait").share
+    a = pd.concat([a, more[(more.group == "All children")].set_index("level").share])
+    d = pd.read_csv(TABLES / "adhd_by_group.csv").query("group == 'All children'").set_index("trait").share
+    flow, autism = adhd_flow(), {"main": (9710, 8891), "new": (1660, 1505)}
+
+    def percent(label: str, one: str, two: str | None = None) -> str:
+        return f"{label} & {100 * a[one]:.0f} & {100 * d[two or one]:.0f} \\\\"
+
+    body = ["Surveyed in 2016 to 2024 & & \\\\"]
+    body += [
+        f"\\quad {w} & {x:,d} & {y:,d} \\\\"
+        for w, x, y in (("Met the criteria", autism["main"][0], flow["main"][0]), ("Had an answer for every diagnosis", autism["main"][1], flow["main"][1]))
+    ]
+    body += [f"Surveyed in 2025, with an answer for every diagnosis & {autism['new'][1]:,d} & {flow['new'][1]:,d} \\\\", "\\addlinespace"]
+    body += [
+        f"Age in years, mean & {a['Mean age']:.1f} & {d['Mean age']:.1f} \\\\",
+        percent("Boys, \\%", "Boys"),
+        f"Other diagnoses, mean number$^{{a}}$ & {a['Mean number of the 18 diagnoses']:.1f} & {d['Mean number of the 17 diagnoses']:.1f} \\\\",
+        "\\addlinespace",
+        "Condition as rated by the parent, \\% & & \\\\",
+        *(percent(f"\\quad {w.capitalize()}", f"Autism rated {w}", f"ADHD rated {w}") for w in ("mild", "moderate", "severe")),
+    ]
+    for title, levels in (("Race and ethnicity", RACES), ("Household income", INCOMES)):
+        body += ["\\addlinespace", f"{title}, \\% & & \\\\", *(percent(f"\\quad {shown}", level) for level, shown in levels.items())]
+    return simple_table("lcc", [" & Autistic children & Children with ADHD \\\\"], body)
+
+
+def supp_adhd_groups() -> tuple[str, str]:
+    """The five groups that the stability rule chose in children with ADHD: who they are, and their diagnoses."""
+    t = pd.read_csv(TABLES / "adhd_by_group.csv")
+    names = ["All children", *ADHD_FIVE]
+    v, n = t.set_index(["trait", "group"]).share, t.groupby("group").children.first()
+
+    def row(label: str, trait: str, form: str = "p") -> str:
+        cells = [f"{100 * v[trait, g]:.0f}" if form == "p" else f"{v[trait, g]:.1f}" for g in names]
+        return f"{label} & " + " & ".join(cells) + " \\\\"
+
+    body = ["Children in the sample, number & " + " & ".join(f"{n[g]:,d}" for g in names) + " \\\\"]
+    body += [
+        row("Share of US children with ADHD, \\%", "Share of US children with ADHD"),
+        row("Other diagnoses out of 17, mean", "Mean number of the 17 diagnoses", "m"),
+    ]
+    body += [row("Age in years, mean", "Mean age", "m"), row("Boys, \\%", "Boys"), row("Takes medicine for ADHD, \\%", "Takes medicine for ADHD")]
+    blank = " & " * len(names) + " \\\\"
+    body += [
+        "\\addlinespace",
+        "ADHD as rated by the parent, \\%" + blank,
+        *(row(f"\\quad {w.capitalize()}", f"ADHD rated {w}") for w in ("mild", "moderate", "severe")),
+    ]
+    for title, levels in (("Race and ethnicity", RACES), ("Household income", INCOMES)):
+        body += ["\\addlinespace", f"{title}, \\%" + blank, *(row(f"\\quad {shown}", level) for level, shown in levels.items())]
+    head = [" & All children & " + " & ".join(ADHD_FIVE.values()) + " \\\\"]
+    columns = "l>{\\centering\\arraybackslash}p{1.5cm}" + ">{\\centering\\arraybackslash}p{2.3cm}" * 5
+    who = simple_table(columns, head, body)
+
+    p = pd.read_csv(TABLES / "adhd_group_profiles.csv").query("groups == 5").set_index("group")
+    order = [int(g.split()[1]) for g in ADHD_FIVE]
+    lines = ["Share of the children, \\% & " + " & ".join(f"{100 * p.share[g]:.0f}" for g in order) + " \\\\", "\\addlinespace"]
+    for flag in (c for c in p.columns if c not in ("groups", "share")):
+        cells = ["$<$1" if 100 * p.loc[g, flag] < 0.5 else f"{100 * p.loc[g, flag]:.0f}" for g in order]
+        lines.append(f"{LABELS.get(flag, flag.replace('_', ' ').capitalize())} & " + " & ".join(cells) + " \\\\")
+    what = simple_table("l" + ">{\\centering\\arraybackslash}p{2.3cm}" * 5, [" & " + " & ".join(ADHD_FIVE.values()) + " \\\\"], lines)
+    return who, what
+
+
+def model_bic() -> tuple[str, dict]:
+    """BIC of the models with and without subtypes in both populations, fitted by the code of the known-truth trial (step 63)."""
+    t = pd.read_csv(TABLES / "real_model_bic.csv")
+    wide = t.pivot(index=["kind", "model"], columns="population", values="bic")
+    best = wide.min()
+    names = {
+        "linked_groups": "Four linked subtypes",
+        "three_scales": "Three dimensions",
+        "four_scales": "Four dimensions",
+        "three_scales_linked": "Three dimensions, extra pairs",
+    }
+    body, macros = [], {}
+    for kind, title in (("with", "With subtypes"), ("without", "Without subtypes")):
+        body.append(f"\\emph{{{title}}} & & & & \\\\")
+        for m in ([f"{k} groups" for k in range(2, 13)] + ["linked_groups"]) if kind == "with" else ["three_scales", "four_scales", "three_scales_linked"]:
+            r = wide.loc[kind, m]
+            cells = " & ".join(f"{r[p]:,.0f} & {r[p] - best[p]:,.0f}" for p in ("autism", "adhd"))
+            shown = names.get(m) or f"{m.split()[0]} simple subtypes"
+            body.append(f"\\quad {shown} & {cells} \\\\")
+    low = t.groupby(["population", "kind"]).bic.min()
+    for p, tag in (("autism", "Autism"), ("adhd", "Adhd")):
+        macros[f"FitLead{tag}"] = f"{low[p, 'with'] - low[p, 'without']:.0f}"
+    head = [
+        " & \\multicolumn{2}{c}{Autistic children} & \\multicolumn{2}{c}{Children with ADHD} \\\\",
+        "\\cmidrule(lr){2-3}\\cmidrule(lr){4-5}",
+        "Model & BIC & Above lowest & BIC & Above lowest \\\\",
+    ]
+    return simple_table("lrrrr", head, body), macros
+
+
+def supp_children_groups() -> str:
+    """Characteristics of the autistic children, all and by group; percentages and means are weighted."""
     basic = pd.read_csv(TABLES / "children_by_group.csv")
     more = pd.read_csv(TABLES / "sample_by_group.csv")
     size = basic.groupby("group").children.first()
@@ -881,8 +1015,16 @@ def main() -> None:
             ]
         },
     }
+    who, what = supp_adhd_groups()
+    bic_table, bic_macros = model_bic()
+    flow = adhd_flow()
+    macros |= bic_macros | {"AdhdMet": f"{flow['main'][0]:,d}", "AdhdBlank": f"{flow['main'][0] - flow['main'][1]:,d}", "AdhdNewMet": f"{flow['new'][0]:,d}"}
     files = {
         "table_children": table_children(),
+        "supp_children_groups": supp_children_groups(),
+        "supp_adhd_who": who,
+        "supp_adhd_five": what,
+        "supp_model_bic": bic_table,
         "table_tests": table_tests(),
         "table_models": table_models(d),
         "supp_two_more": supp_two_more(d),
