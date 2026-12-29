@@ -24,6 +24,7 @@
 \input{generated/size_numbers}
 \input{generated/display_numbers}
 \input{generated/rates_numbers}
+\input{generated/groups_numbers}
 \usepackage{xcolor}
 \newcommand{\pilot}[1]{\textcolor{blue}{#1}}
 \graphicspath{{../reports/figures/results/}{../reports/figures/}}
@@ -735,6 +736,27 @@ A referee asked whether switching between the two solutions could explain the lo
 
 \FloatBarrier
 \section*{S7. Other autism studies, and children with ADHD}
+
+\subsection*{How many groups published studies report}
+Table~\ref{S:published27} lists studies that sorted people with autism or ADHD, or a sample that includes them, by what they do, how they are described or what they were diagnosed with, and that say whether the same groups were found in other people. They come from a broad search of PubMed and OpenAlex on December 29, 2026, by the artificial intelligence assistant, and from the references of this paper. Studies of brain images, blood or genes were left out. This is no systematic review, and studies may be missing. Of the \NumStudies{} studies, \NumStudiesFullText{} were read in full; the others were read as abstracts. The number of groups was found for \NumStudiesCounted{} of them, and \NumStudiesFew{} of these reported two, three or four groups. The authors of \NumStudiesFewAgain{} of the \NumStudiesFew{} say that all groups were found again. The three studies that reported five groups also found them again. The one that reported more, eight, found six of them again. One recent study compared numbers directly: with attention, memory and speed tests, only three groups were alike in both halves of its sample (Karalunas et al. 2026).
+
+The table shows what such studies report. It does not show that their groups are not subtypes. Nor does it show how often replication succeeds, because studies whose groups were not found again are probably published less often.
+
+\emph{Where to find them} (DOI). \input{generated/supp_published_list}
+
+\begin{table}[!htbp]
+\centering
+\caption{Studies that sorted people with autism or ADHD into groups and looked for the same groups in other people.}
+\label{S:published27}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.12}
+\resizebox{\textwidth}{!}{\input{generated/supp_published}}
+\\[3pt]
+\begin{minipage}{0.97\linewidth}\footnotesize
+--, not given in what we read. $^{a}$ Read as an abstract only. $^{b}$ Or adults, where the second column says so. $^{c}$ In the authors' words: \emph{yes}, all groups or the same pattern; \emph{partly}, some of the groups or a pattern that was only broadly similar. Reetzke et al. found two groups among a further 1,135 adolescents, also in halves. Karalunas et al. 2014 was retracted and replaced by a corrected version in 2018.
+\end{minipage}
+\end{table}
 
 \subsection*{Autism studies whose groups were found again}
 The plan (\texttt{docs/published-studies-plan.md} in the repository) was committed on December 26, 2026, before any sample was simulated, and corrected once (below). On that day PubMed was searched for studies with autism or autistic in the title that used latent class or profile analysis or mixture models, and about 100 records were screened on title and abstract by the artificial intelligence assistant. Three studies sorted autistic people and reported a check that found the groups again, two in a second sample and the preprint in random halves of one: Kang et al. (2023), Reetzke et al. (2026) and Litman et al. (2025). The last used 239 measures, whose joint distribution cannot be rebuilt from the paper, and its data need permission. No raw data of the other two were used, so nothing here shows whether their groups are real. The authors were not contacted.

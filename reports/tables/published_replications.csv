@@ -1,0 +1,28 @@
+people,study,doi,measures,groups,first,second,test,found_again,read
+Autism,"Lane et al. 2010, 2011",10.1007/s10803-009-0840-2; 10.1007/s10803-010-1103-y,Sensory features rated by parents,3,54,30,"New sample, grouped again",yes,abstract
+Autism,Veatch et al. 2014,10.1111/gbb.12117,"Autism features, daily skills, head size",2,--,--,"New sample, grouped again",yes,abstract
+Autism,Lombardo et al. 2016,10.1038/srep35333,Reading emotions from eyes (adults),5,395,123,"New sample, grouped again",yes,full text
+Autism,"Lerner et al. 2017, Kang et al. 2023",10.1111/jcpp.12730; 10.1080/15374416.2022.2154217,Autism features rated by parents and teachers,4,218,514,"New sample, grouped again",yes,full text
+Autism,"Montgomery et al. 2018, Jutla et al. 2025",10.1016/j.jaac.2018.06.025; 10.1016/j.jaacop.2024.09.005,"Autism features, ability, daily skills",3,181,259,"New sample, grouped again, number set at three",partly,full text
+Autism,Mandelli et al. 2023,10.1038/s44220-023-00056-6,Daily skills in early childhood,3,"1,098",held out,Children held out of the same data,yes,abstract
+Autism,Mandelli et al. 2024a,10.1186/s13229-024-00613-5,"Language, ability, movement, daily skills",2,615,held out,Children held out of the same data (a third),yes,full text
+Autism,Mandelli et al. 2024b,10.1186/s13229-024-00618-0,Movement skills,2,156,held out,Children held out of the same data (30\%),yes,full text
+Autism,Radhoe et al. 2024,10.1007/s10803-023-06042-2,"Questionnaires on health, mood and life (adults)",3,114,261,"New sample, grouped again",partly,full text
+Autism,Litman et al. 2025,10.1038/s41588-025-02224-z,"239 traits, from parents' questionnaires",4,"5,392",861,"New sample, sorted by the first model",yes,full text
+Autism,Severino et al. 2026,10.1016/j.bpsc.2026.06.005,"Language, ability, daily skills",2,419,held out,Sorting predicted in independent data,yes,abstract
+Autism,Reetzke et al. 2026 (preprint),10.21203/rs.3.rs-11381780/v1,"Speech, ability, movement, social interaction",3,"4,682",halves,Random halves of the same data,yes,full text
+ADHD,Robin et al. 2008,10.1177/1087054708316252,Personality (adults),3,311,halves,Random halves of the same data,partly,abstract
+ADHD,"Karalunas et al. 2014, 2019",10.1001/jamapsychiatry.2014.763; 10.1037/pas0000664,Temperament rated by parents,3,247,186,"New sample, grouped again",yes,full text
+ADHD,Blanken et al. 2021,10.1007/s00787-020-01546-z,"Personality, against the temperament groups of Karalunas et al.",3,247,178,"New sample and other measures, grouped again",partly,full text
+ADHD,Law et al. 2022,10.3390/ijerph19159195,"Child, parent and family characteristics",3,120,168,"New sample, grouped again",yes,full text
+ADHD,Leikauf et al. 2026,10.1016/j.jaac.2025.07.007,Attention and memory tests,2,112,336,"New sample, grouped again",yes,full text
+ADHD,Kozlowski et al. 2026,"Clinical Psychological Science 14(5), 599--619",Temperament rated by parents,2,225,363,"New sample, grouped again",yes,full text
+With and without a diagnosis,Vaidya et al. 2020,10.1111/jcpp.13114,"Control of thought and behavior rated by parents; autism, ADHD or neither",3,320,692,"New sample, grouped again",yes,full text
+With and without a diagnosis,Arnett et al. 2022,10.1177/10870547221075842,"Attention, memory and reading tests; twins, many with ADHD features",5,"1,282","1,282","The other twin of each pair, grouped again",yes,full text
+With and without a diagnosis,Chau et al. 2024,10.1002/jcv2.12223,ADHD and autism features; ADHD or neither,2,208,382,"New sample, grouped again",yes,full text
+With and without a diagnosis,Chau et al. 2025,10.1002/jcv2.12259,Autism and ADHD features; autism or neither,3,164,418,"New sample, grouped again",yes,full text
+With and without a diagnosis,"Fern\'andez-Mart\'in et al. 2024, Salmer\'on et al. 2025",10.1007/s00787-023-02250-4; 10.1002/nbm.70088,A test of attention in virtual reality; ADHD or neither,5,110,83,"New sample, grouped again, number kept at five",yes,full text
+With and without a diagnosis,Karalunas et al. 2026,10.1037/abn0001078,"Attention, memory and speed tests; a population sample, then one with many who have ADHD",3,"7,437",414,"Random halves, then a new sample, number kept at three",yes,full text
+With and without a diagnosis,Rasmussen et al. 2002a,10.1111/1469-7610.00229,ADHD features rated by parents; twins from the population,8,--,"2,848","New sample, grouped again",partly,abstract
+With and without a diagnosis,Neuman et al. 1999,10.1097/00004583-199901000-00016,"ADHD features rated by parents; twins, and families at risk",--,"1,318",855,"Three samples, each grouped",yes,abstract
+With and without a diagnosis,Rasmussen et al. 2002b,10.1111/1469-7610.00081,ADHD features rated by the adolescent boys themselves,--,483,497,"New sample, grouped again",no,abstract
