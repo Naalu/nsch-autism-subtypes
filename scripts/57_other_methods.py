@@ -36,7 +36,7 @@ class Grouping:
             if self.method == "ward":
                 self.made[k] = fcluster(self.tree, k, "maxclust") - 1
             else:
-                self.made[k] = KMeans(k, n_init=20, random_state=self.seed).fit(self.X).labels_
+                self.made[k] = KMeans(k, n_init=300 if k == 4 else 50, random_state=self.seed).fit(self.X).labels_
         return self.made[k]
 
     def sort(self, others: np.ndarray, k: int) -> np.ndarray:
