@@ -11,21 +11,21 @@
   \node[head] at (12.2,1.25) {Where the results are};
   \draw[line width=0.4pt] (0,0.95) -- (16.9,0.95);
 
-  \node[head] at (0,0.6) {Question 1. Do the groups replicate in other children?};
+  \node[head] at (0,0.6) {Question 1. Do the groups replicate in other children, and how often would they without subtypes?};
   \node[box=4.55cm, draw=real] (r) at (0,-0.75) {\textcolor{real}{\textbf{Real survey}}\\ 8,891 autistic children, 2016 to 2024, and 1,505 new children, 2025; for each, 18 diagnoses, yes or no};
   \node[box=5.2cm] (a) at (5.9,-0.75) {\emph{Planned:} BIC chose eight groups; they replicated in two of the four tests\\[2pt] \emph{Added afterwards:} a stability rule chose four groups; they replicated in all four};
   \node[box=4.35cm] (x) at (12.2,-0.75) {Table~\ref{tab:children}: the children\\ Table~\ref{tab:tests}: scores on the tests\\ Figure~\ref{fig:profiles}: the four groups};
 
-  \node[head] at (0,-2.75) {Question 2. How often would the same analysis succeed without subtypes, and what does that depend on?};
+  \node[head] at (0,-2.75) {Question 1, continued, and question 2. What does the answer depend on?};
   \node[box=4.55cm, draw=with] (s) at (0,-3.80) {\textcolor{with}{\textbf{Simulated, with subtypes}}\\ Four models; five more lie in between};
   \node[box=4.55cm, draw=without] (n) at (0,-5.42) {\textcolor{without}{\textbf{Simulated, without subtypes}}\\ Children differ only by degree (five models)};
-  \node[box=5.2cm] (b) at (5.9,-4.60) {Repeat the analysis on every simulated survey\\[2pt] \emph{Vary} the analysis, the diagnoses, the sample size, the check and the population};
-  \node[box=4.35cm] (y) at (12.2,-4.60) {Figure~\ref{fig:passes}: analysis, diagnoses, children with ADHD\\ Figure~\ref{fig:sizes}: sample size\\ Table~\ref{tab:published}: other studies};
+  \node[box=5.2cm] (b) at (5.9,-4.60) {Repeat both analyses on every simulated survey\\[2pt] \emph{Vary} the analysis, the sample size, the population, the diagnoses and the check};
+  \node[box=4.35cm] (y) at (12.2,-4.60) {Figure~\ref{fig:passes} and Table~\ref{tab:rates}: how often, by analysis, and ADHD\\ Figure~\ref{fig:sizes}: sample size\\ Table~\ref{tab:checks}: other checks};
 
-  \node[head] at (0,-6.8) {Question 3. Can simulation show how much a replication means when the truth is not known?};
+  \node[head] at (0,-6.8) {Question 3. Can the check be used when the truth is not known?};
   \node[box=4.55cm] (m) at (0,-7.9) {\textbf{Simulated surveys treated as real}\\ 20 from each of five models};
   \node[box=5.2cm] (c) at (5.9,-7.9) {Build a model of each kind from every one, simulate from both, and judge the replication by fixed rules};
-  \node[box=4.35cm] (z) at (12.2,-7.9) {Table~\ref{tab:advice}: verdicts, by the truth};
+  \node[box=4.35cm] (z) at (12.2,-7.9) {Table~\ref{tab:advice}: verdicts and comparison of fit, by the truth};
 
   \draw[arrow] (r) -- (a); \draw[arrow] (a) -- (x);
   \draw[arrow] (s.east) -- (s.east -| b.west); \draw[arrow] (n.east) -- (n.east -| b.west); \draw[arrow] (b) -- (y);

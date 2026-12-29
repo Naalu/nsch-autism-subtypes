@@ -22,8 +22,9 @@ Agreement score & How alike two sortings of the same children are (adjusted Rand
 Replicate, pass & Groups replicate in a test if their agreement score is at least \PassMark. A survey passes if its groups replicate in all four tests (Table~\ref{tab:tests}). \\ \addlinespace[6pt]
 \termhead{Analyses of a survey}
 Planned analysis & The number of groups with the lowest BIC (Bayesian information criterion, a score for comparing models) is chosen, and the four tests follow. \\ \addlinespace[3pt]
+Stability rule & The largest number of groups is chosen at which every group is found again, with an average overlap of at least 75\%, in random samples of the same children (bootstrap samples). The four tests follow. \\ \addlinespace[3pt]
 Always four groups & The survey is sorted into four groups, and the four tests follow. \\ \addlinespace[3pt]
-Stability rule & The largest number of groups is chosen at which every group is found again, with an average overlap of at least 75\%, in random samples of the same children (bootstrap samples). The four tests follow. To pass, a simulated survey must also be given four groups. \\
+Little, some or strong evidence & The result is less than 3 times, 3 to 10 times, or at least 10 times as likely with subtypes as without them. For evidence against subtypes, the other way round. \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -56,26 +57,39 @@ With four groups, the two sortings put \SameLow\% to \SameHigh\% of the children
 
 \begin{table}[p]
 \centering
-\caption{A pattern found in two published studies of autistic youth, and how often it arises in samples simulated with and without subtypes. Entries are the number of 100 samples or pairs of samples. Made with code written by an artificial intelligence assistant (see the AI statement).}
-\label{tab:published}
+\caption{How much a replication, or a failure to replicate, says about subtypes in surveys like the real one. A ratio of 5 means that the result is five times as likely with that kind of subtype as without subtypes. Made with code written by an artificial intelligence assistant (see the AI statement).}
+\label{tab:rates}
 \small
-\setlength{\tabcolsep}{5pt}
-\input{generated/table_published}
+\setlength{\tabcolsep}{4.5pt}
+\pilot{\resizebox{\textwidth}{!}{\input{generated/table_rates}}}
 \\[3pt]
 \begin{minipage}{0.97\linewidth}\footnotesize
-A range covers two ways of setting the simulation and, without subtypes, ratings with no, mild or strong skew. $^{a}$ Two groups on which parents and teachers agree, and two on which they disagree in opposite directions, by more than half a standard deviation. With other cut-offs the number in both samples was \KangBothLoose{} to \KangBothStrict{} without subtypes. $^{b}$ From averages that we read off a figure. Samples with subtypes were drawn from the groups of Lerner et al. and, for this row, also from those of Kang et al. The samples have the published sizes and were simulated from numbers in the papers, some of them read off a figure or taken from the other study (Supplementary Section~S7). The studies' own data were not available, so whether they would pass the stricter check, in which two models are built from the two samples, is not known.
+Each ratio uses the one of five models without subtypes that makes the evidence weakest. Half a survey is added to every count, so that no rate is exactly 0\% or 100\%. Models with subtypes had 50 surveys under the stability rule and 100 otherwise. A range of words means that the 95\% confidence interval crosses a mark. The real survey failed the planned analysis and passed the other two.
 \end{minipage}
 \end{table}
 
 \begin{table}[p]
 \centering
-\caption{The advice, tried on simulated surveys whose truth is known. Each of 20 surveys from each model was treated as real: one model with subtypes and one without were built from it, 50 surveys were simulated from each (20 for the planned analysis), and the replication was judged by rules fixed beforehand. Made with code written by an artificial intelligence assistant (see the AI statement).}
+\caption{Three checks used on subtypes, and how often simulated surveys meet them. Entries are percentages of 100 surveys, always sorted into four groups. The real groups met every check. Made with code written by an artificial intelligence assistant (see the AI statement).}
+\label{tab:checks}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\pilot{\resizebox{\textwidth}{!}{\input{generated/table_checks}}}
+\\[3pt]
+\begin{minipage}{0.97\linewidth}\footnotesize
+What a pass tells is judged as in Table~\ref{tab:rates}, over the kinds of subtype with which the check was ever passed. Severity is the parent's rating, which was not used to form the groups. $^{a}$ The model is at least 80\% certain of the group for as large a share of children as in the real survey (63\%).
+\end{minipage}
+\end{table}
+
+\begin{table}[p]
+\centering
+\caption{Can simulation tell a researcher whether there are subtypes? Each of 20 surveys from each model was treated as real. One model with subtypes and one without were built from it, 20 surveys were simulated from each, and the planned analysis was judged by rules fixed beforehand. Made with code written by an artificial intelligence assistant (see the AI statement).}
 \label{tab:advice}
 \small
 \setlength{\tabcolsep}{4.5pt}
-\resizebox{\textwidth}{!}{\input{generated/table_advice}}
+\pilot{\resizebox{\textwidth}{!}{\input{generated/table_advice}}}
 \\[3pt]
 \begin{minipage}{0.97\linewidth}\footnotesize
-Entries are numbers of surveys, of 20. $^{a}$ Verdict on subtypes. \emph{For}: the survey passed, and among surveys simulated from its models at most 10\% without subtypes and at least 50\% with them passed. \emph{Against}: the survey failed, and at least 90\% with subtypes and at most 50\% without passed. $^{b}$ Of the two models built from the survey, the one with subtypes had the lower BIC. Many small clusters are neither with nor without subtypes, so no verdict is right or wrong there.
+Entries are numbers of surveys, of 20, unless noted. $^{a}$ \emph{For}: the survey passed, and of the surveys simulated from its models at most 10\% without subtypes and at least 50\% with them passed. \emph{Against}: the survey failed, and at least 90\% with subtypes and at most 50\% without passed. Always with four groups, all 100 verdicts were ``undecided.'' $^{b}$ Of the best model with subtypes and the best without. The last column is the smallest and largest gap in BIC. This comparison was not planned. Many small clusters are neither with nor without subtypes, so no verdict is right or wrong there.
 \end{minipage}
 \end{table}

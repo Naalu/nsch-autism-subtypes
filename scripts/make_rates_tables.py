@@ -1,0 +1,190 @@
+"""The tables on how much a pass or a failure shows, and their numbers in the text (steps 45, 50, 55, 60 and the pilot of step 61).
+
+Every number written here comes from surveys drawn before the public freeze and is replaced by the final runs of step 61.
+A ratio is the pass (or failure) rate with a kind of subtype over the rate without subtypes. Of the five models without
+subtypes the one that puts the ratio closest to 1 is used. Half a survey is added to every count. The words are fixed in
+docs/planned-procedure-plan.md: 10 or more strong, 3 to 10 some, under 3 little, and a range where the interval crosses a mark.
+"""
+
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+
+from _common import log
+from make_main_displays import pass_counts
+from make_paper_tables import OUT, TABLES, simple_table
+from make_planned_tables import PASS, TESTS, load
+
+NONE = ("three_scales", "four_scales", "three_scales_linked", "smooth_linked3", "smooth_linked4")
+KINDS = {"four_groups": "Four simple", "eight_groups": "Eight simple", "linked_groups": "Four linked", "linked_second": "Four linked, second solution"}
+TAGS = {"four_groups": "Four", "eight_groups": "Eight", "linked_groups": "Linked", "linked_second": "Second"}
+MARKS = ((10, "strong"), (3, "some"), (0, "little"))
+
+
+def ratio(a: tuple[int, int], b: tuple[int, int]) -> tuple[float, float, float]:
+    """Rate a over rate b with a 95% interval on the log scale, half a survey added to every count."""
+    (x, n), (y, m) = a, b
+    p, q = (x + 0.5) / (n + 1), (y + 0.5) / (m + 1)
+    half = 1.96 * np.sqrt((1 - p) / (x + 0.5) + (1 - q) / (y + 0.5))
+    return p / q, p / q * np.exp(-half), p / q * np.exp(half)
+
+
+def weakest(a: tuple[int, int], none: list[tuple[int, int]]) -> tuple[float, float, float]:
+    return min((ratio(a, b) for b in none), key=lambda r: abs(np.log(r[0])))
+
+
+def word(r: tuple[float, float, float]) -> str:
+    """The word for a ratio, or the range of words that its interval spans. Ratios below 1 are read upside down."""
+    value, low, high = r if r[0] >= 1 else (1 / r[0], 1 / r[2], 1 / r[1])
+    names = [next(w for mark, w in MARKS if x >= mark) for x in (max(low, 0), high)]
+    return names[0] if names[0] == names[1] else f"{names[0]} to {names[1]}"
+
+
+def number(x: float) -> str:
+    return f"{x:.0f}" if x >= 9.95 else f"{x:.1f}" if x >= 0.095 else f"{x:.2f}"
+
+
+def shown(r: tuple[float, float, float]) -> str:
+    return f"{number(r[0])} ({number(r[1])}--{number(r[2])})"
+
+
+def failures(c: tuple[int, int]) -> tuple[int, int]:
+    return c[1] - c[0], c[1]
+
+
+def counts() -> dict[str, dict[str, tuple[int, int]]]:
+    """Surveys that passed and surveys run. The stability rule may choose any number of groups above one."""
+    c = pass_counts(load())
+    return {"planned": c["planned"], "rule": c["stability"], "always": c["always"]}
+
+
+def table_rates(c: dict) -> tuple[str, dict]:
+    macros, body = {}, []
+    names = {"planned": "Planned analysis", "rule": "Stability rule", "always": "Always four groups"}
+    for a, title in names.items():
+        none = [c[a][m] for m in NONE]
+        low, high = (f(100 * x / n for x, n in none) for f in (min, max))
+        runs = sorted({n for _, n in none})
+        macros |= {f"{a.capitalize()}NoneLow": f"{low:.0f}", f"{a.capitalize()}NoneHigh": f"{high:.0f}"}
+        body.append(f"\\multicolumn{{6}}{{l}}{{\\textbf{{{title}}} (without subtypes, {low:.0f}\\% to {high:.0f}\\% passed; {runs[0]} surveys a model)}} \\\\")
+        for k, label in KINDS.items():
+            x, n = c[a][k]
+            up, down = weakest((x, n), none), weakest(failures((x, n)), [failures(b) for b in none])
+            macros |= {f"{a.capitalize()}{TAGS[k]}": f"{100 * x / n:.0f}", f"{a.capitalize()}Ratio{TAGS[k]}": number(up[0])}
+            macros |= {f"{a.capitalize()}Fail{TAGS[k]}": number(down[0])}
+            body.append(f"\\hspace{{1em}}{label} & {100 * x / n:.0f} & {shown(up)} & {word(up)} & {shown(down)} & {word(down)} \\\\")
+        if a != "always":
+            body.append("\\addlinespace[3pt]")
+    head = [
+        " & Passed & \\multicolumn{2}{c}{A pass, with subtypes against without} & \\multicolumn{2}{c}{A failure, with subtypes against without} \\\\",
+        "\\cmidrule(lr){3-4}\\cmidrule(lr){5-6}",
+        "Kind of subtype & (\\%) & Ratio (95\\% interval) & Evidence for & Ratio (95\\% interval) & Evidence against \\\\",
+    ]
+    return simple_table("lccccc", head, body), macros
+
+
+def table_checks(c: dict) -> tuple[str, dict]:
+    """Three checks in use, always with four groups: how often the surveys do at least as well as the real children."""
+    t, real = pd.read_csv(TABLES / "pilot_checks.csv"), pd.read_csv(TABLES / "real_checks.csv").iloc[0]
+    t["severity"], t["separation"] = t["severity difference"] >= real["severity difference"], t["certain"] >= real["certain"]
+    t["significant"] = t["severity p"] < 0.05
+    rows = {
+        "significant": "Groups differ in severity ($p < 0.05$)",
+        "severity": "Groups differ in severity as much as the real ones",
+        "separation": "Children are placed as clearly as the real ones$^{a}$",
+        "replication": "Groups replicate in all four tests",
+    }
+    out = {key: {m: (int(g[key].sum()), len(g)) for m, g in t.groupby("data")} for key in list(rows)[:3]} | {"replication": c["always"]}
+    macros, body = {"RealSeverity": f"{real['severity difference']:.2f}", "RealCertain": f"{100 * real['certain']:.0f}"}, []
+    for key, label in rows.items():
+        rates = [100 * x / n for x, n in (out[key][m] for m in NONE)]
+        low, high = min(rates), max(rates)
+        macros |= {f"Check{key.capitalize()}NoneLow": f"{low:.0f}", f"Check{key.capitalize()}NoneHigh": f"{high:.0f}"}
+        words = [word(weakest(out[key][k], [out[key][m] for m in NONE])) for k in KINDS if out[key][k][0]]  # a check never passed is no evidence for that kind
+        log(f"   {key}: " + ", ".join(f"{m} {100 * x / n:.0f}" for m, (x, n) in out[key].items()) + f"; {words}")
+        spread = f"{low:.0f}" if f"{low:.0f}" == f"{high:.0f}" else f"{low:.0f} to {high:.0f}"
+        cells = [spread, *(f"{100 * out[key][k][0] / out[key][k][1]:.0f}" for k in KINDS)]
+        told = (
+            words[0].capitalize() if len(set(words)) == 1 else "Little to " + max((w.split(" to ")[-1] for w in words), key=["little", "some", "strong"].index)
+        )
+        body.append(f"{label} & {told} & " + " & ".join(cells) + " \\\\")
+    head = [
+        " & What a pass tells & Without & \\multicolumn{4}{c}{With subtypes} \\\\",
+        "\\cmidrule(lr){4-7}",
+        "Check & about subtypes & subtypes & four simple & eight simple & four linked & second solution \\\\",
+    ]
+    return simple_table("lcccccc", head, body), macros
+
+
+def table_sizes() -> dict:
+    """Ratios for a pass at each sample size, always with four groups and in the planned analysis."""
+    t, macros = pd.read_csv(TABLES / "sample_size.csv"), {}
+    for tag, a in (("four", "Always"), ("bic", "Planned")):
+        t["passed"] = (t[[f"{tag} {x}" for x in TESTS]].fillna(-1) >= PASS).all(axis=1)
+        c = {k: (int(g.passed.sum()), len(g)) for k, g in t.groupby(["model", "children"])}
+        for n, name in ((1000, "OneK"), (2000, "TwoK")):
+            none = [c[m, n] for m in ("three_scales", "smooth_linked4")]
+            for k in ("four_groups", "eight_groups", "linked_groups"):
+                r = weakest(c[k, n], none)
+                macros[f"{a}{name}{TAGS[k]}"], macros[f"{a}{name}{TAGS[k]}Low"], macros[f"{a}{name}{TAGS[k]}High"] = (number(x) for x in r)
+                log(f"   {a} {n} {k}: {shown(r)} {word(r)}")
+    return macros
+
+
+def table_advice() -> tuple[str, dict]:
+    a, t = pd.read_csv(TABLES / "advice_verdicts.csv"), pd.read_csv(TABLES / "advice.csv")
+    fit = t[t.kind != "real"].groupby(["truth", "survey", "kind"]).bic.first().unstack()
+    gap = (fit["with"] - fit["without"]).rename("gap")  # above 0: no subtypes fit better
+    truths = {
+        "four_groups": "Four simple subtypes",
+        "linked_groups": "Four linked subtypes",
+        "three_scales": "Three dimensions",
+        "smooth_linked4": "Four dimensions, both additions",
+        "free_linked3": "Many small clusters",
+    }
+    body, macros = [], {}
+    for truth, label in truths.items():
+        b, g = a[(a.truth == truth) & (a.analysis == "bic")], gap.loc[truth]
+        cells = [f"{b.passed.sum()}", f"{100 * b['with'].median():.0f}", f"{100 * b['without'].median():.0f}"]
+        cells += [f"{(b.verdict == v).sum()}" for v in ("for", "against", "undecided")]
+        cells += [f"{(g < 0).sum()}", f"{(g > 0).sum()}", f"{abs(g).min():.0f} to {abs(g).max():.0f}"]
+        body.append(f"{label} & " + " & ".join(cells) + " \\\\")
+    clear = gap.drop("free_linked3").reset_index()
+    right = (clear.gap < 0) == clear.truth.isin(["four_groups", "linked_groups"])
+    without = clear[~clear.truth.isin(["four_groups", "linked_groups"])].gap
+    macros |= {"FitRight": f"{right.sum()}", "FitRightOf": f"{len(right)}", "FitNoneLow": f"{without.min():.0f}", "FitNoneHigh": f"{without.max():.0f}"}
+    macros |= {"VerdictsUndecided": f"{(a.verdict == 'undecided').sum()}", "VerdictsAll": f"{len(a)}"}
+    head = [
+        " & Surveys & \\multicolumn{2}{c}{Median \\% that passed} & \\multicolumn{3}{c}{Verdict on} & \\multicolumn{3}{c}{Model that fitted better,} \\\\",
+        " & that & \\multicolumn{2}{c}{in models fitted to it} & \\multicolumn{3}{c}{subtypes$^{a}$} & \\multicolumn{3}{c}{by BIC$^{b}$} \\\\",
+        "\\cmidrule(lr){3-4}\\cmidrule(lr){5-7}\\cmidrule(lr){8-10}",
+        "Truth & passed & with & without & for & against & undecided & with & without & difference \\\\",
+    ]
+    return simple_table("lccccccccc", head, body), macros
+
+
+def main() -> None:
+    c = counts()
+    rates, macros = table_rates(c)
+    advice, more = table_advice()
+    macros |= more | table_sizes()
+    files = {"table_rates": rates, "table_advice": advice}
+    files["table_checks"], more = table_checks(c)
+    macros |= more
+    macros |= {f"RuleCount{t}": f"{c['rule'][m][0]}" for t, m in zip(("Three", "Four", "Pairs", "BothThree", "BothFour"), NONE, strict=True)}
+    alike = [100 * x / n for x, n in (c["planned"][m] for m in ("three_scales", "four_scales", "smooth_linked3"))]
+    macros |= {"PlannedNoneAlikeLow": f"{min(alike):.0f}", "PlannedNoneAlikeHigh": f"{max(alike):.0f}"}
+    t = pd.read_csv(TABLES / "adhd_real_planned.csv")  # samples of the real children with ADHD, as large as the autism sample
+    passed = (t[[f"bic {x}" for x in TESTS]].fillna(-1) >= PASS).all(axis=1)
+    macros |= {"AdhdRealPassed": f"{passed.sum()}", "AdhdRealOf": f"{len(t)}"}
+    files["rates_numbers"] = "\n".join(
+        ["% Generated by scripts/make_rates_tables.py. Do not edit by hand.", *(f"\\newcommand{{\\Now{k}}}{{{v}}}" for k, v in macros.items())]
+    )
+    for name, text in files.items():
+        (OUT / f"{name}.tex").write_text(text + "\n")
+    log(rates + "\n" + advice + "\n" + str(macros))
+
+
+if __name__ == "__main__":
+    main()

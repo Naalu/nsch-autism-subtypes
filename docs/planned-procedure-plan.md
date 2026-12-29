@@ -461,3 +461,14 @@ Added before the freeze at Chris Reger's yes, because of what the pilot showed (
 
 The endings of run E stay as they are and do not use this comparison. One warning is added to them: if the reference ratio lies between 1/2 and 2 for a truth, agreement within a factor of two is easy, and the paper says for which truths that is so. In the pilot the ratio estimated for four simple subtypes was about 1, because a model without subtypes copied the groups.
 
+### 2026-12-29 (UTC): two more pilots, and the first draft in the new order
+
+Both were run before the freeze with functions of `scripts/61_final_runs.py`, to fill the draft. They are pilots, and runs A2 and A3 replace them.
+
+- *Severity and separation* (`reports/tables/pilot_checks.csv`, 100 saved surveys from each of nine models, always four groups; the real values are in `real_checks.csv`). The groups differed in severity at p < 0.05 in all 900 surveys. A difference as large as the real one (0.18) arose in 53% of surveys from three dimensions and 42% from four, in 0% to 3% from the three models with extra pairs, in 100% and 49% with four and eight simple subtypes, and in none with linked subtypes. Separation at least as good as the real one (63% of children placed with 80% certainty) was found in 75% to 98% of surveys without subtypes and 92% to 100% with them. In the table a kind of subtype with which a check was never passed gets no word for a pass.
+- *Real children with ADHD at the size of the autism sample* (`reports/tables/adhd_real_planned.csv`, 60 random samples). 40 passed the planned analysis; BIC chose five groups in 48 and four in 12. The one sample seen while the code was tried out had failed.
+
+The severity of a simulated child depends on the diagnoses only through the hidden variable. That none of the surveys with linked subtypes reached the real difference may come from this assumption as well as from the subtypes. The paper draws no conclusion about linked subtypes from it.
+
+The paper was rewritten in the order that the panel agreed on. Numbers from pilots are blue in the draft (`\pilot` in `paper/main.tex`).
+

@@ -244,7 +244,11 @@ def by_survey(d: dict) -> pd.DataFrame:
 def pass_counts(d: dict) -> dict[str, dict[str, tuple[int, int]]]:
     """For each analysis and model, how many surveys passed and how many were run."""
     table = by_survey(d).groupby(level="data").agg(["sum", "count"])
-    return {which: {k: tuple(int(v) for v in table.loc[k, which]) for k in table.index} for which in ("planned", "always", "rule", "any", "path", "anypath")}
+    counts = {which: {k: tuple(int(v) for v in table.loc[k, which]) for k in table.index} for which in ("planned", "always", "rule", "any", "path", "anypath")}
+    # The stability rule with any number of groups: 150 newer surveys for the models without subtypes (step 60), the first 50 for the rest.
+    new = pd.read_csv(TABLES / "more_stability_surveys.csv")
+    passed = ((new.rule_k > 1) & (new[TESTS].fillna(-1) >= PASS).all(axis=1)).groupby(new.data).agg(["sum", "size"])
+    return counts | {"stability": counts["any"] | {k: (int(x["sum"]), int(x["size"])) for k, x in passed.iterrows()}}
 
 
 def four_groups_elsewhere() -> dict[str, dict[str, tuple[int, int]]]:
@@ -259,20 +263,23 @@ def four_groups_elsewhere() -> dict[str, dict[str, tuple[int, int]]]:
         t = pd.concat(tables)
         passed = (t[TESTS] >= PASS).all(axis=1).groupby(t.data).agg(["sum", "size"])
         out[name] = {k: (int(r["sum"]), int(r["size"])) for k, r in passed.iterrows() if k in ROWS}
-    return out
+    t = pd.read_csv(TABLES / "adhd_planned.csv")  # the planned analysis in samples of the autism sample's size
+    passed = (t[[f"bic {x}" for x in TESTS]].fillna(-1) >= PASS).all(axis=1).groupby(t.data).agg(["sum", "size"])
+    return out | {"adhdplanned": {k: (int(r["sum"]), int(r["size"])) for k, r in passed.iterrows() if k in ROWS}}
 
 
 def figure_passes(d: dict) -> None:
     """The main result: how often simulated surveys pass, by the model they come from and by what was done with them."""
     counts, at = pass_counts(d) | four_groups_elsewhere(), places(ROWS)
+    t = pd.read_csv(TABLES / "adhd_real_planned.csv")  # random samples of the real children, as many as in a simulated survey
+    real_adhd = f"{100 * (t[[f'bic {x}' for x in TESTS]].fillna(-1) >= PASS).all(axis=1).mean():.0f}% passed"
     panels = (
         ("planned", "(a) Planned\nanalysis", "failed"),
-        ("always", "(b) Always four\ngroups", "passed"),
-        ("rule", "(c) Stability rule,\nmust choose four", "passed"),
-        ("merged", "(d) As (b), four\ndiagnoses merged", "failed"),
-        ("adhd", "(e) As (b), children\nwith ADHD", "passed"),
+        ("stability", "(b) Stability\nrule", "passed"),
+        ("always", "(c) Always four\ngroups", "passed"),
+        ("adhdplanned", "(d) As (a), children\nwith ADHD", real_adhd),
     )
-    fig, axes = plt.subplots(1, 5, figsize=(7.4, 4.3), sharey=True, layout="constrained")
+    fig, axes = plt.subplots(1, 4, figsize=(7.2, 4.3), sharey=True, layout="constrained")
     fig.get_layout_engine().set(wspace=0.03)
     for ax, (which, title, real) in zip(axes, panels, strict=True):
         for key, y in at.items():
@@ -298,7 +305,7 @@ def figure_passes(d: dict) -> None:
         ax.text(0, 1.03, f"Real: {real}", transform=ax.transAxes, color=REAL, va="bottom", fontsize=8.2)
         ax.grid(axis="x", color="#e2e2e2", linewidth=0.6)
         ax.set_axisbelow(True)
-    fig.supxlabel("Percentage of 100 simulated surveys in which the groups replicated", fontsize=9)
+    fig.supxlabel("Percentage of simulated surveys in which the groups replicated", fontsize=9)
     name_rows(axes[0], at)
     save(fig, "passes")
 

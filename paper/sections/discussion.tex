@@ -1,11 +1,13 @@
 \section*{Discussion}
 
-Four groups of autistic children replicated in all four tests, but this is weak evidence that they are subtypes. Four groups formed in children who had no subtypes replicated in \AlwaysPctNoneLow\% to \AlwaysPctNoneHigh\% of surveys, and in \RulePctNoneLow\% to \RulePctNoneHigh\% when the stability rule also had to choose four. How much a replication shows was not a fixed quantity. It changed with the way the number of groups was chosen, with the diagnoses counted, with the size of the sample, with the check, and from one population to another. Surveys without subtypes passed the same four tests in as few as \BicPctNoneLow\% of cases and in as many as \AdhdNoneHigh\%.
+Four groups of autistic children replicated in all four tests, but this is little evidence that they are subtypes. With the same rule for choosing the number of groups, groups replicated in \pilot{\NowRuleNoneLow\% to \NowRuleNoneHigh\%} of surveys in which there were no subtypes, about as often as in surveys with eight simple or four linked ones. How much a replication shows was not a fixed quantity. It changed with the way the number of groups was chosen, with the size of the sample, and from one population to another. Without subtypes, as few as \pilot{\NowPlannedNoneLow\%} of surveys passed and as many as \pilot{\SizeFourThreeTwentyThousand\%}.
 
-Whether there are other subtypes remains open. The real scores were too low for the four groups to be simple subtypes themselves. Three models with separate clusters resembled the real children, and no model with smooth differences of degree did, which hints at structure beyond such differences. But it could reflect how diagnoses are given, and we may not have built the right smooth model. If there are other subtypes, latent class analysis, which assumes unrelated diagnoses, would often miss them: with linked diagnoses, the groups it found were mostly not the subtypes.
+That groups can replicate without subtypes is known from other fields \citep{overall1992,krieger1999,aoki2021,kumar2026}. What this study adds is a test of the whole course of an analysis, in autism, and a view of what the answer depends on.
+
+Whether there are other subtypes remains open. The real scores were too low for the four groups to be simple subtypes themselves. Models with separate clusters resembled the real children in more ways than models without, but a model without subtypes fitted their diagnoses better than linked subtypes did. Both would be expected if children differ by degree in a way that our models describe only roughly, or if there are subtypes among children who also differ by degree. If there are such subtypes, latent class analysis, which assumes unrelated diagnoses, would often miss them.
 
 \subsection*{Why groups replicate without subtypes}
-The four groups divide the children by developmental diagnoses and by anxiety and depression. If these are the two largest differences between children, the method will divide large samples in similar places even if children differ only by degree. Correlated profiles are easier still to get, because the same broad differences shape the groups of every sample. In synthetic data, checks on halves of a sample also misled most in large samples with strongly correlated measures \citep{krieger1999}.
+The four groups divide the children by developmental diagnoses and by anxiety and depression. If these are the two largest differences between children, the method will divide large samples in similar places even if children differ only by degree. The larger the sample, the more alike those places are. This is why a pass tells less in a large sample. In synthetic data, checks on halves of a sample also misled most in large samples with strongly correlated measures \citep{krieger1999}.
 
 Our results do not make replicated groups useless. \citet{lerner2017} linked theirs to other measures, and the disagreement between parents and teachers that they describe can be real whether or not it comes in kinds.
 
@@ -15,23 +17,22 @@ This study gives no good evidence that the four groups are kinds of autism, and 
 The groups may also reflect how children reach services. After adjustment for age, sex and survey year, \RaceBlackDev\% of Black children were in the developmental and language group and \RaceBlackMen\% in the mental health group, compared with \RaceWhiteDev\% and \RaceWhiteMen\% of White children (Supplementary Section~S1). Black and White children have also received different diagnoses before their autism was recognized \citep{mandell2007}.
 
 \subsection*{Implications for subtyping research}
-To show how much a replication means:
+A replication should not be reported as evidence for subtypes by itself. We suggest that studies
 \begin{enumerate}\setlength{\itemsep}{0pt}
-\item Build several models with subtypes and several without, some of each in which measures are linked and children are unevenly spread.
-\item From each model, simulate about 100 data sets of the same size as the real one (a parametric bootstrap; \citealp{hennig2015,liu2008,ullmann2022}).
-\item Run the whole analysis on every data set, including the choice of the number of groups.
-\item Report how often the data sets from each model pass, and how many times as likely a pass is with subtypes as without \citep{kumar2026}. Give most weight to the models that reproduce other features of the real data.
+\item compare models with subtypes and models without, some of each in which measures are linked and children are unevenly spread;
+\item simulate at least 100 data sets of the same size from each \citep{hennig2015,liu2008,ullmann2022}, and run the whole analysis on every one, including the choice of the number of groups; and
+\item report how often the data sets from each model pass, and how many times as likely a pass is with subtypes as without \citep{kumar2026}.
 \end{enumerate}
-A pass is good evidence for subtypes if data without subtypes rarely pass and data with subtypes often do. A failure is good evidence against them if data with subtypes rarely fail and data without them often do. [[ADVICEDISC]]
+The last two steps will usually show that a replication says little. That is worth knowing before a replication is planned, since the analysis can then be changed to one that says more. The first step was the more telling one in our trial, but a model that fits better than its rivals need not be true, and the comparison is only as good as the models in it.
 
 Subtypes might also show up in richer data. Those of \citet{litman2025} were formed from a far wider set of traits, found again in a second cohort and linked to genetic signals. The same question can be asked of them, since differences of degree would also replicate and can also be heritable.
 
 \subsection*{Limitations}
 First, the diagnoses are parents' reports and were not confirmed. In two US registries, records or clinical examination confirmed at least 98\% of the reported autism diagnoses checked \citep{daniels2012,fombonne2022,lee2010}. But registries rely on volunteers, the survey's own question had not been validated in this way \citep{kogan2018}, and evidence on co-occurring diagnoses is thinner \citep{lee2023,visser2013}. Misreporting should matter less for the comparison with surveys simulated from the same reports. Undiagnosed conditions are missed, and anxiety and depression are easily overlooked in children with intellectual disability or little speech.
 
-Second, the simulations were designed after the real scores were known, and their results hold for the models that we chose to build. Each model was treated as if it were known exactly, so one may have been ruled out too easily. The simulated children of 2025 were drawn as if nothing had changed since 2024, which makes that test easier than the real one.
+Second, the simulations were designed after the real scores were known, and their results hold for the models that we chose to build, none of which matches the real children in every way. Each model was treated as if it were known exactly. The simulated children of 2025 were drawn as if nothing had changed since 2024, which makes that test easier than the real one.
 
 Third, all children come from one survey, and replication in a different one would be a harder test. Most children in the sample (68\%) were White, against an estimated 50\% of US autistic children (Supplementary Section~S3 compares the groups by race). Finally, no autistic people or families took part in the design or analysis.
 
 \section*{Conclusion}
-Four groups of autistic children, formed from parent-reported diagnoses in one national survey, replicated. So, often, did four groups of simulated children without subtypes. This does not show that there are no subtypes, only that this replication could not tell. How much a replication shows differs from one analysis to the next. Before it is taken as evidence for subtypes, simulation can show how often the same analysis would succeed if there were none to find.
+Four groups of autistic children, formed from parent-reported diagnoses in one national survey, replicated. So, in about half of simulated surveys, did groups of children among whom there were no subtypes. This does not show that there are no subtypes, only that this replication could not tell. Before groups that replicate are called subtypes, simulation can show how often the same analysis would succeed if there were none to find.
