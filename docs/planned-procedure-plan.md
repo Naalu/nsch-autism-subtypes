@@ -555,3 +555,17 @@ Litman et al. 2025 supported the replication of their four autism classes with t
 5. The same comparison for the agreement score of the paper is described beside it and decides nothing. So are the real children.
 
 This is a check made after most results were known, and the paper labels it so.
+
+*Robin et al. 2008 read in full, from a PDF supplied by Chris Reger, before any result of the test was seen.* The entry stays: three groups in each random half, two of them alike. The third had 39 adults in one half and 14 in the other. Solutions with four and five groups were set aside because a group would have been very small.
+
+### 2026-12-29 (UTC, evening): a wider search for published studies
+
+Chris Reger asked whether more papers would help and whether the search could be a little wider. The weak place of the table is that only three studies report more than five groups, all from one group of authors. The rules below were written before the wider search, and before any result of the test of the number of groups was seen.
+
+*Wider in one way only.* Children and adolescents with any mental health or developmental condition, or its symptoms, and not only autism and ADHD. Everything else stays: they are sorted by behavior, symptoms, test scores or diagnoses, and the study says whether the same groups were found in other people, in a random half or in children held out. Most of those sorted are under 18.
+
+*Left out,* besides brain images, blood and genes: groups defined by change over time; groups by substance use, parenting, adversity, or physical illness; the same children at two ages; two parts of one sample split by sex, age or diagnosis; and studies that only tested whether a classifier can repeat its own labels.
+
+*The search is by topic and never by the number of groups.* Every study found that meets the rules is listed, whatever it reports. The number of groups is the authors' final choice. "Found again" is what the authors say, read in the full text where it can be opened. If the first and second samples differ in number, the first is taken and the entry says so.
+
+*What is reported.* The share of studies whose groups were all found again, for two to four, five, and more than five groups, first with all studies and then without the studies that share authors with another in the same band. No test is made. If the pattern of the first table does not hold in the wider one, the supplement says so.
