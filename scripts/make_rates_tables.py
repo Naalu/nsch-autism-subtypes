@@ -90,8 +90,8 @@ def table_checks(c: dict) -> tuple[str, dict]:
     t["severity"], t["separation"] = t["severity difference"] >= real["severity difference"], t["certain"] >= real["certain"]
     t["significant"] = t["severity p"] < 0.05
     rows = {
-        "significant": "Groups differ in severity ($p < 0.05$)",
         "severity": "Groups differ in severity as much as the real ones",
+        "significant": "Groups differ in severity at all ($p < 0.05$)",
         "separation": "Children are placed as clearly as the real ones$^{a}$",
         "replication": "Groups replicate in all four tests",
     }
