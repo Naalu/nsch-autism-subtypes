@@ -27,27 +27,30 @@ from make_paper_tables import OUT, TABLES, simple_table  # noqa: E402
 from make_planned_tables import DEVELOPMENTAL, FIGURES, MENTAL, PASS, TESTS, best_fits, load, wilson  # noqa: E402
 from nsch_subtypes.validate import adjusted_rand_index  # noqa: E402
 
-WITH, WITHOUT, REAL, QUIET, BOTH = "#0b5394", "#1b9e77", "#b84a00", "#5f5f5f", "#7b4a9e"
-INK = {WITH: WITH, WITHOUT: "#147a5b", BOTH: BOTH}  # the shade for text, dark enough to read
+WITH, WITHOUT, REAL, QUIET, BOTH, MANY = "#0b5394", "#1b9e77", "#b84a00", "#5f5f5f", "#7b4a9e", "#4f9bd0"
+INK = {WITH: WITH, WITHOUT: "#147a5b", BOTH: BOTH, MANY: "#2a6f9f"}  # the shade for text, dark enough to read
 ROWS = {
     "four_groups": "Four simple subtypes",
     "eight_groups": "Eight simple subtypes",
     "linked_groups": "Four subtypes, linked diagnoses",
     "linked_second": "The same, second solution",
+    "free_scales": "Many clusters, three dimensions",
+    "free_linked3": "The same, extra pairs",
+    "free_scales4": "Many clusters, four dimensions",
+    "free_linked4": "The same, extra pairs",
     "three_scales": "Three dimensions",
     "three_scales_linked": "Three dimensions, extra pairs",
-    "free_scales": "Three dimensions, uneven spread",
-    "free_linked3": "Three dimensions, both additions",
+    "smooth_linked3": "Three dimensions, both additions",
     "four_scales": "Four dimensions",
-    "free_scales4": "Four dimensions, uneven spread",
-    "free_linked4": "Four dimensions, both additions",
+    "smooth_linked4": "Four dimensions, both additions",
     "hybrid": "Subtypes plus dimensions",
 }
 SUBTYPES = ("four_groups", "eight_groups", "linked_groups", "linked_second")
-MORE = ("linked_second", "free_scales4", "free_linked3", "free_linked4")  # steps 48 and 51
+CLUSTERS = ("free_scales", "free_linked3", "free_scales4", "free_linked4")  # an uneven spread that the fit put into many separate places
+MORE = ("linked_second", "free_scales4", "free_linked3", "free_linked4", "smooth_linked3", "smooth_linked4")  # steps 48, 51 and 54
 SHORT = {"Four": "four_groups", "Eight": "eight_groups", "Linked": "linked_groups", "Second": "linked_second", "ThreeD": "three_scales", "FourD": "four_scales"}
-SHORT |= {"Pairs": "three_scales_linked", "FreeThree": "free_scales", "FreeFour": "free_scales4", "BothThree": "free_linked3", "BothFour": "free_linked4"}
-SHORT |= {"Mixed": "hybrid", "Close": "four_close", "Six": "six_groups"}
+SHORT |= {"Pairs": "three_scales_linked", "FreeThree": "free_scales", "FreeFour": "free_scales4", "ManyThree": "free_linked3", "ManyFour": "free_linked4"}
+SHORT |= {"BothThree": "smooth_linked3", "BothFour": "smooth_linked4", "Mixed": "hybrid", "Close": "four_close", "Six": "six_groups"}
 GROUPS = {  # the names of the tables, and those of the paper
     "Fewer reported diagnoses": "Fewer reported\ndiagnoses",
     "Developmental and language": "Developmental\nand language",
@@ -85,23 +88,24 @@ def save(fig, name: str) -> None:
 
 
 def color(key: str) -> str:
-    return BOTH if key == "hybrid" else WITH if key in SUBTYPES else WITHOUT
+    return BOTH if key == "hybrid" else WITH if key in SUBTYPES else MANY if key in CLUSTERS else WITHOUT
 
 
 def marker(key: str) -> str:
-    return "D" if key == "hybrid" else "s" if key in SUBTYPES else "o"
+    return "D" if key == "hybrid" else "s" if key in SUBTYPES else "^" if key in CLUSTERS else "o"
 
 
 def places(keys) -> dict[str, float]:
     """Rows from the top, with a gap and a heading above each kind of model."""
-    return {key: i + (1 if key in SUBTYPES else 3.2 if key == "hybrid" else 2.1) for i, key in enumerate(keys)}
+    return {key: i + (1 if key in SUBTYPES else 2.1 if key in CLUSTERS else 4.3 if key == "hybrid" else 3.2) for i, key in enumerate(keys)}
 
 
 def name_rows(ax, at: dict[str, float]) -> None:
     ax.set_yticks(list(at.values()), [ROWS[k] for k in at])
     ax.tick_params(axis="y", length=0)
-    first = next(k for k in at if k not in SUBTYPES)
-    for key, text in ((next(iter(at)), "With subtypes"), (first, "Without subtypes"), ("hybrid", "Subtypes and dimensions")):
+    first = next(k for k in at if k not in (*SUBTYPES, *CLUSTERS))
+    heads = ((next(iter(at)), "With subtypes"), (CLUSTERS[0], "Many small clusters"), (first, "Without subtypes"), ("hybrid", "Subtypes and dimensions"))
+    for key, text in heads:
         ax.annotate(
             text,
             (0, at[key] - 0.85),
@@ -205,8 +209,9 @@ def figure_profiles() -> None:
 
 
 def added(kind: str) -> pd.DataFrame:
-    """The surveys (kind "models") or the checks (kind "checks") of the models added in steps 48 and 51."""
-    files = {"models": ("two_more_models", "pairs_and_spread"), "checks": ("two_more_checks", "pairs_and_spread_checks")}[kind]
+    """The surveys (kind "models") or the checks (kind "checks") of the models added in steps 48, 51 and 54."""
+    names = ("two_more", "pairs_and_spread", "smooth_dimensions")
+    files = [f"{n}{'_checks' if kind == 'checks' else '_models' if n == 'two_more' else ''}" for n in names]
     return pd.concat([pd.read_csv(TABLES / f"{name}.csv") for name in files])
 
 
@@ -534,8 +539,9 @@ def table_models(d: dict) -> str:
     held = pd.concat([held, new[["minus_four_scales", "se_four_scales"]]])
     body = ["\\emph{With subtypes} & & & & & \\\\"]
     for key, name in ROWS.items():
-        if key in ("three_scales", "hybrid"):
-            body += ["\\addlinespace", f"\\emph{{{'Without subtypes' if key == 'three_scales' else 'Subtypes and dimensions'}}} & & & & & \\\\"]
+        kind = {CLUSTERS[0]: "Many small clusters", "three_scales": "Without subtypes", "hybrid": "Subtypes and dimensions"}.get(key)
+        if kind:
+            body += ["\\addlinespace", f"\\emph{{{kind}}} & & & & & \\\\"]
         failed = [letter for which, letter in letters.items() if tail(*found[which][key])[2]]
         cells = [f"\\quad {name}", ", ".join(failed) or "none"]
         cells.append(f"{value[key] - min(value.values()):,d}" if key in value else "--")
@@ -553,16 +559,15 @@ def numbers_of_checks(d: dict) -> dict[str, object]:
     """Counts and ranges for the text: passes by model and kind, the route of the real survey, and the checks."""
     counts, found, v = pass_counts(d), checks(d), {}
     tags = {"planned": "BicPct", "always": "AlwaysPct", "rule": "RulePct", "any": "AnyPct", "path": "PathPct", "anypath": "AnyPathPct"}
-    plain = [k for k in ROWS if k not in SUBTYPES and k != "hybrid"]
-    bell = [k for k in plain if not k.startswith("free")]
+    plain = [k for k in ROWS if k not in (*SUBTYPES, *CLUSTERS, "hybrid")]
+    bell = [k for k in plain if not k.startswith("smooth")]
     kinds = {
         "None": plain,
         "Bell": bell,
         "With": [*SUBTYPES, "four_close", "six_groups"],
         "WithAll": [*SUBTYPES, "four_close", "six_groups", "hybrid"],
-        "Spread": [k for k in plain if k.startswith("free")],
-        "One": [k for k in plain if k not in ("free_linked3", "free_linked4")],
-        "BothAdded": ["free_linked3", "free_linked4"],
+        "Many": list(CLUSTERS),
+        "BothAdded": ["smooth_linked3", "smooth_linked4"],
         "LinkedBoth": ["linked_groups", "linked_second"],
     }
     for which, tag in tags.items():
@@ -570,7 +575,7 @@ def numbers_of_checks(d: dict) -> dict[str, object]:
         for kind, keys in kinds.items():
             values = [share[k] for k in keys if k in share]
             v[f"{tag}{kind}Low"], v[f"{tag}{kind}High"] = min(values), max(values)
-        for name, key in {n: SHORT[n] for n in ("Second", "FreeFour", "Mixed", "BothThree", "BothFour")}.items():
+        for name, key in {n: SHORT[n] for n in ("Second", "FreeFour", "Mixed", "ManyThree", "ManyFour", "BothThree", "BothFour")}.items():
             v[f"{tag}{name}"] = share.get(key, "??")
         v[f"{tag}EightSimple"] = share["eight_groups"]
     for which, tag in (("four", "CheckFour"), ("eight", "CheckEight"), ("gap", "CheckGap"), ("bunching", "CheckBunch")):
@@ -583,7 +588,7 @@ def numbers_of_checks(d: dict) -> dict[str, object]:
     seventy = [int((d["lowest"].loc[("partly", k)] >= 0.70).sum()) for k in plain if k not in MORE]
     seventy += [int((two.loc[k, [f"four {t}" for t in TESTS]] >= 0.70).all(axis=1).sum()) for k in plain if k in MORE]
     v["SeventyNoneLow"], v["SeventyNoneHigh"] = min(seventy), max(seventy)
-    v["SeventyBothThree"] = int((two.loc["free_linked3", [f"four {t}" for t in TESTS]] >= 0.70).all(axis=1).sum())
+    v["SeventyBothThree"] = int((two.loc["smooth_linked3", [f"four {t}" for t in TESTS]] >= 0.70).all(axis=1).sum())
     refits = pd.read_csv(TABLES / "linked_refits.csv").set_index("test")
     for test, name in zip(TESTS, ("Years", "New", "Young", "Old"), strict=True):
         v[f"Refit{name}"], v[f"RefitClose{name}"] = (f"{refits.loc[test, c]:.2f}" for c in ("best", "closest"))
@@ -606,7 +611,7 @@ def numbers_of_checks(d: dict) -> dict[str, object]:
 
 
 def supp_two_more(d: dict) -> str:
-    """Passes and checks of the models of steps 48 and 51."""
+    """Passes and checks of the models of steps 48, 51 and 54."""
     counts, found = pass_counts(d), checks(d)
     lines = {
         "planned": "Planned analysis",
@@ -616,12 +621,12 @@ def supp_two_more(d: dict) -> str:
         "path": "Course of the real survey",
         "anypath": "The same, any number",
     }
-    body = ["\\emph{Surveys that passed} & & & & \\\\"]
+    body = ["\\emph{Surveys that passed} & & & & & & \\\\"]
     body += [f"\\quad {name} & " + " & ".join("{} of {}".format(*counts[which][k]) for k in MORE) + " \\\\" for which, name in lines.items()]
     scores = added("models").set_index("data")[[f"four {t}" for t in TESTS]]
     strict = [int((scores.loc[k] >= 0.70).all(axis=1).sum()) for k in MORE]
     body.insert(3, "\\quad The same, threshold 0.70 & " + " & ".join(f"{n} of 100" for n in strict) + " \\\\")
-    body += ["\\addlinespace", "\\emph{Surveys as extreme as the real children} & & & & \\\\"]
+    body += ["\\addlinespace", "\\emph{Surveys as extreme as the real children} & & & & & & \\\\"]
     names = {
         "four": "A. Scores, four groups",
         "eight": "B. Scores, eight groups",
@@ -636,10 +641,12 @@ def supp_two_more(d: dict) -> str:
             cells.append(f"{count} of {n}" + ("" if upper else f" ({values.min():,.0f} to {values.max():,.0f})"))
         body.append(f"\\quad {name} & " + " & ".join(cells) + " \\\\")
     head = [
-        " & Linked diagnoses, & Four dimensions, & Three dimensions, & Four dimensions, \\\\",
-        " & second solution & uneven spread & both additions & both additions \\\\",
+        " & Linked & \\multicolumn{3}{c}{Many small clusters} & \\multicolumn{2}{c}{Both additions, smooth} \\\\",
+        "\\cmidrule(lr){3-5}\\cmidrule(lr){6-7}",
+        " & diagnoses, & Four & Three, & Four, & Three & Four \\\\",
+        " & second solution & dimensions & extra pairs & extra pairs & dimensions & dimensions \\\\",
     ]
-    return simple_table("lcccc", head, body)
+    return simple_table("lcccccc", head, body)
 
 
 def supp_both_predict() -> str:
@@ -654,7 +661,7 @@ def supp_both_predict() -> str:
 
     body = [" & ".join([name, *(cell(key, w, m) for m in ("free_linked3", "free_scales") for w in scored)]) + " \\\\" for key, name in names.items()]
     head = [
-        " & \\multicolumn{3}{c}{Three dimensions, both additions} & \\multicolumn{3}{c}{Three dimensions, uneven spread} \\\\",
+        " & \\multicolumn{3}{c}{Many clusters, extra pairs} & \\multicolumn{3}{c}{Many clusters} \\\\",
         "\\cmidrule(lr){2-4}\\cmidrule(lr){5-7}",
         "Compared with & Five folds & 2022--24 & 2025 & Five folds & 2022--24 & 2025 \\\\",
     ]
@@ -673,7 +680,7 @@ def supp_course(d: dict) -> str:
     for key, name in names.items():
         (planned, n), (rule, m), (path, k) = (counts[w][key] for w in ("planned", "rule", "path"))
         loose, few = counts["anypath"].get(key, (0, 0))
-        if key in ("three_scales", "hybrid"):
+        if key in (CLUSTERS[0], "three_scales", "hybrid"):
             body.append("\\addlinespace")
         body.append(f"{name} & {n - planned} of {n} & {rule} of {m} & {path} of {k} & {f'{loose} of {few}' if few else '--'} \\\\")
     head = [

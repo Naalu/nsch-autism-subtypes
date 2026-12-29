@@ -1,1 +1,1 @@
-["four_groups", "eight_groups", "linked_groups", "linked_second", "three_scales", "three_scales_linked", "free_scales", "free_linked3", "four_scales", "free_scales4", "free_linked4", "hybrid"]
+["four_groups", "eight_groups", "linked_groups", "linked_second", "free_scales", "free_linked3", "free_scales4", "free_linked4", "three_scales", "three_scales_linked", "smooth_linked3", "four_scales", "smooth_linked4", "hybrid"]

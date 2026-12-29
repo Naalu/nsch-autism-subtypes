@@ -13,9 +13,8 @@ WITHOUT = {
     "three_scales": "Three dimensions",
     "four_scales": "Four dimensions",
     "three_scales_linked": "Three dimensions, extra pairs",
-    "free_scales": "Three dimensions, uneven spread",
-    "free_scales4": "Four dimensions, uneven spread",
 }
+MANY = {"free_scales": "Many clusters, three dimensions", "free_scales4": "Many clusters, four dimensions"}
 WITH = {
     "four_groups": "Four simple subtypes",
     "six_groups": "Six simple subtypes",
@@ -49,7 +48,7 @@ def main() -> None:
     four, full = (pd.read_csv(TABLES / f"merged_start_{stem}.csv") for stem in ("four", "all"))
     real = full[full.data == "real"].iloc[0]
     v, body, made = {}, [], {}
-    for kind, names in (("With subtypes", WITH), ("Without subtypes", WITHOUT), ("Subtypes and dimensions", BOTH)):
+    for kind, names in (("With subtypes", WITH), ("Many small clusters", MANY), ("Without subtypes", WITHOUT), ("Subtypes and dimensions", BOTH)):
         body += ["\\addlinespace"] * bool(body) + [f"\\emph{{{kind}}} & & & & \\\\"]
         for key, name in names.items():
             of_four, c = four[four.data == key], counts(full[full.data == key])
@@ -61,7 +60,7 @@ def main() -> None:
     body += ["\\addlinespace", f"Real children & fail & fail ({int(real.bic_k)} groups) & pass ({k} groups) & {'yes' if k == 2 else 'no'} \\\\"]
     head = [" & Always & Planned & Stability rule, & Two groups by \\\\", "Generating model & four groups & analysis & any number & the stability rule \\\\"]
     files = {"supp_merged_start": simple_table("lcccc", head, body)}
-    for tag, names in (("None", WITHOUT), ("With", WITH), ("Linked", {m: WITH[m] for m in ("linked_groups", "linked_second")})):
+    for tag, names in (("None", WITHOUT), ("Many", MANY), ("With", WITH), ("Linked", {m: WITH[m] for m in ("linked_groups", "linked_second")})):
         for what, short in (("four", "Four"), ("any", "Any"), ("two", "Two"), ("course", "Course"), ("planned", "Planned")):
             values = [made[m][what] for m in names]
             v |= {f"Start{short}{tag}Low": min(values), f"Start{short}{tag}High": max(values)}
@@ -75,23 +74,23 @@ def main() -> None:
     v |= {"AdhdChildren": f"{old['all answered'].sum():,}", "AdhdNew": f"{sample[sample.year == 2025]['all answered'].sum():,}"}
     if v["AdhdChildren"] != "27,340":
         raise ValueError("the caption gives another number of children")
-    models = {**WITH, **WITHOUT}
+    models = {**WITH, **MANY, **WITHOUT}
     found = {}
     for tag, short in (("", "All"), ("_third", "Third"), ("_merged", "Merged")):
         own, made_four = pd.read_csv(TABLES / f"adhd_real{tag}.csv").iloc[0], pd.read_csv(TABLES / f"adhd_four{tag}.csv")
         n = {m: int(passed(t).sum()) for m, t in made_four.groupby("data") if len(t) == 100}
         found[short] = (own, n)
-        for kind, names in (("None", WITHOUT), ("With", WITH)):
-            values = [n[m] for m in names if m in n]
+        for kind, names in (("None", WITHOUT), ("Many", MANY), ("With", WITH)):
+            values = [n[m] for m in names if m in n] or ["not run"]
             v |= {f"Adhd{short}{kind}Low": min(values), f"Adhd{short}{kind}High": max(values)}
         v |= {f"Adhd{short}Three": n["three_scales"], f"Adhd{short}Four": n["four_scales"], f"Adhd{short}Simple": n["four_groups"]}
         v |= {f"Adhd{short}Low": f"{min(own[f'four {t}'] for t in TESTS):.2f}", f"Adhd{short}High": f"{max(own[f'four {t}'] for t in TESTS):.2f}"}
-    for kind in ("NoneLow", "NoneHigh", "WithLow", "WithHigh"):
+    for kind in ("NoneLow", "NoneHigh", "ManyLow", "ManyHigh", "WithLow", "WithHigh"):
         v[f"Adhd{kind}"] = v[f"AdhdAll{kind}"]
     v |= {"AdhdBicK": {5: "five", 6: "six"}[int(found["All"][0].bic_k)], "AdhdRuleK": {4: "four", 5: "five"}[int(found["All"][0].rule_k)]}
     checks = pd.read_csv(TABLES / "adhd_checks.csv")
     rows = []
-    for kind, names in (("With subtypes", WITH), ("Without subtypes", WITHOUT)):
+    for kind, names in (("With subtypes", WITH), ("Many small clusters", MANY), ("Without subtypes", WITHOUT)):
         rows += ["\\addlinespace"] * bool(rows) + [f"\\emph{{{kind}}} & & & & & \\\\"]
         for m in names:
             if m not in found["All"][1]:

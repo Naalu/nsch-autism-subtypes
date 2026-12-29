@@ -75,7 +75,7 @@ pip install numpy pandas pyarrow
 python verify/check.py         # or: make verify
 ```
 
-This draws simulated surveys from the saved models, sorts them with code that shares nothing with the rest of this repository, and compares every score with the paper's. It also runs [in the browser](https://colab.research.google.com/github/Naalu/nsch-autism-subtypes/blob/main/verify/verify.ipynb) with nothing to install. [`verify/README.md`](verify/README.md) has the longer versions: all 1,200 surveys, new random surveys, and a full rerun that starts from the saved models.
+This draws simulated surveys from the saved models, sorts them with code that shares nothing with the rest of this repository, and compares every score with the paper's. It also runs [in the browser](https://colab.research.google.com/github/Naalu/nsch-autism-subtypes/blob/main/verify/verify.ipynb) with nothing to install. [`verify/README.md`](verify/README.md) has the longer versions: all 1,400 surveys, new random surveys, and a full rerun that starts from the saved models.
 
 ### Check the rest in about fifteen minutes
 

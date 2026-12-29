@@ -1,8 +1,8 @@
 # Check the main result yourself
 
-The paper's main claim: four groups of autistic children replicate in the survey, but they would often replicate even if there were no subtypes. In the paper, four groups passed all four replication tests in 31 to 61 of every 100 simulated surveys that contained no subtypes.
+The paper's main claim: four groups of autistic children replicate in the survey, but they would often replicate even if there were no subtypes. In the paper, four groups passed all four replication tests in 50 to 61 of every 100 simulated surveys that contained no subtypes.
 
-There are three ways to check that, from one minute to a few hours. None needs a download beyond this repository, and none needs the models to be fitted again: the twelve fitted models are saved in `models/`.
+There are three ways to check that, from one minute to a few hours. None needs a download beyond this repository, and none needs the models to be fitted again: the fourteen fitted models are saved in `models/`.
 
 ## 1. The quick check (one to two minutes)
 
@@ -17,15 +17,15 @@ Or open [`verify.ipynb`](verify.ipynb) in [Google Colab](https://colab.research.
 
 This sorts the real children and 5 simulated surveys from each model, and compares every score with the one in the paper. `check.py` is one file of about 250 lines. It uses none of the project's own code: the drawing of children, the sorting, the four tests and the agreement score are written again from scratch, so a mistake in the main code for these steps would show up as a difference. It sorts with 40 random starts, where the paper used 20 for the children and 10 for each survey. A mistake in the saved models or in the table of children would not show, because both programs start from them.
 
-**What you should see.** For every model, the same number of surveys pass here as in the paper, the typical difference is 0.000, few or no scores differ by more than 0.01, and few or no verdicts differ. Two programs can settle on slightly different groups in a survey whose best answer is nearly a tie, so a few verdicts out of a hundred may differ. More than that, or a difference for the real children, would mean something is wrong: please open an issue. When we ran all 1,200 surveys, no verdict differed.
+**What you should see.** For every model, the same number of surveys pass here as in the paper, the typical difference is 0.000, few or no scores differ by more than 0.01, and few or no verdicts differ. Two programs can settle on slightly different groups in a survey whose best answer is nearly a tie, so a few verdicts out of a hundred may differ. More than that, or a difference for the real children, would mean something is wrong: please open an issue. When we ran all 1,400 surveys, one verdict differed.
 
 Five surveys per model show that the two programs agree. They cannot show the paper's percentages, which need all 100 (next section).
 
 ## 2. All 100 surveys, or new ones (about 25 minutes each on two processor cores)
 
 ```bash
-python verify/check.py --surveys 100               # the 1,200 surveys of the paper
-python verify/check.py --surveys 100 --new-seeds   # 1,200 other surveys from the same models
+python verify/check.py --surveys 100               # the 1,400 surveys of the paper
+python verify/check.py --surveys 100 --new-seeds   # 1,400 other surveys from the same models
 python verify/check.py --surveys 20 --planned      # also the planned analysis, where BIC chooses the number of groups
 ```
 
@@ -54,5 +54,5 @@ To go on to the comparisons of Figure 5 and the other analyses without fitting t
 |---|---|
 | `check.py` | The separate check |
 | `verify.ipynb` | The same in a notebook, with a figure |
-| `models/*.json` | The twelve fitted models: shares, rates and slopes for each of four sets of children (by age and period). Nothing about single children |
+| `models/*.json` | The fourteen fitted models: shares, rates and slopes for each of four sets of children (by age and period). Nothing about single children |
 | `paper_surveys.csv` | The scores of every survey with four groups (Figure 4a) and with the number that BIC chose (Figure 4b) |

@@ -122,8 +122,8 @@ def main() -> None:
     ):
         for kind, models in ((NONE, (NONE, kang.SEPARATE)), (LINKED, (LINKED,)), (SIMPLE, (SIMPLE,))):
             v = span(which, column, tag, models, kind)
-            if name == "KangSecond" and kind in OWN:
-                v = sorted([*v, int(own.loc[OWN[kind], "pattern"])])
+            if name == "KangSecond":
+                v = sorted([*v, *own.loc[[OWN.get(kind, kind)], "pattern"].astype(int)])
             short = {NONE: "None", LINKED: "Linked", SIMPLE: "Simple"}[kind]
             numbers |= {f"{name}{short}Low": v[0], f"{name}{short}High": v[-1]}
             cells[name, kind] = f"{v[0]}" if v[0] == v[-1] else f"{v[0]} to {v[-1]}"

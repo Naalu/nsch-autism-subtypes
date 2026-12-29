@@ -1,6 +1,6 @@
 """Step 53. The fitted models of the main simulation as plain files, and a full rerun that starts from them.
 
-``--part export``   writes the twelve models to verify/models/*.json (parameters only, nothing about single
+``--part export``   writes the fourteen models to verify/models/*.json (parameters only, nothing about single
                     children) and every survey's scores to verify/paper_surveys.csv, from ``--results`` and
                     reports/tables.
 ``--part restore``  writes ``--results``/cells/*.pkl from those files, so that steps 44 to 51 can be run
@@ -78,6 +78,13 @@ def from_plain(m: dict):
     return ScaleModel(**{k: v for k, v in {**shared, **fields, **bumps}.items() if k in names})
 
 
+def family(name: str) -> str:
+    displays = importlib.import_module("make_main_displays")
+    if name == "hybrid":
+        return "Subtypes and dimensions"
+    return "With subtypes" if name in displays.SUBTYPES else "Many small clusters" if name in displays.CLUSTERS else "Without subtypes"
+
+
 STARTS = {"four_scales_linked": "Four dimensions, extra pairs"}  # not in Figure 4; step 54 starts from it
 
 
@@ -91,6 +98,7 @@ def part_export(folder) -> None:
         saved = pickle.loads((folder / f"{name}.pkl").read_bytes())
         plain = {
             "name": label,
+            "family": family(name),
             "diagnoses": flags,
             "cells_are": ["ages 6 to 11, 2016 to 2021", "ages 12 to 17, 2016 to 2021", "ages 6 to 11, 2022 on", "ages 12 to 17, 2022 on"],
             "pull": saved.get("pull"),

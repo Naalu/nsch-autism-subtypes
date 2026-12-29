@@ -16,7 +16,8 @@ Model & A description, built from a set of children, of how likely each diagnosi
 Simple subtypes & Subtypes within which diagnoses are unrelated (latent classes with local independence). \\ \addlinespace[3pt]
 Subtypes with linked diagnoses & Subtypes within which some diagnoses go together (latent classes with local dependence). \\ \addlinespace[3pt]
 Dimension & A scale, like height, on which every child has a place. Children further along are more likely to have certain diagnoses. Models with dimensions alone have no subtypes (latent trait models). \\ \addlinespace[3pt]
-Extra pairs, uneven spread & Two features that can be added to the models with dimensions. With extra pairs, some diagnoses go together more than the dimensions explain (local dependence). With an uneven spread, children are bunched along the dimensions, in a pattern set to imitate the real children (a latent distribution that is not normal). \emph{Both additions} means both features. \\ \addlinespace[3pt]
+Extra pairs, both additions & With extra pairs, some diagnoses go together more than the dimensions explain (local dependence). \emph{Both additions} means extra pairs and an uneven spread of children with a single peak (a latent distribution that is not normal). \\ \addlinespace[3pt]
+Many small clusters & Children gather at more than 60 separate places on the dimensions, in a pattern set to imitate the real children. Neither with nor without subtypes. \\ \addlinespace[3pt]
 Subtypes plus dimensions & Two subtypes of children who also differ along four dimensions (a factor mixture model). \\ \addlinespace[6pt]
 \termhead{Choosing the number of groups}
 BIC & Bayesian information criterion, a score for comparing models. Lower is better. \\ \addlinespace[3pt]
@@ -31,7 +32,7 @@ Planned analysis & BIC chooses the number of groups, and the four tests follow. 
 Always four groups & The survey is sorted into four groups, and the four tests follow. \\ \addlinespace[3pt]
 Stability rule (as an analysis) & The rule chooses the number of groups, and the four tests follow. To pass, the number must also be four. \\ \addlinespace[6pt]
 \termhead{Comparison with the real survey}
-Fails a comparison & A model fails a comparison if fewer than 5\% of its simulated surveys are as extreme as the real survey. A model that fails none may still be wrong. \\ \addlinespace[3pt]
+Fails a comparison & A model fails a comparison if fewer than 5\% of its simulated surveys are as extreme as the real survey (2.5\% on the nearer side in C and D). A model that fails none may still be wrong. \\ \addlinespace[3pt]
 Bunching & Children gather at several points along the dimensions instead of mostly near the middle. \\
 \bottomrule
 \end{tabular}
@@ -59,7 +60,7 @@ Children surveyed in 2016 to 2024 with an answer for all 18 diagnoses. Adding th
 \resizebox{\textwidth}{!}{\input{generated/table_tests}}
 \\[3pt]
 \begin{minipage}{0.97\linewidth}\footnotesize
-With four groups, the two sortings put \SameLow\% to \SameHigh\% of the children in matching groups. $^{*}$ Below the threshold; the groups did not replicate. $^{a}$ Easier to pass, because the children of the age band also helped to build the model of all ages. $^{b}$ Four diagnoses that overlap in meaning (developmental delay, speech or language disorder, learning disability and intellectual disability) counted as one. $^{c}$ Random samples of the same size, with repeats allowed. This lowers agreement in itself; the percentage was \JointScaleLow\% to \JointScaleHigh\% for surveys from four of the models without subtypes, \JointLinked\% with linked diagnoses and \JointFour\% with four simple subtypes (Supplementary Section~S4). Not done for the other two columns.
+With four groups, the two sortings put \SameLow\% to \SameHigh\% of the children in matching groups. $^{*}$ Below the threshold; the groups did not replicate. $^{a}$ Easier to pass, because the children of the age band also helped to build the model of all ages. $^{b}$ Four diagnoses that overlap in meaning (developmental delay, speech or language disorder, learning disability and intellectual disability) counted as one. $^{c}$ Random samples of the same size, with repeats allowed. This lowers agreement in itself; the percentage was \JointScaleLow\% to \JointScaleHigh\% for surveys from three of the models without subtypes, \JointLinked\% with linked diagnoses and \JointFour\% with four simple subtypes (Supplementary Section~S4). Not done for the other two columns.
 \end{minipage}
 \end{table}
 
@@ -72,7 +73,7 @@ With four groups, the two sortings put \SameLow\% to \SameHigh\% of the children
 \resizebox{0.95\textwidth}{!}{\input{generated/table_models}}
 \\[3pt]
 \begin{minipage}{0.95\linewidth}\footnotesize
-$^{a}$ A, scores with four groups; B, scores with eight groups; C, eight groups against three dimensions by BIC; D, bunching. Two more comparisons, made only for subtypes with linked diagnoses, counted against them (see Results). $^{b}$ Lower BIC is better, and a difference of more than 10 is usually called very strong evidence \citep{raftery1995}. The first three models should be read as tied, because repeated fits of four dimensions differed by \BestSpreadFourS{} and those of subtypes plus dimensions by \BestSpreadHybrid. In all three, one dimension is almost entirely ADHD, with its slope at the largest value allowed. BIC cannot be compared for an uneven spread. For BIC and for children of later years, the models were built without differences between ages and years, so these columns describe simpler versions of the models that were simulated. $^{c}$ A random fifth of the 8,891 children, predicted from the rest, or children of later years, predicted from all earlier years. Similar: the difference from four dimensions is less than twice its standard error. All differences are in Supplementary Section~S5. --, not computed.
+$^{a}$ A, scores with four groups; B, scores with eight groups; C, eight groups against three dimensions by BIC; D, bunching. Two more comparisons were made for subtypes with linked diagnoses; one counted against them, the other against them and dimensions (see Results). $^{b}$ Lower BIC is better, and a difference of more than 10 is usually called very strong evidence \citep{raftery1995}. The first three models should be read as tied, because repeated fits of four dimensions differed by \BestSpreadFourS{} and those of subtypes plus dimensions by \BestSpreadHybrid. In all three, one dimension is almost entirely ADHD, with its slope at the largest value allowed. BIC cannot be compared for an uneven spread or many clusters. For BIC and for children of later years, the models were built without differences between ages and years, so these columns describe simpler versions of the models that were simulated. $^{c}$ A random fifth of the 8,891 children, predicted from the rest, or children of later years, predicted from all earlier years. Similar: the difference from four dimensions is less than twice its standard error. All differences are in Supplementary Section~S5. --, not computed.
 \end{minipage}
 \end{table}
 

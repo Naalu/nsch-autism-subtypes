@@ -11,7 +11,7 @@ read it from top to bottom in about ten minutes.
     python verify/check.py --planned             also the planned analysis, where BIC chooses the number of groups
 
 It needs Python 3.11 or later with numpy, pandas and pyarrow, and no download: the children (public,
-de-identified survey answers) are in data/processed/analysis.parquet and the twelve fitted models in
+de-identified survey answers) are in data/processed/analysis.parquet and the fourteen fitted models in
 verify/models/. Results go to verify/output/.
 """
 

@@ -54,4 +54,4 @@ def test_record_gives_the_counts_of_figure_4():
     passed = (record.set_index("model")[[f"four {t}" for t in check.TESTS]] >= check.PASS).all(axis=1).groupby("model").sum()
     assert set(record.model) == {"real", *NAMES} and not record.isna().any().any()
     assert (record.groupby("model").size().drop("real") == 100).all()
-    assert (passed.three_scales, passed.free_linked3, passed.free_linked4, passed.linked_groups) == (61, 33, 42, 31)
+    assert (passed.three_scales, passed.smooth_linked3, passed.smooth_linked4, passed.linked_groups) == (61, 50, 51, 31)

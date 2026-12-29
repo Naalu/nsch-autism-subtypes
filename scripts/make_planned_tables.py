@@ -749,7 +749,7 @@ def macros(d: dict) -> list[str]:
         joined = d["k"].set_index(["data", "replicate"]).k.loc[key].eq(8).to_frame("eight")
         tested = (d["chosen"].loc[("partly", key), TESTS] >= PASS).all(axis=1)
         v[f"EightFail{tag}"] = int((joined.eight & ~tested.reindex(joined.index, fill_value=False)).sum())
-    plain = ["three_scales", "four_scales", "three_scales_linked", "free_scales"]
+    plain = ["three_scales", "four_scales", "three_scales_linked"]
     far_years = [int(d["far_years"].loc[("partly", k), "far"]) for k in plain]
     v["FarYearsScaleLow"], v["FarYearsScaleHigh"] = min(far_years), max(far_years)
     v["PartlyScaleLow"], v["PartlyScaleHigh"] = min(d["four"][("partly", k)] for k in plain), max(d["four"][("partly", k)] for k in plain)
