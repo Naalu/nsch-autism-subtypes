@@ -75,6 +75,7 @@ figures:
 	$(PY) scripts/make_paper_tables.py
 	$(PY) scripts/make_planned_tables.py
 	$(PY) scripts/make_main_displays.py
+	$(PY) scripts/make_map_figure.py --results results_cal
 	$(PY) scripts/make_rates_tables.py
 	$(PY) scripts/make_reanalysis_tables.py
 

@@ -45,12 +45,14 @@ ROWS = {
     "smooth_linked4": "Four dimensions, both additions",
     "hybrid": "Subtypes plus dimensions",
 }
+ADHD_CHILDREN = 27340
 SUBTYPES = ("four_groups", "eight_groups", "linked_groups", "linked_second")
 CLUSTERS = ("free_scales", "free_linked3", "free_scales4", "free_linked4")  # an uneven spread that the fit put into many separate places
 MORE = ("linked_second", "free_scales4", "free_linked3", "free_linked4", "smooth_linked3", "smooth_linked4")  # steps 48, 51 and 54
 SHORT = {"Four": "four_groups", "Eight": "eight_groups", "Linked": "linked_groups", "Second": "linked_second", "ThreeD": "three_scales", "FourD": "four_scales"}
 SHORT |= {"Pairs": "three_scales_linked", "FreeThree": "free_scales", "FreeFour": "free_scales4", "ManyThree": "free_linked3", "ManyFour": "free_linked4"}
 SHORT |= {"BothThree": "smooth_linked3", "BothFour": "smooth_linked4", "Mixed": "hybrid", "Close": "four_close", "Six": "six_groups"}
+WORDS = {3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight"}
 GROUPS = {  # the names of the tables, and those of the paper
     "Fewer reported diagnoses": "Fewer reported\ndiagnoses",
     "Developmental and language": "Developmental\nand language",
@@ -97,15 +99,20 @@ def marker(key: str) -> str:
 
 def places(keys) -> dict[str, float]:
     """Rows from the top, with a gap and a heading above each kind of model."""
-    return {key: i + (1 if key in SUBTYPES else 2.1 if key in CLUSTERS else 4.3 if key == "hybrid" else 3.2) for i, key in enumerate(keys)}
+    at, y, before = {}, 0.0, None
+    for key in keys:
+        y += 1.0 if color(key) == before else 1.0 if before is None else 2.1
+        at[key], before = y, color(key)
+    return at
 
 
 def name_rows(ax, at: dict[str, float]) -> None:
     ax.set_yticks(list(at.values()), [ROWS[k] for k in at])
     ax.tick_params(axis="y", length=0)
-    first = next(k for k in at if k not in (*SUBTYPES, *CLUSTERS))
-    heads = ((next(iter(at)), "With subtypes"), (CLUSTERS[0], "Many small clusters"), (first, "Without subtypes"), ("hybrid", "Subtypes and dimensions"))
-    for key, text in heads:
+    names = {WITH: "With subtypes", MANY: "Many small clusters", WITHOUT: "Without subtypes", BOTH: "Subtypes and dimensions"}
+    heads = {color(k): k for k in reversed(at)}  # the first row of each kind
+    for shade, key in heads.items():
+        text = names[shade]
         ax.annotate(
             text,
             (0, at[key] - 0.85),
@@ -171,39 +178,48 @@ def figure_idea() -> None:
 
 
 def figure_profiles() -> None:
-    """Diagnosis rates in the four groups: diagnoses down, groups across, the diagnoses that name the groups set apart."""
+    """Diagnosis rates in the four groups of each population: diagnoses down, groups across."""
     model = json.loads((REPO / "site" / "static" / "data" / "model.json").read_text())
     flags = [c["flag"] for c in model["conditions"]]
     labels = {c["flag"]: c["label"] for c in model["conditions"]} | LABELS
-    children = pd.read_csv(TABLES / "children_by_group.csv").groupby("group").children.first()
-    names = ("Fewer\nreported\ndiagnoses", "Developmental\nand\nlanguage", "Mental\nhealth and\nbehavior", "Developmental\nand mental\nhealth")
-    heads = [f"All\nchildren\nn = {children['All children']:,d}"]
-    for shown, name in zip(names, GROUPS, strict=True):
-        heads.append(f"{shown}\nn = {children[name]:,d}")
+    names = ("Fewer\nreported\ndiagnoses", "Develop-\nmental,\nlanguage", "Mental\nhealth,\nbehavior", "Develop-\nmental and\nmental h.")
     table, _ = load_analysis(MAIN_YEARS)
-    columns = [[float(table[f].mean()) for f in flags], *(c["rates"] for c in model["classes"])]
-    across = (0, 1.15, 2.15, 3.15, 4.15)
+    children = pd.read_csv(TABLES / "children_by_group.csv").groupby("group").children.first()
+    sizes = [children["All children"], *(children[g] for g in GROUPS)]
+    autism = [{f: float(table[f].mean()) for f in flags}, *(dict(zip(flags, c["rates"], strict=True)) for c in model["classes"])]
+    t = pd.read_csv(TABLES / "adhd_profiles.csv")
+    t = t.iloc[[int(np.argmin(np.abs(t[["dev_delay", "anxiety"]] - corner).sum(axis=1))) for corner in ((0, 0), (1, 0), (0, 1), (1, 1))]]
+    rates = t.drop(columns="share")
+    adhd = [dict(rates.mul(t.share, axis=0).sum()), *(dict(x) for _, x in rates.iterrows())]  # the first is the average over the groups
+    heads = [f"All\nchildren\n{sizes[0]:,d}", *(f"{n}\n{100 * k / sizes[0]:.0f}%" for n, k in zip(names, sizes[1:], strict=True))]
+    heads += [f"All\nchildren\n{ADHD_CHILDREN:,d}", *(f"{n}\n{100 * k:.0f}%" for n, k in zip(names, t.share, strict=True))]
+    across = [0, 1.12, 2.12, 3.12, 4.12, 5.55, 6.67, 7.67, 8.67, 9.67]
     rest = [f for f in flags if f not in DEVELOPMENTAL + MENTAL]
     rest.sort(key=lambda f: -sum(c["rates"][flags.index(f)] for c in model["classes"]))
-    blocks = (("Developmental and language diagnoses", DEVELOPMENTAL), ("Mental health and behavior diagnoses", MENTAL), ("Other diagnoses", rest))
-    fig, ax = plt.subplots(figsize=(6.5, 5.9), layout="constrained")
+    blocks = (("Developmental and language", DEVELOPMENTAL), ("Mental health and behavior", MENTAL), ("Other diagnoses", rest))
+    fig, ax = plt.subplots(figsize=(7.2, 5.4), layout="constrained")
     shade, ticks, y = plt.get_cmap("Greys"), [], 0.0
     for label, block in blocks:
-        ax.text(-0.56, y, label, ha="right", va="center", fontweight="bold")
+        ax.text(-0.6, y, label, ha="right", va="center", fontweight="bold")
         for flag in block:
             y += 1
             ticks.append((y, labels[flag]))
-            for x, rates in zip(across, columns, strict=True):
-                rate = rates[flags.index(flag)]
+            for x, by in zip(across, [*autism, *adhd], strict=True):
+                rate = by.get(flag)
+                if rate is None:
+                    ax.text(x, y, "\u2013", ha="center", va="center_baseline", color="#8a8a8a", fontsize=8)
+                    continue
                 ax.add_patch(plt.Rectangle((x - 0.5, y - 0.5), 1, 1, facecolor=shade(0.85 * rate), edgecolor="white", linewidth=0.8))
-                ax.text(x, y, "<1" if rate < 0.005 else f"{100 * rate:.0f}", ha="center", va="center_baseline", color="white" if rate > 0.72 else "black")
-        y += 1.3
-    ax.set(xlim=(-0.5, 4.65), ylim=(y - 0.75, -0.65))
-    ax.set_yticks([v for v, _ in ticks], [name for _, name in ticks], va="center_baseline")
-    ax.set_xticks(across, heads, fontsize=8)
+                text = "<1" if round(100 * rate) < 1 else f"{100 * rate:.0f}"
+                ax.text(x, y, text, ha="center", va="center_baseline", color="white" if rate > 0.72 else "black", fontsize=8)
+        y += 1.25
+    ax.set(xlim=(-0.55, 10.2), ylim=(y - 0.75, -0.65))
+    ax.set_yticks([v for v, _ in ticks], [name for _, name in ticks], va="center_baseline", fontsize=8.4)
+    ax.set_xticks(across, heads, fontsize=7)
     ax.xaxis.tick_top()
-    ax.xaxis.set_label_position("top")
     ax.tick_params(length=0)
+    for x, text in ((2.06, "Autistic children"), (7.61, "Children with ADHD")):
+        ax.annotate(text, (x, 1), xycoords=("data", "axes fraction"), xytext=(0, 44), textcoords="offset points", ha="center", fontweight="bold")
     ax.spines[:].set_visible(False)
     save(fig, "profiles")
 
@@ -265,23 +281,51 @@ def four_groups_elsewhere() -> dict[str, dict[str, tuple[int, int]]]:
         out[name] = {k: (int(r["sum"]), int(r["size"])) for k, r in passed.iterrows() if k in ROWS}
     t = pd.read_csv(TABLES / "adhd_planned.csv")  # the planned analysis in samples of the autism sample's size
     passed = (t[[f"bic {x}" for x in TESTS]].fillna(-1) >= PASS).all(axis=1).groupby(t.data).agg(["sum", "size"])
-    return out | {"adhdplanned": {k: (int(r["sum"]), int(r["size"])) for k, r in passed.iterrows() if k in ROWS}}
+    out["adhdplanned"] = {k: (int(r["sum"]), int(r["size"])) for k, r in passed.iterrows() if k in ROWS}
+    return out | adhd_same_size(out["adhdplanned"])
+
+
+def adhd_same_size(planned: dict) -> dict[str, dict[str, tuple[int, int]]]:
+    """The stability rule in samples of children with ADHD (pilot of step 61), once it is on file, and the BIC rule for a model run only there."""
+    path = TABLES / "adhd_same_size.csv"
+    if not path.exists():
+        return {}
+    t = pd.read_csv(path).query("data != 'real'")
+    found = {}
+    for tag in ("rule", "bic"):
+        passed = (t[[f"{tag} {x}" for x in TESTS]].fillna(-1) >= PASS).all(axis=1)
+        if tag == "rule":
+            passed &= t.rule_k > 1
+        found[tag] = {k: (int(v["sum"]), int(v["size"])) for k, v in passed.groupby(t.data).agg(["sum", "size"]).iterrows()}
+    return {"adhdrule": found["rule"], "adhdplanned": found["bic"] | planned}
 
 
 def figure_passes(d: dict) -> None:
-    """The main result: how often simulated surveys pass, by the model they come from and by what was done with them."""
-    counts, at = pass_counts(d) | four_groups_elsewhere(), places(ROWS)
+    """The main result: how often simulated surveys pass, by population, rule and model; and one figure of all models for the supplement."""
+    counts = pass_counts(d) | four_groups_elsewhere()
     t = pd.read_csv(TABLES / "adhd_real_planned.csv")  # random samples of the real children, as many as in a simulated survey
-    real_adhd = f"{100 * (t[[f'bic {x}' for x in TESTS]].fillna(-1) >= PASS).all(axis=1).mean():.0f}% passed"
-    panels = (
-        ("planned", "(a) Planned\nanalysis", "failed"),
-        ("stability", "(b) Stability\nrule", "passed"),
-        ("always", "(c) Always four\ngroups", "passed"),
-        ("adhdplanned", "(d) As (a), children\nwith ADHD", real_adhd),
-    )
-    fig, axes = plt.subplots(1, 4, figsize=(7.2, 4.3), sharey=True, layout="constrained")
+
+    def share(t: pd.DataFrame, tag: str) -> str:
+        return f"{100 * (t[[f'{tag} {x}' for x in TESTS]].fillna(-1) >= PASS).all(axis=1).mean():.0f}% passed"
+
+    panels = [
+        ("stability", "Autism,\nstability rule", "passed"),
+        ("planned", "Autism,\nBIC rule", "failed"),
+        ("adhdplanned", "ADHD,\nBIC rule", share(t, "bic")),
+    ]
+    if "adhdrule" in counts:
+        real = pd.read_csv(TABLES / "adhd_same_size.csv").query("data == 'real'")
+        panels.insert(2, ("adhdrule", "ADHD,\nstability rule", share(real, "rule")))
+    draw_passes("passes", counts, [k for k in ROWS if color(k) in (WITH, WITHOUT)], panels, (7.2, 3.3))
+    everything = (("stability", "Stability\nrule", "passed"), ("planned", "BIC\nrule", "failed"), ("always", "Always four\ngroups", "passed"))
+    draw_passes("passes_all", counts, ROWS, everything, (6.4, 4.3))
+
+
+def draw_passes(name: str, counts: dict, rows, panels, size: tuple[float, float]) -> None:
+    at = places(rows)
+    fig, axes = plt.subplots(1, len(panels), figsize=size, sharey=True, layout="constrained")
     fig.get_layout_engine().set(wspace=0.03)
-    for ax, (which, title, real) in zip(axes, panels, strict=True):
+    for i, (ax, (which, title, real)) in enumerate(zip(axes, panels, strict=True)):
         for key, y in at.items():
             if key not in counts[which]:
                 ax.text(50, y, "not run", ha="center", va="center", fontsize=7, color="#8a8a8a")
@@ -301,13 +345,13 @@ def figure_passes(d: dict) -> None:
                 fontsize=8,
             )
         ax.set(xlim=(-7, 107), xticks=[0, 50, 100], ylim=(max(at.values()) + 0.6, -0.35))
-        ax.set_title(title, loc="left", fontweight="bold", pad=20, fontsize=8.2)
+        ax.set_title(f"({'abcd'[i]}) {title}", loc="left", fontweight="bold", pad=20, fontsize=8.4)
         ax.text(0, 1.03, f"Real: {real}", transform=ax.transAxes, color=REAL, va="bottom", fontsize=8.2)
         ax.grid(axis="x", color="#e2e2e2", linewidth=0.6)
         ax.set_axisbelow(True)
     fig.supxlabel("Percentage of simulated surveys in which the groups replicated", fontsize=9)
     name_rows(axes[0], at)
-    save(fig, "passes")
+    save(fig, name)
 
 
 SIZE_ROWS = {
@@ -336,7 +380,7 @@ def figure_sizes(d: dict) -> None:
     t = size_counts(d)
     fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.1), sharey=True, layout="constrained")
     fig.get_layout_engine().set(wspace=0.08)
-    for ax, (tag, title) in zip(axes, (("bic", "(a) Planned analysis"), ("four", "(b) Always four groups")), strict=True):
+    for ax, (tag, title) in zip(axes, (("bic", "(a) BIC rule"), ("four", "(b) Always four groups")), strict=True):
         ends = {}
         for m in SIZE_ROWS:
             one = t[(t.analysis == tag) & (t.model == m)]
@@ -557,16 +601,15 @@ def table_children() -> str:
 
 
 def table_tests() -> str:
-    """The four tests: the two models, the children sorted, and the real survey's scores under three ways of forming groups."""
+    """The four tests: the two models, and the real scores in both populations under both rules."""
     checks = pd.read_csv(TABLES / "checks_by_k.csv").set_index("K")[["held-out years", "2025 forward test", "age 6-11 refit", "age 12-17 refit"]]
-    merged = pd.read_csv(TABLES / "merged_tests.csv").query("data == 'real'")[TESTS].iloc[0]
-    refits = pd.read_csv(TABLES / "replication_refits.csv")
-    columns = [checks.loc[8].to_numpy(), checks.loc[4].to_numpy(), merged.to_numpy(float)]
+    adhd = pd.read_csv(TABLES / "adhd_real.csv").iloc[0]
+    columns = [checks.loc[4].to_numpy(), checks.loc[8].to_numpy(), *(adhd[[f"{tag} {x}" for x in TESTS]].to_numpy(float) for tag in ("rule", "bic"))]
     what = (
-        ("Across years", "2016 to 2021", "2022 to 2024", "4,316 surveyed in 2022 to 2024"),
-        ("New children", "2016 to 2024", "2025", "1,505 surveyed in 2025"),
-        ("Ages 6 to 11$^{a}$", "All ages", "Ages 6 to 11", "3,917 aged 6 to 11"),
-        ("Ages 12 to 17$^{a}$", "All ages", "Ages 12 to 17", "4,974 aged 12 to 17"),
+        ("Across years", "2016 to 2021", "2022 to 2024", "2022 to 2024"),
+        ("New children", "2016 to 2024", "2025", "2025"),
+        ("Ages 6 to 11$^{a}$", "all ages", "ages 6 to 11", "ages 6 to 11"),
+        ("Ages 12 to 17$^{a}$", "all ages", "ages 12 to 17", "ages 12 to 17"),
     )
 
     def cell(score: float) -> str:
@@ -574,20 +617,14 @@ def table_tests() -> str:
 
     body = [" & ".join([*names, *(cell(c[i]) for c in columns)]) + " \\\\" for i, names in enumerate(what)]
     passed = ["yes" if (c >= PASS).all() else "no" for c in columns]
-    share = f"{100 * (refits[TESTS] >= PASS).all(axis=1).mean():.0f}\\%"
-    body += [
-        "\\addlinespace",
-        "\\multicolumn{4}{l}{Replicated in all four tests?} & " + " & ".join(passed) + " \\\\",
-        "\\multicolumn{4}{l}{Random samples of the same children that passed all four tests$^{c}$} & -- & " + share + " & -- \\\\",
-    ]
+    body += ["\\addlinespace", "\\multicolumn{4}{l}{Replicated in all four tests?} & " + " & ".join(passed) + " \\\\"]
     head = [
-        " & & & & \\multicolumn{3}{c}{Agreement score of the real survey} \\\\",
-        "\\cmidrule(lr){5-7}",
-        " & \\multicolumn{2}{c}{Children each model was built from} & & Eight groups & Four groups & Four groups, some \\\\",
-        "\\cmidrule(lr){2-3}",
-        "Test & First model & Second model & Children sorted by both & (planned) & (stability rule) & diagnoses merged$^{b}$ \\\\",
+        " & \\multicolumn{2}{c}{Children each model was built from} & Children & \\multicolumn{2}{c}{Autism} & \\multicolumn{2}{c}{ADHD} \\\\",
+        "\\cmidrule(lr){2-3}\\cmidrule(lr){5-6}\\cmidrule(lr){7-8}",
+        " & First & Second & sorted & Stability rule: & BIC rule: & Stability rule: & BIC rule: \\\\",
+        "Test & model & model & by both & four groups & eight groups & " + f"{WORDS[int(adhd.rule_k)]} groups & {WORDS[int(adhd.bic_k)]} groups \\\\",
     ]
-    return simple_table("llllccc", head, body)
+    return simple_table("llllcccc", head, body)
 
 
 def table_models(d: dict) -> str:
@@ -811,7 +848,7 @@ def main() -> None:
     }
     for name, text in files.items():
         (OUT / f"{name}.tex").write_text(text + "\n")
-    log(f"wrote 5 figures to {FIGURES} and {len(files)} files to {OUT}")
+    log(f"wrote 6 figures to {FIGURES} and {len(files)} files to {OUT}")
 
 
 if __name__ == "__main__":

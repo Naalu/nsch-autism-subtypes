@@ -1,4 +1,4 @@
-% Supporting information for "How often would groups of autistic children replicate if there were no subtypes? A survey and simulation study".
+% Supporting information for "How often would subtypes of autism and ADHD appear to replicate if there were none? A survey and simulation study".
 % Build: `latexmk -pdf supplement.tex` here. Every value comes from a table in ../reports/tables/
 % or from the site data files built from the same results.
 
@@ -34,7 +34,7 @@
 \begin{center}
 {\large\bfseries Supporting information\par}
 \smallskip
-How often would groups of autistic children replicate if there were no subtypes? A survey and simulation study\\
+How often would subtypes of autism and ADHD appear to replicate if there were none? A survey and simulation study\\
 Chris Reger and Haley Berger
 \end{center}
 
@@ -42,7 +42,7 @@ Chris Reger and Haley Berger
 
 \medskip\noindent \textbf{Figures and tables.} All were made with code written by an artificial intelligence assistant (see the AI statement in the paper).
 
-\medskip\noindent\textbf{Names.} The names are those of the paper. The technical terms are: \emph{groups} and \emph{simple subtypes}, latent classes; \emph{subtypes with linked diagnoses}, latent classes with local dependence; \emph{dimensions}, latent traits or factors, here also called scales in the repository; \emph{extra pairs}, local dependence between items of a latent trait model; \emph{subtypes plus dimensions} or \emph{the combined model}, a factor mixture model; \emph{agreement score}, the adjusted Rand index (ARI); \emph{overlap}, the Jaccard similarity; \emph{random samples} or \emph{resamples}, bootstrap samples. Sections~S5 and S6, which describe the fits, speak of classes. A \emph{generating model} is one used to simulate surveys. The real scores are \emph{typical} of a model when at least 5\% of the model's surveys have scores as far from the model's average as the real ones, and otherwise \emph{untypical}; the paper then says that the model fails the check. As in the paper, \emph{groups} are the sorting of children that a fit returns. ADD/ADHD, attention-deficit/hyperactivity disorder; ARI, adjusted Rand index; BIC, Bayesian information criterion; SD, standard deviation; SE, standard error. Generating models are \emph{partly shared} between age bands and survey eras unless stated.
+\medskip\noindent\textbf{Names.} The names are those of the paper. The paper's \emph{BIC rule}, followed by the four tests, is called the \emph{planned analysis} or \emph{planned procedure} here, because it was the one in the plan. \emph{Always four groups} means that a survey is sorted into four groups whatever the rules say. \emph{Many small clusters} are models in which children gather at more than 60 places on the dimensions, in a pattern set to imitate the real children; they are neither with nor without subtypes. The technical terms are: \emph{groups} and \emph{simple subtypes}, latent classes; \emph{subtypes with linked diagnoses}, latent classes with local dependence; \emph{dimensions}, latent traits or factors, here also called scales in the repository; \emph{extra pairs}, local dependence between items of a latent trait model; \emph{subtypes plus dimensions} or \emph{the combined model}, a factor mixture model; \emph{agreement score}, the adjusted Rand index (ARI); \emph{overlap}, the Jaccard similarity; \emph{random samples} or \emph{resamples}, bootstrap samples. Sections~S5 and S6, which describe the fits, speak of classes. A \emph{generating model} is one used to simulate surveys. The real scores are \emph{typical} of a model when at least 5\% of the model's surveys have scores as far from the model's average as the real ones, and otherwise \emph{untypical}; the paper then says that the model fails the check. As in the paper, \emph{groups} are the sorting of children that a fit returns. ADD/ADHD, attention-deficit/hyperactivity disorder; ARI, adjusted Rand index; BIC, Bayesian information criterion; SD, standard deviation; SE, standard error. Generating models are \emph{partly shared} between age bands and survey eras unless stated.
 
 \FloatBarrier
 \section*{S1. The children}
@@ -134,15 +134,8 @@ Both kinds & 18\% & 17\% \\
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.72\textwidth]{figure1_map.png}
-\caption{The 8,891 children on the two dimensions of the two-dimension latent trait model, colored by group. Across: more developmental and language diagnoses; up: more mental health and behavior diagnoses. Each child is placed by one random draw from where their answers could put them; children whose most likely group has probability below 0.8 (37\%) are faded. Percentages are survey-weighted shares; the points are unweighted. Two straight cuts on these dimensions reproduce the groups at an adjusted Rand index of 0.80. The labels in parentheses name the two conditions with the steepest slopes on each dimension (Figure~\ref{S:slopes}). Positions are drawn under a normal assumption, which pulls any data toward one round cloud, so the figure shows where the groups sit and cannot show whether there are gaps between them.}
-\label{S:map}
-\end{figure}
-
-\begin{figure}[!htbp]
-\centering
 \includegraphics[width=0.7\textwidth]{loadings.png}
-\caption{Slopes of the two-dimension latent trait model after varimax rotation, with 95\% intervals from 50 bootstrap refits. ``Axis'' in the legend is a dimension. Most conditions load mainly on one dimension; behavior problems and several medical and sensory conditions load on both.}
+\caption{Slopes of the two-dimension latent trait model after varimax rotation, with 95\% intervals from 50 bootstrap refits. ``Axis'' in the legend is a dimension. Most conditions load mainly on one dimension; behavior problems and several medical and sensory conditions load on both. Two straight cuts on these dimensions reproduce the four groups with an agreement score of 0.80.}
 \label{S:slopes}
 \end{figure}
 
@@ -197,6 +190,7 @@ Dec 28, night & Peaks in the spread of four models, which are no longer counted 
 Dec 29 & The paper restructured around how much a replication shows: sample size, a looser check, the advice tried on surveys whose truth is known, and a smooth model for children with ADHD. The comparison of models moved from the paper to Section~S5. Left out of the paper and this supplement, but kept with their results in the repository (\texttt{docs/}, \texttt{reports/tables/}): matched children with and without autism, and three analyses of class studies on the same survey that are not about autism subtypes or replication (one completed, two that could not be reproduced or rerun) & Decided by the first author on the advice of five assistant-run referees; plan and readings committed before the runs \\
 Dec 29 & $k$-means and Ward's clustering on the simulated surveys, and the best of three methods picked afterwards & Suggested by reading Kumar and Yarlagadda (2026); readings committed before the runs on simulated surveys, the number of starts raised after the real children had been seen \\
 Dec 29, later & The paper centered on how often groups replicate without subtypes: 150 new surveys a model for the stability rule, ratios of pass rates with fixed words, severity and separation as two further checks, samples of the real children with ADHD, and a comparison of BIC in the surveys whose truth is known & Agreed on by six assistant-run referees and approved by the first author; rules committed before the runs, except for the comparison of BIC, whose result had been seen \\
+Dec 29, last & The paper rearranged around autism and ADHD side by side; a figure of real and simulated children on two dimensions; a pilot of the stability rule in samples of children with ADHD & Asked for by the first author after reading the draft; the reading of the pilot committed before it ran, the figure made after all other results \\
 \end{longtable}
 \end{small}
 
@@ -345,7 +339,22 @@ Eight groups: ages 6--11, ages 12--17 & \RealEightYoung, \RealEightOld & \\
 \resizebox{\textwidth}{!}{\input{generated/supp_two_more}}
 \end{table}
 
-\emph{More surveys for the stability rule.} In surveys 51 to 100, groups passed under the stability rule, with any number of groups, in \AnyPctNoneLow\% to \AnyPctNoneHigh\% of surveys from the five models without subtypes. This was a first result from 50 surveys a model, so on December 29 it was checked on 150 new surveys from each, with the reading committed first. Groups passed in \pilot{\NowRuleCountThree} of 150 from three dimensions, \pilot{\NowRuleCountPairs} with extra pairs, \pilot{\NowRuleCountBothThree} with both additions, \pilot{\NowRuleCountFour} from four dimensions and \pilot{\NowRuleCountBothFour} from four with both additions. The paper uses only the new surveys for these models.
+\emph{More surveys for the stability rule.} In surveys 51 to 100, groups passed under the stability rule, with any number of groups, in \AnyPctNoneLow\% to \AnyPctNoneHigh\% of surveys from the five models without subtypes. This was a first result from 50 surveys a model, so on December 29 it was checked on 150 new surveys from each, with the reading committed first. Groups passed in \pilot{\NowRuleCountThree} of 150 from three dimensions, \pilot{\NowRuleCountPairs} with extra pairs, \pilot{\NowRuleCountBothThree} with both additions, \pilot{\NowRuleCountFour} from four dimensions and \pilot{\NowRuleCountBothFour} from four with both additions. The paper uses only the new surveys for these models. Figure~\ref{S:passesall} shows all 14 models, and Table~\ref{S:ratesfour} what a pass or a failure says when every survey is sorted into four groups.
+
+\begin{table}[!htbp]
+\centering
+\caption{Always four groups in autism: how much a replication, or a failure to replicate, says about subtypes. Read as Table~4 of the paper.}
+\label{S:ratesfour}
+\small
+\pilot{\resizebox{\textwidth}{!}{\input{generated/supp_rates_four}}}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{passes_all.pdf}
+\caption{All 14 models for autism: how often simulated surveys passed under the two rules and with always four groups. Lines are 95\% confidence intervals. Each point is 100 surveys, except under the stability rule: 150 without subtypes and 50 otherwise.}
+\label{S:passesall}
+\end{figure}
 
 \emph{The course of the real survey.} The real survey failed the planned analysis and then passed under the stability rule. Table~\ref{S:course} counts the surveys that did the same.
 
@@ -517,7 +526,20 @@ These analyses were planned on December 29, with their readings, before they wer
 \input{generated/supp_profile_check}
 \end{table}
 
-\emph{The advice.} Each of the 100 surveys treated as real was new and was drawn as in the main simulation. Models were fitted to all its children of 2016 to 2024 together, without differences between ages and years, as a researcher might begin: four and eight simple subtypes, four subtypes with linked diagnoses, and three dimensions with and without extra pairs. The model with the lowest BIC of each kind was kept. Fifty surveys were drawn from each kept model for always four groups, and the first 20 also went through the planned analysis. This was not the whole procedure that the paper suggests, which asks for more models and for models with an uneven spread. With always four groups, every verdict was ``undecided.'' After the result had been seen, the BIC of the best model of each kind was compared (the last columns of the paper's table on this trial). The verdict for every survey is in \texttt{reports/tables/advice\_verdicts.csv}.
+\emph{The advice.} Each of the 100 surveys treated as real was new and was drawn as in the main simulation. Models were fitted to all its children of 2016 to 2024 together, without differences between ages and years, as a researcher might begin: four and eight simple subtypes, four subtypes with linked diagnoses, and three dimensions with and without extra pairs. The model with the lowest BIC of each kind was kept. Fifty surveys were drawn from each kept model for always four groups, and the first 20 also went through the planned analysis. This was not the whole procedure that the paper suggests, which asks for more models and for models with an uneven spread. With always four groups, every verdict was ``undecided.'' After the result had been seen, the BIC of the best model of each kind was compared (last columns of Table~\ref{S:advice}). The verdict for every survey is in \texttt{reports/tables/advice\_verdicts.csv}.
+
+\begin{table}[!htbp]
+\centering
+\caption{Can simulation tell a researcher whether there are subtypes? Each of 20 surveys from each model was treated as real. One model with subtypes and one without were built from it, 20 surveys were simulated from each, and the planned analysis was judged by rules fixed beforehand.}
+\label{S:advice}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\pilot{\resizebox{\textwidth}{!}{\input{generated/table_advice}}}
+\\[3pt]
+\begin{minipage}{0.97\linewidth}\footnotesize
+Entries are numbers of surveys, of 20, unless noted. $^{a}$ \emph{For}: the survey passed, and of the surveys simulated from its models at most 10\% without subtypes and at least 50\% with them passed. \emph{Against}: the survey failed, and at least 90\% with subtypes and at most 50\% without passed. Always with four groups, all 100 verdicts were ``undecided.'' $^{b}$ Of the best model with subtypes and the best without. The last column is the smallest and largest gap in BIC. This comparison was not planned. Many small clusters are neither with nor without subtypes, so no verdict is right or wrong there.
+\end{minipage}
+\end{table}
 
 \emph{Other methods of forming groups.} The four tests were also run with $k$-means and with Ward's hierarchical clustering, on the 18 diagnoses as 0 and 1, in 100 surveys from each of the 14 models. These runs were made before the code was frozen and are not part of the final runs. Three analyses were used for each: four groups; the number from 2 to 10 with the highest average silhouette width in all children, used for every test (``once''); and a number chosen in the same way in every set of children, where a test was failed if two numbers differed (``each''). Four groups passed with $k$-means in \NowKmeansFourNoneLow{} to \NowKmeansFourNoneHigh{} of 100 surveys without subtypes (Table~\ref{S:methods}). The rule fixed beforehand asked for at least 20 in every model before saying that the problem is not special to latent class analysis. One model missed this, so we do not say it. The silhouette width nearly always chose two groups, and with $k$-means these passed in at least \NowKmeansOnceAllLow{} of 100 surveys from every model, with or without subtypes, as in the real children. With Ward's clustering no survey passed any analysis, even with four simple subtypes, so a failure with that method says nothing here. If the best of the three methods is picked afterwards, four groups pass in \NowBestOfNoneLow{} to \NowBestOfNoneHigh{} of 100 surveys without subtypes.
 
