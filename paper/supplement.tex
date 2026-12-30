@@ -1,4 +1,4 @@
-% Supporting information for "Subtypes or scales? Co-occurring diagnoses in autistic children".
+% Supporting information for "How often would subtypes of autism and ADHD appear to replicate if there were none? A survey and simulation study".
 % Build: `latexmk -pdf supplement.tex` here. Every value comes from a table in ../reports/tables/
 % or from the site data files built from the same results.
 
@@ -9,9 +9,24 @@
 \usepackage{microtype}
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{longtable}
+\usepackage[section]{placeins}
+\usepackage{rotating}
+\usepackage{array}
 \usepackage[font=small,labelfont=bf]{caption}
+\usepackage[authoryear,round]{natbib}
 \usepackage[hidelinks]{hyperref}
 \input{generated/numbers}
+\input{generated/reanalysis_numbers}
+\input{generated/planned_numbers}
+\input{generated/published_numbers}
+\input{generated/merged_numbers}
+\input{generated/size_numbers}
+\input{generated/display_numbers}
+\input{generated/rates_numbers}
+\input{generated/groups_numbers}
+\usepackage{xcolor}
+\newcommand{\pilot}[1]{\textcolor{blue}{#1}}
 \graphicspath{{../reports/figures/results/}{../reports/figures/}}
 \renewcommand{\thetable}{S\arabic{table}}
 \renewcommand{\thefigure}{S\arabic{figure}}
@@ -20,13 +35,25 @@
 \begin{center}
 {\large\bfseries Supporting information\par}
 \smallskip
-Subtypes or scales? Co-occurring diagnoses in autistic children\\
+How often would subtypes of autism and ADHD appear to replicate if there were none? A survey and simulation study\\
 Chris Reger and Haley Berger
 \end{center}
 
-\begin{table}[h]
+\noindent\pilot{\textbf{Draft.} Numbers in blue, and all counts of simulated surveys in Sections~S4, S5 and S7, come from pilot runs that the final runs will replace.}
+
+\medskip\noindent \textbf{Figures and tables.} All were made with code written by an artificial intelligence assistant (see the AI statement in the paper).
+
+\medskip\noindent\textbf{Names.} The names are those of the paper. The paper's \emph{BIC rule}, followed by the four tests, is called the \emph{planned analysis} or \emph{planned procedure} here, because it was the one in the plan. \emph{Always four groups} means that a survey is sorted into four groups whatever the rules say. \emph{Many small clusters} are models in which children gather at more than 60 places on the dimensions, in a pattern set to imitate the real children; they are neither with nor without subtypes. The technical terms are: \emph{groups} and \emph{simple subtypes}, latent classes; \emph{subtypes with linked diagnoses}, latent classes with local dependence; \emph{dimensions}, latent traits or factors, here also called scales in the repository; \emph{extra pairs}, local dependence between items of a latent trait model; \emph{subtypes plus dimensions} or \emph{the combined model}, a factor mixture model; \emph{agreement score}, the adjusted Rand index (ARI); \emph{overlap}, the Jaccard similarity; \emph{random samples} or \emph{resamples}, bootstrap samples. Sections~S5 and S6, which describe the fits, speak of classes. A \emph{generating model} is one used to simulate surveys. The real scores are \emph{typical} of a model when at least 5\% of the model's surveys have scores as far from the model's average as the real ones, and otherwise \emph{untypical}; the paper then says that the model fails the check. As in the paper, \emph{groups} are the sorting of children that a fit returns. ADD/ADHD, attention-deficit/hyperactivity disorder; ARI, adjusted Rand index; BIC, Bayesian information criterion; SD, standard deviation; SE, standard error. Generating models are \emph{partly shared} between age bands and survey eras unless stated.
+
+\FloatBarrier
+\section*{S1. The children}
+
+\emph{The 18 diagnoses.} Thirteen count only if the parent says that the child was ever told of the condition and still has it: ADHD, anxiety, depression, behavior or conduct problems, developmental delay, intellectual disability, speech or other language disorder, learning disability, Tourette syndrome, asthma, epilepsy, headaches or migraine, and heart condition. Three count if the child was ever told of them: Down syndrome and blood disorder, for which nothing else is asked in every year, and cerebral palsy, whose question on whether the child still has it was dropped in 2022. For problems with hearing and with seeing, the survey asks whether the child has them, without mentioning a doctor or a diagnosis. All 18 were asked in every year from 2016 to 2025; the only change in wording found was in the follow-up on learning disability, which said ``condition'' before 2018 and ``disability'' from then on.
+
+\begin{table}[!htbp]
 \centering
 \caption{Children per survey year. Selected: aged 6 to 17 with current autism. Complete: no missing condition flag, the sample the models are fit to. 2025 is held out.}
+\label{S:years}
 \small
 \begin{tabular}{lrrrr}
 \toprule
@@ -48,16 +75,52 @@ Year & All children & Aged 6--17 & Selected & Complete \\
 \end{tabular}
 \end{table}
 
-\begin{table}[h]
+\begin{table}[!htbp]
 \centering
-\caption{Who the children are, 2016 to 2024, all and by most likely group: shares weighted to US autistic children aged 6 to 17. Models were fit without weights.}
+\caption{The 18 conditions among the 8,891 children of 2016 to 2024: children with each, and the percentage unweighted and survey-weighted. Six more conditions were asked about and dropped: allergies, diabetes, arthritis, genetic conditions and brain injury because their item entered, left or changed during the period, and cystic fibrosis because 0.12\% of the 9,710 selected children had it; every condition kept reached 1\% in that sample. By most likely group (unweighted), \GroupNFewer{} children were in the group with fewer reported diagnoses, \GroupNDevelopmental{} in the developmental and language group, \GroupNMental{} in the mental health and behavior group and \GroupNBoth{} in the group with both.}
+\label{S:conditions}
+\small
+\input{generated/supp_prevalence}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{The children kept (all 18 condition flags answered) against the 819 dropped for at least one blank, 2016 to 2024. Of the dropped, 606 left one question blank, most often anxiety (198).}
+\label{S:dropped}
+\small
+\input{generated/supp_dropped}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Who the children are, 2016 to 2024, all and by most likely group: weighted percentages of US children aged 6 to 17 with a parent-reported current autism diagnosis. Descriptive and not adjusted. Columns may not sum to 100 because of rounding.}
+\label{S:sample}
 \small
 \input{generated/supp_sample}
 \end{table}
 
-\begin{table}[h]
+\begin{table}[!htbp]
+\centering
+\caption{The autistic children, in all and by the four groups of the paper. The first row counts the children in the sample. All other rows are weighted to represent US autistic children aged 6 to 17. The groups were formed from the diagnoses alone. Percentages may not add up to 100 because of rounding. The parent's rating of severity is missing for 62 children.}
+\label{S:groups}
+\small
+\setlength{\tabcolsep}{5pt}
+\resizebox{\textwidth}{!}{\input{generated/supp_children_groups}}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Shares of the four groups by race and ethnicity (\%, with 95\% intervals), adjusted for age, sex and survey year: survey-weighted multinomial regression, averaged over the whole sample, with design-based intervals (strata of year by state by sampling stratum). With insurance and income added, Black children were in the developmental and language group \RaceBlackDevFull\% of the time (\RaceBlackDevFullLow{} to \RaceBlackDevFullHigh) and White children \RaceWhiteDevFull\% (\RaceWhiteDevFullLow{} to \RaceWhiteDevFullHigh), and in the mental health and behavior group \RaceBlackMenFull\% (\RaceBlackMenFullLow{} to \RaceBlackMenFullHigh) and \RaceWhiteMenFull\% (\RaceWhiteMenFullLow{} to \RaceWhiteMenFullHigh). The uncertainty of each child's group is not included.}
+\label{S:race}
+\small
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{\input{generated/supp_race}}
+\end{table}
+
+\begin{table}[!htbp]
 \centering
 \caption{Most likely group by sex, 2016 to 2024 (unweighted shares of each sex).}
+\label{S:sex}
 \small
 \begin{tabular}{lrr}
 \toprule
@@ -71,111 +134,814 @@ Both kinds & 18\% & 17\% \\
 \end{tabular}
 \end{table}
 
-\begin{table}[h]
+\begin{table}[!htbp]
 \centering
-\caption{Every agreement check at $K=4$: adjusted Rand index (ARI) with a 95\% interval from 500 resamples of children with both labelings held fixed. Pass mark 0.65. The four replication tests and their simulated ranges are in Table~1 of the paper and Supplementary Table S7.}
+\caption{Age in years by most likely group, 2016 to 2024 (unweighted).}
+\label{S:age}
+\small
+\input{generated/supp_age}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.7\textwidth]{loadings.png}
+\caption{Slopes of the two-dimension latent trait model after varimax rotation, with 95\% intervals from 50 bootstrap refits. ``Axis'' in the legend is a dimension. Most conditions load mainly on one dimension; behavior problems and several medical and sensory conditions load on both. Two straight cuts on these dimensions reproduce the four groups with an agreement score of 0.80.}
+\label{S:slopes}
+\end{figure}
+
+\FloatBarrier
+\section*{S2. What was planned and what was added}
+
+The plan was presented on October 13, 2026. Its earliest public record is the repository's first commit, on October 18, which holds the planned checks and the code but no model result; results first appear in the repository on October 19. No dated copy of the plan from before October 18 survives, and it was not registered. Table~\ref{S:decisions} lists every later decision with its date. From December 24 on, runs were preceded by a committed plan with the reading of their results, except where the table says otherwise (\texttt{docs/linked-groups-plan.md}, \texttt{docs/reanalysis-plan.md} and \texttt{docs/planned-procedure-plan.md} in the repository), and the plans' logs record every change. The ``readers'' and ``referees'' of the table are runs of an artificial intelligence assistant that were given the draft and asked to criticize it; no person has refereed the paper.
+
+\begin{small}
+\begin{longtable}{p{0.13\linewidth}p{0.55\linewidth}p{0.24\linewidth}}
+\caption{Decisions by date (2026). ``After'' means after the results named were known to the authors.}\label{S:decisions}\\
+\toprule
+Date & Decision & Status \\
+\midrule
+\endfirsthead
+\toprule
+Date & Decision & Status \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Oct 13 & Latent class model; BIC for the number of groups; hierarchical clustering as a second method; four agreement tests with a threshold of 0.65; group label against a count of diagnoses in predicting severity & Planned \\
+Oct 19 & Choosing the number of groups by stability; first comparison with models with dimensions & After BIC chose eight groups and they failed \\
+Oct 28 & Stability rule in its final form; $k$-means in place of hierarchical clustering; held-out likelihood; simulated checks of the clustering code & After the first results \\
+Nov 3 & The four tests on simulated surveys with known structure & After the four tests on the children \\
+Nov 5 & Missed care and emergency visits as further outcomes & Before any model of them \\
+Nov 18 & Models that combine subtypes and dimensions & After the comparison with dimensions \\
+Dec 2--3 & First full round of simulations: models fitted separately by age band and era, further generating models, the bunching score, the stability rule and BIC on simulated surveys & After all results above \\
+Dec 24 & Linked diagnoses; published class analyses; refits by sex and with overlapping items merged & Plan committed before the runs of linked diagnoses and published analyses; the refits after \\
+Dec 24 & Partly shared models and cross-validation; the planned procedure on simulated surveys; stability of the subtypes with linked diagnoses; dimensions with extra pairs; children without autism & Plan and readings committed before the runs \\
+Dec 24 & The combined model and dimensions with extra pairs as generating models; surveys matching the whole real result & After the first results of the planned procedure \\
+Dec 24 & The stability rule on partly shared surveys; the planned procedure under shared and separate models; BIC gaps under partly shared models & Readings committed before the runs \\
+Dec 24 & How typical the real scores at eight groups are of each model, with its 5\% cutoff & After the surveys had been scored \\
+Dec 25 & The second method and $k$-means on simulated surveys; ten starts for every model with dimensions; bunching and simple counts under partly shared models; refitting the replication scores; race, ethnicity and insurance & Readings committed before the runs \\
+Dec 25 & Pass counts at other marks; the distance of the children's four scores from each model's surveys at four groups & Read from scores already saved \\
+Dec 25 & Two more generating models (dimensions with uneven spread, closer subtypes); refitting simulated surveys from four simple subtypes and three dimensions; BIC's choice in resamples; left-out children per child; groups fitted within race and insurance; check in mirt & Readings committed before the runs \\
+Dec 25 & Refitting surveys from the other models; fine integration of the dimension fits; distances on the two tests with new children alone; how well scores tell models apart & After the first results of the row above \\
+Dec 25 & The four tests with overlapping items merged; small random samples of White children & Readings written in the plan before the runs, but committed only afterwards \\
+Dec 25 & The merged-item tests on the other six generating models; a simpler main text & Asked for by assistant-run referees who compared the paper with published ones; reading committed before the runs \\
+Dec 25 & The paper reworded in plain terms, with technical detail moved here & All results \\
+Dec 26 & How well four groups recover the classes built into simulated surveys; second and third rewording & Reading committed before the runs \\
+Dec 26 & Fifty more surveys from the seven models in the paper for the stability rule and for the planned procedure, and the tests at any number of groups the rule chose & Asked for by assistant-run referees who compared the paper with published ones; readings committed before the runs \\
+Dec 26 & Published autism studies whose groups were found again, simulated with and without subtypes & Suggested by the first author after the results above; plan and readings committed before the runs \\
+Dec 26 & In both studies: subtypes with linked measures, and the preprint's own software; the combined model in the figures of simulated surveys; groups of surveys with subtypes in the figure of the groups found & Asked for by assistant-run readers of a draft; settings logged before the runs, the change of software after ten samples had been seen \\
+Dec 27 & The test of Lerner et al. (2017) and Kang et al. (2023) corrected and rerun & Full text of Lerner et al. read for the first time; rule for the pattern, samples and models logged before the new runs, further checks after them \\
+Dec 27 & Two more generating models (the second solution with linked diagnoses, and four dimensions with uneven spread); all comparisons for all models in Figure~\ref{S:features}; the course of the real survey as an analysis (planned analysis failed, stability rule passed); samples like those of Lerner et al. in which BIC also chose four groups; a reanalysis of adversity groups (Lew and Xian, 2019) moved to the supplement & Asked for by six assistant-run referees; models, settings and readings committed before the runs, the last two counts read from saved surveys \\
+Dec 28 & Skewed ratings and a closer match for the profiles of Lerner et al. and Kang et al.; the course of the real survey with any number of groups & Asked for by three more assistant-run referees; the first two logged before they were run, the last counted from saved surveys \\
+Dec 28 & The levels in Figure~1 of Kang et al. compared with those of Lerner et al. and with simulated samples; every cited source looked up again and five sentences about sources corrected & Figure supplied by the first author; reading logged before the run \\
+Dec 28 & The simulations with the four overlapping diagnoses merged from the start; the same analysis in children with ADHD & The first agreed to and the second suggested by the first author; plans and readings committed before the runs, two checks on the second after its first results \\
+Dec 28 & Dimensions with extra pairs and an uneven spread together; more surveys for two close comparisons; subtypes built from the groups of Kang et al.; more models, and comparisons with the real children, for ADHD; who has the merged diagnosis, other ways to merge, and more starts for the linked subtypes in each test & Asked for by five new assistant-run referees; models, settings and readings committed before the runs, except the prediction of left-out children, which was added after the first counts \\
+Dec 28, night & Peaks in the spread of four models, which are no longer counted as models without subtypes; two models with extra pairs and a smooth, single-peaked spread; a separate program (folder \texttt{verify}) that repeats the main simulation, on the same surveys and on 1,200 new ones & Asked for by five new assistant-run referees; models, settings and readings committed before the runs \\
+Dec 29 & The paper restructured around how much a replication shows: sample size, a looser check, the advice tried on surveys whose truth is known, and a smooth model for children with ADHD. The comparison of models moved from the paper to Section~S5. Left out of the paper and this supplement, but kept with their results in the repository (\texttt{docs/}, \texttt{reports/tables/}): matched children with and without autism, and three analyses of class studies on the same survey that are not about autism subtypes or replication (one completed, two that could not be reproduced or rerun) & Decided by the first author on the advice of five assistant-run referees; plan and readings committed before the runs \\
+Dec 29 & $k$-means and Ward's clustering on the simulated surveys, and the best of three methods picked afterwards & Suggested by reading Kumar and Yarlagadda (2026); readings committed before the runs on simulated surveys, the number of starts raised after the real children had been seen \\
+Dec 29, later & The paper centered on how often groups replicate without subtypes: 150 new surveys a model for the stability rule, ratios of pass rates with fixed words, severity and separation as two further checks, samples of the real children with ADHD, and a comparison of BIC in the surveys whose truth is known & Agreed on by six assistant-run referees and approved by the first author; rules committed before the runs, except for the comparison of BIC, whose result had been seen \\
+Dec 29, last & The paper rearranged around autism and ADHD side by side; a figure of real and simulated children on two dimensions; a pilot of the stability rule in samples of children with ADHD & Asked for by the first author after reading the draft; the reading of the pilot committed before it ran, the figure made after all other results \\
+\end{longtable}
+\end{small}
+
+\FloatBarrier
+\section*{S3. Checks on the real children}
+
+\emph{The two further checks in the plan.} One was uninformative: hierarchical clustering put \HierarchicalLargest\% of children in one group, but did much the same in simulated surveys with four subtypes. In the other, a child's group predicted parent-rated severity no better than a count of diagnoses. Together with the count it predicted slightly better (by 3.9\%; 95\% interval 2.7 to 5.3), but a child's place on two dimensions did as well (4.4\%; 2.7 to 6.0).
+
+Table~\ref{S:checks} gives every agreement check. With both labelings held fixed, the intervals describe only which children were drawn. The refit intervals also resample the children on both sides of a test and refit both models (200 times). Resampling itself lowers agreement, so these intervals are cautious; the same was therefore done to simulated surveys (Table~\ref{S:planned}, 20 surveys per model, ten resamples each). All four tests passed together in \RefitAllPass\% of the children's resamples. The agreement with groups from ``ever told'' items, which count a diagnosis the child no longer has, was 0.66. BIC chose eight groups in \ChoiceEight{} of 100 resamples of the children and seven or nine in the rest, but six or seven within single survey eras or age bands and four in 2025 alone (Table~\ref{S:choice}). $k$-means, substituted for the failed second method, matched the four groups at 0.54, below the threshold. Table~\ref{S:strata} shows how four groups fitted within one group of children compare with those fitted to all.
+
+\begin{table}[!htbp]
+\centering
+\caption{Agreement checks at four groups unless stated: ARI (mean Jaccard in the bootstrap row), with a 95\% interval from 500 resamples of children with both labelings held fixed, and, for the four tests, a 95\% interval when every model is refitted. Threshold 0.65. The least stable group's mean Jaccard was \JaccardFive{} at five groups and \JaccardLaterLow{} to \JaccardLaterHigh{} at six to eight.}
+\label{S:checks}
 \small
 \begin{tabular}{lll}
 \toprule
-Check & Real & $k$-means agreement in simulated surveys \\
+Check & Real children & Refitted \\
 \midrule
-Held-out years & 0.71 (0.68--0.73) & \\
-2025 forward test & 0.79 (0.76--0.82) & \\
-Ages 6--11 refit & 0.71 (0.69--0.74) & \\
-Ages 12--17 refit & 0.77 (0.76--0.79) & \\
-$k$-means, same $K$ & 0.54 & pilot surveys fitted once: \\
- & & four groups 0.49--0.66; smooth bell 0.47--0.61; \\
- & & two bells 0.45--0.60; blurred copy 0.51--0.74 \\
+Years: 2016 to 2021 against 2022 to 2024 & 0.71 (0.68--0.73) & \RefitYearsLow{} to \RefitYearsHigh{} \\
+2025 & 0.79 (0.76--0.82) & \RefitNewLow{} to \RefitNewHigh{} \\
+Ages 6--11 refit & 0.71 (0.69--0.74) & \RefitYoungLow{} to \RefitYoungHigh{} \\
+Ages 12--17 refit & 0.77 (0.76--0.79) & \RefitOldLow{} to \RefitOldHigh{} \\
+$k$-means, same $K$ & 0.54 & \\
 ``Ever told'' items for ``currently has'' & 0.66 (0.64--0.67) & \\
 Survey-weighted fit & 0.77 (0.76--0.79) & \\
 Refit keeping children with blanks & 0.98 (0.98--0.99) & \\
 Bootstrap, least stable group (mean Jaccard) & 0.91 & \\
+Hierarchical clustering, average linkage (the planned second method) & \HierarchicalAri & \\
+Two straight cuts on the two dimensions & 0.80 & \\
+StepMix fit of the same model & 0.988 & \\
+Five groups: Years, 2025 & \CheckYearsFive, \CheckForwardFive & \\
+Six groups: Years, 2025 & \CheckYearsSix, \CheckForwardSix & \\
+Seven groups: Years, 2025 & \CheckYearsSeven, \CheckForwardSeven & \\
+Eight groups: Years, 2025 & \CheckYearsEight, \CheckForwardEight & \\
+Eight groups: ages 6--11, ages 12--17 & \RealEightYoung, \RealEightOld & \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\begin{table}[h]
+\begin{table}[!htbp]
 \centering
-\caption{How fair a copy the pilot simulated surveys are, fitted once to all children: facts anyone can count, in the real children and across 20 simulated surveys with no groups (smooth bell) and 20 with our four groups.}
+\caption{The number of groups BIC chose (from 1 to 10, 10 random starts per fit) in parts of the sample and in 100 resamples of the 8,891 children (number: resamples).}
+\label{S:choice}
 \small
-\begin{tabular}{lccc}
+\input{generated/supp_choice}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Four groups fitted only to children of one race and ethnicity or type of insurance, against the groups fitted to all children, on the same children. Groups of fewer than 600 children are not shown. In 100 random samples of 612 White children, as many as there are Black children, the ARI averaged \SmallMean{} (95\% of samples \SmallLow{} to \SmallHigh).}
+\label{S:strata}
+\small
+\input{generated/supp_strata}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{The four tests at four groups when developmental delay, speech or language disorder, learning disability and intellectual disability are merged into one item: ARI in the children, and median (lowest to highest) in 100 surveys from each generating model. The last columns give the surveys whose scores lie at least as far from their model's average as the children's, on the two tests with new children and on all four; under 5 is read as untypical. The generating models were fitted to all 18 items and their surveys merged afterwards; Table~\ref{S:mergedstart} merges first and is the version used in the paper.}
+\label{S:mergedtests}
+\small
+\setlength{\tabcolsep}{5pt}
+\resizebox{\textwidth}{!}{\input{generated/supp_merged_tests}}
+\end{table}
+
+\emph{Diagnoses merged from the start.} Merging after simulation distorts the models, because surveys built with four separate diagnoses are then sorted with one. Assistant-run referees asked for the models to be fitted to the 15 merged items instead. This was done on December 28 with the plan and readings committed first. Ten models were fitted anew; six simple subtypes take the place of eight, because BIC chose \StartRealBic{} groups here. The two dimension models with both additions came later and were not fitted to the merged items. All surveys went through the analyses of the paper (Table~\ref{S:mergedstart}). With four groups, \StartFourNoneLow{} to \StartFourNoneHigh{} of 100 surveys without subtypes passed, which was neither of the clear outcomes named in advance, so the paper gives both ranges. In the real children, the \StartRealBic{} groups chosen by BIC failed (\StartRealSixNew{} in the children of 2025) and the stability rule chose two groups, which passed (\StartRealTwoLow{} to \StartRealTwoHigh). Groups chosen by that rule also passed in \StartAnyNoneLow\% to \StartAnyNoneHigh\% of surveys without subtypes and in \StartAnyLinkedLow\% and \StartAnyLinkedHigh\% of those with linked diagnoses. Surveys from four simple subtypes nearly always passed with four groups, and none scored as low as the real children in 2025, so that model remains ruled out. An earlier version of the paper said that it was not, because of Table~\ref{S:mergedtests}.
+
+\emph{The merged diagnosis, and other ways to count.} A child has the merged diagnosis if any of the four is present, as in \MergedShare\% of the children. It hardly separates the two groups that the stability rule chose; these are children with fewer and with more diagnoses of anxiety, depression, ADHD and behavior problems (Table~\ref{S:mergedtwo}). With intellectual disability kept apart from the merge, four groups missed the threshold in one test. With developmental delay, the most common of the four, left out altogether, four groups passed all four tests (Table~\ref{S:mergedways}). So the failure after merging does not come from any one diagnosis.
+
+\begin{table}[!htbp]
+\centering
+\caption{The two groups that the stability rule chose when four diagnoses were merged: rates from the model. The diagnoses that differ least between the groups are left out.}
+\label{S:mergedtwo}
+\small
+\input{generated/supp_merged_two}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Four groups in the real children with other ways to count the overlapping diagnoses: agreement scores in the four tests.}
+\label{S:mergedways}
+\small
+\input{generated/supp_merged_ways}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Surveys that passed all four tests when the four overlapping diagnoses were merged before the models were built. Always four groups: number of 100 surveys. Other columns: number of \StartSurveys{} surveys (fewer than elsewhere, for time only). Last column: the stability rule chose two groups and they passed.}
+\label{S:mergedstart}
+\small
+\input{generated/supp_merged_start}
+\end{table}
+
+\emph{The stability rule.} With 50, 100 or 200 bootstrap resamples and a threshold anywhere from 0.7 to 0.8, the stability rule gives four groups on the real children. The rule exactly as it ran inside simulated surveys (50 resamples of 5 starts, stopping after two unstable values) also chooses \InsideRuleK{} groups on the real children.
+
+\emph{The second method.} Average linkage on Jaccard distances and $k$-means (200 starts), cut to four clusters, were compared with the four latent class groups in 20 partly shared surveys each from four simple subtypes, eight simple subtypes, three dimensions and the combined model. Average linkage put at least 93\% of children in one cluster in all \SecondN{} surveys (highest ARI \SecondHighest), so its failure in the real children is a property of the method on these data. $k$-means scored \KmeansFourLow{} to \KmeansFourHigh{} in surveys from four simple subtypes and 0.47 to 0.66 in the others.
+
+\emph{What a group label predicted.} The plan asked whether the group label predicts parent-rated severity better than a count of diagnoses. It did not detectably: 0.9\% lower log loss on the 2025 children (95\% interval $-1.0$ to 3.0; Table~\ref{S:prediction}). For the two answers added on November 5, whether the child needed health care in the past 12 months and did not get it (missed care) and the number of emergency room visits (none, one, two or more), the label alone did worse than the count for emergency visits ($-2.6\%$, $-3.7$ to $-1.4$) and no better for missed care ($-1.7\%$, $-3.9$ to 0.1). Added to the count, the label improved the prediction of severity (3.9\%; 3.4\% with the count entered as categories) and not detectably that of the other two. Missed care was modeled by logistic regression, severity and emergency visits by ordinal logistic regression.
+
+\begin{table}[!htbp]
+\centering
+\caption{Prediction of each answer for the 2025 children, from models fit on 2016 to 2024 and adjusted for age, sex and survey year: percentage improvement in log loss over a model that knows only the number of conditions (positive is better), with 95\% intervals from 200 refits on resampled training and 2025 children (groups and dimensions held fixed). The count enters as a linear term; survey year is categorical, and 2025 children take the 2024 effect.}
+\label{S:prediction}
+\small
+\resizebox{\textwidth}{!}{\input{generated/supp_prediction}}
+\end{table}
+
+\FloatBarrier
+\section*{S4. Generating models and simulated surveys}
+
+\emph{The generating models.} Five contain subtypes: four, six and eight simple subtypes; four simple subtypes moved closer together; and four subtypes with linked diagnoses, in which any two of eight diagnoses can occur together more often than the subtype implies (Section~S6). Four are models with dimensions: three dimensions, four dimensions, three dimensions with extra pairs, and three dimensions with an uneven spread of children (called ``many small clusters'' in the paper; see below). The tenth is a combined model, four dimensions on which the children form a large and a small normal cluster (a factor mixture model). The paper leaves out six simple subtypes and the closer subtypes. Table~\ref{S:planned} and Figure~\ref{S:allscores} give all ten. Six more were added on December 27 and 28 and are described below.
+
+\emph{Steps.} At four groups we ran the four tests on 100 surveys per model. Because resampling lowers agreement in itself, we also resampled and refitted 20 surveys per model, ten times each. We then let the surveys choose their number of groups by BIC from 1 to 12 groups, and separately by the stability rule, and ran the four tests at that number. This was done for 50 surveys per model and, on December 26, for 50 more from each of the models then in the paper; six simple subtypes and the closer subtypes stay at 50. In the first 50, the stability rule was followed only as far as needed to know whether it chose four; in the other 50 it was run to its end, so the tests could also be run at any other number it chose (Table~\ref{S:paths}). Finally we ran the two tests across years at eight groups (50 surveys per model, 200 from eight simple subtypes and from three dimensions). The reading of these last runs that was fixed in advance, how much more often both scores were as low as the children's in surveys from three dimensions than from eight simple subtypes, gave a ratio of \LowRatio{} (95\% interval \LowRatioLow{} to \LowRatioHigh). That favors dimensions, but weakly, and the interval included 1 under both other designs (Table~\ref{S:eight}). The path that led to our four groups, the stability rule followed by the four tests, was completed by \RulePctFour\% of surveys from four simple subtypes, \RulePctThreeS\% from three dimensions and \RulePctFourS\% from four, which taken alone favors four subtypes (Table~\ref{S:paths}).
+
+\emph{Finding the subtypes that were built in.} Passing the tests does not mean that the right subtypes were found. In 20 surveys each we compared the four groups with the subtypes that every simulated child was drawn from. For four simple subtypes the median ARI was \BuiltSimple{} (0.63 to 0.66); it is not higher because many children lie between subtypes. For four subtypes with linked diagnoses it was \BuiltLinked{} (0.19 to 0.27). Latent class models without links assume unrelated diagnoses within a group, so they put linked diagnoses into groups of their own.
+
+\emph{Surveys.} Every simulated survey has one row per real child, in that child's age band and survey era, and 1,505 rows for the 2025 test, drawn from the models of 2022 to 2024. The simulated 2025 children contain no change after 2024, which makes that test easier. The partly shared design was adopted on December 24, after a first round of simulations with separate models.
+
+\emph{How well the scores tell models apart.} When each simulated survey is treated as if it were the children, surveys from eight simple subtypes are typical of three dimensions 95 times in 100, and surveys from three dimensions typical of eight simple subtypes 76 times (Table~\ref{S:power}).
+
+\emph{Partly shared models.} Each generating model is fitted to all children (shared), to each of the four cells of age band by survey era alone (separate), or to each cell with a pull toward the shared model (partly shared). For subtypes, the pull adds to each subtype 100 children who answer as that subtype does in the shared model; for dimensions, it is a penalty on the squared distance of each parameter from its shared value (strength 3 or 10). The strength was chosen by five-fold cross-validation, in which partly shared parameters predicted left-out children best for every model tried (Table~\ref{S:cv}). The combined model was not cross-validated: its clusters come from the shared fit and the strength of its pull from four dimensions.
+
+\emph{Dimensions with uneven spread and closer subtypes.} For dimensions with uneven spread we took the partly shared model with three dimensions, estimated the spread of positions in each cell without assuming a shape, and drew positions from that estimate with a little normal noise (0.2 standard deviations; seven widths from 0.2 to 0.9 were tried). For closer subtypes we moved the condition rates of the four partly shared subtypes toward the overall rates, to \CloseShare\% of their fitted distance (eight values from 60\% to 95\% were tried). In both cases the setting is the one whose median bunching score in ten surveys (see below) came nearest the children's \BunchReal. In the 50 surveys used here the median was \FreeBunch{} for dimensions with uneven spread, the most this construction reached, and \CloseBunch{} for closer subtypes.
+
+\emph{Why these are counted as many small clusters.} Until December 28 we counted the models with an uneven spread as models without subtypes. Two of five assistant-run referees doubted this, because an estimate that assumes no shape puts all children at separate points of the grid, and little noise was then added. They were right. We counted the peaks of the density in each of the four sets of children by following it uphill from every point (mean shift). It has 133 to 208 peaks for three dimensions, 81 to 109 with extra pairs, 64 to 80 for four dimensions and 139 to 258 with extra pairs (\texttt{reports/tables/spread\_peaks.csv}). The points that hold 90\% of the children number \PointsThreeLow{} to \PointsThreeHigh{} and \PointsFourLow{} to \PointsFourHigh{} for three and four dimensions, and 32 to 42 and 69 to 100 with extra pairs. Children in these models thus sit in many small clusters. Before the new models below were run it was fixed that these four no longer count as models without subtypes, whatever the new ones showed.
+
+\emph{Two models added on December 27.} The first is the second solution of the model of subtypes with linked diagnoses. It lies \StartsSecondBic{} BIC units behind the best one and sorts the children differently (Section~S6); its subtypes hold 57\%, 32\%, 8\% and 3\% of the children. The second has four dimensions with an uneven spread, made as described above from the four-dimension model. The width of the noise that came nearest the children's bunching was 0.4 standard deviations, and \PointsFourLow{} to \PointsFourHigh{} points hold 90\% of the children. Both are partly shared. Table~\ref{S:twomore} gives their results, which the paper includes in every range, so that the 14 models of the paper are not the ten of Table~\ref{S:planned}. They were not run in the other designs, with diagnoses merged after simulation, or with resampled surveys.
+
+\emph{Many small clusters with extra pairs.} Extra pairs bring the dimensions close to the real BIC gap, and an uneven spread brings them to the real bunching, but until December 28 no model had both. Two were then built, with three and with four dimensions. Each starts, in each cell of children, from the partly shared model with extra pairs. The spread was estimated on a grid of 13 points per dimension without assuming a shape; slopes, intercepts and pair terms were then fitted again under that spread, with the pull of the starting model; and the two steps alternated five times. (For the models with an uneven spread alone, the items had not been refitted.) The spread was smoothed as before, with 0.1 standard deviations added to the widths tried. The width whose median bunching in ten surveys came nearest the children's was \BothWidthThree{} for three dimensions and \BothWidthFour{} for four. Because the comparisons decide what is said of these models, 100 surveys were used for all of them. Neither model failed a comparison (Table~\ref{S:twomore}); four groups passed in \AlwaysPctManyThree{} and \AlwaysPctManyFour{} of 100 surveys. The three-dimension model was also scored on left-out children (Table~\ref{S:bothpredict}). It predicted a random fifth of them worse than plain extra pairs did, a sign that part of its pattern is noise.
+
+\emph{Dimensions with both additions and a smooth spread.} To see whether children who differ only by degree could pass, two more models were built after those referee reports, with models, settings and readings committed first. They are made in the same way, except that in every round the estimated spread was smoothed until it had a single peak: normal noise carried 35\% to 40\% of the variance in each dimension, the least of 5\%, 10\% and so on that left one peak. This was set by counting peaks alone, not by comparing with the children. Both failed comparison C: none of 100 surveys from either was as low as the real BIC gap of \GapReal{}, although the lowest, 574 and 586, came within 11 and 23 units. On bunching, \CheckBunchBothThree{} and \CheckBunchBothFour{} of 100 surveys reached the real score. Four groups passed in \AlwaysPctBothThree{} and \AlwaysPctBothFour{} of 100 surveys, near the other models without subtypes. Table~\ref{S:twomore} gives the rest.
+
+\begin{table}[!htbp]
+\centering
+\caption{Prediction of left-out children by two models with many small clusters: difference in log-likelihood from other models, with its standard error. Positive favors the model with many clusters. The folds and years are those of Table~\ref{S:heldout}.}
+\label{S:bothpredict}
+\small
+\input{generated/supp_both_predict}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{The generating models added on December 27 and 28: surveys that passed each analysis, surveys at least as extreme as the real children in the four comparisons of Section~S5, and the range of the last two. Any number: surveys 51 to 100, in which the stability rule was run to its end.}
+\label{S:twomore}
+\small
+\resizebox{\textwidth}{!}{\input{generated/supp_two_more}}
+\end{table}
+
+\emph{More surveys for the stability rule.} In surveys 51 to 100, groups passed under the stability rule, with any number of groups, in \AnyPctNoneLow\% to \AnyPctNoneHigh\% of surveys from the five models without subtypes. This was a first result from 50 surveys a model, so on December 29 it was checked on 150 new surveys from each, with the reading committed first. Groups passed in \pilot{\NowRuleCountThree} of 150 from three dimensions, \pilot{\NowRuleCountPairs} with extra pairs, \pilot{\NowRuleCountBothThree} with both additions, \pilot{\NowRuleCountFour} from four dimensions and \pilot{\NowRuleCountBothFour} from four with both additions. The paper uses only the new surveys for these models. Figure~\ref{S:passesall} shows all 14 models, and Table~\ref{S:ratesfour} what a pass or a failure says when every survey is sorted into four groups.
+
+\begin{table}[!htbp]
+\centering
+\caption{Always four groups in autism: how much a replication, or a failure to replicate, says about subtypes. Read as Table~4 of the paper.}
+\label{S:ratesfour}
+\small
+\pilot{\resizebox{\textwidth}{!}{\input{generated/supp_rates_four}}}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{passes_all.pdf}
+\caption{All 14 models for autism: how often simulated surveys passed under the two rules and with always four groups. Lines are 95\% confidence intervals. Each point is 100 surveys, except under the stability rule: 150 without subtypes and 50 otherwise.}
+\label{S:passesall}
+\end{figure}
+
+\emph{The course of the real survey.} The real survey failed the planned analysis and then passed under the stability rule. Table~\ref{S:course} counts the surveys that did the same.
+
+\begin{table}[!htbp]
+\centering
+\caption{The course of the real survey: surveys that failed the planned analysis, passed under the stability rule, and did both (partly shared models). The last column counts passes with any number of groups, in surveys 51 to 100.}
+\label{S:course}
+\small
+\input{generated/supp_course}
+\end{table}
+
+\emph{The groups found in simulated surveys.} Figure~\ref{S:same} compares them with the real four groups.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{same_groups.pdf}
+\caption{The four groups found in simulated surveys, compared with the four groups of the 8,891 real children. Each panel is one group, and zero (orange) is the real survey. Marks are the median of 100 simulated surveys, and lines hold the middle 90 of the 100. A thick line marks a comparison in which the real survey lies outside the line; about 3 of the 32 for each model would be expected from chance. Most marks lie within 10 points of zero, so simulated surveys gave groups much like the real ones with or without subtypes. Four simple subtypes match by design, because that model was built from these four groups. There were \SameOutsideThree{} such comparisons for three dimensions, \SameOutsideFour{} for four dimensions, \SameOutsideSimple{} for four simple subtypes and \SameOutsideLinked{} for subtypes with linked diagnoses. All surveys were sorted into four groups, which were matched to the real ones by their diagnoses.}
+\label{S:same}
+\end{figure}
+
+
+\emph{Simple counts.} Table~\ref{S:fidelity} compares simulated with real children on simple counts.
+
+\begin{table}[!htbp]
+\centering
+\caption{How much of each model should differ between ages and survey years: log-likelihood of left-out children in five-fold cross-validation (8,891 children, folds within the four cells of age band by survey era). Shared: one model. Shared items: condition rates or dimension parameters shared, group sizes or the mean and spread of each dimension free in each cell. Partly shared: each cell's model pulled toward the shared one, at the best strength tried. Separate: one model per cell.}
+\label{S:cv}
+\small
+\input{generated/supp_cv}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Simple counts in 20 partly shared surveys from each generating model (lowest to highest) and in the real children. An asterisk marks a range that misses the real value. The mean gap is the mean absolute difference from the real children in the share with both conditions, over the 153 pairs.}
+\label{S:fidelity}
+\small
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{\input{generated/supp_fidelity}}
+\end{table}
+
+\begin{sidewaystable}[p]
+\centering
+\caption{The first ten generating models: the real children against surveys simulated from ten generating models (partly shared between age bands and survey eras), in percent of surveys. \emph{Four groups:} surveys that pass all four agreement tests (100 surveys per model); surveys whose scores lie at least as far from their model's average as the children's, on the two tests with new children and on all four, where under 5 means that the children's scores are untypical of that model; and refits that pass all four tests when surveys are resampled and refitted (20 surveys, ten times each; in parentheses, the middle half of the surveys). \emph{BIC chooses the number:} the number of groups chosen, with the percentage of surveys, and surveys whose chosen groups pass all four tests (100 surveys, 50 for the closer subtypes and six simple subtypes). \emph{Eight groups:} surveys whose two scores across survey years are at least as far out as the children's (50 surveys; 200 for eight classes and for three dimensions).}
+\label{S:planned}
+\small
+\setlength{\tabcolsep}{4pt}
+\resizebox{\linewidth}{!}{\input{generated/table_planned}}
+\\[3pt]
+\begin{minipage}{0.97\linewidth}\footnotesize
+Every survey was sorted by latent class models without links. New children: the tests across years and to 2025. The threshold is an adjusted Rand index of \PassMark. BIC, Bayesian information criterion. A 95\% interval for a percentage from 100 surveys is at most 10 points to either side, and from 50 surveys 14 points. Other designs are in Tables~\ref{S:scores} to \ref{S:eight}.
+\end{minipage}
+\end{sidewaystable}
+
+\begin{sidewaysfigure}[p]
+\centering
+\includegraphics[width=0.95\linewidth]{four_group_scores_all.png}
+\caption{Replication of four groups in the real children (orange line) and in surveys simulated from the first ten generating models (partly shared). (a) to (d): agreement on each test (ARI); each dot is one of 100 simulated surveys and the black bar is the median. (e) Percentage of refits in which all four tests pass at the mark of 0.65, when children are resampled and every model is refitted.}
+\label{S:allscores}
+\end{sidewaysfigure}
+
+\begin{sidewaystable}[p]
+\centering
+\caption{Scores on the four tests at four groups in 100 surveys from each generating model, and the number of surveys, of 100, whose four scores lie at least as far from the model's average as the children's (Mahalanobis distance), by how the generating model was fitted. Under 5 means that the children's scores are untypical of the model. A dash: not run.}
+\label{S:scores}
+\small
+\setlength{\tabcolsep}{4pt}
+\resizebox{\linewidth}{!}{\input{generated/supp_four_scores}}
+\end{sidewaystable}
+
+\begin{table}[!htbp]
+\centering
+\caption{How well the four scores at four groups tell generating models apart: percentage of 100 surveys from the model in each row whose scores are typical of the model in each column (at least 5\% of that model's surveys lie as far from its average). Partly shared models. }
+\label{S:power}
+\small
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{\input{generated/supp_power}}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Four groups held fixed (surveys, of 100, that pass all four tests), and the path that led to four (surveys in which the stability rule chooses four groups and the four pass), by how the generating model was fitted. Any number: surveys in which the rule chooses any number of groups and those groups pass (surveys 51 to 100 of the partly shared models). A dash: not run.}
+\label{S:paths}
+\small
+\setlength{\tabcolsep}{5pt}
+\resizebox{\textwidth}{!}{\input{generated/supp_paths}}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Four groups held fixed: surveys, of 100, that pass all four tests at other thresholds. The mark fixed in advance was 0.65; the real children's lowest score is \RealLowest.}
+\label{S:marks}
+\small
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{\input{generated/supp_marks}}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{The number of groups BIC chose (number: surveys), by how the generating model was fitted: 50 surveys per model, and 100 for the partly shared models in the paper. In the real children BIC chose eight, with 20 random starts per fit and with the 10 used for the surveys.}
+\label{S:k}
+\small
+\input{generated/supp_k}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{The planned procedure: surveys in which the groups BIC chose pass all four tests, by how the generating model was fitted. A dash: not run.}
+\label{S:bicpass}
+\small
+\input{generated/supp_bic_pass}
+\end{table}
+
+\begin{sidewaystable}[p]
+\centering
+\caption{The two tests across survey years at eight groups (50 surveys per model, 200 where shown; eight groups were imposed whatever BIC chose), by how the generating model was fitted: median ARI with the lowest and highest survey; surveys passing both tests; surveys with both scores at or below the real ones; surveys in which, in addition, BIC chose eight groups; and surveys at least as far as the real children from the model's average (Mahalanobis distance). The reading fixed before the first runs was the ratio of the share of surveys with both scores as low, three dimensions over eight simple subtypes, with 0.5 added to each count and a 95\% interval on the log scale (delta method): \LowRatio{} (\LowRatioLow{} to \LowRatioHigh) for partly shared models, \LowRatioOnce{} (\LowRatioOnceLow{} to \LowRatioOnceHigh) for shared and \LowRatioApart{} (\LowRatioApartLow{} to \LowRatioApartHigh) for separate ones. Scores of the real children use the settings of the surveys (10 starts), which differ slightly from those in Table~\ref{S:checks} (20 starts).}
+\label{S:eight}
+\small
+\setlength{\tabcolsep}{4pt}
+\resizebox{\linewidth}{!}{\input{generated/supp_designs}}
+\end{sidewaystable}
+
+\begin{sidewaysfigure}[p]
+\centering
+\includegraphics[width=0.72\linewidth]{planned_tests.png}
+\caption{The two tests across survey years at eight groups, the number BIC chose for the real children, in surveys from (a) eight simple subtypes, (b) four subtypes with linked diagnoses, (c) three dimensions and (d) three dimensions with uneven spread (all partly shared). Eight groups were imposed on every survey, whatever BIC chose there. Each mark is one simulated survey; the star is the real children. Across: agreement between models fitted to 2016 to 2021 and to 2022 to 2024, on the later children. Up: agreement between the 2016 to 2024 model and a fresh fit, on the 2025 children. Both are adjusted Rand indices (ARI). Surveys in the shaded area reach the threshold, 0.65, on both tests. Other models are in Table~\ref{S:eight}.}
+\label{S:eightfig}
+\end{sidewaysfigure}
+
+\begin{table}[!htbp]
+\centering
+\caption{BIC of four and of eight simple subtypes minus that of three dimensions, in 50 surveys from each generating model: lowest to highest survey and, in parentheses, the number at or above the real children's gap. Positive favors dimensions. Models with groups from 10 random starts and dimensions from one, for the surveys and for the real children, so the real gaps differ slightly from those in Table~\ref{S:fit}. Three dimensions are used because no slope reaches the limit.}
+\label{S:gaps}
+\small
+\resizebox{\textwidth}{!}{\input{generated/supp_gaps}}
+\end{table}
+
+\emph{Bunching.} Subtypes would make children's positions on the dimensions gather at a few places. Holding the item parameters of a model with two dimensions fixed, we estimated the spread of positions without assuming a shape (Laird, 1978; Lindsay, 1983) on a $41\times41$ grid. The bunching score is the log-likelihood this gains over a normal spread, and it is read only against simulated surveys (Table~\ref{S:bunching}). No survey from three dimensions, four dimensions or three with extra pairs with a normal spread bunched as much as the real children, and \BunchHybrid{} of 50 from the combined model did; surveys from four simple subtypes always bunched more. Dimensions with uneven spread (\BunchFreeS{} of 50 as much or more), closer subtypes (\BunchClose), six (\BunchSix), eight (\BunchEight) and subtypes with linked diagnoses (\BunchLinked) covered the real score.
+
+\begin{table}[!htbp]
+\centering
+\caption{Bunching score in 50 surveys from each generating model and in the real children; higher means more bunched.}
+\label{S:bunching}
+\small
+\input{generated/supp_bunching}
+\end{table}
+
+\emph{An earlier round.} A first round of simulations, on December 2 and 3, used separate models throughout. Tables~\ref{S:scores} to \ref{S:eight} give its results for the models of the paper. It also held two models of the same kind as the dimensions with uneven spread and closer subtypes. With four groups held fixed, surveys from four simple subtypes moved 10\% closer passed the four tests \PassTuned{} times in 100, and surveys from a smoothed copy of the children's own spread on four dimensions \PassBlurredCopy{} times. On the path through the stability rule, which must also choose four, the closer subtypes gave the real result in \ChoseFourPassTuned{} of 100 surveys and the smoothed copy in \ChoseFourPassBlurredCopy, so on that path this round favored subtypes. Under the main design the same comparison gives \RuleClose{} of 50 surveys (74\%) against \RuleFreeS{} of 100 with uneven spread on three dimensions and \RulePctFreeFour{} of 100 on four, so here too that path was completed more often from closer subtypes. But BIC chose four groups in every survey from closer subtypes under the main design, against eight in the children, and all surveys that completed the path had also passed the planned analysis, which the real survey did not (Table~\ref{S:course}). The scores of the four groups rule the closer subtypes out as well (Table~\ref{S:scores}). Tables, figures and code of the first round are in the repository.
+
+\subsection*{Sample size, a looser check, and the advice where the truth is known}
+These analyses were planned on December 29, with their readings, before they were run.
+
+\emph{Sample size.} Surveys of 500, 1,000, 2,000, 4,000 and 20,000 children were drawn from six models, with new children of 2025 in proportion (17\%). Ages and years were drawn from the real table, without repeats up to 4,000 and with repeats at 20,000. There are 100 surveys of each size, and 50 of 20,000 to save time (Table~\ref{S:sizes}).
+
+\begin{table}[!htbp]
+\centering
+\caption{Percentage of simulated surveys that passed all four tests, by the number of children in the survey. Surveys of 8,891 children are those of the main simulation.}
+\label{S:sizes}
+\small
+\input{generated/supp_sizes}
+\end{table}
+
+\emph{A looser check.} In every survey, and in the real children, four groups were formed in the children of 2016 to 2021 and in those of 2022 to 2024, and again in those of 2016 to 2024 and of 2025. The groups of each two sets were paired so that the sum of the correlations between their 18 rates was highest. Table~\ref{S:profilecheck} counts the surveys in which every pair reached a given correlation in both comparisons.
+
+\begin{table}[!htbp]
+\centering
+\caption{Surveys, of 100, in which the profiles of all four groups correlated at the level shown or higher, across years and in the new children.}
+\label{S:profilecheck}
+\small
+\input{generated/supp_profile_check}
+\end{table}
+
+\emph{The advice.} Each of the 100 surveys treated as real was new and was drawn as in the main simulation. Models were fitted to all its children of 2016 to 2024 together, without differences between ages and years, as a researcher might begin: four and eight simple subtypes, four subtypes with linked diagnoses, and three dimensions with and without extra pairs. The model with the lowest BIC of each kind was kept. Fifty surveys were drawn from each kept model for always four groups, and the first 20 also went through the planned analysis. This was not the whole procedure that the paper suggests, which asks for more models and for models with an uneven spread. With always four groups, every verdict was ``undecided.'' After the result had been seen, the BIC of the best model of each kind was compared (last columns of Table~\ref{S:advice}). The verdict for every survey is in \texttt{reports/tables/advice\_verdicts.csv}.
+
+\begin{table}[!htbp]
+\centering
+\caption{Can simulation tell a researcher whether there are subtypes? Each of 20 surveys from each model was treated as real. One model with subtypes and one without were built from it, 20 surveys were simulated from each, and the planned analysis was judged by rules fixed beforehand.}
+\label{S:advice}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\pilot{\resizebox{\textwidth}{!}{\input{generated/table_advice}}}
+\\[3pt]
+\begin{minipage}{0.97\linewidth}\footnotesize
+Entries are numbers of surveys, of 20, unless noted. $^{a}$ \emph{For}: the survey passed, and of the surveys simulated from its models at most 10\% without subtypes and at least 50\% with them passed. \emph{Against}: the survey failed, and at least 90\% with subtypes and at most 50\% without passed. Always with four groups, all 100 verdicts were ``undecided.'' $^{b}$ Of the best model with subtypes and the best without. The last column is the smallest and largest gap in BIC. This comparison was not planned. Many small clusters are neither with nor without subtypes, so no verdict is right or wrong there.
+\end{minipage}
+\end{table}
+
+\emph{Other methods of forming groups.} The four tests were also run with $k$-means and with Ward's hierarchical clustering, on the 18 diagnoses as 0 and 1, in 100 surveys from each of the 14 models. These runs were made before the code was frozen and are not part of the final runs. Three analyses were used for each: four groups; the number from 2 to 10 with the highest average silhouette width in all children, used for every test (``once''); and a number chosen in the same way in every set of children, where a test was failed if two numbers differed (``each''). Four groups passed with $k$-means in \NowKmeansFourNoneLow{} to \NowKmeansFourNoneHigh{} of 100 surveys without subtypes (Table~\ref{S:methods}). The rule fixed beforehand asked for at least 20 in every model before saying that the problem is not special to latent class analysis. One model missed this, so we do not say it. The silhouette width nearly always chose two groups, and with $k$-means these passed in at least \NowKmeansOnceAllLow{} of 100 surveys from every model, with or without subtypes, as in the real children. With Ward's clustering no survey passed any analysis, even with four simple subtypes, so a failure with that method says nothing here. If the best of the three methods is picked afterwards, four groups pass in \NowBestOfNoneLow{} to \NowBestOfNoneHigh{} of 100 surveys without subtypes.
+
+\begin{table}[!htbp]
+\centering
+\caption{Simulated surveys, of 100, that passed all four tests with three methods of forming groups, and whether the real children passed. Best of three: four groups passed with at least one method.}
+\label{S:methods}
+\small
+\resizebox{\textwidth}{!}{\input{generated/supp_methods}}
+\end{table}
+
+\emph{How distinct the subtypes are.} The subtypes of two models were made less or more distinct, and the dimensions of a third weaker or stronger, while the overall rates of the diagnoses were kept (Figure~\ref{S:strength}). 100 surveys were drawn at each strength, always with four groups, before the code was frozen; they are not part of the final runs. For each kind of subtype we had fixed that we would give the lowest strength tried at which at least 80 of 100 surveys pass. For four simple subtypes it is 0.9 (\StrengthFourD). For linked subtypes it is the weakest tried, 0.6 (\StrengthLinkedA), but the rate then falls to \StrengthLinkedC{} at 0.8, \StrengthLinkedE{} at 1 and \StrengthLinkedF{} at 1.2, and rises to \StrengthLinkedG{} at 1.4. More distinct linked subtypes therefore do not simply replicate more often. A likely reason is that latent class analysis, which assumes unrelated diagnoses, follows the links as well as the subtypes. Without subtypes, \StrengthThreeC{} of 100 surveys pass at a strength of 0.8, \StrengthThreeE{} at 1 and \StrengthThreeF{} at 1.2. All are above the 20 that we had fixed, so the pass rate without subtypes does not hang on the exact strength fitted, though it rises with it. Models far from 1 do not resemble the children.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.9\textwidth]{strength.pdf}
+\caption{How often four groups passed all four tests as subtypes became more distinct (left, middle) or dimensions stronger (right). Each point is 100 surveys; bands are 95\% confidence intervals.}
+\label{S:strength}
+\end{figure}
+
+\emph{Severity and separation.} The parent's rating of severity (mild, moderate or severe) was tied to each model's hidden variable: the subtype, or the place along the dimensions. An ordered logistic model was fitted to the real children. A real child's subtype or place is not known, so every possible one was counted by its probability given the child's 18 diagnoses. The model was then used to draw a rating for every simulated child. The surveys were sorted into four groups, which were compared on severity with the Kruskal--Wallis test; the size of the difference is epsilon squared (\NowRealSeverity{} in the real children). The rating of each simulated child depends on the diagnoses only through the hidden variable, which may understate the link.
+
+\FloatBarrier
+\section*{S5. Fit, and which models resemble the real children}
+
+\emph{How groups were fitted.} The latent class model gives each child a probability of each answer pattern,
+\[
+P(\mathbf{x}_i)=\sum_{k=1}^{K}\pi_k\prod_{j=1}^{18}\theta_{kj}^{x_{ij}}(1-\theta_{kj})^{1-x_{ij}},
+\]
+where $x_{ij}$ is 1 if child $i$ has condition $j$, $K$ is the number of classes, $\pi_k$ are class sizes and $\theta_{kj}$ condition rates. It was fitted by expectation-maximization in our own NumPy code from 20 random starts, for $K=1$ to 12, and checked against the package StepMix. The stability rule keeps the largest $K$ at which every group has a mean bootstrap Jaccard similarity (the overlap between a group and its best match in a refit, from 0 to 1) of at least 0.75 over 200 resamples. Children with a blank were left out; the refit that kept them left each blank out of that child's likelihood. Standard errors of weighted group shares allow for the survey design (strata of year by state by sampling stratum).
+
+\emph{How dimensions were fitted.} In a model with dimensions the probability of condition $j$ for a child at position $\mathbf{z}_i$ is $1/(1+\exp(-a_j-\mathbf{b}_j\cdot\mathbf{z}_i))$, with positions normally distributed. It was fitted by marginal maximum likelihood with slopes limited to 10. Its likelihood is on the same footing as the latent class likelihood, so BIC can compare the two families. BIC ignores the survey design and depends on a penalty, so models were also scored on children left out of the fitting (Table~\ref{S:heldout}). After varimax rotation the three dimensions correspond roughly to developmental diagnoses, to anxiety and depression, and to physical conditions. In the best four-dimension fit the fourth is mainly ADHD, with its slope at the limit, which comes close to treating ADHD as a yes or no.
+
+\emph{Integration.} The likelihood of a model with dimensions is an integral over children's positions. Fits use Gauss-Hermite grids of 15, 11 and 7 points per dimension for two, three and four dimensions. Checked against 65,536 quasi-random positions, these grids overstate the log-likelihood by about \GridThree{} units for three dimensions and \GridFour{} for four, where one slope is at its limit of 10. Table~\ref{S:fit}, Table~\ref{S:classfits} and Table~\ref{S:heldout} therefore use the fine integration. Tables~\ref{S:cv}, \ref{S:gaps}, \ref{S:cells} to \ref{S:merged} and \ref{S:linkedfits} and the simulated surveys use the fitting grids; the overstatement, at most about 60 BIC units, is small against the gaps shown there and applies alike to real and simulated surveys. The four-dimension fits varied by \BestSpreadFourS{} BIC units over ten starts and the combined model by \BestSpreadHybrid{} over \HybridStarts. In the combined model that generated the simulated surveys, the second cluster held 12\% of the children, almost none of them with ADHD or a developmental, speech or learning diagnosis. In the model with four dimensions the ADHD dimension also carries depression and anxiety (slopes 1.5 and 1.2); it is close to treating ADHD as an observed yes or no, so we use three dimensions as the main point of comparison.
+
+\emph{Check in other software.} The R package mirt (version 1.49) gave a log-likelihood of $-$52,402.5 for two dimensions, against $-$52,403.2 from our code. For three dimensions it gave $-$52,234.0 to $-$52,235.8 from six random starts, against $-$52,233.6 to $-$52,236.0 for ours, finely integrated.
+
+\begin{table}[!htbp]
+\centering
+\caption{Fit of dimension, hybrid and class models to the 8,891 children of 2016 to 2024, by the Bayesian information criterion (BIC $= -2\log L + p\log n$, for log-likelihood $\log L$, $p$ parameters and $n$ children; lower is better).}
+\label{S:fit}
+\small
+\input{generated/table_fit_best}
+\\[3pt]
+\begin{minipage}{0.92\linewidth}\footnotesize
+Each row is the best fit from the number of random starts shown. Log-likelihoods of dimension and hybrid models were integrated over 65,536 quasi-random positions, because the coarser grids used for fitting overstate them (see above); differences of a few units between these models are within error. Nine to twelve classes fit worse than eight. The closer subtypes and the dimensions with uneven spread are variants of fits listed here (Section~S4).\\
+$^{a}$ Boundary solution: one dimension is mainly ADHD, whose slope is at the upper limit of 10.
+\end{minipage}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Latent class models with one to eight classes and models with dimensions with one to four dimensions, fitted to the 8,891 children. Nine to twelve classes had a higher BIC than eight.}
+\label{S:classfits}
+\small
+\input{generated/supp_class_fits}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Log-likelihood on children a model was not fitted to, and its difference from three and from four dimensions with a standard error from per-child differences; positive favors the model named. Partly shared: five-fold cross-validation of the models that generated the surveys. The other two: one model for all children, fitted to 2016 to 2021 and scored on 2022 to 2024, and fitted to 2016 to 2024 and scored on 2025. A difference of one unit means that the model gives the children's answers, taken together, 2.7 times the probability.}
+\label{S:heldout}
+\small
+\resizebox{\textwidth}{!}{\input{generated/supp_heldout}}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{The fit comparison within each age band and survey era: BIC of the class model minus BIC of the model with dimensions, each fitted to that cell's children alone (20 starts for classes; best of 3 for dimensions). Positive favors dimensions. In every cell three dimensions have a BIC as low as or lower than four dimensions, unlike the pooled fit (Table~\ref{S:fit}). These gaps were not calibrated by simulation.}
+\label{S:cells}
+\small
+\input{generated/supp_cells}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Model fit for boys ($n=6{,}825$) and girls ($n=2{,}066$) separately, by the Bayesian information criterion. Behind best: BIC minus that of the best model for the same children.}
+\label{S:sexfit}
+\small
+\input{generated/supp_sex}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Fit within race and ethnicity and within type of insurance (fits not adjusted for anything; 20 starts for classes, 3 for dimensions): BIC of four classes, of the best number of classes from two to eight, and of two and three dimensions, minus that of the better model with dimensions. Positive favors dimensions. Other groups were too small to fit stably.}
+\label{S:racefit}
+\small
+\setlength{\tabcolsep}{5pt}
+\resizebox{\textwidth}{!}{\input{generated/supp_fits_by_group}}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Model fit with four overlapping items (developmental delay, speech or language disorder, learning disability, intellectual disability) merged into one, leaving 15 items, for the same 8,891 children. BIC values cannot be compared with those for 18 items. Behind best: BIC minus that of the best model.}
+\label{S:merged}
+\small
+\input{generated/supp_merged}
+\end{table}
+
+\subsection*{Which models resemble the real children}
+\emph{Four comparisons.} We compared the real survey with every model on four features. Each comparison sets one feature of the real survey with the surveys simulated from a model:
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item[(A)] the four agreement scores with \emph{four groups}, taken together;
+\item[(B)] the two agreement scores from other years with \emph{eight groups}, the number in the planned analysis;
+\item[(C)] how much better or worse \emph{eight groups describe the diagnoses than three dimensions}, by BIC;
+\item[(D)] a \emph{bunching} score, which is high when children gather at several points along the dimensions instead of mostly near the middle.
+\end{itemize}
+For A and B the distance from the model's average was used (Mahalanobis distance). A model \emph{fails} a comparison if fewer than 5\% of its surveys are as extreme as the real survey (2.5\% in one tail for C and D). The two models with both additions were added last, after how their results would be read had been fixed. We also drew random samples from simulated surveys, as from the real one, and counted how many passed.
+
+\emph{Description and prediction.} The models were compared by BIC (Lubke \& Neale, 2006, doi:10.1207/s15327906mbr4104\_4; Markon \& Krueger, 2006, doi:10.1037/1082-989X.11.3.228), and by how well models built from some of the children predicted the diagnoses of the rest.
+
+
+Eleven of the 14 models failed at least one of the four comparisons (Figure~\ref{S:features}, Table~\ref{S:models}).
+
+Simple subtypes failed most clearly: four should have replicated better than the real four groups did, and eight better than the real eight.
+
+Models without subtypes gave agreement scores like the real ones, but all five failed comparison C. Eight groups, compared with three dimensions, fitted the real children better than they fitted any survey from these models. The combined model failed too.
+
+The three models that were not rejected place children in separate clusters: four subtypes with linked diagnoses (best solution), and many small clusters with extra pairs on three or on four dimensions. So these diagnoses may not vary smoothly. But this is no support for the four groups, which agreed poorly with the linked subtypes. The match is also weak. The many clusters were tuned to comparison D, and in C two of the three models came close to failing. In 20 surveys simulated from the linked subtypes, those subtypes always had a lower BIC than dimensions; in the real children they did not (Section~S6). And rebuilt from the children of other years, they agreed less (score \RefitYears) than in any of 30 surveys that contained them, but also less than in any of 30 from three dimensions, which speaks against both.
+
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{checks.pdf}
+\caption{Four features of the real survey compared with each model. Each small mark is one simulated survey, and the orange bar is the real survey. If a model were true, the bar should lie among its marks. In A and B, the agreement scores are taken together, and the distance is measured from the average of the model's own surveys, so the bar moves from model to model. In C, values near or below zero mean that eight groups describe the diagnoses about as well as or better than three dimensions. In D, a high score means that children gather at several points along the dimensions. Numbers count the surveys at least as extreme as the real one, in C and D on the side where there are fewer; bold means that the model fails the comparison (fewer than 5\% in A and B, 2.5\% in C and D). At most 100 marks are drawn. A model whose surveys vary widely is hard to rule out, so passing does not prove a model right. The four models with many small clusters were tuned to the bunching in D. Comparison A has little power: 95 of 100 surveys with eight simple subtypes would have looked typical of three dimensions.}
+\label{S:features}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\caption{How each model compares with the real survey. No model is best throughout.}
+\label{S:models}
+\small
+\setlength{\tabcolsep}{5pt}
+\resizebox{0.95\textwidth}{!}{\input{generated/table_models}}
+\\[3pt]
+\begin{minipage}{0.95\linewidth}\footnotesize
+$^{a}$ A, scores with four groups; B, scores with eight groups; C, eight groups against three dimensions by BIC; D, bunching. Two more comparisons were made for subtypes with linked diagnoses; one counted against them, the other against them and dimensions (see Results). $^{b}$ Lower BIC is better, and a difference of more than 10 is usually called very strong evidence (Raftery, 1995, doi:10.2307/271063). The first three models should be read as tied, because repeated fits of four dimensions differed by \BestSpreadFourS{} and those of subtypes plus dimensions by \BestSpreadHybrid. In all three, one dimension is almost entirely ADHD, with its slope at the largest value allowed. BIC cannot be compared for an uneven spread or many clusters. For BIC and for children of later years, the models were built without differences between ages and years, so these columns describe simpler versions of the models that were simulated. $^{c}$ A random fifth of the 8,891 children, predicted from the rest, or children of later years, predicted from all earlier years. Similar: the difference from four dimensions is less than twice its standard error. All differences are in Section~S5. --, not computed.
+\end{minipage}
+\end{table}
+
+\FloatBarrier
+\section*{S6. Linked diagnoses}
+
+Inside class $k$, the $m$ diagnoses of the block have probability proportional to $\exp(\sum_j a_{kj}x_j+\sum_{i<j} b_{ij}x_ix_j)$. The link terms $b_{ij}$ are the same in every class, or at every position on the dimensions, and add $m(m-1)/2$ parameters; the other diagnoses stay independent. Class fits are by expectation-maximization with a Newton step for the block, from 20 random starts of which the best five run to convergence. One to ten classes were fitted with this block of eight and with a block of the four developmental items alone (Table~\ref{S:linkedfits}); four classes with the block of eight had the lowest BIC. They sorted the children differently from the paper's four groups (ARI \LinkedAgree), and one was a small class (5\%) with intellectual disability and often epilepsy, cerebral palsy, Down syndrome or sensory problems (Table~\ref{S:linkedprofiles}). In 20 surveys from subtypes with linked diagnoses (one model for all children), subtypes with linked diagnoses always had a lower BIC than three and four dimensions; in 20 each from three dimensions, four dimensions and the combined model, never.
+
+\emph{Stability.} We ran 100 random starts of the best linked model (four classes, eight linked diagnoses) on the real children. \StartsAtBest{} reached the best fit, but another solution only \StartsSecondBic{} BIC units away sorted the children differently (ARI \StartsSecondAri). With lighter settings, chosen for computing time after the real children had been run with heavier ones (10 starts, 10 bootstrap resamples), we then computed the bootstrap Jaccard similarity of each class and the four replication tests on the real children and on 30 surveys each from subtypes with linked diagnoses and from three dimensions (Table~\ref{S:stability}). The least stable class had a mean Jaccard of \JacRealLow{} in the real children, \JacOwnLow{} to \JacOwnHigh{} in surveys that contained subtypes with linked diagnoses and \JacScalesLow{} to \JacScalesHigh{} in surveys from three dimensions. The real value lies inside the range of surveys from dimensions and outside that of surveys from subtypes with linked diagnoses, though it rests on few resamples. On three of the four tests the real replication scores lay below the whole range of both kinds of survey, so they speak against both. With separate models the ranges were wider and covered the real scores on some tests.
+
+A referee asked whether switching between the two solutions could explain the low scores. In each test the model was therefore refitted to the real children with 100 starts, and the solutions within 10 BIC units of the best were kept. Comparing the best solutions gave scores of \RefitYears{} across years, \RefitNew{} in the children of 2025, and \RefitYoung{} and \RefitOld{} in the two age bands, about as before. The closest pair of solutions agreed at \RefitCloseYears, \RefitCloseNew, \RefitCloseYoung{} and \RefitCloseOld. So switching can explain the low scores in the last three tests, although taking the closest of up to 24 pairs flatters the model. Across years each period had only one solution near its best, and those two disagreed.
+
+\emph{Dimensions with the same links.} Three dimensions with the same block led subtypes with linked diagnoses on every set of left-out children (Table~\ref{S:heldout}).
+
+\begin{table}[!htbp]
+\centering
+\caption{Latent class models with linked diagnoses, fitted to the 8,891 children of 2016 to 2024. Four linked: developmental delay, speech or language disorder, learning disability and intellectual disability. Eight linked: those and anxiety, depression, ADHD and behavior or conduct problems.}
+\label{S:linkedfits}
+\small
+\input{generated/supp_linked_fits}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{The four classes with eight linked diagnoses: each class's share of the children and its rate of each condition, from the model.}
+\label{S:linkedprofiles}
+\small
+\input{generated/supp_linked_profiles}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Stability and replication of four classes with eight linked diagnoses, when that model is fitted to surveys from subtypes with linked diagnoses, to surveys from three dimensions (both partly shared) and to the real children: median, and in parentheses the lowest and highest survey.}
+\label{S:stability}
+\small
+\resizebox{\textwidth}{!}{\input{generated/table_stability}}
+\end{table}
+
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{map.pdf}
+\caption{Real and simulated children sorted into four groups, in autism (top) and ADHD (bottom). Each point is a child, placed on two dimensions by the child's diagnoses: developmental diagnoses across, anxiety and depression up. Colors are the four groups of latent class analysis, with the percentage of children in each; faint points are children whose group is less than 80\% certain. The simulated surveys are the first of each series, from three dimensions (middle) and from four simple subtypes (right). Every panel was made in the same way from 8,891 children, of whom 4,000 are drawn; for ADHD, the real children are a random sample of that size, so the percentages differ a little from those for all children in Figure~2 of the paper. The placement assumes that children are spread like a bell curve, which pulls any data toward one cloud. The figure therefore shows where the groups lie, and not whether there are gaps between them.}
+\label{S:map}
+\end{figure}
+
+\FloatBarrier
+\section*{S7. Other autism studies, and children with ADHD}
+
+\subsection*{How many groups published studies report}
+Tables~\ref{S:published27} and~\ref{S:publishedother} list \NumStudies{} studies that sorted people by what they do, how they are described or what they were diagnosed with, and that say whether the same groups were found in other people. In Table~\ref{S:published27} the people have autism or ADHD, or belong to a sample that includes them. In Table~\ref{S:publishedother} they are children and adolescents with any other mental health or developmental condition, or its symptoms. The studies come from broad searches of PubMed and OpenAlex on December 29, 2026, by the artificial intelligence assistant, and from the references of this paper. The second search was made because the first had found only three studies with more than five groups. Its rules were written before it, and it was a search by topic, not by number of groups. Studies of brain images, blood or genes were left out. This is no systematic review, and studies are surely missing. \NumStudiesAbstract{} of the studies, most of them from the second search, were read only as abstracts. That matters. One abstract says that three groups were confirmed, but in the paper five groups fitted the new sample best, and the authors call it a partial replication (Lane et al. 2011). Two others name only the groups that replicated, 11 and seven, and the papers show that 15 and eight had been looked for (Gdowski et al. 1985; Lessing et al. 1982).
+
+\emph{Fewer groups, more often all found again.} All groups were found again, by the authors' own account, in \NumStudiesFewAgain{} of \NumStudiesFew{} studies with two to four groups, in all \NumStudiesFive{} with five, and in \NumStudiesMoreAgain{} of \NumStudiesMore{} with six or more. Some of these studies share authors. Without those that share an author with another in the same band, the numbers are \NumStudiesFewAloneAgain{} of \NumStudiesFewAlone{}, \NumStudiesFiveAloneAgain{} of \NumStudiesFiveAlone{} and \NumStudiesMoreAloneAgain{} of \NumStudiesMoreAlone{}. The difference has the direction found in the simulations, but the numbers are small. We made no test. One study with six groups was left out when its full text was read, because it sorted the second half of its sample by the groups of the first and did not group it anew (Holcomb et al. 1987, 10.1177/002221948702000614). Its authors saw their groups confirmed. With it the count for six or more groups would be 3 of 10.
+
+Four studies let us compare within one set of data. With attention, memory and speed tests, only three groups were alike in both halves of a sample (Karalunas et al. 2026). Two broad groups of autistic children, more and less severe, were found in both of two samples, but the smaller groups within them numbered 10 in the first and 15 in the second (Veatch et al. 2014). When adolescent boys in the US and in Brazil described their own ADHD symptoms, eight groups did not replicate well, but the two dimensions of inattention and hyperactivity did (Rasmussen et al. 2002b). And of the eight types that behavior checklists gave in each of three samples, seven were found in at least two samples and one in all three. In a first attempt with Ward's method, which also weighs how high the scores are, the groups had differed only in the level of problems (Lessing et al. 1982).
+
+\emph{Groups found again, and read as degrees.} The authors of four studies found all or most of their groups again and still concluded that the groups are levels or ranges of severity: attention problems (Hudziak et al. 1999), anxiety and depression (Wadsworth et al. 2001), ADHD symptoms (Neuman et al. 1999) and mental distress in adolescents (Stochl et al. 2023). So the point that groups can replicate without being subtypes is not new. New is how often this can be expected.
+
+\emph{Comparisons with chance.} The reason for looking in a second sample has long been stated: groups that arose from random fluctuation would be unlikely to appear twice (Gdowski et al. 1985). That holds for chance. It leaves out the case studied here, in which children differ by degree and the same cuts can appear twice without subtypes. Four of the studies, all from one laboratory, also compared their groups with data drawn from a single normal distribution and rejected it (Mandelli et al. 2023, 2024a and 2024b; Severino et al. 2026). That test asks whether the measures follow one bell-shaped cloud. It does not ask how often groups would be found again if there were no subtypes, and measures can depart from such a cloud without subtypes. An early study of reading disability compared how compact and separate its groups were with groups from simulated data (Watson and Goldgar 1988, 10.1080/01688638808408251). Three others compared their replication itself with chance: with shuffled data and shuffled groups (Litman et al. 2025), with shuffled groups (Lombardo et al. 2016), or with random groups (Karalunas et al. 2026). This comes closer to the question of this paper. But shuffled data have no links between measures at all, so children who differ only by degree would be expected to do better than that as well. Karalunas et al. write themselves that groups in such data divide dimensions at partly arbitrary points. In what we read of the \NumStudies{} studies, none compared its replication with data in which children differ only by degree.
+
+The tables show what such studies report. They do not show that their groups are not subtypes. Nor do they show how often replication succeeds, because studies whose groups were not found again are probably published less often.
+
+\emph{Where to find them} (DOI). \input{generated/supp_published_list}
+
+\begin{table}[!htbp]
+\centering
+\caption{Studies that sorted people with autism or ADHD into groups and looked for the same groups in other people.}
+\label{S:published27}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.12}
+\resizebox{\textwidth}{!}{\input{generated/supp_published}}
+\\[3pt]
+\begin{minipage}{0.97\linewidth}\footnotesize
+$^{a}$ Read as an abstract only. $^{b}$ Or adults, where the second column says so. $^{c}$ In the authors' words: \emph{yes}, all groups or the same pattern; \emph{partly}, some of the groups or a pattern that was only broadly similar. Reetzke et al. found two groups among a further 1,135 adolescents, also in halves. Karalunas et al. 2014 was retracted and replaced by a corrected version in 2018. Krakowski et al. give four groups in the abstract; the text has a fifth, of three children. $^{d}$ A group with few features, a moderately and a severely inattentive group and a severe combined group were found in all three samples, one of twins and two (girls and boys) from families at risk. A fifth group was found in both samples from families at risk. The authors used six groups in every sample so that they could be compared, and describe both ADHD subtypes as ranges of severity. $^{e}$ Three levels in both samples: none, mild and moderate among children not referred, and mild, moderate and severe among those referred.
+\end{minipage}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Studies that sorted children and adolescents with other conditions, or their symptoms, into groups and looked for the same groups in others.}
+\label{S:publishedother}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.12}
+\resizebox{\textwidth}{!}{\input{generated/supp_published_other}}
+\\[3pt]
+\begin{minipage}{0.97\linewidth}\footnotesize
+--, not given in what we read. $^{a}$ Read as an abstract only. $^{b}$ In all samples together where the next column says so. $^{c}$ In the authors' words, as in Table~\ref{S:published27}. $^{e}$ Three levels in both samples: none, mild and moderate among children not referred, and mild, moderate and severe among those referred. $^{f}$ As a later paper of the authors describes it (Thompson et al. 1992). The abstract names the groups that replicated and does not say whether there were others.
+\end{minipage}
+\end{table}
+
+\subsection*{Autism studies whose groups were found again}
+The plan (\texttt{docs/published-studies-plan.md} in the repository) was committed on December 26, 2026, before any sample was simulated, and corrected once (below). On that day PubMed was searched for studies with autism or autistic in the title that used latent class or profile analysis or mixture models, and about 100 records were screened on title and abstract by the artificial intelligence assistant. Three studies sorted autistic people and reported a check that found the groups again, two in a second sample and the preprint in random halves of one: Kang et al. (2023), Reetzke et al. (2026) and Litman et al. (2025). The last used 239 measures, whose joint distribution cannot be rebuilt from the paper, and its data need permission. No raw data of the other two were used, so nothing here shows whether their groups are real. The authors were not contacted.
+
+\emph{Lerner et al. (2017) and Kang et al. (2023).} Both studies fitted latent profiles to six ratings, three by a parent and three by a teacher, on the same questionnaire. The first used the 218 of its 283 youth who had both ratings, and the second 514 youth with no known overlap with the first sample; both samples were referred to a university hospital clinic for developmental disabilities. Kang et al. wrote that their four groups largely replicate those of Lerner et al. In both papers, two groups agree and two disagree in opposite directions. The groups are not the four combinations of high and low: Lerner et al. found no group with low ratings from both.
+
+Our first version of this analysis was written from Kang et al. and the abstract of Lerner et al. It looked for the four combinations of high and low, took the first sample to be 283, and fitted equal variances in both. After the full text was read on December 27, 2026, that version was withdrawn and the plan was corrected before new samples were simulated; the plan's log keeps the old results (the four combinations in both samples in 75 of 100 pairs without subtypes and 98 to 100 with).
+
+In the corrected analysis, the parent's and the teacher's mean rating in each group were put in standard deviations of the sample. The pattern was found if the difference between them was above 0.5 for exactly one group, below $-$0.5 for exactly one, and in between for two. The printed groups of Lerner et al. give 0.99, $-$1.20, $-$0.19 and $-$0.03. Kang et al. show the group averages only in their Figure~1. Read off the figure, they give $-$1.11, 1.32, 0.05 and 0.19, so the pattern is there too, as the authors say. Ratings were whole numbers from 0 to 12 with the means and SDs of Lerner et al. As their numbers of parameters show, the first study let the variances differ between groups and the second did not, and we did the same. With simple subtypes, both samples were drawn from the four printed groups of Lerner et al., and nothing was tuned. With linked subtypes, ratings by the same person also correlated \KangLink{} within a group, which is an assumption. Without subtypes, each youth had a parent level and a teacher level, both normally distributed. The correlations of ratings by the same person and by different people were chosen so that the gains in log-likelihood from one to five groups came closest to those in both papers' tables; they were \KangWithin{} and \KangBetween.
+
+Table~\ref{S:published} gives the main result. Table~\ref{S:kang} compares the models with the papers. With these joint settings, the samples without subtypes gained too little in the first study. With settings chosen for each study separately (\KangOwnFirst{} for the first, \KangOwnSecond{} for the second), all eight published gains lay in the middle 90 of 100 samples, and the pattern appeared in both samples in \KangBothOwn{} of 100 pairs. The printed groups matched the first study's gains, but gave gains that were too large in the second. Lerner et al. also chose four groups because BIC was lowest there. In samples like theirs without subtypes, BIC was lowest at four \emph{and} the pattern was found in \KangChosenNone{} of 100 with the joint settings and in \KangChosenOwn{} with the separate ones, against \KangChosenLinked{} with linked and \KangChosenSimple{} with simple subtypes. This count was added on December 27, after readers asked for it, from samples already saved. In the second study BIC was lowest at five of one to five groups, and its choice of four cannot be simulated. The cut-off matters: with 0.4 or 0.75 in place of 0.5, the pattern appeared in both samples in \KangBothLoose{} and \KangBothStrict{} of 100 pairs without subtypes, and in \KangBothLooseSimple{} and \KangBothStrictSimple{} with simple ones.
+
+The difference between the two studies came from the variances, not from the number of youth. In further samples without subtypes, of either size and with any of the three settings, the pattern appeared in \KangEqualLow{} to \KangEqualHigh{} of 100 when the variances were equal and in \KangFreeLow{} to \KangFreeHigh{} when they were free.
+
+\emph{Two tougher tests.} Mixtures find extra groups in skewed data, so the levels of youth without subtypes were also given a skewness of 0.5 or 1.0, with the means and SDs of the ratings matched again. And because the rule above looks only at how far the raters differ, a stricter rule asked that the four groups can be paired with those of Lerner et al. so that every level, by parents and by teachers, is within half an SD of the printed one. Both were asked for by assistant-run readers and logged on December 28 before they were run. Table~\ref{S:tougher} shows that skew hardly changed the contrast between the two studies, and that no sample without subtypes matched the levels.
+
+\emph{The levels in the second study.} Table~\ref{S:kanglevels} compares the levels printed by Lerner et al. with those we read off Figure~1 of Kang et al. (the marks were measured in an image of the figure, with an error of about 0.05 points). However the groups are paired, at least one level differs by \KangFigFar{} SD or more, so the second study did not find the levels of the first by the rule above. Kang et al. noted a difference of this kind for the two groups on which the raters disagree. We then asked, with the reading fixed on December 28 before the run, how often samples like the second study's give the levels of Kang et al. themselves, all within half an SD. Samples without subtypes did in \KangOwnLevelsNoneLow{} to \KangOwnLevelsNoneHigh{} of 100 (98 with no skew, 91 with a skewness of 0.5 and 65 with 1.0), and samples from the groups of Lerner et al. in \KangOwnLevelsSimpleHigh{} (simple) and \KangOwnLevelsLinkedHigh{} (linked). That comparison was not fair, as readers pointed out: the settings of the model without subtypes had been chosen from the fit of Kang et al., while the subtypes came from another study.
+
+So subtypes were also built from the four groups of Kang et al. themselves (averages from the figure, printed shares), with the standard deviation within groups, and for linked subtypes also the correlation of ratings by the same person, chosen from their fit table as the settings without subtypes had been (\KangSelfSimpleSd{} points for simple subtypes; \KangSelfLinkedSd{} points and \KangSelfLinkedR{} for linked ones). By the reading fixed beforehand, the levels tell the models apart only if they arise less often with these subtypes than without. They did not: linked subtypes gave them in \KangSelfLinkedLevels{} of 100 samples, against \KangSelfNoneLow{} to \KangSelfNoneHigh{} without subtypes (Table~\ref{S:kangown}). So the levels say nothing about whether there are subtypes, and they were taken out of Table~\ref{S:published}. Simple subtypes gave the levels in only \KangSelfSimpleLevels{}, because without linked ratings they fit the published gains only if the groups overlap very widely. The SDs used to compare levels are those of the simulated samples, because Kang et al. print none.
+
+\begin{table}[!htbp]
+\centering
+\caption{Samples like those of Kang et al. (514 youth, equal variances) from models whose settings were chosen from that study's fit table. Counts of 100 samples; gains in log-likelihood are the middle value with the range of the middle 90.}
+\label{S:kangown}
+\small
+\resizebox{\textwidth}{!}{\input{generated/supp_kang_own}}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Average ratings (0 to 12) and shares of the groups in Lerner et al. (2017), as printed, and in Kang et al. (2023), read off their Figure~1. Each average is over the three kinds of symptom. The groups are in the same rows when they have the same place in the pattern.}
+\label{S:kanglevels}
+\small
+\input{generated/supp_kang_levels}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Samples (of 100) like those of Lerner et al. (218 youth, variances free) and Kang et al. (514 youth, variances equal) that show the pattern, that show it while BIC is lowest at four groups, and whose groups have the levels printed by Lerner et al. Without subtypes, with the settings fitted to each study. New samples, so the first row differs from Table~\ref{S:kang} by chance.}
+\label{S:tougher}
+\small
+\input{generated/supp_tougher}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{A pattern found in two published studies of autistic youth, and how often it arises in samples simulated with and without subtypes. Entries are the number of 100 samples or pairs of samples.}
+\label{S:published}
+\small
+\setlength{\tabcolsep}{5pt}
+\input{generated/table_published}
+\\[3pt]
+\begin{minipage}{0.97\linewidth}\footnotesize
+A range covers two ways of setting the simulation and, without subtypes, ratings with no, mild or strong skew. $^{a}$ Two groups on which parents and teachers agree, and two on which they disagree in opposite directions, by more than half a standard deviation. With other cut-offs the number in both samples was \KangBothLoose{} to \KangBothStrict{} without subtypes. $^{b}$ From averages that we read off a figure. Samples with subtypes were drawn from the groups of Lerner et al. and, for this row, also from those of Kang et al. The samples have the published sizes and were simulated from numbers in the papers, some of them read off a figure or taken from the other study. The studies' own data were not available, so whether they would pass the stricter check, in which two models are built from the two samples, is not known.
+\end{minipage}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Lerner et al. (2017) and Kang et al. (2023): published values and 100 pairs of samples simulated from each model, with the middle value and, in parentheses, the range of the middle 90. Gain: increase in log-likelihood over one group.}
+\label{S:kang}
+\small
+\resizebox{\textwidth}{!}{\input{generated/supp_kang}}
+\end{table}
+
+\emph{Reetzke et al. (2026, a preprint).} Three groups of 4,682 children and two of 1,135 adolescents rest on four measures: spoken language, nonverbal cognition, motor delays and a social interaction score. Table~1 of the preprint gives the distribution of each measure in each group. With simple subtypes, each youth was drawn from a published group and the four measures separately from its columns. With linked subtypes, the four measures also shared a normal factor within a group, so that the variables behind any two of them correlated \ReetzkeLink; the preprint prints nothing that could set this number, so it is an assumption. Without subtypes, the measures had the same totals and shared one normally distributed dimension. Its loadings were chosen so that the correlations matched those that the published groups imply, and the largest difference was \ReetzkeError. The samples (20 of children and 30 of adolescents from each model) were sorted with the software and the kind of model that the preprint used, clustMD in R with model EVI and a fixed number of groups. In \PackageFailed{} of the 150 samples it stopped with an error on a random half, and other halves were drawn. As a comparison, 100 samples from each model were sorted by our own mixture, which is faster and lets each group have its own probability for every level of the ordered measures. The preprint's check trains a classifier on the full-sample groups of one random half and compares its sorting of the other half with the full-sample groups; the classifier sees the same four measures that defined the groups. In our stricter check, models were built separately in the two halves. Table~\ref{S:reetzke} gives both. With the preprint's software, samples without subtypes scored as high as the published value or nearly so, and nearly all of them also passed the stricter check. With our mixture, the child groups without subtypes passed the stricter check in only \ReetzkeChildOtherNone{} of 100 samples (adolescents: \ReetzkeTeenOtherNone), against \ReetzkeChildOtherLinked{} with linked and \ReetzkeChildOtherSimple{} with simple subtypes. How much a replication shows thus depends on the sorting method too. For the children, the published 0.84 is lower than nearly every sample from any of the models, so none of them describes these data fully.
+
+\begin{table}[!htbp]
+\centering
+\caption{Reetzke et al. (2026): agreement scores in the preprint and in samples simulated from each of three models, with the middle value and, in parentheses, the range of the middle 90.}
+\label{S:reetzke}
+\small
+\resizebox{\textwidth}{!}{\input{generated/supp_reetzke}}
+\end{table}
+
+\subsection*{Children with ADHD}
+Zablotsky et al. (2018) sorted 2,495 US children with ADHD by ten co-occurring diagnoses into four classes: low comorbidity (64.5\%), mainly internalizing (18.5\%), mainly developmental (13.7\%) and high comorbidity (3.3\%). They did not test replication. Because these are the same four combinations as in our paper, children with ADHD were chosen to see whether our results are specific to autism, before any group was fitted to them (plan committed on December 28).
+
+The sample was all children aged 6 to 17 in the National Survey of Children's Health with current ADHD who had never been told that they had autism and had an answer for every diagnosis. In 2016 to 2024, \AdhdMet{} children met the first three criteria, \AdhdBlank{} of them had a missing answer, and \AdhdChildren{} remained. In 2025, \AdhdNew{} of \AdhdNewMet{} remained. All of them were used whatever their number of other diagnoses, and the children were not sorted by the presentations of ADHD (mainly inattentive, mainly hyperactive-impulsive or combined), which the survey does not ask about. No child is also in the autism sample. ADHD was left out, so 17 diagnoses remained. Four groups held \AdhdShareOne\% (few other diagnoses), \AdhdShareTwo\% (mainly anxiety and depression), \AdhdShareThree\% (mainly developmental) and \AdhdShareLast\% (both). Surveys were first simulated from three and four dimensions and from four simple subtypes, fitted to these children as in the main analysis. These are the two models without subtypes that had given the highest rates in autistic children. After five referees had pointed this out, three dimensions with extra pairs, three dimensions with an uneven spread and subtypes with linked diagnoses were added.
+
+Table~\ref{S:adhd} gives the results with four groups. Two checks were added after the first row was seen and before they were run. Sample size did not explain the result, since most surveys without subtypes also passed when thinned to the size of the autism sample. When the four overlapping diagnoses were merged from the start, the real children failed and few surveys passed. This does not explain why ADHD differs from autism under the BIC rule, because merging also stopped four groups from replicating in the real autistic children. In all \AdhdChildren{} children, BIC chose \AdhdBicK{} groups, which failed, and the stability rule \AdhdRuleK, which passed. In the thinned samples, BIC chose five groups in the real children, and these passed. None of these six models matched the children with ADHD in both comparisons made: only extra pairs reached the real BIC gap, and only linked diagnoses and an uneven spread the real bunching. On December 29 three dimensions with both additions and a smooth spread were added, made as in Section~S4. This model did match: \AdhdSmoothGap{} of 20 surveys were as extreme as the children on the BIC gap and \AdhdSmoothBunch{} on bunching. The planned analysis on samples of the size of the autism sample was then run on 100 surveys from five models. It was passed in \AdhdPlanThree, \AdhdPlanFour{} and \AdhdPlanSmooth{} from three dimensions, four dimensions and the new model, and in \AdhdPlanSimple{} and \AdhdPlanLinked{} from simple and linked subtypes. Later that day two more series were run with the code of the final runs, 150 surveys a model for the planned analysis, with extra pairs added, and 50 for the stability rule. For three dimensions with both additions, the planned analysis was passed in \AdhdPlanSmooth{} of 100, 33 of 50 and 51 of 100 surveys. By a rule fixed before the last series this was taken as chance, and the paper pools all surveys. It also pools \pilot{\NowAdhdRealOf} random samples of that size from the real children with ADHD, of which \pilot{\NowAdhdRealPassed} passed the planned analysis; \pilot{\NowAdhdRealRulePassed} of \pilot{\NowAdhdRealRuleOf} passed under the stability rule. The samples of the real children were drawn from the same \AdhdChildren{} children and overlap, so their results are not independent of each other. The same analysis in one more population does not show how general the problem is.
+
+\emph{The five groups.} The stability rule chose \AdhdRuleK{} groups in the \AdhdChildren{} children. They are described in Tables~\ref{S:adhdwho} and \ref{S:adhdfive}, which were made on December 29 after readers of a draft had asked who these children are. The largest group had few other diagnoses. The others had mainly anxiety and depression, mainly developmental diagnoses, both, and, in the smallest group, several developmental diagnoses with intellectual disability in two thirds. With four groups the last two are not separate.
+
+\begin{table}[!htbp]
+\centering
+\caption{The children with ADHD, in all and by the five groups that the stability rule chose. The first row counts the children in the sample. All other rows are weighted to represent US children aged 6 to 17 with current ADHD and no autism diagnosis. The groups were formed from the diagnoses alone, without weights. Percentages may not add up to 100 because of rounding.}
+\label{S:adhdwho}
+\small
+\resizebox{\textwidth}{!}{\input{generated/supp_adhd_who}}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Diagnoses in the five groups of children with ADHD: the model's estimate of the percentage of the group that has each diagnosis, without survey weights. $<$1, less than half a percent.}
+\label{S:adhdfive}
+\small
+\resizebox{\textwidth}{!}{\input{generated/supp_adhd_five}}
+\end{table}
+
+\emph{Models with and without subtypes.} In both populations the model with the lowest BIC had no subtypes (Table~\ref{S:modelbic}). It led the best model with subtypes alone by \FitLeadAutism{} points in autism and \FitLeadAdhd{} in ADHD. The models were fitted by the code used in the trial with known truth (Section~S4), so that the difference in autism can be set beside those in its surveys; no such surveys were drawn for ADHD. A finer integration changes the difference in autism to \BestGapLinkedTop{} (Section~S5). The comparison for ADHD was added on December 29 and is exploratory. The combined model, in which two subtypes also differ by degree, was not fitted to the children with ADHD.
+
+\begin{table}[!htbp]
+\centering
+\caption{BIC of models fitted to the real children of 2016 to 2024 in each population. Lower is better; ``above lowest'' is the distance from the best model of the column.}
+\label{S:modelbic}
+\small
+\input{generated/supp_model_bic}
+\end{table}
+
+
+\begin{table}[!htbp]
+\centering
+\caption{Four groups in children with ADHD and without autism: simulated surveys that passed all four tests, agreement scores of the real children, and two of the comparisons with the real children (lowest and highest of 20 surveys). The random samples were drawn from the same models. --, not run.}
+\label{S:adhd}
+\small
+\resizebox{\textwidth}{!}{\input{generated/supp_adhd}}
+\end{table}
+
+\FloatBarrier
+\section*{S8. Reporting checklist}
+
+\begin{small}
+\begin{longtable}{p{0.05\linewidth}p{0.40\linewidth}p{0.45\linewidth}}
+\caption{STROBE checklist for cross-sectional studies: where each item is reported.}\label{S:strobe}\\
 \toprule
-Fact & Real & No groups & Four groups \\
+Item & Recommendation (shortened) & Where \\
 \midrule
-Diagnoses per child, mean & 3.85 & 3.81--3.90 & 3.83--3.92 \\
-Share with none of the 18 & 5.8\% & 5.3--6.2\% & 3.8--4.5\% \\
-Distinct answer patterns & 1,347 & 1,300--1,407 & 1,322--1,436 \\
-Children with exactly ADHD and anxiety & 147 & 158--201 & 127--181 \\
-Mean gap in pair rates from the real survey & & 0.0026 & 0.0033 \\
+\endfirsthead
+\toprule
+Item & Recommendation (shortened) & Where \\
+\midrule
+\endhead
 \bottomrule
-\end{tabular}
-\end{table}
+\endfoot
+1 & Design in the title or abstract; informative abstract & Abstract (national survey, 2016 to 2024) \\
+2 & Background and rationale & Introduction, paragraphs 1 to 3 \\
+3 & Objectives & Introduction, last paragraph \\
+4 & Study design early in the paper & Introduction, last paragraph; Methods, first, fourth and fifth sections \\
+5 & Setting, locations, dates & Methods, Children and conditions; Table~\ref{S:years}; Section~S7 for ADHD \\
+6 & Eligibility, sources and selection of participants & Methods, Children and conditions \\
+7 & Variables defined & Methods, Children and conditions; Table~\ref{S:conditions} \\
+8 & Sources of data and measurement & Methods, Children and conditions \\
+9 & Efforts to address bias & Methods, Children and conditions (blanks); Four tests; Simulated surveys; Limitations \\
+10 & Study size & All eligible children; Methods, Children and conditions; Table 2 of the paper; Table~\ref{S:years} \\
+11 & Quantitative variables & Methods, Children and conditions; Comparison of the real survey with each model \\
+12a--b & Statistical methods; subgroups & Methods, Sorting children into groups and later sections; Sections S3 to S6 \\
+12c & Missing data & Methods, Children and conditions; Table~\ref{S:dropped} \\
+12d & Sampling strategy & Methods, Characteristics of children in each group (weights); Section~S5 (strata) \\
+12e & Sensitivity analyses & Tables~\ref{S:checks}, \ref{S:marks}, \ref{S:paths}, \ref{S:cells} to \ref{S:merged} \\
+13 & Participants at each stage & Table 2 of the paper; Table~\ref{S:years}; Section~S7 for ADHD \\
+14 & Characteristics of participants; missing data & Table 2 of the paper; Tables~\ref{S:conditions}, \ref{S:dropped}, \ref{S:sample}, \ref{S:groups} and \ref{S:adhdwho} \\
+15 & Outcome data & Figure 2 of the paper; Tables~\ref{S:conditions} and \ref{S:adhdfive} \\
+16 & Main results with precision & Results; Tables 3 and 4 and Figures 4 and 5 of the paper; Table~\ref{S:checks} \\
+17 & Other analyses & Results; Sections S3 to S7 \\
+18 & Key results & Discussion, first paragraph \\
+19 & Limitations & Discussion, Limitations \\
+20 & Interpretation & Discussion \\
+21 & Generalizability & Discussion, Limitations \\
+22 & Funding & Title page \\
+\end{longtable}
+\end{small}
 
-\begin{table}[h]
-\centering
-\caption{The separation sweep: four groups with every group's condition rates moved toward the overall rates, keeping the stated share of their fitted distance (1 is as fitted). Pass: surveys of 100 passing all four tests at \PassMark, with a 95\% Wilson interval; stricter: at \StrictMark. Each test: surveys passing the held-out-year, 2025, ages 6--11 and ages 12--17 tests. Bunching: range and surveys at or above the real children; bold where the kind matches.}
-\small
-\setlength{\tabcolsep}{3.5pt}
-\resizebox{\textwidth}{!}{\input{generated/supp_sweep}}
-\end{table}
-
-\begin{table}[h]
-\centering
-\caption{Each replication test for every kind fitted within age band and survey era: surveys (of 100) passing the test, and surveys agreeing more closely than the real children.}
-\small
-\setlength{\tabcolsep}{3.5pt}
-\resizebox{\textwidth}{!}{\input{generated/supp_tests}}
-\end{table}
-
-\begin{table}[h]
-\centering
-\caption{Sensitivity: the pilot kinds, fitted once to all children instead of within age band and survey era, beside the matched versions used in the paper.}
-\small
-\resizebox{\textwidth}{!}{\input{generated/supp_once}}
-\end{table}
-
-\begin{table}[h]
-\centering
-\caption{Prediction of each answer for the 2025 children, from models fit on 2016 to 2024 and adjusted for age, sex and survey year: percentage improvement in log loss over a model that knows only the number of conditions (positive is better), with 95\% intervals from 200 refits on resampled children (groups and scales held fixed).}
-\small
-\input{generated/supp_prediction}
-\end{table}
-
-\begin{table}[h]
-\centering
-\caption{The two-bell sweep: the two bells of the two-bell scale model moved apart around their weighted center by the stated factor (1 is as fitted), the counterpart of the separation sweep for groups. Columns as in Supplementary Table S6; replication from 100 surveys, bunching from 50.}
-\small
-\setlength{\tabcolsep}{3.5pt}
-\resizebox{\textwidth}{!}{\input{generated/supp_bells}}
-\end{table}
-
-\paragraph{Decisions made after results were seen.} A dated analysis plan named the clustering method, a second method, the four agreement tests with their pass mark and the comparison of a group label with a count of diagnoses. Decided after results were seen: the rule for choosing the number of groups; the switch of the second method from hierarchical clustering to $k$-means; the comparison with scale models; the calibration of every test against simulated surveys; the bunching score and its four-scale version; the two-bell and blurred-copy models; the separation sweep and its 10\% closer setting; the rule for a match; and the stricter pass mark. In a second round after drafts were read (December 2, 2026): choosing the number of groups inside simulated surveys, the two-bell sweep and its 1.4 setting, the calibration of BIC, and the eight-group model in that calibration.
-
-\paragraph{A rerun of the scale models.} The models behind each simulated survey were refitted for the second round of runs on other hardware, and the surveys from scale models changed. Passing all four tests, of 100: smooth bell \RerunSmoothBell{} (first run \PassSmoothBell), two bells \RerunTwoBells{} (\PassTwoBells), three scales \RerunThreeScales{} (\PassThreeScales), blurred copy \RerunBlurredCopy{} (\PassBlurredCopy). The group models gave the same surveys (\RerunFourGroups{} and \RerunTuned). Table~1 of the paper reports the first run; the choice-of-$K$ results in Table~2 come from the rerun.
-
-
-\begin{figure}[h]
-\centering
-\includegraphics[width=0.75\textwidth]{loadings.png}
-\caption{Slopes of the two-scale latent trait model, with 95\% intervals from 50 bootstrap refits. Each condition loads mainly on one scale; behavior problems load on both.}
-\end{figure}
-
-\begin{figure}[h]
-\centering
-\includegraphics[width=\textwidth]{replication_by_kind.png}
-\caption{Each replication test for the real children (black line) and for 100 simulated surveys of each kind (one mark per survey), every kind fitted within age band and survey era. Navy: kinds with groups; green: kinds without. Dotted line and shading: the pre-set pass mark (adjusted Rand index \PassMark) and the failing region.}
-\end{figure}
-
-\begin{figure}[h]
-\centering
-\includegraphics[width=0.85\textwidth]{pass_by_mark.png}
-\caption{Surveys of each kind passing all four tests as the pass mark moves. Vertical lines: the pre-set mark (\PassMark) and the stricter mark (\StrictMark), just above the real children's lowest score.}
-\end{figure}
-
-\begin{figure}[h]
-\centering
-\includegraphics[width=\textwidth]{missed_care.png}
-\caption{Missed care by group (left) and by number of reported conditions (right), weighted to US autistic children aged 6 to 17, 2016 to 2024, with 95\% design-based intervals. Not adjusted for insurance or income.}
-\end{figure}
+\paragraph{References cited only here.} Laird (1978), \emph{Journal of the American Statistical Association}, 73, 805--811. Lindsay (1983), \emph{Annals of Statistics}, 11, 86--94.
 
 \end{document}

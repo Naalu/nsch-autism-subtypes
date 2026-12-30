@@ -1,0 +1,321 @@
+model,fold,sharing,pull,heldout
+eight_groups,0,shared,inf,-10452.366
+eight_groups,0,shared items,,-10383.274
+eight_groups,0,partly shared,10.0,-10342.451
+eight_groups,0,partly shared,30.0,-10336.215
+eight_groups,0,partly shared,100.0,-10337.563
+eight_groups,0,partly shared,300.0,-10362.49
+eight_groups,0,partly shared,1000.0,-10405.673
+eight_groups,0,separate,0.0,-10364.689
+eight_groups,1,shared,inf,-10455.045
+eight_groups,1,shared items,,-10381.771
+eight_groups,1,partly shared,10.0,-10364.57
+eight_groups,1,partly shared,30.0,-10347.354
+eight_groups,1,partly shared,100.0,-10341.654
+eight_groups,1,partly shared,300.0,-10363.329
+eight_groups,1,partly shared,1000.0,-10406.28
+eight_groups,1,separate,0.0,-10420.25
+eight_groups,2,shared,inf,-10625.269
+eight_groups,2,shared items,,-10538.445
+eight_groups,2,partly shared,10.0,-10517.54
+eight_groups,2,partly shared,30.0,-10504.045
+eight_groups,2,partly shared,100.0,-10505.923
+eight_groups,2,partly shared,300.0,-10532.118
+eight_groups,2,partly shared,1000.0,-10576.66
+eight_groups,2,separate,0.0,-10587.583
+eight_groups,3,shared,inf,-10374.557
+eight_groups,3,shared items,,-10277.011
+eight_groups,3,partly shared,10.0,-10287.418
+eight_groups,3,partly shared,30.0,-10268.56
+eight_groups,3,partly shared,100.0,-10264.218
+eight_groups,3,partly shared,300.0,-10286.334
+eight_groups,3,partly shared,1000.0,-10328.006
+eight_groups,3,separate,0.0,-10360.295
+eight_groups,4,shared,inf,-10434.742
+eight_groups,4,shared items,,-10348.901
+eight_groups,4,partly shared,10.0,-10309.749
+eight_groups,4,partly shared,30.0,-10302.916
+eight_groups,4,partly shared,100.0,-10307.928
+eight_groups,4,partly shared,300.0,-10336.511
+eight_groups,4,partly shared,1000.0,-10383.769
+eight_groups,4,separate,0.0,-10346.306
+four_groups,0,shared,inf,-10561.687
+four_groups,0,shared items,,-10529.046
+four_groups,0,partly shared,10.0,-10444.186
+four_groups,0,partly shared,30.0,-10441.321
+four_groups,0,partly shared,100.0,-10440.819
+four_groups,0,partly shared,300.0,-10454.952
+four_groups,0,partly shared,1000.0,-10494.423
+four_groups,0,separate,0.0,-10457.241
+four_groups,1,shared,inf,-10593.959
+four_groups,1,shared items,,-10516.205
+four_groups,1,partly shared,10.0,-10478.484
+four_groups,1,partly shared,30.0,-10474.273
+four_groups,1,partly shared,100.0,-10470.354
+four_groups,1,partly shared,300.0,-10482.924
+four_groups,1,partly shared,1000.0,-10523.51
+four_groups,1,separate,0.0,-10490.671
+four_groups,2,shared,inf,-10735.135
+four_groups,2,shared items,,-10675.497
+four_groups,2,partly shared,10.0,-10615.085
+four_groups,2,partly shared,30.0,-10607.501
+four_groups,2,partly shared,100.0,-10607.772
+four_groups,2,partly shared,300.0,-10624.069
+four_groups,2,partly shared,1000.0,-10665.426
+four_groups,2,separate,0.0,-10621.178
+four_groups,3,shared,inf,-10512.514
+four_groups,3,shared items,,-10451.063
+four_groups,3,partly shared,10.0,-10399.749
+four_groups,3,partly shared,30.0,-10395.887
+four_groups,3,partly shared,100.0,-10394.083
+four_groups,3,partly shared,300.0,-10407.316
+four_groups,3,partly shared,1000.0,-10445.89
+four_groups,3,separate,0.0,-10414.141
+four_groups,4,shared,inf,-10565.402
+four_groups,4,shared items,,-10495.697
+four_groups,4,partly shared,10.0,-10428.637
+four_groups,4,partly shared,30.0,-10422.424
+four_groups,4,partly shared,100.0,-10422.455
+four_groups,4,partly shared,300.0,-10441.66
+four_groups,4,partly shared,1000.0,-10489.11
+four_groups,4,separate,0.0,-10435.567
+four_scales,0,shared,inf,-10390.797
+four_scales,0,shared items,,-10310.286
+four_scales,0,partly shared,0.3,-10291.55
+four_scales,0,partly shared,1.0,-10287.665
+four_scales,0,partly shared,3.0,-10281.557
+four_scales,0,partly shared,10.0,-10275.88
+four_scales,0,partly shared,30.0,-10279.734
+four_scales,0,separate,0.0,-10296.619
+four_scales,1,shared,inf,-10423.443
+four_scales,1,shared items,,-10311.75
+four_scales,1,partly shared,0.3,-10322.545
+four_scales,1,partly shared,1.0,-10322.299
+four_scales,1,partly shared,3.0,-10318.157
+four_scales,1,partly shared,10.0,-10315.399
+four_scales,1,partly shared,30.0,-10320.27
+four_scales,1,separate,0.0,-10328.221
+four_scales,2,shared,inf,-10609.338
+four_scales,2,shared items,,-10499.059
+four_scales,2,partly shared,0.3,-10492.168
+four_scales,2,partly shared,1.0,-10489.345
+four_scales,2,partly shared,3.0,-10487.413
+four_scales,2,partly shared,10.0,-10489.709
+four_scales,2,partly shared,30.0,-10504.188
+four_scales,2,separate,0.0,-10491.245
+four_scales,3,shared,inf,-10325.773
+four_scales,3,shared items,,-10238.987
+four_scales,3,partly shared,0.3,-10215.471
+four_scales,3,partly shared,1.0,-10209.832
+four_scales,3,partly shared,3.0,-10206.728
+four_scales,3,partly shared,10.0,-10209.819
+four_scales,3,partly shared,30.0,-10226.202
+four_scales,3,separate,0.0,-10226.828
+four_scales,4,shared,inf,-10411.199
+four_scales,4,shared items,,-10303.84
+four_scales,4,partly shared,0.3,-10283.355
+four_scales,4,partly shared,1.0,-10281.115
+four_scales,4,partly shared,3.0,-10280.055
+four_scales,4,partly shared,10.0,-10280.381
+four_scales,4,partly shared,30.0,-10288.58
+four_scales,4,separate,0.0,-10295.052
+four_scales_linked,0,shared,inf,-10399.922
+four_scales_linked,0,shared items,,-10289.894
+four_scales_linked,0,partly shared,0.3,-10317.32
+four_scales_linked,0,partly shared,1.0,-10306.511
+four_scales_linked,0,partly shared,3.0,-10298.629
+four_scales_linked,0,partly shared,10.0,-10290.591
+four_scales_linked,0,partly shared,30.0,-10290.161
+four_scales_linked,0,separate,0.0,-10343.762
+four_scales_linked,1,shared,inf,-10430.475
+four_scales_linked,1,shared items,,-10318.492
+four_scales_linked,1,partly shared,0.3,-10326.75
+four_scales_linked,1,partly shared,1.0,-10323.195
+four_scales_linked,1,partly shared,3.0,-10318.604
+four_scales_linked,1,partly shared,10.0,-10312.971
+four_scales_linked,1,partly shared,30.0,-10310.711
+four_scales_linked,1,separate,0.0,-10354.596
+four_scales_linked,2,shared,inf,-10590.274
+four_scales_linked,2,shared items,,-10474.065
+four_scales_linked,2,partly shared,0.3,-10484.38
+four_scales_linked,2,partly shared,1.0,-10478.411
+four_scales_linked,2,partly shared,3.0,-10471.924
+four_scales_linked,2,partly shared,10.0,-10464.964
+four_scales_linked,2,partly shared,30.0,-10463.75
+four_scales_linked,2,separate,0.0,-10497.713
+four_scales_linked,3,shared,inf,-10309.767
+four_scales_linked,3,shared items,,-10202.165
+four_scales_linked,3,partly shared,0.3,-10223.007
+four_scales_linked,3,partly shared,1.0,-10215.649
+four_scales_linked,3,partly shared,3.0,-10209.216
+four_scales_linked,3,partly shared,10.0,-10202.677
+four_scales_linked,3,partly shared,30.0,-10200.053
+four_scales_linked,3,separate,0.0,-10227.187
+four_scales_linked,4,shared,inf,-10398.86
+four_scales_linked,4,shared items,,-10272.483
+four_scales_linked,4,partly shared,0.3,-10277.47
+four_scales_linked,4,partly shared,1.0,-10271.954
+four_scales_linked,4,partly shared,3.0,-10268.224
+four_scales_linked,4,partly shared,10.0,-10268.254
+four_scales_linked,4,partly shared,30.0,-10275.623
+four_scales_linked,4,separate,0.0,-10292.182
+linked_groups,0,shared,inf,-10409.876
+linked_groups,0,shared items,,-10312.755
+linked_groups,0,partly shared,10.0,-10303.339
+linked_groups,0,partly shared,30.0,-10292.655
+linked_groups,0,partly shared,100.0,-10284.373
+linked_groups,0,partly shared,300.0,-10289.373
+linked_groups,0,partly shared,1000.0,-10321.585
+linked_groups,0,separate,0.0,-10316.33
+linked_groups,1,shared,inf,-10442.359
+linked_groups,1,shared items,,-10343.714
+linked_groups,1,partly shared,10.0,-10338.102
+linked_groups,1,partly shared,30.0,-10327.355
+linked_groups,1,partly shared,100.0,-10320.651
+linked_groups,1,partly shared,300.0,-10325.293
+linked_groups,1,partly shared,1000.0,-10354.804
+linked_groups,1,separate,0.0,-10359.092
+linked_groups,2,shared,inf,-10623.758
+linked_groups,2,shared items,,-10501.573
+linked_groups,2,partly shared,10.0,-10499.329
+linked_groups,2,partly shared,30.0,-10492.799
+linked_groups,2,partly shared,100.0,-10489.496
+linked_groups,2,partly shared,300.0,-10496.86
+linked_groups,2,partly shared,1000.0,-10530.571
+linked_groups,2,separate,0.0,-10538.881
+linked_groups,3,shared,inf,-10346.627
+linked_groups,3,shared items,,-10242.867
+linked_groups,3,partly shared,10.0,-10247.608
+linked_groups,3,partly shared,30.0,-10236.384
+linked_groups,3,partly shared,100.0,-10227.979
+linked_groups,3,partly shared,300.0,-10234.187
+linked_groups,3,partly shared,1000.0,-10267.689
+linked_groups,3,separate,0.0,-10265.308
+linked_groups,4,shared,inf,-10424.766
+linked_groups,4,shared items,,-10315.932
+linked_groups,4,partly shared,10.0,-10273.985
+linked_groups,4,partly shared,30.0,-10273.019
+linked_groups,4,partly shared,100.0,-10276.858
+linked_groups,4,partly shared,300.0,-10293.679
+linked_groups,4,partly shared,1000.0,-10336.619
+linked_groups,4,separate,0.0,-10275.663
+six_groups,0,shared,inf,-10480.033
+six_groups,0,shared items,,-10431.752
+six_groups,0,partly shared,10.0,-10369.083
+six_groups,0,partly shared,30.0,-10361.957
+six_groups,0,partly shared,100.0,-10360.826
+six_groups,0,partly shared,300.0,-10380.342
+six_groups,0,partly shared,1000.0,-10423.051
+six_groups,0,separate,0.0,-10386.462
+six_groups,1,shared,inf,-10487.773
+six_groups,1,shared items,,-10403.914
+six_groups,1,partly shared,10.0,-10383.897
+six_groups,1,partly shared,30.0,-10374.442
+six_groups,1,partly shared,100.0,-10369.555
+six_groups,1,partly shared,300.0,-10386.585
+six_groups,1,partly shared,1000.0,-10429.228
+six_groups,1,separate,0.0,-10405.465
+six_groups,2,shared,inf,-10657.789
+six_groups,2,shared items,,-10591.165
+six_groups,2,partly shared,10.0,-10545.544
+six_groups,2,partly shared,30.0,-10535.787
+six_groups,2,partly shared,100.0,-10534.305
+six_groups,2,partly shared,300.0,-10554.87
+six_groups,2,partly shared,1000.0,-10599.104
+six_groups,2,separate,0.0,-10574.662
+six_groups,3,shared,inf,-10409.387
+six_groups,3,shared items,,-10342.601
+six_groups,3,partly shared,10.0,-10308.717
+six_groups,3,partly shared,30.0,-10298.53
+six_groups,3,partly shared,100.0,-10295.394
+six_groups,3,partly shared,300.0,-10312.936
+six_groups,3,partly shared,1000.0,-10353.735
+six_groups,3,separate,0.0,-10343.119
+six_groups,4,shared,inf,-10475.378
+six_groups,4,shared items,,-10388.75
+six_groups,4,partly shared,10.0,-10342.684
+six_groups,4,partly shared,30.0,-10339.442
+six_groups,4,partly shared,100.0,-10342.046
+six_groups,4,partly shared,300.0,-10364.967
+six_groups,4,partly shared,1000.0,-10412.824
+six_groups,4,separate,0.0,-10373.166
+three_scales,0,shared,inf,-10420.519
+three_scales,0,shared items,,-10349.431
+three_scales,0,partly shared,0.3,-10313.393
+three_scales,0,partly shared,1.0,-10311.615
+three_scales,0,partly shared,3.0,-10307.787
+three_scales,0,partly shared,10.0,-10303.98
+three_scales,0,partly shared,30.0,-10307.73
+three_scales,0,separate,0.0,-10315.699
+three_scales,1,shared,inf,-10450.637
+three_scales,1,shared items,,-10342.282
+three_scales,1,partly shared,0.3,-10343.741
+three_scales,1,partly shared,1.0,-10341.721
+three_scales,1,partly shared,3.0,-10338.144
+three_scales,1,partly shared,10.0,-10335.004
+three_scales,1,partly shared,30.0,-10337.674
+three_scales,1,separate,0.0,-10341.394
+three_scales,2,shared,inf,-10636.858
+three_scales,2,shared items,,-10524.921
+three_scales,2,partly shared,0.3,-10504.782
+three_scales,2,partly shared,1.0,-10503.643
+three_scales,2,partly shared,3.0,-10501.598
+three_scales,2,partly shared,10.0,-10500.955
+three_scales,2,partly shared,30.0,-10508.538
+three_scales,2,separate,0.0,-10501.637
+three_scales,3,shared,inf,-10373.962
+three_scales,3,shared items,,-10288.377
+three_scales,3,partly shared,0.3,-10249.528
+three_scales,3,partly shared,1.0,-10249.807
+three_scales,3,partly shared,3.0,-10250.402
+three_scales,3,partly shared,10.0,-10252.623
+three_scales,3,partly shared,30.0,-10262.552
+three_scales,3,separate,0.0,-10251.389
+three_scales,4,shared,inf,-10449.395
+three_scales,4,shared items,,-10347.285
+three_scales,4,partly shared,0.3,-10311.086
+three_scales,4,partly shared,1.0,-10308.524
+three_scales,4,partly shared,3.0,-10307.126
+three_scales,4,partly shared,10.0,-10309.95
+three_scales,4,partly shared,30.0,-10319.384
+three_scales,4,separate,0.0,-10316.355
+three_scales_linked,0,shared,inf,-10386.795
+three_scales_linked,0,shared items,,-10301.73
+three_scales_linked,0,partly shared,0.3,-10292.021
+three_scales_linked,0,partly shared,1.0,-10287.113
+three_scales_linked,0,partly shared,3.0,-10281.095
+three_scales_linked,0,partly shared,10.0,-10275.891
+three_scales_linked,0,partly shared,30.0,-10276.901
+three_scales_linked,0,separate,0.0,-10297.664
+three_scales_linked,1,shared,inf,-10423.004
+three_scales_linked,1,shared items,,-10313.295
+three_scales_linked,1,partly shared,0.3,-10327.554
+three_scales_linked,1,partly shared,1.0,-10325.283
+three_scales_linked,1,partly shared,3.0,-10325.462
+three_scales_linked,1,partly shared,10.0,-10328.947
+three_scales_linked,1,partly shared,30.0,-10334.038
+three_scales_linked,1,separate,0.0,-10341.939
+three_scales_linked,2,shared,inf,-10596.383
+three_scales_linked,2,shared items,,-10484.393
+three_scales_linked,2,partly shared,0.3,-10488.484
+three_scales_linked,2,partly shared,1.0,-10479.899
+three_scales_linked,2,partly shared,3.0,-10480.67
+three_scales_linked,2,partly shared,10.0,-10491.82
+three_scales_linked,2,partly shared,30.0,-10510.297
+three_scales_linked,2,separate,0.0,-10505.114
+three_scales_linked,3,shared,inf,-10313.94
+three_scales_linked,3,shared items,,-10214.09
+three_scales_linked,3,partly shared,0.3,-10215.233
+three_scales_linked,3,partly shared,1.0,-10211.244
+three_scales_linked,3,partly shared,3.0,-10210.419
+three_scales_linked,3,partly shared,10.0,-10215.543
+three_scales_linked,3,partly shared,30.0,-10224.569
+three_scales_linked,3,separate,0.0,-10223.262
+three_scales_linked,4,shared,inf,-10406.45
+three_scales_linked,4,shared items,,-10267.883
+three_scales_linked,4,partly shared,0.3,-10279.626
+three_scales_linked,4,partly shared,1.0,-10277.139
+three_scales_linked,4,partly shared,3.0,-10276.408
+three_scales_linked,4,partly shared,10.0,-10283.298
+three_scales_linked,4,partly shared,30.0,-10301.281
+three_scales_linked,4,separate,0.0,-10293.285

@@ -1,0 +1,36 @@
+group,children,trait,share,low,high,n
+All children,8891,Aged 6 to 11 years,0.5146,0.4911,0.5381,8891
+All children,8891,Boys,0.7647,0.7434,0.786,8891
+All children,8891,Autism rated mild,0.4859,0.4633,0.5086,8829
+All children,8891,Autism rated moderate,0.3994,0.3766,0.4222,8829
+All children,8891,Autism rated severe,0.1147,0.1006,0.1288,8829
+All children,8891,Mean age,11.4021,,,8891
+All children,8891,Mean number of the 18 diagnoses,3.8406,,,8891
+Fewer reported diagnoses,2827,Aged 6 to 11 years,0.5361,0.4895,0.5826,2827
+Fewer reported diagnoses,2827,Boys,0.7939,0.7507,0.837,2827
+Fewer reported diagnoses,2827,Autism rated mild,0.7039,0.656,0.7517,2808
+Fewer reported diagnoses,2827,Autism rated moderate,0.275,0.2269,0.323,2808
+Fewer reported diagnoses,2827,Autism rated severe,0.0212,0.0112,0.0311,2808
+Fewer reported diagnoses,2827,Mean age,11.1927,,,2827
+Fewer reported diagnoses,2827,Mean number of the 18 diagnoses,1.611,,,2827
+Developmental and language,2614,Aged 6 to 11 years,0.6169,0.5779,0.656,2614
+Developmental and language,2614,Boys,0.7749,0.738,0.8118,2614
+Developmental and language,2614,Autism rated mild,0.2861,0.2506,0.3215,2588
+Developmental and language,2614,Autism rated moderate,0.5053,0.4641,0.5465,2588
+Developmental and language,2614,Autism rated severe,0.2086,0.1741,0.2431,2588
+Developmental and language,2614,Mean age,10.5685,,,2614
+Developmental and language,2614,Mean number of the 18 diagnoses,4.5489,,,2614
+Mental health and behavior,1923,Aged 6 to 11 years,0.3184,0.2763,0.3606,1923
+Mental health and behavior,1923,Boys,0.7104,0.6715,0.7493,1923
+Mental health and behavior,1923,Autism rated mild,0.6161,0.5736,0.6586,1912
+Mental health and behavior,1923,Autism rated moderate,0.3456,0.304,0.3871,1912
+Mental health and behavior,1923,Autism rated severe,0.0383,0.0227,0.054,1912
+Mental health and behavior,1923,Mean age,12.9503,,,1923
+Mental health and behavior,1923,Mean number of the 18 diagnoses,3.8907,,,1923
+Both kinds,1527,Aged 6 to 11 years,0.4711,0.4209,0.5212,1527
+Both kinds,1527,Boys,0.7419,0.699,0.7849,1527
+Both kinds,1527,Autism rated mild,0.288,0.2414,0.3346,1521
+Both kinds,1527,Autism rated moderate,0.5063,0.4567,0.5558,1521
+Both kinds,1527,Autism rated severe,0.2057,0.1701,0.2414,1521
+Both kinds,1527,Mean age,11.887,,,1527
+Both kinds,1527,Mean number of the 18 diagnoses,7.0133,,,1527

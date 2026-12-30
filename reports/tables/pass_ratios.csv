@@ -1,0 +1,15 @@
+check,groups,against,ratio,low,high
+four tests,four_groups,three_scales,1.412,1.227,1.624
+four tests,four_groups,smooth_bell,1.846,1.523,2.238
+four tests,four_groups,blurred_copy,2.341,1.845,2.972
+four tests,four_groups,two_bells,1.524,1.304,1.78
+four tests,sep_0_9,three_scales,0.956,0.785,1.164
+four tests,sep_0_9,smooth_bell,1.25,0.986,1.584
+four tests,sep_0_9,blurred_copy,1.585,1.203,2.088
+four tests,sep_0_9,two_bells,1.032,0.838,1.27
+"choose K, then test",four_groups,three_scales,4.8,3.237,7.118
+"choose K, then test",four_groups,smooth_bell,3.429,2.498,4.707
+"choose K, then test",four_groups,two_bells,2.526,1.961,3.255
+"choose K, then test",sep_0_9,three_scales,3.25,2.141,4.934
+"choose K, then test",sep_0_9,smooth_bell,2.321,1.643,3.28
+"choose K, then test",sep_0_9,two_bells,1.711,1.282,2.283

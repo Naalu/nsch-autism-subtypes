@@ -119,6 +119,7 @@ def _expectation_step(
     class_sizes: np.ndarray,
     condition_rates: np.ndarray,
     absent: np.ndarray | None = None,
+    weights: np.ndarray | None = None,
 ) -> tuple[np.ndarray, float]:
     """Return class probabilities for each child and the total log-likelihood.
 
@@ -127,7 +128,8 @@ def _expectation_step(
     ``absent`` marks answered-no items; it defaults to ``1 - flag_matrix``.
     When some answers are missing, ``flag_matrix`` holds 0 for them and
     ``absent`` holds 0 too, so a blank contributes nothing to either sum:
-    the child is scored on the items the parent answered.
+    the child is scored on the items the parent answered. ``weights`` gives
+    the number of children each row stands for (see ``fit_lca``).
     """
     if absent is None:
         absent = 1 - flag_matrix
@@ -146,7 +148,11 @@ def _expectation_step(
     responsibilities = relative_probabilities / row_totals
 
     # Undo that rescaling when calculating the probability of each child.
-    log_likelihood = float((row_maximum + np.log(row_totals)).sum())
+    row_log_likelihood = row_maximum + np.log(row_totals)
+    if weights is None:
+        log_likelihood = float(row_log_likelihood.sum())
+    else:  # each row stands for ``weights`` identical children
+        log_likelihood = float((row_log_likelihood.ravel() * weights).sum())
     return responsibilities, log_likelihood
 
 
@@ -176,6 +182,7 @@ def fit_lca(
     seed: int = 0,
     tol: float = 1e-6,
     max_iter: int = MAX_ITER,
+    weights: np.ndarray | None = None,
 ) -> LCAResult:
     """Fit a latent class model with ``n_classes`` classes to a 0/1 matrix.
 
@@ -202,6 +209,15 @@ def fit_lca(
         Stop a start when one EM round improves the log-likelihood by less than this.
     max_iter : int
         Give up on a start after this many rounds.
+    weights : ndarray, shape (n,), optional
+        How many children each row stands for. With nine yes-or-no items
+        there are at most 512 different rows, so a survey of 17,000 children
+        can be fitted as its distinct rows with their counts, which is the
+        same model and far faster. The result then has one row of
+        ``responsibilities`` per row of ``X``, so ``bic()`` needs the number
+        of children passed in; ``nsch_subtypes.reanalysis.fit_lca_patterns``
+        does the bookkeeping. Left out, every row is one child and the
+        arithmetic is unchanged.
 
     Returns
     -------
@@ -228,6 +244,11 @@ def fit_lca(
     if n_starts < 1 or max_iter < 1 or not np.isfinite(tol) or tol < 0:
         raise ValueError("n_starts and max_iter must be positive and tol finite and nonnegative")
     n_children, n_conditions = flag_matrix.shape
+    if weights is not None:
+        weights = np.asarray(weights, dtype=float)
+        if weights.shape != (n_children,) or not np.isfinite(weights).all() or (weights <= 0).any():
+            raise ValueError("weights must be one positive number per row of X")
+    total_weight = float(n_children) if weights is None else float(weights.sum())
     absent = None  # the complete-data path is unchanged, so results with no blanks are bit-identical
     observed = None
     if missing.any():
@@ -238,11 +259,16 @@ def fit_lca(
     # With one class, the best condition rates are simply the column means.
     # Clipping also handles conditions that are always absent or present.
     if n_classes == 1:
-        answered = observed.sum(axis=0) if observed is not None else np.full(n_conditions, float(n_children))
-        column_rates = np.divide(flag_matrix.sum(axis=0), answered, out=np.full(n_conditions, 0.5), where=answered > 0)
+        if weights is None:
+            answered = observed.sum(axis=0) if observed is not None else np.full(n_conditions, float(n_children))
+            yes_totals = flag_matrix.sum(axis=0)
+        else:
+            answered = weights @ observed if observed is not None else np.full(n_conditions, total_weight)
+            yes_totals = weights @ flag_matrix
+        column_rates = np.divide(yes_totals, answered, out=np.full(n_conditions, 0.5), where=answered > 0)
         condition_rates = np.clip(column_rates[None, :], 1e-6, 1 - 1e-6)
         class_sizes = np.ones(1)
-        responsibilities, log_likelihood = _expectation_step(flag_matrix, class_sizes, condition_rates, absent)
+        responsibilities, log_likelihood = _expectation_step(flag_matrix, class_sizes, condition_rates, absent, weights)
         return LCAResult(
             n_classes=1,
             class_sizes=class_sizes,
@@ -260,17 +286,19 @@ def fit_lca(
         # one seeded generator makes the entire sequence reproducible.
         condition_rates = random_generator.uniform(0.2, 0.8, size=(n_classes, n_conditions))
         class_sizes = np.full(n_classes, 1 / n_classes)
-        responsibilities, log_likelihood = _expectation_step(flag_matrix, class_sizes, condition_rates, absent)
+        responsibilities, log_likelihood = _expectation_step(flag_matrix, class_sizes, condition_rates, absent, weights)
         converged = False
 
         for _iteration in range(1, max_iter + 1):
             # M-step: count each child fractionally according to their class
             # probabilities, then calculate the rates within each class.
-            class_membership_totals = responsibilities.sum(axis=0)
-            class_sizes = class_membership_totals / n_children
-            weighted_condition_totals = responsibilities.T @ flag_matrix
+            # With weights, a row counts once for every child it stands for.
+            counted = responsibilities if weights is None else responsibilities * weights[:, None]
+            class_membership_totals = counted.sum(axis=0)
+            class_sizes = class_membership_totals / (n_children if weights is None else total_weight)
+            weighted_condition_totals = counted.T @ flag_matrix
             # With blanks, each rate's denominator is the class members who answered that item.
-            answered_totals = class_membership_totals[:, None] if observed is None else responsibilities.T @ observed
+            answered_totals = class_membership_totals[:, None] if observed is None else counted.T @ observed
             condition_rates = np.divide(
                 weighted_condition_totals,
                 answered_totals,
@@ -284,7 +312,7 @@ def fit_lca(
             # E-step: score the updated parameters. Do this before checking
             # convergence so the returned probabilities and score describe
             # the returned parameters, even at the iteration limit.
-            responsibilities, updated_log_likelihood = _expectation_step(flag_matrix, class_sizes, condition_rates, absent)
+            responsibilities, updated_log_likelihood = _expectation_step(flag_matrix, class_sizes, condition_rates, absent, weights)
             improvement = updated_log_likelihood - log_likelihood
             log_likelihood = updated_log_likelihood
             if 0 <= improvement < tol:

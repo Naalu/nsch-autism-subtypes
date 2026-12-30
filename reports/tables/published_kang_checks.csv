@@ -1,0 +1,21 @@
+settings,model,n,variances,pattern
+both tables,without subtypes,218,free,15
+both tables,without subtypes,218,equal,86
+both tables,without subtypes,514,free,8
+both tables,without subtypes,514,equal,98
+first table,without subtypes,218,free,30
+first table,without subtypes,218,equal,91
+first table,without subtypes,514,free,16
+first table,without subtypes,514,equal,100
+second table,without subtypes,218,free,16
+second table,without subtypes,218,equal,84
+second table,without subtypes,514,free,5
+second table,without subtypes,514,equal,98
+printed profiles,with subtypes,218,free,100
+printed profiles,with subtypes,218,equal,94
+printed profiles,with subtypes,514,free,100
+printed profiles,with subtypes,514,equal,99
+printed profiles,with linked subtypes,218,free,99
+printed profiles,with linked subtypes,218,equal,76
+printed profiles,with linked subtypes,514,free,100
+printed profiles,with linked subtypes,514,equal,88

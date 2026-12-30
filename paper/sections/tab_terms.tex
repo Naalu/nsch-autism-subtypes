@@ -1,0 +1,26 @@
+\newcommand{\termhead}[1]{\multicolumn{2}{@{}l}{\textbf{#1}} \\ \addlinespace[2pt]}
+\begin{table}[!htbp]
+\centering
+\caption{Terms used in this paper, by topic. Drafted with an artificial intelligence assistant (see the AI statement).}
+\label{tab:terms}
+\small
+\begin{tabular}{@{\hspace{1em}}>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.7\textwidth}@{}}
+\toprule
+\termhead{Surveys and children}
+Simulated survey & Simulated children drawn from a model, as many as in the real sample unless stated. In a simulated survey we know whether there are subtypes, because we built them in or left them out. \\ \addlinespace[3pt]
+Group & Children whom latent class analysis puts together, whether or not there are subtypes. \\ \addlinespace[3pt]
+Subtype & A distinct kind of child with its own typical diagnoses. \\ \addlinespace[6pt]
+\termhead{Models that surveys are simulated from}
+Simple subtypes & Diagnoses are unrelated within a subtype (latent classes with local independence). \\ \addlinespace[3pt]
+Linked subtypes & Some diagnoses go together even within a subtype (latent classes with local dependence). \\ \addlinespace[3pt]
+Dimensions & Scales, like height, on which every child has a place, with no subtypes (latent trait models). Some models have \emph{extra pairs} of diagnoses that go together more than the dimensions explain (local dependence), or \emph{both additions}, extra pairs and an uneven spread of children with a single peak. \\ \addlinespace[6pt]
+\termhead{Replication}
+Agreement score & How alike two sortings of the same children are (adjusted Rand index): 1 is identical, near 0 is chance. \\ \addlinespace[3pt]
+Replicate, pass & Groups replicate in a test if their agreement score is at least \PassMark. A survey passes if its groups replicate in all four tests (Table~\ref{tab:tests}). \\ \addlinespace[6pt]
+\termhead{Rules and evidence}
+BIC rule & The number of groups with the lowest BIC (Bayesian information criterion, a score for comparing models) is chosen. \\ \addlinespace[3pt]
+Stability rule & The largest number of groups is chosen at which every group is found again, with an average overlap of at least 75\%, in random samples of the same children (bootstrap samples). \\ \addlinespace[3pt]
+Little, some or strong evidence & The result is less than 3 times, 3 to 10 times, or at least 10 times as likely with subtypes as without them. For evidence against subtypes, the other way round. \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -14,10 +14,12 @@ KS      ?= 4 5 6 7 8
 K       ?= 4
 JOBS    ?= 2
 
-.PHONY: help all download fit sweep choose calibrate outcomes mixture figures site-data compare overview paper class-paper test smoke lint clean
+.PHONY: help all download fit sweep choose calibrate outcomes mixture figures site-data compare overview paper class-paper verify verify-full test smoke lint clean
 
 help:
 	@echo "make test       unit tests on synthetic data (under a minute)"
+	@echo "make verify     check the paper's main simulation with separate code (about a minute; verify/README.md)"
+	@echo "make verify-full  repeat all analyses of Figure 4 from the saved models (hours; JOBS=$(JOBS) at a time)"
 	@echo "make smoke      run every pipeline step once at tiny settings (about 5 minutes)"
 	@echo "make fit        step 3: latent class models K=1..8 into results/"
 	@echo "make sweep      steps 4 to 17 at K in KS ($(KS)) and the figures (hours; mostly bootstrap)"
@@ -33,7 +35,7 @@ help:
 	@echo "make class-paper  build paper/class/main.pdf, the course paper (needs LaTeX)"
 	@echo "make download   steps 1 and 2 from the Census files (about 60 MB; not needed for anything else)"
 	@echo "make all        fit + sweep"
-	@echo "Steps 18 to 27 are run directly; the README lists them."
+	@echo "Steps 18 to 29 are run directly; the README lists them."
 	@echo "Options: PY='$(PY)' BACKEND=$(BACKEND) STARTS=$(STARTS) NBOOT=$(NBOOT) KS='$(KS)' K=$(K) JOBS=$(JOBS)"
 
 all: fit sweep
@@ -71,6 +73,11 @@ figures:
 	$(PY) scripts/make_results_figures.py --results $(FIT_RESULTS)
 	$(PY) scripts/make_paper_figures.py
 	$(PY) scripts/make_paper_tables.py
+	$(PY) scripts/make_planned_tables.py
+	$(PY) scripts/make_main_displays.py
+	$(PY) scripts/make_map_figure.py --results results_cal
+	$(PY) scripts/make_rates_tables.py
+	$(PY) scripts/make_reanalysis_tables.py
 
 compare:
 	$(PY) scripts/compare_backends.py
@@ -80,10 +87,16 @@ overview:
 	$(PY) scripts/make_data_overview.py
 
 paper:
-	cd paper && latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex && latexmk -pdf -interaction=nonstopmode -halt-on-error supplement.tex
+	cd paper && latexmk -pdf -interaction=nonstopmode -halt-on-error supplement.tex && latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
 
 class-paper:
 	cd paper/class && latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
+
+verify:
+	$(PY) verify/check.py
+
+verify-full:
+	$(PY) scripts/53_saved_models.py --part rerun --results results_check --jobs $(JOBS)
 
 test:
 	$(PY) -m pytest -q -m "not slow"

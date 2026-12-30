@@ -158,19 +158,35 @@ def _varimax(loadings: np.ndarray, max_iter: int = 100, tol: float = 1e-8) -> np
     return rotation
 
 
-def _e_step(X: np.ndarray, counts: np.ndarray, slopes: np.ndarray, intercepts: np.ndarray, nodes: np.ndarray, prior: np.ndarray):
-    """Posterior over grid points for each distinct row, and the total marginal log-likelihood."""
+def _split_blanks(X: np.ndarray) -> tuple[np.ndarray, np.ndarray | None]:
+    """Return (X with blanks set to 0, mask of answered items), or (X, None) when nothing is blank."""
+    missing = np.isnan(X)
+    if not missing.any():
+        return X, None
+    return np.where(missing, 0.0, X), (~missing).astype(float)
+
+
+def _e_step(
+    X: np.ndarray, counts: np.ndarray, slopes: np.ndarray, intercepts: np.ndarray, nodes: np.ndarray, prior: np.ndarray, observed: np.ndarray | None = None
+):
+    """Posterior over grid points for each distinct row, and the total marginal log-likelihood.
+
+    ``observed`` marks answered items when some are blank (``X`` then holds 0
+    for a blank). A blank adds nothing to a row's likelihood, so a child is
+    scored on the items answered, as in the class model.
+    """
     logits = nodes @ slopes.T + intercepts[None, :]  # (Q, J)
     log_p = -np.logaddexp(0.0, -logits)  # log sigmoid
     log_1mp = -np.logaddexp(0.0, logits)
-    log_joint = X @ log_p.T + (1 - X) @ log_1mp.T + np.log(prior)[None, :]  # (rows, Q)
+    answered_no = (1 - X) if observed is None else (observed - X)
+    log_joint = X @ log_p.T + answered_no @ log_1mp.T + np.log(prior)[None, :]  # (rows, Q)
     row_max = log_joint.max(axis=1, keepdims=True)
     row_log_lik = row_max.ravel() + np.log(np.exp(log_joint - row_max).sum(axis=1))
     posterior = np.exp(log_joint - row_log_lik[:, None])
     return float((counts * row_log_lik).sum()), posterior, row_log_lik
 
 
-def _polish(distinct, counts, slopes, intercepts, nodes, prior, design, gtol: float = 1e-3, max_slope: float = np.inf):
+def _polish(distinct, counts, slopes, intercepts, nodes, prior, design, gtol: float = 1e-3, max_slope: float = np.inf, observed=None):
     """Finish the fit with L-BFGS on the marginal log-likelihood. Returns (slopes, intercepts, converged)."""
     from scipy.optimize import minimize
 
@@ -178,12 +194,13 @@ def _polish(distinct, counts, slopes, intercepts, nodes, prior, design, gtol: fl
 
     def objective(theta: np.ndarray):
         beta = theta.reshape(n_items, n_dims + 1)
-        ll, posterior, _ = _e_step(distinct, counts, beta[:, :n_dims], beta[:, n_dims], nodes, prior)
+        ll, posterior, _ = _e_step(distinct, counts, beta[:, :n_dims], beta[:, n_dims], nodes, prior, observed)
         weighted = posterior * counts[:, None]
-        node_weight = weighted.sum(axis=0)
+        # Expected children at each node: one number per node, or one per node and item when some answers are blank.
+        node_weight = weighted.sum(axis=0)[:, None] if observed is None else weighted.T @ observed
         node_success = weighted.T @ distinct
         p = 1 / (1 + np.exp(-(design @ beta.T)))  # (Q, J)
-        gradient = (node_success - node_weight[:, None] * p).T @ design  # (J, D+1)
+        gradient = (node_success - node_weight * p).T @ design  # (J, D+1)
         return -ll, -gradient.ravel()
 
     start = np.column_stack([slopes, intercepts]).ravel()
@@ -212,7 +229,10 @@ def fit_latent_trait(
 
     Parameters
     ----------
-    X : ndarray, shape (n, J), values 0 or 1
+    X : ndarray, shape (n, J), values 0 or 1. NaN marks a missing answer:
+        that item is left out of the child's likelihood (maximum likelihood
+        under missing at random, as in ``fit_lca``). With no NaN the
+        arithmetic is unchanged.
     n_dims : number of dimensions. The grid has ``n_quadrature ** n_dims``
         points, so 4 is about the practical limit.
     n_quadrature : grid points per dimension. Default 21, 15, 11, 7 for
@@ -232,7 +252,15 @@ def fit_latent_trait(
     if n_quadrature is None:
         n_quadrature = {1: 21, 2: 15, 3: 11}.get(n_dims, 7)
     X = np.asarray(X, dtype=float)
-    distinct, inverse, counts = np.unique(X, axis=0, return_inverse=True, return_counts=True)
+    blank = np.isnan(X)
+    if blank.any():
+        # NaN never equals NaN, so code blanks as -1 to find the distinct rows, then split them out.
+        coded, inverse, counts = np.unique(np.where(blank, -1.0, X), axis=0, return_inverse=True, return_counts=True)
+        observed = (coded >= 0).astype(float)
+        distinct = np.where(coded >= 0, coded, 0.0)
+    else:  # the complete-data path is unchanged
+        distinct, inverse, counts = np.unique(X, axis=0, return_inverse=True, return_counts=True)
+        observed = None
     inverse = inverse.ravel()
     counts = counts.astype(float)
     n_items = X.shape[1]
@@ -242,14 +270,14 @@ def fit_latent_trait(
 
     rng = np.random.default_rng(seed)
     slopes = rng.uniform(0.5, 1.5, size=(n_items, n_dims))
-    item_means = np.clip(X.mean(axis=0), 1e-3, 1 - 1e-3)
+    item_means = np.clip(X.mean(axis=0) if observed is None else np.nanmean(X, axis=0), 1e-3, 1 - 1e-3)
     intercepts = np.log(item_means / (1 - item_means))
 
     previous = -np.inf
     converged = False
     iteration = 0
     for iteration in range(1, max_iter + 1):  # noqa: B007 (reported after the loop)
-        log_likelihood, posterior, _ = _e_step(distinct, counts, slopes, intercepts, nodes, prior)
+        log_likelihood, posterior, _ = _e_step(distinct, counts, slopes, intercepts, nodes, prior, observed)
         if abs(log_likelihood - previous) < tol:
             converged = True
             break
@@ -258,13 +286,15 @@ def fit_latent_trait(
         # M-step: one weighted logistic regression per item on the grid, a few Newton steps each.
         weighted_posterior = posterior * counts[:, None]
         node_weight = weighted_posterior.sum(axis=0)  # expected children at each node, (Q,)
+        node_answered = None if observed is None else weighted_posterior.T @ observed  # those who answered each item, (Q, J)
         node_success = weighted_posterior.T @ distinct  # expected 1s at each node per item, (Q, J)
         for j in range(n_items):
             beta = np.append(slopes[j], intercepts[j])
+            item_weight = node_weight if node_answered is None else node_answered[:, j]
             for _ in range(10):
                 p = 1 / (1 + np.exp(-(design @ beta)))
-                gradient = design.T @ (node_success[:, j] - node_weight * p)
-                hessian = (design * (node_weight * p * (1 - p))[:, None]).T @ design + 1e-6 * np.eye(n_dims + 1)
+                gradient = design.T @ (node_success[:, j] - item_weight * p)
+                hessian = (design * (item_weight * p * (1 - p))[:, None]).T @ design + 1e-6 * np.eye(n_dims + 1)
                 step = np.linalg.solve(hessian, gradient)
                 beta += step
                 if np.abs(step).max() < 1e-7:
@@ -279,10 +309,10 @@ def fit_latent_trait(
     # from the same posterior the E-step computes (Fisher's identity), so it
     # is exact and cheap.
     if not converged:
-        slopes, intercepts, converged = _polish(distinct, counts, slopes, intercepts, nodes, prior, design, max_slope=max_slope)
+        slopes, intercepts, converged = _polish(distinct, counts, slopes, intercepts, nodes, prior, design, max_slope=max_slope, observed=observed)
 
     # Likelihood and posterior at the parameters actually returned.
-    log_likelihood, posterior, _ = _e_step(distinct, counts, slopes, intercepts, nodes, prior)
+    log_likelihood, posterior, _ = _e_step(distinct, counts, slopes, intercepts, nodes, prior, observed)
     scores = (posterior @ nodes)[inverse]  # posterior mean position per child, (n, D)
 
     rotation = _varimax(slopes)
@@ -308,7 +338,8 @@ def latent_trait_log_likelihood(result: LatentTraitResult, X: np.ndarray, per_ch
     """Marginal log-likelihood of new children under a fitted model, without refitting (for held-out scoring)."""
     X = np.asarray(X, dtype=float)
     nodes, prior = _quadrature_grid(result.n_dims, result.n_quadrature)
-    total, _, rows = _e_step(X, np.ones(X.shape[0]), result.unrotated_slopes, result.intercepts, nodes, prior)
+    X, observed = _split_blanks(X)
+    total, _, rows = _e_step(X, np.ones(X.shape[0]), result.unrotated_slopes, result.intercepts, nodes, prior, observed)
     return rows if per_child else total
 
 
@@ -321,7 +352,8 @@ def latent_trait_scores(result: LatentTraitResult, X: np.ndarray) -> np.ndarray:
     """
     X = np.asarray(X, dtype=float)
     nodes, prior = _quadrature_grid(result.n_dims, result.n_quadrature)
-    _, posterior, _ = _e_step(X, np.ones(X.shape[0]), result.unrotated_slopes, result.intercepts, nodes, prior)
+    X, observed = _split_blanks(X)
+    _, posterior, _ = _e_step(X, np.ones(X.shape[0]), result.unrotated_slopes, result.intercepts, nodes, prior, observed)
     return (posterior @ nodes) @ result.rotation
 
 

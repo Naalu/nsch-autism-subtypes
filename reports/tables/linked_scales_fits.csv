@@ -1,0 +1,7 @@
+model,parameters,log_likelihood,bic
+3 scales,69,-52228.407,105084.216
+4 scales,84,-52053.29,104870.375
+"3 scales, linked",97,-51997.478,104876.958
+"4 scales, linked",112,-51935.963,104890.32
+linked four groups,103,-52097.081,105130.721
+8 groups,151,-52140.994,105655.0

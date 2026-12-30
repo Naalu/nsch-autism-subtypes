@@ -1,0 +1,6 @@
+model,skewness,pattern,levels of the second study,BIC at four,BIC at five,gain2 low,gain3 low,gain4 low,gain5 low,gain2 median,gain3 median,gain4 median,gain5 median,gain2 high,gain3 high,gain4 high,gain5 high
+without subtypes,0.0,99,97,69,31,184.7,253.1,315.7,331.6,222.7,296.7,363.3,384.2,260.6,332.1,407.2,427.4
+without subtypes,0.5,92,95,66,34,189.7,257.4,308.2,332.9,223.7,301.9,363.4,384.8,272.2,344.2,420.9,441.9
+without subtypes,1.0,94,69,69,31,184.2,250.7,303.8,325.1,217.7,297.8,355.8,376.4,255.9,336.9,399.9,420.5
+simple subtypes,0.0,65,16,43,57,182.7,289.2,342.9,386.4,211.4,348.7,407.9,452.2,256.9,399.2,501.9,533.0
+linked subtypes,0.0,99,98,58,42,172.1,244.2,316.5,329.1,202.4,278.4,355.9,374.4,246.0,329.4,405.6,426.0

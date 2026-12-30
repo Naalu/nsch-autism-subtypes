@@ -1,0 +1,11 @@
+sample,model,skewness,pattern,pattern and BIC at four,close match,gain4
+first,without subtypes,0.0,23,4,0,309.8
+first,without subtypes,0.5,25,8,0,305.8
+first,without subtypes,1.0,32,8,0,303.8
+first,with subtypes,0.0,100,99,99,363.2
+first,with linked subtypes,0.0,97,86,98,399.8
+second,without subtypes,0.0,96,66,0,352.9
+second,without subtypes,0.5,95,61,0,359.5
+second,without subtypes,1.0,90,62,0,358.8
+second,with subtypes,0.0,99,0,97,506.5
+second,with linked subtypes,0.0,84,0,53,633.1

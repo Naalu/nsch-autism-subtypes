@@ -1,0 +1,151 @@
+age,model,sample,their check,separate halves,smallest group,failed
+adolescents,one dimension,0,0.9418,0.9444,0.4837,0
+adolescents,one dimension,1,0.9527,0.7316,0.4784,0
+adolescents,one dimension,2,0.907,0.7995,0.4969,0
+adolescents,one dimension,3,0.9221,0.8704,0.4749,0
+adolescents,one dimension,4,0.9255,0.8443,0.4802,0
+adolescents,one dimension,5,0.9755,0.8902,0.4405,0
+adolescents,one dimension,6,0.939,0.9512,0.4573,0
+adolescents,one dimension,7,0.8985,0.7437,0.4537,0
+adolescents,one dimension,8,0.9561,0.8903,0.4652,0
+adolescents,one dimension,9,0.9431,0.7377,0.4775,0
+adolescents,one dimension,10,0.9226,0.897,0.4934,0
+adolescents,one dimension,11,0.9358,0.825,0.4802,0
+adolescents,one dimension,12,0.9411,0.9444,0.4872,0
+adolescents,one dimension,13,0.9596,0.7995,0.496,0
+adolescents,one dimension,14,0.9296,0.7438,0.4599,0
+adolescents,one dimension,15,0.9329,0.9789,0.4837,0
+adolescents,one dimension,16,0.9234,0.7745,0.4784,0
+adolescents,one dimension,17,0.9309,0.9037,0.4714,0
+adolescents,one dimension,18,0.8793,0.7683,0.4705,0
+adolescents,one dimension,19,0.9383,0.9104,0.4802,0
+adolescents,one dimension,20,0.9247,0.8186,0.4969,0
+adolescents,one dimension,21,0.9248,0.7807,0.4775,0
+adolescents,one dimension,22,0.9301,0.7807,0.4793,0
+adolescents,one dimension,23,0.9084,0.6214,0.4916,0
+adolescents,one dimension,24,0.906,0.8443,0.496,0
+adolescents,one dimension,25,0.9282,0.9037,0.4987,0
+adolescents,one dimension,26,,,,5
+adolescents,one dimension,27,0.924,0.8903,0.4502,0
+adolescents,one dimension,28,0.9385,0.825,0.4758,0
+adolescents,one dimension,29,0.9111,0.8903,0.4784,0
+adolescents,with linked subtypes,0,0.9451,0.7745,0.4934,0
+adolescents,with linked subtypes,1,0.9644,0.825,0.4749,0
+adolescents,with linked subtypes,2,0.9734,0.8704,0.4767,0
+adolescents,with linked subtypes,3,0.9453,0.8903,0.459,0
+adolescents,with linked subtypes,4,0.9853,0.9512,0.4344,0
+adolescents,with linked subtypes,5,0.9734,0.7196,0.4934,0
+adolescents,with linked subtypes,6,0.9672,0.9581,0.4714,0
+adolescents,with linked subtypes,7,0.9672,0.7077,0.4925,0
+adolescents,with linked subtypes,8,0.9444,0.7499,0.4802,0
+adolescents,with linked subtypes,9,0.9804,0.972,0.4722,0
+adolescents,with linked subtypes,10,0.9554,0.8186,0.4828,0
+adolescents,with linked subtypes,11,0.9376,0.8573,0.4714,0
+adolescents,with linked subtypes,12,0.9302,0.9171,0.4881,0
+adolescents,with linked subtypes,13,0.9528,0.8378,0.4511,0
+adolescents,with linked subtypes,14,,,,5
+adolescents,with linked subtypes,15,0.9686,0.877,0.4952,0
+adolescents,with linked subtypes,16,0.9589,0.9171,0.4775,0
+adolescents,with linked subtypes,17,0.9417,0.7745,0.4969,0
+adolescents,with linked subtypes,18,0.9811,0.8903,0.4881,0
+adolescents,with linked subtypes,19,0.9679,0.8059,0.4952,0
+adolescents,with linked subtypes,20,0.9769,0.9444,0.452,0
+adolescents,with linked subtypes,21,0.9603,0.9239,0.4291,0
+adolescents,with linked subtypes,22,0.95,0.825,0.489,0
+adolescents,with linked subtypes,23,0.9734,0.9375,0.4546,0
+adolescents,with linked subtypes,24,0.9825,0.9375,0.4467,0
+adolescents,with linked subtypes,25,0.9685,0.9307,0.4996,0
+adolescents,with linked subtypes,26,0.9446,0.8378,0.4784,0
+adolescents,with linked subtypes,27,0.9452,0.9307,0.4767,0
+adolescents,with linked subtypes,28,0.9561,0.8573,0.4881,0
+adolescents,with linked subtypes,29,0.9459,0.8314,0.4414,0
+adolescents,with subtypes,0,0.9472,0.9239,0.4846,0
+adolescents,with subtypes,1,0.9432,0.897,0.4978,0
+adolescents,with subtypes,2,0.9344,0.9444,0.4511,0
+adolescents,with subtypes,3,0.9547,0.9444,0.459,0
+adolescents,with subtypes,4,0.9424,0.9307,0.4828,0
+adolescents,with subtypes,5,0.939,0.8122,0.4899,0
+adolescents,with subtypes,6,0.9424,0.9171,0.474,0
+adolescents,with subtypes,7,0.9651,0.9239,0.4432,0
+adolescents,with subtypes,8,0.9451,0.9307,0.4969,0
+adolescents,with subtypes,9,0.9261,0.7807,0.4828,0
+adolescents,with subtypes,10,0.9357,0.8186,0.4934,0
+adolescents,with subtypes,11,0.95,0.897,0.4969,0
+adolescents,with subtypes,12,0.9589,0.8903,0.4784,0
+adolescents,with subtypes,13,0.9303,0.8704,0.4749,0
+adolescents,with subtypes,14,0.9356,0.8443,0.4899,0
+adolescents,with subtypes,15,0.9274,0.7077,0.4969,0
+adolescents,with subtypes,16,0.9336,0.8508,0.4916,0
+adolescents,with subtypes,17,0.9247,0.8508,0.4846,0
+adolescents,with subtypes,18,0.9459,0.7807,0.4555,0
+adolescents,with subtypes,19,0.9513,0.8378,0.474,0
+adolescents,with subtypes,20,0.9213,0.8837,0.4934,0
+adolescents,with subtypes,21,0.9506,0.8639,0.4899,0
+adolescents,with subtypes,22,0.9397,0.7018,0.4511,0
+adolescents,with subtypes,23,0.9506,0.9239,0.4731,0
+adolescents,with subtypes,24,0.9377,0.9171,0.4925,0
+adolescents,with subtypes,25,0.9229,0.965,0.4846,0
+adolescents,with subtypes,26,0.9295,0.9104,0.4705,0
+adolescents,with subtypes,27,0.9261,0.9512,0.4784,0
+adolescents,with subtypes,28,0.9193,0.8573,0.4934,0
+adolescents,with subtypes,29,0.9699,0.9512,0.4722,0
+children,one dimension,0,0.8733,0.7734,0.1514,0
+children,one dimension,1,0.9469,0.6614,0.1685,0
+children,one dimension,2,0.8954,0.8313,0.1181,1
+children,one dimension,3,0.908,0.6908,0.1463,0
+children,one dimension,4,0.8955,0.8834,0.0865,0
+children,one dimension,5,0.926,0.8338,0.1467,0
+children,one dimension,6,0.91,0.8036,0.1696,0
+children,one dimension,7,0.9054,0.8754,0.141,0
+children,one dimension,8,0.8895,0.712,0.1448,0
+children,one dimension,9,0.8965,0.8859,0.1815,0
+children,one dimension,10,0.9036,0.7931,0.1602,0
+children,one dimension,11,0.8955,0.8636,0.2142,0
+children,one dimension,12,0.9217,0.8039,0.1824,0
+children,one dimension,13,0.9033,0.7885,0.1523,0
+children,one dimension,14,0.8949,0.6016,0.1162,0
+children,one dimension,15,0.9066,0.5927,0.1615,0
+children,one dimension,16,0.929,0.738,0.1461,0
+children,one dimension,17,0.901,0.7691,0.1653,0
+children,one dimension,18,0.9133,0.5915,0.1822,0
+children,one dimension,19,0.9203,0.8161,0.1657,0
+children,with linked subtypes,0,0.949,0.919,0.1106,0
+children,with linked subtypes,1,0.9151,0.9047,0.1399,0
+children,with linked subtypes,2,0.9427,0.8566,0.1123,0
+children,with linked subtypes,3,0.9387,0.8021,0.1519,0
+children,with linked subtypes,4,0.9507,0.9127,0.1279,0
+children,with linked subtypes,5,0.9451,0.9371,0.1286,0
+children,with linked subtypes,6,0.9565,0.9098,0.1207,0
+children,with linked subtypes,7,0.9384,0.8852,0.1408,0
+children,with linked subtypes,8,0.9375,0.8293,0.1553,0
+children,with linked subtypes,9,0.931,0.8741,0.1162,0
+children,with linked subtypes,10,0.9367,0.7562,0.1525,0
+children,with linked subtypes,11,0.9328,0.8791,0.1433,0
+children,with linked subtypes,12,0.9428,0.833,0.126,0
+children,with linked subtypes,13,0.9525,0.8216,0.1493,0
+children,with linked subtypes,14,0.9582,0.642,0.1134,0
+children,with linked subtypes,15,0.951,0.8877,0.1249,0
+children,with linked subtypes,16,0.9324,0.8104,0.1405,0
+children,with linked subtypes,17,0.9139,0.8783,0.1162,1
+children,with linked subtypes,18,0.9566,0.8493,0.1076,0
+children,with linked subtypes,19,0.9137,0.8519,0.113,0
+children,with subtypes,0,0.9395,0.838,0.1604,0
+children,with subtypes,1,0.9261,0.8693,0.164,0
+children,with subtypes,2,0.9218,0.8063,0.1489,0
+children,with subtypes,3,0.9359,0.9104,0.1188,0
+children,with subtypes,4,0.9419,0.7121,0.1662,0
+children,with subtypes,5,0.9457,0.8775,0.1606,0
+children,with subtypes,6,0.9425,0.8622,0.1717,0
+children,with subtypes,7,0.9363,0.8884,0.167,0
+children,with subtypes,8,0.9553,0.8122,0.1741,0
+children,with subtypes,9,0.9257,0.6618,0.1674,0
+children,with subtypes,10,0.9634,0.8089,0.176,0
+children,with subtypes,11,0.9325,0.7661,0.186,0
+children,with subtypes,12,0.9533,0.5122,0.1741,0
+children,with subtypes,13,0.931,0.8224,0.1649,1
+children,with subtypes,14,0.9488,0.9348,0.1717,0
+children,with subtypes,15,0.9384,0.8803,0.1352,0
+children,with subtypes,16,0.9501,0.4949,0.1728,0
+children,with subtypes,17,0.934,0.8686,0.1598,0
+children,with subtypes,18,0.9107,0.8812,0.1299,0
+children,with subtypes,19,0.9345,0.8744,0.1504,0

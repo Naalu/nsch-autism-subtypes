@@ -1,0 +1,13 @@
+way,groups,Years,2025,Ages 6 to 11,Ages 12 to 17
+18 diagnoses,2,0.9192,0.8764,0.9929,0.9816
+18 diagnoses,3,0.3748,0.3937,0.825,0.382
+18 diagnoses,4,0.709,0.7917,0.7147,0.7738
+four merged,2,0.9787,0.6946,0.9388,0.9697
+four merged,3,0.5777,0.6449,0.9124,0.9216
+four merged,4,0.7706,0.4189,0.8615,0.9178
+"three merged, intellectual disability apart",2,0.895,0.7627,0.8657,0.9414
+"three merged, intellectual disability apart",3,0.6722,0.696,0.8882,0.9645
+"three merged, intellectual disability apart",4,0.6038,0.917,0.7105,0.8587
+developmental delay left out,2,0.8262,0.9813,0.7166,0.9854
+developmental delay left out,3,0.8956,0.9464,0.5812,0.915
+developmental delay left out,4,0.7656,0.8701,0.8451,0.8677

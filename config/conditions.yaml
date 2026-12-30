@@ -158,6 +158,7 @@ conditions:
     currently: null
     years: 2016-2025
     include: true
+    note: Asked as "Does this child have any of the following?", with no mention of a doctor or a diagnosis.
 
   - name: blindness
     label: Blindness or problems with seeing
@@ -165,6 +166,7 @@ conditions:
     currently: null
     years: 2016-2025
     include: true
+    note: Asked as "Does this child have any of the following?", with no mention of a doctor or a diagnosis.
 
   - name: cystic_fibrosis
     label: Cystic fibrosis

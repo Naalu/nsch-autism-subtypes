@@ -1,0 +1,19 @@
+row,larger,smaller,everyone
+adhd,0.3802,0.7424,0.5226
+anxiety,0.2416,0.9443,0.5178
+depression,0.0106,0.4883,0.1984
+behavior,0.4212,0.6962,0.5293
+tourette,0.0056,0.0397,0.019
+asthma,0.0796,0.1933,0.1243
+epilepsy,0.037,0.0533,0.0434
+headache,0.0221,0.1593,0.076
+heart,0.0231,0.0478,0.0328
+cerebral_palsy,0.0117,0.018,0.0142
+blood,0.0061,0.0147,0.0094
+down_syndrome,0.0129,0.0071,0.0106
+deafness,0.0234,0.0452,0.0319
+blindness,0.032,0.0596,0.0429
+any of four,0.6975,0.7146,0.7042
+share,0.6069,0.3931,1.0
+mean number of diagnoses,1.9369,4.448,2.8768
+agreement with the four groups,0.4072,,

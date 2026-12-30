@@ -735,18 +735,18 @@ def main() -> None:
     colors = class_colors(order, label_of)
 
     # ---- 1. condition rates by class ----------------------------------------------------------------
-    fig, ax = plt.subplots(figsize=(0.5 * len(flags) + 2.8, 0.55 * k + 1.9))
+    fig, ax = plt.subplots(figsize=(0.36 * len(flags) + 2.0, 0.42 * k + 1.9))
     data = rates.loc[order].to_numpy()
     image = ax.imshow(data, cmap="Greys", vmin=0, vmax=1, aspect="auto")
     ax.set_xticks(range(len(flags)))
-    ax.set_xticklabels([FIGURE_LABELS.get(f, f) for f in flags], rotation=60, ha="right", fontsize=8)
+    ax.set_xticklabels([FIGURE_LABELS.get(f, f) for f in flags], rotation=60, ha="right", fontsize=9)
     ax.set_yticks(range(k))
-    ax.set_yticklabels([f"{label_of[c]}\n{shares.loc[c, 'share']:.0%} (weighted)" for c in order], fontsize=8)
+    ax.set_yticklabels([f"{label_of[c]}\n{shares.loc[c, 'share']:.0%} (weighted)" for c in order], fontsize=9)
     for tick, c in zip(ax.get_yticklabels(), order, strict=True):
         tick.set_color(colors[c])
     for i in range(k):
         for j in range(len(flags)):
-            ax.text(j, i, f"{data[i, j]:.2f}", ha="center", va="center", fontsize=6.5, color="white" if data[i, j] > 0.55 else INK)
+            ax.text(j, i, f"{data[i, j]:.2f}", ha="center", va="center", fontsize=8, color="white" if data[i, j] > 0.55 else INK)
     for group, color in ((DEVELOPMENTAL, CYAN), (PSYCHIATRIC, PURPLE)):
         xs = [flags.index(f) for f in group]
         ax.plot([min(xs) - 0.45, max(xs) + 0.45], [-0.75, -0.75], color=color, lw=3, clip_on=False)

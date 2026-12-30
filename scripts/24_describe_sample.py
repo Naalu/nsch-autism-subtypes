@@ -86,10 +86,35 @@ def shares(frame: pd.DataFrame, column: str, levels: list[str], inside: np.ndarr
     return rows
 
 
+def children_by_group(frame: pd.DataFrame, group: np.ndarray, count: np.ndarray) -> pd.DataFrame:
+    """Age, sex, parent-rated severity and number of diagnoses, weighted to US autistic children, for all children and each group."""
+    everyone = np.ones(len(frame), dtype=bool)
+    frame = frame.assign(_count=count.astype(float), _age=frame["age"].astype(float))
+    traits = {
+        "Aged 6 to 11 years": (frame["age"] <= 11, None),
+        "Boys": (frame["sex"] == "male", frame["sex"]),
+        "Autism rated mild": (frame["severity"] == "mild", frame["severity"]),
+        "Autism rated moderate": (frame["severity"] == "moderate", frame["severity"]),
+        "Autism rated severe": (frame["severity"] == "severe", frame["severity"]),
+    }
+    rows = []
+    for g, name in [(None, "All children"), *enumerate(GROUPS)]:
+        inside = everyone if g is None else group == g
+        here = {"group": name, "children": int(inside.sum())}
+        for trait, (yes, known) in traits.items():
+            frame["_y"] = yes.astype(float) if known is None else np.where(known.isna(), np.nan, yes.astype(float))
+            rows.append({**here, "trait": trait, **design_mean(frame, "_y", inside)})
+        for trait, column in (("Mean age", "_age"), ("Mean number of the 18 diagnoses", "_count")):
+            part = frame[inside]
+            rows.append({**here, "trait": trait, "share": float(np.average(part[column], weights=part["weight"])), "n": len(part)})
+    return pd.DataFrame(rows)
+
+
 def main() -> None:
     parser = make_parser("Describe the sample by group, and missed care by count within group", backend=False)
     parser.add_argument("--raw", type=Path, default=RAW_DIR, help="where the Census files live")
     parser.add_argument("--tables", type=Path, default=REPO / "reports" / "tables", help="where the two tables go")
+    parser.add_argument("--only-basics", action="store_true", help="write children_by_group.csv, which needs no Census files, and stop")
     args = parser.parse_args()
 
     table, flags = load_analysis(MAIN_YEARS)
@@ -97,6 +122,9 @@ def main() -> None:
     X = to_flag_matrix(table, flags)
     four = load_lca_fit(args.results, 4, table, flags)
     group = site_order(four.condition_rates, flags)[four.labels]
+    children_by_group(table.copy(), group, X.sum(axis=1)).round(4).to_csv(args.tables / "children_by_group.csv", index=False)
+    if args.only_basics:
+        return
     extra = read_characteristics(table, args.raw)
 
     frame = table.copy()

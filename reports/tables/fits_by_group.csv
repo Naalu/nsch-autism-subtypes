@@ -1,0 +1,46 @@
+by,level,n,model,bic,at_limit
+race,"White, non-Hispanic",6017,2 classes,73821.2,
+race,"White, non-Hispanic",6017,3 classes,72508.92,
+race,"White, non-Hispanic",6017,4 classes,71734.89,
+race,"White, non-Hispanic",6017,5 classes,71453.17,
+race,"White, non-Hispanic",6017,6 classes,71379.97,
+race,"White, non-Hispanic",6017,7 classes,71353.1,
+race,"White, non-Hispanic",6017,8 classes,71391.07,
+race,"White, non-Hispanic",6017,2 scales,70964.4,False
+race,"White, non-Hispanic",6017,3 scales,70771.93,True
+race,Hispanic,1162,2 classes,14764.54,
+race,Hispanic,1162,3 classes,14572.01,
+race,Hispanic,1162,4 classes,14470.02,
+race,Hispanic,1162,5 classes,14479.44,
+race,Hispanic,1162,6 classes,14500.9,
+race,Hispanic,1162,7 classes,14558.72,
+race,Hispanic,1162,8 classes,14646.41,
+race,Hispanic,1162,2 scales,14138.72,False
+race,Hispanic,1162,3 scales,14187.88,False
+race,"Black, non-Hispanic",612,2 classes,7906.42,
+race,"Black, non-Hispanic",612,3 classes,7794.76,
+race,"Black, non-Hispanic",612,4 classes,7831.51,
+race,"Black, non-Hispanic",612,5 classes,7903.56,
+race,"Black, non-Hispanic",612,6 classes,7982.48,
+race,"Black, non-Hispanic",612,7 classes,8067.46,
+race,"Black, non-Hispanic",612,8 classes,8153.98,
+race,"Black, non-Hispanic",612,2 scales,7647.72,False
+race,"Black, non-Hispanic",612,3 scales,7713.97,True
+insurance,Private only,4453,2 classes,50702.27,
+insurance,Private only,4453,3 classes,49715.36,
+insurance,Private only,4453,4 classes,49383.97,
+insurance,Private only,4453,5 classes,49266.1,
+insurance,Private only,4453,6 classes,49245.71,
+insurance,Private only,4453,7 classes,49315.82,
+insurance,Private only,4453,8 classes,49411.27,
+insurance,Private only,4453,2 scales,48895.02,False
+insurance,Private only,4453,3 scales,48812.93,True
+insurance,Public only,2809,2 classes,37199.99,
+insurance,Public only,2809,3 classes,36287.47,
+insurance,Public only,2809,4 classes,35968.99,
+insurance,Public only,2809,5 classes,35887.25,
+insurance,Public only,2809,6 classes,35883.03,
+insurance,Public only,2809,7 classes,35932.15,
+insurance,Public only,2809,8 classes,36021.51,
+insurance,Public only,2809,2 scales,35545.87,False
+insurance,Public only,2809,3 scales,35505.48,False

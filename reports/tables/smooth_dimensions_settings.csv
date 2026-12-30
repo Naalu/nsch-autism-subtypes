@@ -1,0 +1,9 @@
+model,cell,normal,smooth,noise_share,peaks
+smooth_linked3,0,-10551.7,-10541.889,0.35,1
+smooth_linked3,1,-16116.254,-16103.148,0.4,1
+smooth_linked3,2,-11168.225,-11151.199,0.4,1
+smooth_linked3,3,-13328.799,-13312.818,0.4,1
+smooth_linked4,0,-10551.278,-10529.231,0.4,1
+smooth_linked4,1,-16101.274,-16084.502,0.35,1
+smooth_linked4,2,-11181.002,-11150.336,0.4,1
+smooth_linked4,3,-13335.877,-13304.075,0.4,1
